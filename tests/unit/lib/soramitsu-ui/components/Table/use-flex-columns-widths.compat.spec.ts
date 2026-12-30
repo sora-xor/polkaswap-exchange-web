@@ -26,7 +26,19 @@ const makeColumn = (id: string, overrides: Partial<TableColumnApi> = {}): TableC
   };
 };
 
-describe('useFlexColumns compatibility', () => {
+describe('useFlexColumns', () => {
+  it('fits only the flexible columns and leaves base widths alone with fit disabled', () => {
+    const columns = [makeColumn('a'), makeColumn('b'), makeColumn('fixed', { width: 120 })];
+    const fit = ref(false);
+    const { columnsWidths, columnsWidthsSum } = useFlexColumns(columns, ref(400), fit);
+    expect(columnsWidths.value).toEqual([100, 100, 120]);
+    expect(columnsWidthsSum.value).toBe(320);
+
+    fit.value = true;
+    expect(columnsWidths.value).toEqual([140, 140, 120]);
+    expect(columnsWidthsSum.value).toBe(400);
+  });
+
   it('shrinks flexible columns when explicit widths overflow desktop table width', () => {
     const columns = [
       makeColumn('name', { width: 250 }),

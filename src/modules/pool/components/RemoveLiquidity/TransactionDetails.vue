@@ -10,12 +10,12 @@
       <InfoLine
         v-if="priceReversed"
         :label="t('priceText')"
-        :value="`1 ${firstTokenSymbol} = ${formattedPriceReversed}`"
+        :value="`1 ${firstTokenSymbol} = ${formatStringValue(priceReversed)}`"
         :asset-symbol="secondTokenSymbol"
       ></InfoLine>
       <InfoLine
         v-if="price"
-        :value="`1 ${secondTokenSymbol} = ${formattedPrice}`"
+        :value="`1 ${secondTokenSymbol} = ${formatStringValue(price)}`"
         :asset-symbol="firstTokenSymbol"
       ></InfoLine>
     </template>
@@ -23,17 +23,17 @@
       v-if="networkFee"
       :label="t('networkFeeText')"
       :label-tooltip="t('networkFeeTooltipText')"
-      :value="formattedFee"
-      :asset-symbol="XOR_SYMBOL"
-      :fiat-value="formattedFeeFiatValue"
+      :value="formatCodecNumber(networkFee)"
+      :asset-symbol="XOR.symbol"
+      :fiat-value="getFiatAmountByCodecString(networkFee)"
       is-formatted
     ></InfoLine>
   </TransactionDetails>
 </template>
 
 <script setup lang="ts">
-import { Operation, type CodecString, type NetworkFeesObject } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import TransactionDetails from '@/components/shared/TransactionDetails.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -42,44 +42,19 @@ import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { usePoolStore } from '@/stores/pool';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { Nullable } from '@/types/common';
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
-const props = withDefaults(
-  defineProps<{
-    infoOnly?: boolean;
-  }>(),
-  {
-    infoOnly: true,
-  }
-);
+withDefaults(defineProps<{ infoOnly?: boolean }>(), { infoOnly: true });
 
 const { t } = useI18n();
-const formattedAmount = useFormattedAmount();
-const { formatStringValue, formatCodecNumber, getFiatAmountByCodecString } = formattedAmount;
+const { formatStringValue, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 const poolStore = usePoolStore();
 const settingsStore = useSettingsStore();
 
-const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject);
-
 const shareOfPool = computed(() => poolStore.removeLiquidityShareOfPool);
-const firstToken = computed<Nullable<Asset>>(() => poolStore.removeLiquidityFirstToken as Nullable<Asset>);
-const secondToken = computed<Nullable<Asset>>(() => poolStore.removeLiquiditySecondToken as Nullable<Asset>);
+const firstTokenSymbol = computed(() => poolStore.removeLiquidityFirstToken?.symbol);
+const secondTokenSymbol = computed(() => poolStore.removeLiquiditySecondToken?.symbol);
 const priceReversed = computed(() => poolStore.removeLiquidityPriceReversed);
 const price = computed(() => poolStore.removeLiquidityPrice);
-
-const firstTokenSymbol = computed(() => firstToken.value?.symbol ?? null);
-const secondTokenSymbol = computed(() => secondToken.value?.symbol ?? null);
-
-const formattedPrice = computed(() => formatStringValue(price.value));
-const formattedPriceReversed = computed(() => formatStringValue(priceReversed.value));
-
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.RemoveLiquidity] ?? '0');
-const formattedFee = computed(() => formatCodecNumber(networkFee.value));
-const formattedFeeFiatValue = computed(() => getFiatAmountByCodecString(networkFee.value));
-
-const XOR_SYMBOL = XOR.symbol;
-
-const InfoLine = WalletComponentInfoLine;
+const networkFee = computed(() => settingsStore.networkFees?.[Operation.RemoveLiquidity] ?? '0');
 </script>

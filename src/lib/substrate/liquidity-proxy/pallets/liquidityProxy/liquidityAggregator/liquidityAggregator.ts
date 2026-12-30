@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 
 import { SwapVariant, LiquiditySourceTypes, Errors, Consts } from '../../../consts';
 import { SwapChunk, DiscreteQuotation, SideAmount } from '../../../common/primitives';
@@ -215,7 +215,7 @@ export class LiquidityAggregator {
   }
 
   public calculateResult(): AggregationResult {
-    const distribution = [];
+    const distribution: AggregationResult['distribution'] = [];
     const swapInfo: SwapInfo = new Map();
     let desiredAmount = FPNumber.ZERO;
     let resultAmount = FPNumber.ZERO;

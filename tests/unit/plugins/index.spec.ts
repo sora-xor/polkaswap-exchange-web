@@ -1,3 +1,5 @@
+import { createPinia } from 'pinia';
+import { createApp } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 const installCountryFlagEmoji = vi.fn();
@@ -38,11 +40,9 @@ vi.mock('@/plugins/wallet', () => ({
   },
 }));
 
-vi.mock('@/plugins/echarts', () => {
+vi.mock('@/lib/echarts/component', () => {
   echartsModuleLoaded = true;
-  return {
-    install: vi.fn(),
-  };
+  return { default: {} };
 });
 
 describe('plugins/index', () => {
@@ -60,8 +60,8 @@ describe('plugins/index', () => {
   });
 
   it('loads runtime plugins asynchronously', async () => {
-    const app = {} as any;
-    const context = { pinia: { id: 'pinia' } };
+    const app = createApp({});
+    const context = { pinia: createPinia() };
     const { installRuntimePlugins } = await import('@/plugins');
 
     await installRuntimePlugins(app, context);
@@ -73,7 +73,7 @@ describe('plugins/index', () => {
   });
 
   it('resolves the lazily registered UI components after installing them', async () => {
-    const app = {} as any;
+    const app = createApp({});
     const { installRuntimePlugins } = await import('@/plugins');
     installSoramitsuUI.mockClear();
     preloadLazySoramitsuComponents.mockClear();
@@ -103,8 +103,8 @@ describe('plugins/index', () => {
   });
 
   it('keeps the default installer compatible', async () => {
-    const app = {} as any;
-    const context = { pinia: { id: 'pinia' } };
+    const app = createApp({});
+    const context = { pinia: createPinia() };
     const installPlugins = (await import('@/plugins')).default;
 
     await installPlugins(app, context);

@@ -13,6 +13,7 @@ import { open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import {
   goalQualificationDigest as digest,
+  copyGoalQualificationOwnData as snapshot,
   GOAL_QUALIFICATION_PROTOCOL,
   GOAL_QUALIFICATION_PROTOCOL_V2,
   GOAL_QUALIFICATION_PROTOCOL_V3,
@@ -104,21 +105,6 @@ function fields(value: object, names: readonly string[]): void {
   const keys = Reflect.ownKeys(value);
   check(keys.length === names.length && names.every((name) => Object.hasOwn(value, name)), 'fields');
 }
-/** The shared digest rejects executable/non-data structures; then copy descriptors without invoking user code. */
-function snapshot<T>(input: T): T {
-  digest(input);
-  const copy = (value: unknown): unknown => {
-    if (!value || typeof value !== 'object') return value;
-    const descriptors = Object.getOwnPropertyDescriptors(value);
-    if (Array.isArray(value))
-      return Object.freeze(Array.from({ length: value.length }, (_, index) => copy(descriptors[index].value)));
-    return Object.freeze(
-      Object.fromEntries(Object.keys(descriptors).map((key) => [key, copy(descriptors[key].value)]))
-    );
-  };
-  return copy(input) as T;
-}
-
 /** Bound factory readiness and ignore late resolution; uncooperative work is fenced, not claimed stopped. */
 function readyMarketFetch(
   factory: GoalEpisodeMarketFetchFactory,

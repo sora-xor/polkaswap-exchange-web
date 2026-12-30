@@ -1,0 +1,534 @@
+[
+  {
+    "scenario": "delay",
+    "daily": false,
+    "accepted": 10,
+    "submitted": 4,
+    "signed": {
+      "starts": 0,
+      "quotes": 0,
+      "quoteHours": 0,
+      "original": {
+        "absent": 0,
+        "stale": 0,
+        "belowCost": 0,
+        "reversed": 0,
+        "possible": 0
+      },
+      "smaller": {
+        "absent": 0,
+        "stale": 0,
+        "belowCost": 0,
+        "reversed": 0,
+        "possible": 0
+      },
+      "originalExitHours": 0,
+      "smallerExitHours": 0,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    },
+    "byReason": {
+      "resize": {
+        "starts": 0,
+        "quotes": 0,
+        "quoteHours": 0,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "confirmed": {
+        "starts": 0,
+        "quotes": 0,
+        "quoteHours": 0,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "release": {
+        "starts": 0,
+        "quotes": 0,
+        "quoteHours": 0,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      }
+    },
+    "idle": {
+      "starts": 6,
+      "quotes": 42,
+      "quoteHours": 42,
+      "original": {
+        "absent": 2,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 1,
+        "possible": 1
+      },
+      "smaller": {
+        "absent": 2,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 1,
+        "possible": 1
+      },
+      "originalExitHours": 1,
+      "smallerExitHours": 1,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "accepted": 117,
+    "submitted": 44,
+    "signed": {
+      "starts": 5,
+      "quotes": 5,
+      "quoteHours": 4,
+      "original": {
+        "absent": 0,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 2,
+        "possible": 1
+      },
+      "smaller": {
+        "absent": 0,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 2,
+        "possible": 1
+      },
+      "originalExitHours": 1,
+      "smallerExitHours": 1,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    },
+    "byReason": {
+      "resize": {
+        "starts": 1,
+        "quotes": 1,
+        "quoteHours": 1,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "confirmed": {
+        "starts": 1,
+        "quotes": 1,
+        "quoteHours": 1,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 1
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 1
+        },
+        "originalExitHours": 1,
+        "smallerExitHours": 1,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "release": {
+        "starts": 3,
+        "quotes": 3,
+        "quoteHours": 2,
+        "original": {
+          "absent": 0,
+          "stale": 2,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 2,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      }
+    },
+    "idle": {
+      "starts": 73,
+      "quotes": 511,
+      "quoteHours": 61,
+      "original": {
+        "absent": 27,
+        "stale": 27,
+        "belowCost": 5,
+        "reversed": 12,
+        "possible": 2
+      },
+      "smaller": {
+        "absent": 27,
+        "stale": 27,
+        "belowCost": 5,
+        "reversed": 12,
+        "possible": 2
+      },
+      "originalExitHours": 2,
+      "smallerExitHours": 2,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "accepted": 10,
+    "submitted": 4,
+    "signed": {
+      "starts": 0,
+      "quotes": 0,
+      "quoteHours": 0,
+      "original": {
+        "absent": 0,
+        "stale": 0,
+        "belowCost": 0,
+        "reversed": 0,
+        "possible": 0
+      },
+      "smaller": {
+        "absent": 0,
+        "stale": 0,
+        "belowCost": 0,
+        "reversed": 0,
+        "possible": 0
+      },
+      "originalExitHours": 0,
+      "smallerExitHours": 0,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    },
+    "byReason": {
+      "resize": {
+        "starts": 0,
+        "quotes": 0,
+        "quoteHours": 0,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "confirmed": {
+        "starts": 0,
+        "quotes": 0,
+        "quoteHours": 0,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "release": {
+        "starts": 0,
+        "quotes": 0,
+        "quoteHours": 0,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      }
+    },
+    "idle": {
+      "starts": 6,
+      "quotes": 42,
+      "quoteHours": 42,
+      "original": {
+        "absent": 2,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 1,
+        "possible": 1
+      },
+      "smaller": {
+        "absent": 2,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 1,
+        "possible": 1
+      },
+      "originalExitHours": 1,
+      "smallerExitHours": 1,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "accepted": 117,
+    "submitted": 44,
+    "signed": {
+      "starts": 5,
+      "quotes": 5,
+      "quoteHours": 4,
+      "original": {
+        "absent": 0,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 2,
+        "possible": 1
+      },
+      "smaller": {
+        "absent": 0,
+        "stale": 2,
+        "belowCost": 0,
+        "reversed": 2,
+        "possible": 1
+      },
+      "originalExitHours": 1,
+      "smallerExitHours": 1,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    },
+    "byReason": {
+      "resize": {
+        "starts": 1,
+        "quotes": 1,
+        "quoteHours": 1,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "confirmed": {
+        "starts": 1,
+        "quotes": 1,
+        "quoteHours": 1,
+        "original": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 1
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 0,
+          "belowCost": 0,
+          "reversed": 0,
+          "possible": 1
+        },
+        "originalExitHours": 1,
+        "smallerExitHours": 1,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      },
+      "release": {
+        "starts": 3,
+        "quotes": 3,
+        "quoteHours": 2,
+        "original": {
+          "absent": 0,
+          "stale": 2,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "smaller": {
+          "absent": 0,
+          "stale": 2,
+          "belowCost": 0,
+          "reversed": 1,
+          "possible": 0
+        },
+        "originalExitHours": 0,
+        "smallerExitHours": 0,
+        "smallerOnlySameHour": 0,
+        "originalOnlySameHour": 0,
+        "smallerOnlyStart": 0,
+        "originalOnlyStart": 0
+      }
+    },
+    "idle": {
+      "starts": 73,
+      "quotes": 511,
+      "quoteHours": 61,
+      "original": {
+        "absent": 27,
+        "stale": 27,
+        "belowCost": 5,
+        "reversed": 12,
+        "possible": 2
+      },
+      "smaller": {
+        "absent": 27,
+        "stale": 27,
+        "belowCost": 5,
+        "reversed": 12,
+        "possible": 2
+      },
+      "originalExitHours": 2,
+      "smallerExitHours": 2,
+      "smallerOnlySameHour": 0,
+      "originalOnlySameHour": 0,
+      "smallerOnlyStart": 0,
+      "originalOnlyStart": 0
+    }
+  }
+]

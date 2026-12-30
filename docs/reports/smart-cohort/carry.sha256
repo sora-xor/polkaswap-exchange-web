@@ -1,0 +1,4 @@
+c880d0dcd68580c796a059c6a6adc22268dc0851506c71e3c2d408b3702cbcf4  docs/reports/smart-cohort/phase.sha256
+a2e0f8a22612892e0f9835fd69d78ef988a5543d3ca2471f51489c3be7fcf447  docs/reports/smart-cohort/carry.md
+c3ab0632998af0ab0e358b5c1e2753b7ab1803835295db272bc62c93b8c519a6  scripts/bots/smart-cohort-carry.patch
+faeaa05cc579055e34713d53e771b9d50f2ba66fb2cc028006e9ed3bac32edb6  scripts/bots/smart-cohort-carry.ts

@@ -19,6 +19,7 @@
           :class="['s-input--stake-part', 'demeter-stake-part', valuePartCharClass]"
           :value="value"
           :decimals="0"
+          :min="0"
           :max="100"
           @update:model-value="handleValue"
         >
@@ -83,15 +84,17 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="networkFeeFormatted"
         :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="networkFee === null ? undefined : getFiatAmountByCodecString(networkFee)"
         is-formatted
-      ></info-line>
+      >
+        <template v-if="networkFee === null">{{ t('noDataText') }}</template>
+      </info-line>
 
       <s-button
         type="primary"
         class="s-typography-button--large action-button"
-        :loading="combinedLoading"
-        :disabled="isInsufficientXorForFee || valueFundsEmpty || isInsufficientBalance"
+        :loading="parentLoading"
+        :disabled="confirmDisabled"
         @click="handleConfirm"
       >
         <template v-if="isInsufficientXorForFee">
@@ -112,123 +115,87 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber, Operation, type CodecString } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref, toRefs, watch, type PropType } from 'vue';
+import { FPNumber, Operation, type CodecString } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { computed, ref, toRefs, watch } from 'vue';
 
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
-import { ZeroStringValue } from '@/consts';
 import { useTranslation } from '@/composables/useTranslation';
-import DialogTitle from '@/modules/staking/demeter/components/DialogTitle.vue';
-import { useAssetsStore } from '@/stores/assets';
+import { ZeroStringValue } from '@/consts';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 import type { DemeterLiquidityParams } from '@/stores/demeterFarming/types';
 import { useSettingsStore } from '@/stores/settings';
-import type { Nullable } from '@/types/common';
 import { getMaxValue, hasInsufficientXorForFee, isXorAccountAsset } from '@/utils';
 
 import { useDemeterPoolCard } from '../composables/useDemeterPoolCard';
 import { useDemeterPoolStatus } from '../composables/useDemeterPoolStatus';
-
-import type { DemeterAsset, DemeterPool, DemeterAccountPool } from '../types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-
-defineOptions({
-  components: {
-    DialogBase: WalletComponentDialogBase,
-    InfoLine: WalletComponentInfoLine,
-  },
-});
+import { demeterAmountDialogProps } from './dialogProps';
+import DialogTitle from './DialogTitle.vue';
 
 const props = defineProps({
-  parentLoading: { type: Boolean, default: false },
+  ...demeterAmountDialogProps,
   isAdding: { type: Boolean, default: true },
-  liquidity: { type: Object as PropType<Nullable<AccountLiquidity>>, default: null },
-  baseAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  pool: { type: Object as PropType<Nullable<DemeterPool>>, default: null },
-  accountPool: { type: Object as PropType<Nullable<DemeterAccountPool>>, default: null },
-  poolAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  rewardAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
   apr: { type: String, default: ZeroStringValue },
   tvl: { type: String, default: ZeroStringValue },
 });
 
 const emit = defineEmits<{
   (event: 'close'): void;
-  (event: 'add', payload: DemeterLiquidityParams): void;
-  (event: 'remove', payload: DemeterLiquidityParams): void;
+  (event: 'add' | 'remove', payload: DemeterLiquidityParams): void;
 }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
-const { liquidity, pool, accountPool, poolAsset, rewardAsset, baseAsset, apr, tvl } = toRefs(props);
-
+const { isAdding } = toRefs(props);
 const settingsStore = useSettingsStore();
-const assetsStore = useAssetsStore();
-
-const networkFees = computed(() => settingsStore.networkFees);
-const shouldBalanceBeHidden = computed(() => settingsStore.shouldBalanceBeHidden);
-const xorAsset = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-
 const { t, TranslationConsts } = useTranslation();
-
-const statusApi = useDemeterPoolStatus({
-  liquidity,
-  pool,
-  accountPool,
-  poolAsset,
-  rewardAsset,
-});
-const cardApi = useDemeterPoolCard(statusApi);
+const statusApi = useDemeterPoolStatus(props);
+const { isFarm, pricesAvailable, hasStake, poolAsset, getFiatAmountByCodecString } = statusApi;
+const { xor, rewardAssetSymbol, poolAssetSymbol, depositFee, depositFeeFormatted, poolShareFormatted, poolShareFiat } =
+  useDemeterPoolCard(statusApi);
 
 const value = ref<string>('');
 watch(isVisible, () => {
   value.value = '';
 });
 
-const isAdding = computed(() => props.isAdding);
-const isFarm = computed(() => statusApi.isFarm.value);
-const pricesAvailable = computed(() => statusApi.pricesAvailable.value);
-const hasStake = computed(() => statusApi.hasStake.value);
-
-const networkFee = computed<CodecString>(() => {
-  const operation = isAdding.value
-    ? Operation.DemeterFarmingDepositLiquidity
-    : Operation.DemeterFarmingWithdrawLiquidity;
-  return networkFees.value?.[operation] ?? ZeroStringValue;
+const networkFee = computed<CodecString | null>(() => {
+  const deposit = isFarm.value ? Operation.DemeterFarmingDepositLiquidity : Operation.DemeterFarmingStakeToken;
+  const withdraw = isFarm.value ? Operation.DemeterFarmingWithdrawLiquidity : Operation.DemeterFarmingUnstakeToken;
+  return settingsStore.networkFees?.[isAdding.value ? deposit : withdraw] ?? null;
 });
-const networkFeeFormatted = computed(() => statusApi.formatCodecNumber(networkFee.value));
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? null : statusApi.formatCodecNumber(networkFee.value)
+);
 const xorSymbol = XOR.symbol;
-const isInsufficientXorForFee = computed(() => hasInsufficientXorForFee(xorAsset.value, networkFee.value));
-
-const rewardAssetSymbol = computed(() => cardApi.rewardAssetSymbol.value);
-const poolAssetSymbol = computed(() => cardApi.poolAssetSymbol.value);
-const depositFee = computed(() => cardApi.depositFee.value);
-const depositFeeFormatted = computed(() => cardApi.depositFeeFormatted.value);
-const poolShareFormatted = computed(() => cardApi.poolShareFormatted.value);
-const poolShareFiat = computed(() => cardApi.poolShareFiat.value);
+const isInsufficientXorForFee = computed(
+  () => networkFee.value !== null && hasInsufficientXorForFee(xor.value, networkFee.value)
+);
 
 const poolShareText = computed(() =>
   isFarm.value ? t('demeterFarming.info.poolShare') : t('demeterFarming.info.stake', { symbol: poolAssetSymbol.value })
 );
 
-const part = computed(() => new FPNumber(value.value || '0').div(FPNumber.HUNDRED));
-
+/** Keep incomplete edits and out-of-range farm percentages out of the preview and transaction. */
 const valueFunds = computed(() => {
   const asset = poolAsset.value;
   if (!asset) return FPNumber.ZERO;
 
-  if (!isFarm.value) return new FPNumber(value.value || '0');
+  const input = new FPNumber(value.value || '0');
+  if (!input.isFinity() || !input.isGtZero()) return FPNumber.ZERO;
+  if (!isFarm.value) return input;
+  if (FPNumber.gt(input, FPNumber.HUNDRED)) return FPNumber.ZERO;
 
+  const part = input.div(FPNumber.HUNDRED);
   if (isAdding.value) {
+    if (networkFee.value === null) return FPNumber.ZERO;
     const fee = FPNumber.fromCodecValue(networkFee.value);
     const amount = isXorAccountAsset(asset) ? statusApi.availableFunds.value.sub(fee) : statusApi.availableFunds.value;
 
-    return amount.mul(part.value);
+    return amount.mul(part);
   }
 
-  return statusApi.lockedFunds.value.mul(part.value);
+  return statusApi.lockedFunds.value.mul(part);
 });
 
 const poolShareAfter = computed(() => {
@@ -246,8 +213,8 @@ const poolShareAfter = computed(() => {
 });
 
 const poolShareAfterFiat = computed(() => {
-  if (isFarm.value || !statusApi.poolAsset.value) return null;
-  return statusApi.getFiatAmountByFPNumber(poolShareAfter.value, statusApi.poolAsset.value as AccountAsset);
+  if (isFarm.value || !poolAsset.value) return null;
+  return statusApi.getFiatAmountByFPNumber(poolShareAfter.value, poolAsset.value);
 });
 
 const poolShareAfterFormatted = computed(() => `${poolShareAfter.value.toLocaleString()}${isFarm.value ? '%' : ''}`);
@@ -258,13 +225,13 @@ const poolShareAfterText = computed(() =>
     : t('demeterFarming.info.stakeWillBe', { symbol: poolAssetSymbol.value })
 );
 
-const valueFundsEmpty = computed(() => valueFunds.value.isZero());
+const valueFundsEmpty = computed(() => !valueFunds.value.isFinity() || !valueFunds.value.isGtZero());
 
 const stakingBalance = computed(() => (isAdding.value ? statusApi.availableFunds.value : statusApi.lockedFunds.value));
 const stakingBalanceCodec = computed(() => stakingBalance.value.toCodecString());
 
 const isMaxButtonAvailable = computed(() => {
-  if (shouldBalanceBeHidden.value) return false;
+  if (settingsStore.shouldBalanceBeHidden || networkFee.value === null) return false;
   const asset = poolAsset.value;
   if (!asset) return false;
 
@@ -276,13 +243,13 @@ const isMaxButtonAvailable = computed(() => {
 
 const maxStake = computed(() => {
   const asset = poolAsset.value;
-  if (!asset) return ZeroStringValue;
+  if (!asset || networkFee.value === null) return ZeroStringValue;
 
   return isAdding.value ? getMaxValue(asset, networkFee.value) : statusApi.lockedFunds.value.toString();
 });
 
 const isInsufficientBalance = computed(() => {
-  if (isFarm.value) return false;
+  if (isFarm.value || networkFee.value === null) return false;
 
   const asset = poolAsset.value;
   if (!asset) return false;
@@ -290,6 +257,15 @@ const isInsufficientBalance = computed(() => {
   const availableBalance = new FPNumber(maxStake.value, asset.decimals);
   return FPNumber.lt(availableBalance, valueFunds.value);
 });
+
+const confirmDisabled = computed(
+  () =>
+    networkFee.value === null ||
+    (isAdding.value && statusApi.depositDisabled.value) ||
+    isInsufficientXorForFee.value ||
+    valueFundsEmpty.value ||
+    isInsufficientBalance.value
+);
 
 const valuePartCharClass = computed(() => {
   const charClassName =
@@ -311,8 +287,6 @@ const inputTitle = computed(() => {
   return t(`demeterFarming.${key}`);
 });
 
-const getFiatAmountByCodecString = statusApi.getFiatAmountByCodecString;
-
 const handleValue = (val: string | number) => {
   value.value = String(val ?? '');
 };
@@ -322,7 +296,7 @@ const handleMaxValue = () => {
 };
 
 const handleConfirm = () => {
-  if (!statusApi.pool.value || !statusApi.accountPool.value) return;
+  if (confirmDisabled.value || !statusApi.pool.value || !statusApi.accountPool.value) return;
 
   const params: DemeterLiquidityParams = {
     pool: statusApi.pool.value,
@@ -330,11 +304,8 @@ const handleConfirm = () => {
     value: valueFunds.value,
   };
 
-  const event = isAdding.value ? 'add' : 'remove';
-  emit(event, params);
+  emit(isAdding.value ? 'add' : 'remove', params);
 };
-
-const combinedLoading = computed(() => props.parentLoading);
 </script>
 
 <style lang="scss" scoped>

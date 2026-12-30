@@ -1,0 +1,5 @@
+ea5cfa67c13294f2b8047bf96d2a4897b29cd178cee4173994bbcefa6c73baaa  docs/reports/smart-breakeven/protocol.md
+33f63ed9c5a7b93f8295b49c3a57977769511317da4caf484b88e03ea6be75f9  scripts/bots/smart-cohort-panels.ts
+78026f5295427a5a58ce0cea807a6b8cbe5dca572bc221660728e09db3cd1c6d  scripts/bots/smart-cohort-book.ts
+fa0f39843467260cdb5d43a95164314c00b796db9a9036c309b2527296356237  scripts/bots/smart-dual-margin-model.ts
+9a8ccc7eee5e659ade0da316616f7f4816a12511bbada933fa80fd4b07c9c543  scripts/bots/smart-execution-research.ts

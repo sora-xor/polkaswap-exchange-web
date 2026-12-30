@@ -1,0 +1,260 @@
+{
+  "exact": {
+    "charges that fit in the allowance": 19,
+    "tightest loss of a session, spendable XOR": 3.0804,
+    "development mean per approved session": {
+      "spendable": [0.03609445162811385, 0.03727925485288349],
+      "marked": [0.05136996204487859, 0.04768084414155467]
+    },
+    "smallest start mean, spendable / marked": [-0.11523871623140695, -0.004228369034540636],
+    "fewest starts, spendable": {
+      "3.28": [254, 254],
+      "3.18": [247, 246],
+      "3.0804": [239, 239],
+      "1.28": [100, 100]
+    },
+    "marked loss of today's largest lot by rise of DAI per XOR": {
+      "0%": 0.199,
+      "40%": 0.536,
+      "108%": 0.812,
+      "300%": 1.085,
+      "no limit": 1.28
+    },
+    "fewest starts, marked wealth": {
+      "no limit on price, all charges": {
+        "B": 3.08,
+        "gain 0.036": 239,
+        "development gain in marked value": 181
+      },
+      "no limit on price, one lot only": {
+        "B": 1.28,
+        "gain 0.036": 100,
+        "development gain in marked value": 76
+      },
+      "rise at most 108%, all charges": {
+        "B": 2.613,
+        "gain 0.036": 203,
+        "development gain in marked value": 154
+      },
+      "rise at most 108%, one lot only": {
+        "B": 0.812,
+        "gain 0.036": 64,
+        "development gain in marked value": 49
+      }
+    },
+    "bound needed for 57 / 26 starts at 0.036": [0.722, 0.32],
+    "stop rule from startMeanXor": {
+      "gain": 0.10079,
+      "per missed purchase": 0.20081,
+      "per missed sale quote": 0.62534,
+      "zero at": [0.1022, 0.1284],
+      "between": 2,
+      "same rate": 0.122,
+      "cases": [
+        [0, 0.0, 0.1008],
+        [0.0433, 0.0506, 0.0528],
+        [0.3766, 0.4912, -0.2461]
+      ],
+      "line at the limit case against the study": [0.0605, 0.0528]
+    },
+    "stop rule from meanXor": {
+      "gain": 0.03751,
+      "per missed purchase": 0.13753,
+      "per missed sale quote": 0.93254,
+      "zero at": [0.0306, 0.0357],
+      "between": 1,
+      "same rate": 0.0351,
+      "cases": [
+        [0, 0.0, 0.0375],
+        [0.0433, 0.0506, -0.0156],
+        [0.3766, 0.4912, -0.3329]
+      ],
+      "line at the limit case against the study": [-0.0156, -0.0156]
+    }
+  },
+  "gain": {
+    "steady 0.05, loss 1.2": {
+      "57": 0.0,
+      "315": 0.0025,
+      "1500": 0.039
+    },
+    "steady 0.036, loss 1.164": {
+      "57": 0.0,
+      "315": 0.0,
+      "1500": 0.034
+    },
+    "steady 0.036, loss 3.28": {
+      "57": 0.0,
+      "315": 0.0475,
+      "1500": 0.0475
+    },
+    "steady 0.5, loss 3.28": {
+      "57": 0.0455,
+      "315": 0.0455,
+      "1500": 0.0455
+    },
+    "steady 0.2, loss 0.2": {
+      "57": 0.0,
+      "315": 0.001,
+      "1500": 0.0235
+    },
+    "heavy tailed losses (Pareto 1.1)": {
+      "57": 0.0,
+      "315": 0.009,
+      "1500": 0.0505
+    },
+    "expected value -0.05 then +0.05, 20 starts each": {
+      "57": 0.0,
+      "315": 0.0005,
+      "1500": 0.0265
+    },
+    "expected value -0.1 then +0.1, 100 starts each": {
+      "57": 0.0,
+      "315": 0.0,
+      "1500": 0.0105
+    },
+    "expected value -0.2 then +0.2, 400 starts each": {
+      "57": 0.0,
+      "315": 0.0,
+      "1500": 0.0
+    },
+    "history dependent, steers towards the threshold (20,000 studies)": {
+      "57": 0.0496,
+      "315": 0.0496
+    },
+    "steady 0.036, loss 3.28 (20,000 studies)": {
+      "57": 0.0,
+      "315": 0.0501
+    },
+    "history dependent, risk rises after gains": {
+      "57": 0.0,
+      "315": 0.0,
+      "1500": 0.0525
+    },
+    "the same path in both books": "same as one book, since both must reach 20"
+  },
+  "dismiss": {
+    "+0.25 or -0.05, books independent": {
+      "57": 0.0273,
+      "300": 0.0397,
+      "1000": 0.0457
+    },
+    "+0.25 or -0.05, books identical": {
+      "57": 0.029,
+      "300": 0.0417,
+      "1000": 0.045
+    },
+    "+0.25 or -0.25, books independent": {
+      "57": 0.028,
+      "300": 0.0387,
+      "1000": 0.0393
+    },
+    "+0.25 or -0.25, books identical": {
+      "57": 0.03,
+      "300": 0.0363,
+      "1000": 0.0363
+    },
+    "+0.25 or -1.28, books independent": {
+      "57": 0.0233,
+      "300": 0.025,
+      "1000": 0.025
+    },
+    "+0.25 or -1.28, books identical": {
+      "57": 0.0377,
+      "300": 0.039,
+      "1000": 0.039
+    },
+    "+0.25 or -3.28, books independent": {
+      "57": 0.0223,
+      "300": 0.0227,
+      "1000": 0.0227
+    },
+    "+0.25 or -3.28, books identical": {
+      "57": 0.0167,
+      "300": 0.0167,
+      "1000": 0.0167
+    },
+    "books opposed": {
+      "57": 0.0257,
+      "300": 0.0347,
+      "1000": 0.035
+    },
+    "history dependent, steers one book to 40": {
+      "57": 0.0497,
+      "300": 0.0497,
+      "1000": 0.0497
+    },
+    "published starts, mean m": {
+      "57": 0.0137,
+      "300": 0.0313,
+      "1000": 0.0423
+    },
+    "published starts, mean 0 (correct dismissal)": {
+      "26": 0.3177,
+      "38": 0.5873,
+      "54": 0.81,
+      "78": 0.9477
+    },
+    "published starts, mean -m (correct dismissal)": {
+      "13": 0.3177,
+      "20": 0.808,
+      "26": 0.956
+    },
+    "never differs: dismissed after": 26
+  },
+  "power": {
+    "reference": {
+      "80% power, starts": 314,
+      "fewest": 254
+    },
+    "half": {
+      "80% power, starts": 682,
+      "fewest": 506
+    },
+    "life414": {
+      "80% power, starts": 797,
+      "fewest": 693
+    },
+    "life126": {
+      "80% power, starts": 401,
+      "fewest": 346
+    },
+    "reference, normal draws": 315,
+    "reference, bound 3.0804": 300,
+    "reference, bound 1.28": 138,
+    "reference in marked value, bound 3.0804": 215,
+    "reference in marked value, bound 1.28": 96,
+    "reference in marked value, bound 0.85": 67,
+    "marked value, mean and spread by book": [
+      [0.05136996204487859, 0.07131158821272764],
+      [0.04768084414155467, 0.06685132241947618]
+    ]
+  },
+  "stop": {
+    "chance to stop on the line, correlation 0.046": {
+      "0": 0.0,
+      "0.25": 0.0257,
+      "0.5": 0.0393,
+      "0.75": 0.0495,
+      "1": 0.0295
+    },
+    "same rate at the line": 0.122,
+    "same rate on both sides at the line, correlation 0.036": 0.0307,
+    "same rate on both sides at the line, correlation 0.046": 0.0455,
+    "same rate on both sides at the line, correlation 0.08": 0.0929,
+    "same rate on both sides at the line, correlation 0.15": 0.1433,
+    "one shared condition for all 502 hours, correlation 0.046": {
+      "same rate": 0.094,
+      "sales only": 0.067
+    },
+    "power at the same rate": {
+      "0.05": 0.0014,
+      "0.1": 0.0192,
+      "0.15": 0.1153,
+      "0.2": 0.3433,
+      "0.25": 0.6277,
+      "0.3": 0.8529
+    },
+    "by the lot-weighted line (same rate 3.5%): chance to stop at 5%, 10%": [0.0014, 0.0202]
+  }
+}

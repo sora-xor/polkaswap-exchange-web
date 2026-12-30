@@ -27,21 +27,15 @@
 </template>
 
 <script setup lang="ts">
-import PlaceTransactionDetails from '@/features/misc/components/order-book/TransactionDetails.vue';
 import { computed } from 'vue';
 
+import { useOrderBook } from '@/composables/useOrderBook';
 import { useSwapAmounts } from '@/composables/useSwapAmounts';
 import { useTranslation } from '@/composables/useTranslation';
-import { useOrderBook } from '@/composables/useOrderBook';
-
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentAccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
-
-const DialogBase = WalletComponentDialogBase;
-const TokenLogo = WalletComponentTokenLogo;
-const AccountConfirmationOption = WalletComponentAccountConfirmationOption;
+import PlaceTransactionDetails from '@/features/misc/components/order-book/TransactionDetails.vue';
+import AccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -49,46 +43,33 @@ const props = withDefaults(
     isInsufficientBalance?: boolean;
     isBuySide?: boolean;
   }>(),
-  {
-    isMarketType: false,
-    isInsufficientBalance: false,
-    isBuySide: true,
-  }
+  { isBuySide: true }
 );
 
 const isVisible = defineModel<boolean>('visible', { default: false });
-const emit = defineEmits<{ (e: 'confirm'): void }>();
+const emit = defineEmits<{ confirm: [] }>();
 
 const { t } = useTranslation();
 const { toValue } = useSwapAmounts();
 const { baseValue, quoteValue, baseAsset, quoteAsset } = useOrderBook();
 
-const title = computed(() =>
-  props.isMarketType ? t('orderBook.dialog.placeMarket') : t('orderBook.dialog.placeLimit')
+const title = computed(() => t(props.isMarketType ? 'orderBook.dialog.placeMarket' : 'orderBook.dialog.placeLimit'));
+const upperText = computed(() =>
+  t(props.isBuySide ? 'orderBook.dialog.buy' : 'orderBook.dialog.sell', {
+    amount: props.isMarketType && props.isBuySide ? toValue.value : baseValue.value,
+    symbol: baseAsset.value?.symbol,
+  })
 );
-
-const upperText = computed(() => {
-  const symbol = baseAsset.value?.symbol;
-
-  if (props.isMarketType) {
-    return props.isBuySide
-      ? t('orderBook.dialog.buy', { amount: toValue.value, symbol })
-      : t('orderBook.dialog.sell', { amount: baseValue.value, symbol });
-  }
-
-  return props.isBuySide
-    ? t('orderBook.dialog.buy', { amount: baseValue.value, symbol })
-    : t('orderBook.dialog.sell', { amount: baseValue.value, symbol });
-});
 
 const lowerText = computed(() =>
   t('orderBook.dialog.at', { price: quoteValue.value, symbol: quoteAsset.value?.symbol })
 );
 
-const handleConfirm = async () => {
+/** Start the reviewed order before closing its confirmation dialog. */
+function handleConfirm() {
   emit('confirm');
   isVisible.value = false;
-};
+}
 </script>
 
 <style lang="scss">

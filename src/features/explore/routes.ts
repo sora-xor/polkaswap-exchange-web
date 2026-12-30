@@ -1,4 +1,5 @@
 import { PageNames } from '@/consts/navigation';
+import { loadDemeterDataContainer, loadPoolContainer } from '@/features/pool';
 import { loadAsyncImportWithRetry } from '@/shared/ui/async';
 
 import type { RouteRecordRaw } from 'vue-router';
@@ -17,7 +18,7 @@ export const exploreRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'demeter',
-        component: () => loadAsyncImportWithRetry(() => import('./pages/DemeterDataContainerPage.vue')),
+        component: loadDemeterDataContainer,
         children: [
           {
             path: 'staking',
@@ -35,7 +36,7 @@ export const exploreRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'pools',
-        component: () => loadAsyncImportWithRetry(() => import('./pages/PoolContainerPage.vue')),
+        component: loadPoolContainer,
         children: [
           {
             path: '',

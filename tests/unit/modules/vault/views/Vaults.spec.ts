@@ -1,7 +1,7 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { flushPromises, mount } from '@vue/test-utils';
 import { BreakpointClass } from '@/consts/layout';
-import { computed, defineComponent, h, ref } from 'vue';
+import { computed, defineComponent, h, reactive, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loginState = ref(false);
@@ -30,10 +30,10 @@ const storeStub = {
       collaterals: {} as Record<string, any>,
       averageCollateralPrices: {} as Record<string, any>,
     },
-    settings: {
+    settings: reactive({
       screenBreakpointClass: BreakpointClass.Desktop,
       windowWidth: 1280,
-    },
+    }),
   },
   getters: {
     assets: {
@@ -92,62 +92,23 @@ const ResponsiveTabsStub = defineComponent({
   },
 });
 
-const paginationButtonsStub = {
-  Prev: 'prev',
-  Next: 'next',
-  First: 'first',
-  Last: 'last',
-};
-
 const HistoryPaginationStub = defineComponent({
   name: 'HistoryPaginationStub',
   emits: ['pagination-click'],
   setup(_, { emit }) {
     return () =>
-      h('div', { class: 'history-pagination-stub' }, [
-        h(
-          'button',
-          { 'data-pagination': 'first', onClick: () => emit('pagination-click', paginationButtonsStub.First) },
-          'first'
-        ),
-        h(
-          'button',
-          { 'data-pagination': 'prev', onClick: () => emit('pagination-click', paginationButtonsStub.Prev) },
-          'prev'
-        ),
-        h(
-          'button',
-          { 'data-pagination': 'next', onClick: () => emit('pagination-click', paginationButtonsStub.Next) },
-          'next'
-        ),
-        h(
-          'button',
-          { 'data-pagination': 'last', onClick: () => emit('pagination-click', paginationButtonsStub.Last) },
-          'last'
-        ),
-      ]);
+      h(
+        'div',
+        ['first', 'prev', 'next', 'last'].map((button) =>
+          h('button', { 'data-pagination': button, onClick: () => emit('pagination-click', button) }, button)
+        )
+      );
   },
 });
 
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      TokenLogo: SlotPassthroughStub,
-      FormattedAmount: SlotPassthroughStub,
-      ExternalLink: SlotPassthroughStub,
-      HistoryPagination: HistoryPaginationStub,
-    },
-    WALLET_CONSTS: {
-      PaginationButton: paginationButtonsStub,
-    },
-    api: {
-      kensetsu: {
-        serializeKey: (locked: string, debt: string) => `${locked}-${debt}`,
-      },
-    },
-  });
-});
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({
+  api: { kensetsu: { serializeKey: (locked: string, debt: string) => `${locked}-${debt}` } },
+}));
 
 vi.mock('@/stores/settings', () => ({
   __esModule: true,
@@ -373,7 +334,8 @@ describe('Vaults.vue', () => {
     expect(routerPushSpy).toHaveBeenCalledWith({ name: 'VaultDetails', params: { vault: '42' } });
   });
 
-  it('renders active vault cards without calling a missing type guard', async () => {
+  it('shows available credit after taxing the full limit on active cards', async () => {
+    storeStub.getters.vault.getBorrowTax = () => 0.1;
     loginState.value = true;
     storeStub.state.vault.accountVaults = [createActiveVault()];
     storeStub.state.vault.collaterals = {
@@ -389,6 +351,7 @@ describe('Vaults.vue', () => {
     expect((wrapper.vm as any).filteredVaultsData).toHaveLength(1);
     expect(wrapper.text()).toContain('kensetsu.yourCollateral');
     expect(wrapper.text()).toContain('kensetsu.availableToBorrow');
+    expect(wrapper.get('.vault-details__item:last-child [value]').attributes('value')).toBe('260');
   });
 
   it('does not expose stale vault cards while the wallet is disconnected', async () => {
@@ -413,6 +376,7 @@ describe('Vaults.vue', () => {
     expect((wrapper.vm as any).filteredVaultsData).toHaveLength(1);
     expect(wrapper.text()).toContain('kensetsu.yourCollateral');
     expect(wrapper.text()).toContain('n/a');
+    expect(wrapper.get('.vault-details__item:last-child [value]').attributes('value')).toBe('0');
   });
 
   it('keeps malformed closed vault payloads out of the active card branch', async () => {
@@ -578,6 +542,26 @@ describe('Vaults.vue', () => {
     await flushPromises();
 
     expect((wrapper.vm as any).filteredVaultsData.map(({ id }: { id: number }) => id)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it('keeps the current page until the viewport crosses a card-count breakpoint', async () => {
+    loginState.value = true;
+    storeStub.state.vault.accountVaults = Array.from({ length: 9 }, (_, index) => createActiveVault(index + 1));
+    const wrapper = mountVaults();
+    await wrapper.get('[data-pagination="last"]').trigger('click');
+    expect(wrapper.findAll('.vault-title')).toHaveLength(3);
+
+    storeStub.state.settings.windowWidth = 1300;
+    await flushPromises();
+    expect(wrapper.findAll('.vault-title')).toHaveLength(3);
+
+    storeStub.state.settings.windowWidth = 1200;
+    await flushPromises();
+    expect(wrapper.findAll('.vault-title')).toHaveLength(4);
+    await wrapper.get('[data-pagination="last"]').trigger('click');
+    expect(wrapper.findAll('.vault-title')).toHaveLength(1);
+    await wrapper.get('[data-pagination="first"]').trigger('click');
+    expect(wrapper.findAll('.vault-title')).toHaveLength(4);
   });
 
   it('uses the smaller mobile page size without dropping active vaults', async () => {

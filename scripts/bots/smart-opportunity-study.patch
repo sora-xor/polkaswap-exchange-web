@@ -1,0 +1,160 @@
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -1,27 +1,21 @@
+-/**
+- * Historical Smart cadence comparison only. Run from the repository root with Node 26.
+- * node --import tsx scripts/bots/smart-cadence-study.ts NEW_DIRECTORY
+- */
++/** Run the historical comparison against an injected Opportunity ledger. */
+ import assert from 'node:assert/strict';
+ import { createHash } from 'node:crypto';
+-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+-import { join } from 'node:path';
+-import { pathToFileURL } from 'node:url';
++import { readFileSync } from 'node:fs';
+ import {
+   replayQuantCandidate,
+   type QuantDecisionStress,
+   type QuantProductionClock,
+ } from '@/features/bot-trading/quant-loop';
+-import early from '../../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
+-import middle from '../../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
+-import fourth from '../../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
+-import { cadenceSources, withCadenceLedger, type CadenceReplay } from './smart-cadence-ledger';
+-import type { CadenceEvent } from './smart-cadence-rule';
+-import { verifyCapacityControls } from './smart-capacity-study';
+-import { executionResult } from './smart-execution';
+-import { executionBootstrap, executionMetrics, type ExecutionRow } from './smart-execution-metrics';
+-import { smartIntrahour } from './smart-intrahour';
+-import { trainingRows } from './smart-validation-folds';
++import early from '@/../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
++import middle from '@/../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
++import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
++import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
++import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
++import { executionResult } from '@/../scripts/bots/smart-execution';
++import { executionBootstrap, executionMetrics, type ExecutionRow } from '@/../scripts/bots/smart-execution-metrics';
++import { smartIntrahour } from '@/../scripts/bots/smart-intrahour';
++import { trainingRows } from '@/../scripts/bots/smart-validation-folds';
+ import {
+   boundedMarket,
+   calendar,
+@@ -32,11 +26,11 @@
+   PRIOR,
+   validationCandidate,
+   xor,
+-} from './smart-validation-replay';
+-import { comparisonPanels, smartNineForwardObservation, smartTenForwardObservation } from './super-smart-compare';
+-import { higherGrantFees, launchReview, outcome } from './super-smart-forward';
+-
+-const arms = ['control', 'cadence'] as const;
++} from '@/../scripts/bots/smart-validation-replay';
++import { comparisonPanels, smartNineForwardObservation, smartTenForwardObservation } from '@/../scripts/bots/super-smart-compare';
++import { higherGrantFees, launchReview, outcome } from '@/../scripts/bots/super-smart-forward';
++
++const arms = ['control', 'opportunity'] as const;
+ type ExecutionArm = (typeof arms)[number];
+ const specs = [
+   'direct',
+@@ -92,7 +86,7 @@
+ }
+
+ /** Stress the same decision close identically across overlapping grants, independent of past fills. */
+-export function mixedCadence(timestamps: readonly number[]) {
++function mixedCadence(timestamps: readonly number[]) {
+   const byClose = new Map<number, QuantDecisionStress>();
+   for (const close of timestamps) {
+     assert(Number.isSafeInteger(close) && close >= 0 && close % HOUR === 0);
+@@ -103,7 +97,7 @@
+ }
+
+ /** Each arm triggers the failure at its own first eligible sale, never another policy's date. */
+-function collect(run: CadenceReplay, data: ReturnType<typeof history>) {
++function collect(run: OpportunityReplay, data: ReturnType<typeof history>) {
+   const rows: RecordRow[] = [];
+   const { panels, rates, pools } = data;
+   const strategy = validationCandidate('smart-v22');
+@@ -123,9 +117,9 @@
+-        const trace = primary && labels.has(scenario);
+-        // Observe only the candidate’s primary labeled grants. Timing and depth sweeps stay uninstrumented.
++        const trace = primary && (labels.has(scenario) || scenario.startsWith('quote'));
++        // Preserve the hourly and intrahour decisions for the post-study audit.
+         const simulate = (arm: ExecutionArm) => {
+           if (check.rejection !== undefined) return CASH;
+-          const cadence = arm === 'cadence';
+-          const events: CadenceEvent[] | undefined = cadence && trace ? [] : undefined;
++          const opportunity = arm === 'opportunity';
++          const events: OpportunityEvent[] | undefined = opportunity && trace ? [] : undefined;
+           const production: QuantProductionClock = { grantHours: HOURS, quoteMinute: 0, ...clock };
+           if (scenario === 'failure') {
+             assert(firstSale.has(arm));
+@@ -140,16 +134,16 @@
+             fillSlippageBps: haircut,
+           };
+           const last = PRIOR + HOURS;
+-          const replay = cadence
++          const replay = opportunity
+             ? run(window, strategy, PRIOR, last, rates, undefined, {
+                 ...options,
+-                cadence,
+-                ...(events && { observeCadence: (event: CadenceEvent) => events.push(event) }),
++                opportunity,
++                ...(events && { observeOpportunity: (event: OpportunityEvent) => events.push(event) }),
+               })
+             : replayQuantCandidate(window, strategy, PRIOR, last, rates, undefined, options);
+-          if (trace && !cadence) {
++          if (trace && !opportunity) {
+             assert.deepEqual(
+-              run(window, strategy, PRIOR, last, rates, undefined, { ...options, cadence: false }),
++              run(window, strategy, PRIOR, last, rates, undefined, { ...options, opportunity: false }),
+               replay,
+               'Control ledger mismatch'
+             );
+@@ -182,7 +176,7 @@
+           review,
+           scenario,
+           baseline: simulate('control'),
+-          candidate: simulate('cadence'),
++          candidate: simulate('opportunity'),
+         };
+         rows.push(row);
+         local.set(scenario, row);
+@@ -333,33 +327,11 @@
+   };
+ }
+
+-/** Run the frozen historical experiment. Only complete checked results are written to a new directory. */
+-export function cadenceStudy(dir: string) {
+-  const files = cadenceSources();
+-  mkdirSync(dir);
++/** Return the paired rows and traces for the caller to verify before writing any results. */
++export function runOpportunityStudy(run: OpportunityReplay) {
+   const data = history();
+-  const { rows, traces } = withCadenceLedger((run) => collect(run, data));
++  const { rows, traces } = collect(run, data);
+   const csv = exportRows(rows);
+-  // Only the mixed schedule has no pre-existing v22 control. Retain all its rows in the exported CSV.
+-  verifyCapacityControls(
+-    csv
+-      .split('\n')
+-      .filter((line) => line.split(',')[3] !== 'mixed')
+-      .join('\n')
+-  );
+-  const results = summarize(rows);
+-  assert.deepEqual(cadenceSources(), files);
+   const { rates, quarterSha256, hourly } = data;
+-  writeFileSync(
+-    join(dir, 'summary.json'),
+-    JSON.stringify({ files, rates, hourly, quarterSha256, ...results }, null, 2) + '\n',
+-    { flag: 'wx' }
+-  );
+-  writeFileSync(join(dir, 'grants.csv'), csv, { flag: 'wx' });
+-  writeFileSync(join(dir, 'fills.json'), JSON.stringify(traces, null, 2) + '\n', { flag: 'wx' });
+-}
+-
+-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+-  assert(process.argv.length === 3 && process.argv[2], 'Expected a new output directory');
+-  cadenceStudy(process.argv[2]);
+-}
++  return { csv, traces, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
++}

@@ -32,3 +32,5 @@ $app-content-layer: 1;
 $app-sidebar-layer: 4;
 $app-loader-layer: 2000;
 $app-above-loader-layer: 2001;
+// Dialogs cover every app layer. WalletConnect windows sit above them: see WALLET_CONNECT_Z_INDEX.
+$app-dialog-layer: 20011;

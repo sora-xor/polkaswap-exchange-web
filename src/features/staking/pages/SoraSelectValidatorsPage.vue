@@ -7,32 +7,31 @@
       :selected-validators="selectedValidators"
       show-selection-controls
       @update:selected="handleSelectValidators"
-    ></ValidatorsList>
-    <s-button class="confirm" type="primary" :disabled="confirmDisabled" @click="handleConfirm">
+    />
+    <s-button class="confirm" type="primary" :disabled="confirmDisabled" @click="showStakeDialog = true">
       {{ confirmText }}
     </s-button>
     <StakeDialog
       v-model:visible="showStakeDialog"
       :mode="StakeDialogMode.NEW"
-      :parent-loading="dialogParentLoading"
+      :parent-loading="parentLoading"
       @confirm="handleStake"
-    ></StakeDialog>
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useTranslation } from '@/composables/useTranslation';
 import { useRouter } from 'vue-router';
 
-import { useLoading } from '@/composables/useLoading';
+import { useTranslation } from '@/composables/useTranslation';
 import { SoraStakingPageNames, StakeDialogMode, ValidatorsListMode } from '@/modules/staking/sora/consts';
 import StakeDialog from '@/modules/staking/sora/components/StakeDialog.vue';
 import StakingHeader from '@/modules/staking/sora/components/StakingHeader.vue';
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
 import ValidatorsList from '@/modules/staking/sora/components/ValidatorsList.vue';
 
-import type { ValidatorInfoFull } from '@sora-substrate/sdk/build/staking/types';
+import type { ValidatorInfoFull } from '@/lib/substrate/sdk/staking/types';
 
 defineOptions({
   name: 'SoraSelectValidatorsPage',
@@ -45,7 +44,6 @@ const props = defineProps<{
 
 const { t } = useTranslation();
 const router = useRouter();
-const { loading } = useLoading();
 const { newStakeValidatorsMode, validators, selectedValidators, selectValidators } = useSoraStaking();
 
 const showStakeDialog = ref(false);
@@ -53,16 +51,14 @@ const showStakeDialog = ref(false);
 // Keep the selection list usable when validators are already loaded and only background staking subscriptions are pending.
 const containerLoading = computed(() => !validators.value.length && Boolean(props.parentLoading));
 
-const dialogParentLoading = computed(() => Boolean(props.parentLoading) || loading.value);
+const isRecommended = computed(() => newStakeValidatorsMode.value === ValidatorsListMode.RECOMMENDED);
 
 const title = computed(() =>
-  newStakeValidatorsMode.value === ValidatorsListMode.RECOMMENDED
-    ? t('soraStaking.validators.recommended')
-    : t('soraStaking.validators.select')
+  isRecommended.value ? t('soraStaking.validators.recommended') : t('soraStaking.validators.select')
 );
 
 const confirmText = computed(() =>
-  newStakeValidatorsMode.value === ValidatorsListMode.RECOMMENDED
+  isRecommended.value
     ? t('soraStaking.validators.next')
     : t('soraStaking.validators.selected', {
         selected: selectedValidators.value.length,
@@ -78,29 +74,22 @@ const confirmDisabled = computed(() => selectedValidators.value.length === 0);
 const isValidatorWithAddress = (value: unknown): value is ValidatorInfoFull =>
   typeof value === 'object' &&
   value !== null &&
-  typeof (value as Partial<ValidatorInfoFull>).address === 'string' &&
-  Boolean((value as Partial<ValidatorInfoFull>).address);
+  'address' in value &&
+  typeof value.address === 'string' &&
+  value.address.length > 0;
 
 /**
  * Accepts only unique validators from the current list so stale or malformed child events cannot nominate unknown addresses.
  */
 const handleSelectValidators = (value: unknown): void => {
-  const allowedAddresses = new Set(validators.value.map((validator) => validator.address));
-  const selectedAddresses = new Set<string>();
-  const incomingValidators = Array.isArray(value) ? value.filter(isValidatorWithAddress) : [];
-  const normalizedSelection = incomingValidators.reduce<ValidatorInfoFull[]>((buffer, validator) => {
-    if (!allowedAddresses.has(validator.address) || selectedAddresses.has(validator.address)) return buffer;
+  const remaining = new Set(validators.value.map((validator) => validator.address));
+  const selection: ValidatorInfoFull[] = [];
+  for (const validator of Array.isArray(value) ? value : []) {
+    // Consuming an address rejects both duplicates and stale selections.
+    if (isValidatorWithAddress(validator) && remaining.delete(validator.address)) selection.push(validator);
+  }
 
-    selectedAddresses.add(validator.address);
-    buffer.push(validator);
-    return buffer;
-  }, []);
-
-  selectValidators(normalizedSelection);
-};
-
-const handleConfirm = (): void => {
-  showStakeDialog.value = true;
+  selectValidators(selection);
 };
 
 const handleStake = (): void => {

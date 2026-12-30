@@ -1,73 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Operation, TransactionStatus } from '@sora-substrate/sdk';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
 import { hexToU8a, u8aToHex } from '@polkadot/util';
 import { decodeAddress, encodeAddress } from '@polkadot/util-crypto';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeNetworkType, BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 
-const historyElementsFilterMock = vi.hoisted(() => vi.fn((value) => value));
-const getHistoryPagedMock = vi.hoisted(() => vi.fn());
-const parseTransactionAsHistoryItemMock = vi.hoisted(() => vi.fn());
+import {
+  bridgeApi as subBridgeApiMock,
+  getHistoryPagedMock,
+  historyElementsFilterMock,
+  historyPage,
+  indexer,
+  parseTransactionAsHistoryItemMock,
+  resetBridgeHistory,
+} from '@stubs/bridgeHistory';
+
+vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({ getCurrentIndexer: () => indexer }));
 const fetchSorametricsLiberlandBridgeHistoryMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@polkadot/util-crypto', async (importOriginal) => importOriginal<typeof import('@polkadot/util-crypto')>());
-
-const subBridgeApiMock = vi.hoisted(() => {
-  const state = {
-    history: {} as Record<string, any>,
-    storage: {} as Record<string, string>,
-  };
-
-  return {
-    state,
-    api: {},
-    get history() {
-      return state.history;
-    },
-    set history(value: Record<string, any>) {
-      state.history = value;
-    },
-    get historyList() {
-      return Object.values(state.history);
-    },
-    accountStorage: {
-      get: vi.fn((key: string) => state.storage[key]),
-      set: vi.fn((key: string, value: number) => {
-        state.storage[key] = String(value);
-      }),
-    },
-    getUserTransactions: vi.fn(),
-    saveHistory: vi.fn((item: Record<string, any>) => {
-      state.history[item.id] = item;
-    }),
-    generateHistoryItem: vi.fn((item: Record<string, any>) => {
-      state.history[item.id] = item;
-      return item;
-    }),
-    removeHistory: vi.fn((...ids: string[]) => {
-      ids.forEach((id) => {
-        delete state.history[id];
-      });
-    }),
-  };
-});
-
-vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({
-  getCurrentIndexer: () => ({
-    historyElementsFilter: historyElementsFilterMock,
-    services: {
-      explorer: {
-        account: {
-          getHistoryPaged: getHistoryPagedMock,
-        },
-      },
-      dataParser: {
-        parseTransactionAsHistoryItem: parseTransactionAsHistoryItemMock,
-      },
-    },
-  }),
-}));
 
 vi.mock('@/utils/bridge/sub/api', () => ({
   subBridgeApi: subBridgeApiMock,
@@ -169,31 +122,36 @@ const createSettlementHistoryElement = (overrides: Record<string, unknown> = {})
 });
 
 describe('SubBridgeHistory', () => {
-  const assetDataByAddress = vi.fn((address?: string | null) =>
-    address === XOR.address ? { address: XOR.address, symbol: XOR.symbol, decimals: XOR.decimals } : null
-  );
+  const xorAsset: RegisteredAccountAsset = {
+    ...XOR,
+    balance: { free: '0', reserved: '0', frozen: '0', bonded: '0', locked: '0', total: '0', transferable: '0' },
+    externalAddress: XOR.address,
+    externalBalance: '0',
+    externalDecimals: XOR.decimals,
+  };
+  const lldAsset: RegisteredAccountAsset = {
+    ...xorAsset,
+    address: LLD_ASSET_ADDRESS,
+    externalAddress: LLD_ASSET_ADDRESS,
+    name: 'Liberland Dollar',
+    symbol: 'LLD',
+    decimals: 18,
+    externalDecimals: 12,
+  };
+  const assetDataByAddress = (address?: string | null) => (address === XOR.address ? xorAsset : null);
+  const lldAssetDataByAddress = (address?: string | null) => (address === LLD_ASSET_ADDRESS ? lldAsset : null);
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    subBridgeApiMock.history = {};
-    subBridgeApiMock.state.storage = {};
-    subBridgeApiMock.getUserTransactions.mockResolvedValue([]);
-    fetchSorametricsLiberlandBridgeHistoryMock.mockReset();
-    fetchSorametricsLiberlandBridgeHistoryMock.mockResolvedValue([]);
-    getHistoryPagedMock.mockResolvedValue({
-      edges: [],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
-    parseTransactionAsHistoryItemMock.mockReset();
+    resetBridgeHistory();
+    fetchSorametricsLiberlandBridgeHistoryMock.mockReset().mockResolvedValue([]);
   });
 
   it('restores Liberland bridge history from Polkaswap indexer rows even when live bridge storage is empty', async () => {
     const updateCallback = vi.fn();
+    // Older rows may be backfilled after the stored cursor advances.
+    subBridgeApiMock.storage['subBridgeHistorySyncTimestamp:Liberland'] = '200';
 
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [{ node: { id: '0xliberland', timestamp: 100 } }],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage([{ id: '0xliberland', timestamp: 100 }]));
     parseTransactionAsHistoryItemMock.mockResolvedValueOnce({
       id: '0xliberland',
       txId: '0xliberland',
@@ -315,17 +273,16 @@ describe('SubBridgeHistory', () => {
         transactionState: BridgeTxStatus.Done,
       },
     };
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'wrong-operation', timestamp: 104 } },
-        { node: { id: 'wrong-network', timestamp: 103 } },
-        { node: { id: 'in-progress-row', timestamp: 102 } },
-        { node: { id: 'done-row', timestamp: 101 } },
-        { node: { id: 'hidden-asset', timestamp: 100 } },
-        { node: { id: 'fresh', timestamp: 99 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'wrong-operation', timestamp: 104 },
+        { id: 'wrong-network', timestamp: 103 },
+        { id: 'in-progress-row', timestamp: 102 },
+        { id: 'done-row', timestamp: 101 },
+        { id: 'hidden-asset', timestamp: 100 },
+        { id: 'fresh', timestamp: 99 },
+      ])
+    );
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'wrong-operation',
@@ -395,10 +352,7 @@ describe('SubBridgeHistory', () => {
         transactionState: BridgeTxStatus.Failed,
       },
     };
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [{ node: { id: 'completed-row', timestamp: 100 } }],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage([{ id: 'completed-row', timestamp: 100 }]));
     parseTransactionAsHistoryItemMock.mockResolvedValueOnce({
       id: 'completed-row',
       hash: '0xrequest',
@@ -437,10 +391,7 @@ describe('SubBridgeHistory', () => {
         payload: { bridgeRecoveryStatus: 'Refunded' },
       },
     };
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [{ node: { id: 'remote-row', timestamp: 100 } }],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage([{ id: 'remote-row', timestamp: 100 }]));
     parseTransactionAsHistoryItemMock.mockResolvedValueOnce({
       id: 'remote-row',
       hash: '0xrequest',
@@ -460,20 +411,14 @@ describe('SubBridgeHistory', () => {
     );
 
     expect(subBridgeApiMock.saveHistory).not.toHaveBeenCalled();
-    expect(subBridgeApiMock.history.refunded.payload.bridgeRecoveryStatus).toBe('Refunded');
+    expect(subBridgeApiMock.history.refunded.payload).toMatchObject({ bridgeRecoveryStatus: 'Refunded' });
   });
 
   it('verifies exactly one canonical Liberland v1 settlement payload', () => {
     const candidate = createLiberlandCandidate();
-    const asset = {
-      address: LLD_ASSET_ADDRESS,
-      symbol: 'LLD',
-      decimals: 18,
-      externalDecimals: 12,
-    } as any;
     const validData = createSettlementHistoryElement().data as Record<string, unknown>;
 
-    expect(hasExactlyOneMatchingLiberlandMessage(validData, candidate, asset)).toBe(true);
+    expect(hasExactlyOneMatchingLiberlandMessage(validData, candidate, lldAsset)).toBe(true);
 
     const invalidPayloads = [
       createLiberlandV1Payload().slice(0, -2),
@@ -499,11 +444,11 @@ describe('SubBridgeHistory', () => {
             commitment: { sub: { messages: [{ payload }] } },
           },
           candidate,
-          asset
+          lldAsset
         )
       ).toBe(false);
     });
-    expect(hasExactlyOneMatchingLiberlandMessage({ commitment: { sub: { messages: [] } } }, candidate, asset)).toBe(
+    expect(hasExactlyOneMatchingLiberlandMessage({ commitment: { sub: { messages: [] } } }, candidate, lldAsset)).toBe(
       false
     );
     expect(
@@ -514,24 +459,18 @@ describe('SubBridgeHistory', () => {
           },
         },
         candidate,
-        asset
+        lldAsset
       )
     ).toBe(false);
-    expect(hasExactlyOneMatchingLiberlandMessage(validData, candidate, { ...asset, externalDecimals: 10_000 })).toBe(
+    expect(hasExactlyOneMatchingLiberlandMessage(validData, candidate, { ...lldAsset, externalDecimals: 10_000 })).toBe(
       false
     );
-    expect(hasExactlyOneMatchingLiberlandMessage(validData, { ...candidate, amount: '1.0000000000001' }, asset)).toBe(
-      false
-    );
+    expect(
+      hasExactlyOneMatchingLiberlandMessage(validData, { ...candidate, amount: '1.0000000000001' }, lldAsset)
+    ).toBe(false);
   });
 
   it('fails closed when any settlement identity or execution field disagrees with discovery', () => {
-    const asset = {
-      address: LLD_ASSET_ADDRESS,
-      symbol: 'LLD',
-      decimals: 18,
-      externalDecimals: 12,
-    } as any;
     const invalidators: Array<(row: any, candidate: any) => void> = [
       (row) => (row.id = `0x${'44'.repeat(32)}`),
       (row) => (row.blockHeight += 1),
@@ -553,7 +492,7 @@ describe('SubBridgeHistory', () => {
       (history as any).isVerifiedLiberlandSettlement(
         createSettlementHistoryElement(),
         createLiberlandCandidate(),
-        asset
+        lldAsset
       )
     ).toBe(true);
 
@@ -562,7 +501,7 @@ describe('SubBridgeHistory', () => {
       const candidate = createLiberlandCandidate() as any;
       invalidate(row, candidate);
 
-      expect((history as any).isVerifiedLiberlandSettlement(row, candidate, asset)).toBe(false);
+      expect((history as any).isVerifiedLiberlandSettlement(row, candidate, lldAsset)).toBe(false);
     });
   });
 
@@ -576,17 +515,6 @@ describe('SubBridgeHistory', () => {
       (row) => (row.blockHeight += 1),
       (row) => (row.timestamp -= 3_600),
     ];
-    const lldAssetDataByAddress = vi.fn((address?: string | null) =>
-      address === LLD_ASSET_ADDRESS
-        ? {
-            address: LLD_ASSET_ADDRESS,
-            symbol: 'LLD',
-            decimals: 18,
-            externalDecimals: 12,
-          }
-        : null
-    );
-
     for (const invalidate of invalidators) {
       const row = createSettlementHistoryElement() as any;
       invalidate(row);
@@ -594,13 +522,11 @@ describe('SubBridgeHistory', () => {
       fetchSorametricsLiberlandBridgeHistoryMock.mockReset();
       fetchSorametricsLiberlandBridgeHistoryMock.mockResolvedValueOnce([createLiberlandCandidate()]);
       getHistoryPagedMock.mockReset();
-      getHistoryPagedMock
-        .mockResolvedValueOnce({ edges: [], pageInfo: { hasNextPage: false, endCursor: '' } })
-        .mockResolvedValueOnce({
-          edges: [{ node: row }],
-          pageInfo: { hasNextPage: false, endCursor: '' },
-          totalCount: 1,
-        });
+      getHistoryPagedMock.mockResolvedValueOnce(historyPage()).mockResolvedValueOnce({
+        edges: [{ node: row }],
+        pageInfo: { hasNextPage: false, endCursor: '' },
+        totalCount: 1,
+      });
 
       await new SubBridgeHistory().updateAccountHistory(
         SubNetworkId.Liberland,
@@ -618,13 +544,7 @@ describe('SubBridgeHistory', () => {
 
   it('restores a verified Sorametrics Liberland settlement as a display-only Done row', async () => {
     const candidate = createLiberlandCandidate();
-    const lldAsset = {
-      address: LLD_ASSET_ADDRESS,
-      symbol: 'LLD-registry',
-      decimals: 18,
-      externalDecimals: 12,
-    };
-    const lldAssetDataByAddress = vi.fn((address?: string | null) => (address === LLD_ASSET_ADDRESS ? lldAsset : null));
+    const registryAsset = { ...lldAsset, symbol: 'LLD-registry' };
 
     subBridgeApiMock.history = {
       stale: {
@@ -658,20 +578,18 @@ describe('SubBridgeHistory', () => {
     };
 
     fetchSorametricsLiberlandBridgeHistoryMock.mockResolvedValueOnce([candidate]);
-    getHistoryPagedMock
-      .mockResolvedValueOnce({ edges: [], pageInfo: { hasNextPage: false, endCursor: '' } })
-      .mockResolvedValueOnce({
-        edges: [{ node: createSettlementHistoryElement() }],
-        pageInfo: { hasNextPage: false, endCursor: '' },
-        totalCount: 1,
-      });
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage()).mockResolvedValueOnce({
+      edges: [{ node: createSettlementHistoryElement() }],
+      pageInfo: { hasNextPage: false, endCursor: '' },
+      totalCount: 1,
+    });
 
     await new SubBridgeHistory().updateAccountHistory(
       SubNetworkId.Liberland,
       SORA_ADDRESS,
       [LLD_ASSET_ADDRESS],
       {},
-      lldAssetDataByAddress,
+      (address) => (address === LLD_ASSET_ADDRESS ? registryAsset : null),
       undefined,
       'https://sorametrics.org'
     );
@@ -729,25 +647,18 @@ describe('SubBridgeHistory', () => {
     };
     subBridgeApiMock.history = { local: existing };
     fetchSorametricsLiberlandBridgeHistoryMock.mockResolvedValueOnce([createLiberlandCandidate()]);
-    getHistoryPagedMock
-      .mockResolvedValueOnce({ edges: [], pageInfo: { hasNextPage: false, endCursor: '' } })
-      .mockResolvedValueOnce({
-        edges: [{ node: createSettlementHistoryElement() }, { node: createSettlementHistoryElement() }],
-        pageInfo: { hasNextPage: false, endCursor: '' },
-        totalCount: 2,
-      });
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage()).mockResolvedValueOnce({
+      edges: [{ node: createSettlementHistoryElement() }, { node: createSettlementHistoryElement() }],
+      pageInfo: { hasNextPage: false, endCursor: '' },
+      totalCount: 2,
+    });
 
     await new SubBridgeHistory().updateAccountHistory(
       SubNetworkId.Liberland,
       SORA_ADDRESS,
       [LLD_ASSET_ADDRESS],
       {},
-      vi.fn(() => ({
-        address: LLD_ASSET_ADDRESS,
-        symbol: 'LLD',
-        decimals: 18,
-        externalDecimals: 12,
-      })) as any,
+      lldAssetDataByAddress,
       undefined,
       'https://sorametrics.org'
     );
@@ -776,10 +687,7 @@ describe('SubBridgeHistory', () => {
     );
 
     current = false;
-    resolveIndexer({
-      edges: [{ node: { id: 'stale', timestamp: 100 } }],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    resolveIndexer(historyPage([{ id: 'stale', timestamp: 100 }]));
     await update;
 
     expect(parseTransactionAsHistoryItemMock).not.toHaveBeenCalled();

@@ -1,0 +1,61 @@
+{
+  "notice": "SORA v2 XOR/DAI hourly PoolXYK reserves in base units from pi.soramitsu.io. All 999 overlapping closes across seven assets matched the previous capture. MOF2 verified all nine subsequent closes through 00:00 UTC on 16 December 2026.",
+  "sourceSHA256": "a20189b5cfd50c3a39e9df8b7e07a7755224faacc1f8c1dc1538bd0634d6e361",
+  "previousBlock": "0x4b8dbfac697bc7b7af9c18ef1092b25397105301457c5cf510ce808aacc7b648",
+  "rows": [
+    {
+      "timestamp": 1797350400000,
+      "blockHeight": 28735650,
+      "blockHash": "0xc24ab4aeb05cf764304fc26ae0910b19c1954d21df5b058ea0be6dfaf4352d16",
+      "pair": ["112428130253391729072", "463772224092804734428"]
+    },
+    {
+      "timestamp": 1797354000000,
+      "blockHeight": 28736118,
+      "blockHash": "0xf2a6a26c0acc97c6ec82ba91672311885d6ccd129bc788ea7f41ad92cdba3636",
+      "pair": ["118724418897219710198", "439177083387957252592"]
+    },
+    {
+      "timestamp": 1797357600000,
+      "blockHeight": 28736580,
+      "blockHash": "0xab9cdb32d0a755f38eb41acb4614264d4ae1534acc16fbd716693385a018aefe",
+      "pair": ["114961595246366524642", "453551848393118031050"]
+    },
+    {
+      "timestamp": 1797361200000,
+      "blockHeight": 28737036,
+      "blockHash": "0x839b6d690cb9a783a8ef7399f23c11c2d1004eebaf95a1c828a7a3aa53cb7c25",
+      "pair": ["114961595246366524642", "453551848393118031050"]
+    },
+    {
+      "timestamp": 1797364800000,
+      "blockHeight": 28737503,
+      "blockHash": "0xb4d1157f00954600026ca818fc32a377e935ac890e2fc7908978a016b7dd1b1e",
+      "pair": ["114961595246366524642", "453551848393118031050"]
+    },
+    {
+      "timestamp": 1797368400000,
+      "blockHeight": 28737982,
+      "blockHash": "0x54e825feb3201e25838bd1c96e795ee9be70e0bf7ba58a99f57e7d99d894b7b0",
+      "pair": ["114961595246366524642", "453551848393118031050"]
+    },
+    {
+      "timestamp": 1797372000000,
+      "blockHeight": 28738470,
+      "blockHash": "0xca9de3ba6a15856aaecc0a96fc87c1d110dfda6e4e38464f032f93bf53c03c0b",
+      "pair": ["113273981878614479894", "460309094405155522304"]
+    },
+    {
+      "timestamp": 1797375600000,
+      "blockHeight": 28738947,
+      "blockHash": "0xc0c2d7efe8b63953f3ccd434c6ff4503df20aaa110013510cf92ba7e98d31ddb",
+      "pair": ["113334000203070724897", "460065328363820466751"]
+    },
+    {
+      "timestamp": 1797379200000,
+      "blockHeight": 28739417,
+      "blockHash": "0x09c731e3454da13fa036adaf946e0b00ea5bf7730da9f61031530575d46a6c7b",
+      "pair": ["113334000203070724897", "460065328363820466751"]
+    }
+  ]
+}

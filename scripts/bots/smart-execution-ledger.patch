@@ -1,0 +1,176 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -19,6 +19,8 @@
+  */
+ import { usesWideRange, usesReboundRoom, usesFineGrid } from './drawdown-budget';
+ import { frontierQuoteFits, usesFrontierRules } from './frontier-order';
++import { balancedSlice, fundedAfterDelay, retryMinimum } from './smart-execution-recovery';
++import { executionExit, executionPressure, executionPrincipal, reserveFits, type ExecutionArm } from './smart-execution-rule';
+ import { retainsCash } from './resilient-order';
+ import { fitsCrowdedExit } from './crowd-risk';
+ import { fitsGuardedBudget, guardedFeesFit, impactBps } from './guarded-order';
+@@ -197,6 +199,7 @@
+
+ /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+ export interface QuantExecutionScenario {
++  executionArm?: ExecutionArm | 'recovery';
+   /** Mutually exclusive with the historical next-close and intrahour delay experiments. */
+   production?: QuantProductionClock;
+   lagHours?: 1 | 2;
+@@ -1631,7 +1634,8 @@
+   saleBps: bigint,
+   buyFee = exact.feeCodec,
+   fee = exact.sellFeeCodec,
+-  failed = 0n
++  failed = 0n,
++  recovery = false
+ ) {
+   if (split) {
+     const sold = split.original - held;
+@@ -1639,12 +1643,13 @@
+   }
+   const smart = usesStagedExits(policy);
+   const blocked = held * 10000n > saleBps * (t + held);
+-  const piece =
++  const planned =
+     smart && blocked && (first || split?.canSplitAgain)
+       ? policy === 'smart-v3'
+         ? held / 2n
+         : stagedSaleInput(policy, held, impactBps(held, held + t), first ? 0 : 1)
+       : 0n;
++  const piece = recovery && planned ? balancedSlice(planned, held, t, first) : planned;
+   const partial = piece > 0n;
+   const lot = partial ? piece : requested;
+   const gross = (lot * x) / (t + lot);
+@@ -1789,6 +1794,13 @@
+   let failedSinceSale = 0n;
+   let failedFees = 0n;
+   let missedCloses = 0;
++  const arm = scenario?.executionArm ?? 'control';
++  const sizeRisk = arm === 'reserve' || arm === 'combined';
++  const exitRisk = arm === 'exit' || arm === 'combined';
++  const recovery = arm === 'recovery';
++  if ((sizeRisk || exitRisk || recovery) && (!clock || policy !== 'smart-v22')) throw new Error('bots.errors.policy');
++  let elapsed = 0;
++  let entryProduct = 0n;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+   let pendingSwap = false;
+@@ -1841,7 +1853,8 @@
+         saleLimitBps,
+         buyFee,
+         saleFee,
+-        failedSinceSale
++        failedSinceSale,
++        recovery
+       );
+       const within =
+         tokens <= lotCap &&
+@@ -1918,6 +1931,7 @@
+     const slip = stress?.fillSlippageBps;
+     const received = keep(net, slip === undefined ? settlement : { numerator: slip, denominator: 10000n });
+     lastReceipt = timestamp;
++    elapsed = Math.max(elapsed, timestamp - quotedAt);
+     receiptPool = side === 'buy' ? exitPool(submitted, depth) : submitted;
+     if (stress?.failed || received < minimum) {
+       xor -= fee;
+@@ -1944,6 +1958,15 @@
+     const hoursLeft = (expiresAt - Math.floor(lastReceipt / HOUR_MS) * HOUR_MS) / HOUR_MS;
+     markEquity(i, lastReceipt, receiptPool.x, receiptPool.t, hoursLeft);
+     receiptPool = undefined;
++  }
++
++  /** The same sizing function is used at the first proposal and after any fee change. */
++  function proposalSize(reference: QuoteReference, gain: bigint | undefined, purchaseFee: bigint): bigint {
++    const preferred = superSmartOrder(maximum, reference, gain, purchaseFee + exact.sellFeeCodec, purchaseFee);
++    if (recovery) return fundedAfterDelay(reference, preferred, initialOrder, purchaseFee + exact.sellFeeCodec, gain, elapsed);
++    return sizeRisk
++      ? executionPrincipal(reference, preferred, initialOrder, maximum, purchaseFee, exact.sellFeeCodec, gain === undefined, elapsed)
++      : preferred;
+   }
+
+   /** Use only closed observations and the signal-time maximum-order quote. */
+@@ -2003,13 +2026,7 @@
+               (prices[i - 1] ??= quoteReference(market.closeUnits.slice(i - window, i), candidate.rules, policy, false))
+           );
+         }
+-        amount = superSmartOrder(
+-          maximum,
+-          reference,
+-          trades ? xor - capital : undefined,
+-          exact.feeCodec + exact.sellFeeCodec,
+-          exact.feeCodec
+-        );
++        amount = proposalSize(reference, trades ? xor - capital : undefined, exact.feeCodec);
+       }
+     }
+     if (guarded && amount <= 0n) return;
+@@ -2133,7 +2150,7 @@
+           fee !== exact.feeCodec &&
+           ((!usesFrontierRules(policy) && !guardedFeesFit(amount, initialOrder, totalFees)) ||
+             !pending.reference ||
+-            superSmartOrder(maximum, pending.reference, settledGain, totalFees, fee) !== amount ||
++            proposalSize(pending.reference, settledGain, fee) !== amount ||
+             (largerOpening && !validOpeningIncrease(amount, maximum, totalFees, policy)) ||
+             (!largerOpening &&
+               amount > initialOrder &&
+@@ -2141,6 +2158,7 @@
+         if (
+           exceedsImpact ||
+           changedSize ||
++          (sizeRisk && !reserveFits(pending.reference, amount, impactBps(net, poolX + net), fee, exact.sellFeeCodec, elapsed)) ||
+           (usesFrontierRules(policy) &&
+             !frontierQuoteFits(
+               amount,
+@@ -2205,6 +2223,7 @@
+             xor -= amount + fee;
+             fees += fee;
+             tokens += credited;
++            entryProduct = poolX * poolT;
+             openedAt = result?.timestamp ?? timestamp;
+             buyFee = fee;
+             costBasis += amount + fee;
+@@ -2249,13 +2268,13 @@
+             saleLimitBps,
+             buyFee,
+             fee,
+-            failedSinceSale
++            failedSinceSale,
++            recovery
+           );
+         const salePool = { x: executionSellX, t: executionSellT };
+         const initial = quoteSale(salePool);
+-        const { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before
+-          ? quoteSale(competingPool(salePool, 'sell', initial.lot, before))
+-          : initial;
++        const book = before ? competingPool(salePool, 'sell', initial.lot, before) : salePool;
++        const { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before ? quoteSale(book) : initial;
+         const timed = session
+           ? minimumExitOutput(
+               amount,
+@@ -2281,7 +2300,7 @@
+             : timed;
+         const exceedsImpact =
+           rebound && (lot * 10000n > saleLimitBps * denominator || (guarded && lot * 10000n > 1499n * denominator));
+-        const minimum =
++        let minimum =
+           usesRecoveryRules(policy) && partial && trades === 1
+             ? smartPartialMinimum(
+                 wholeMinimum,
+@@ -2310,6 +2329,16 @@
+               : stressed
+                 ? salePortion(wholeMinimum - fee, lot, original) + fee
+                 : wholeMinimum;
++        if (recovery && !partial && !split) minimum = retryMinimum(minimum, amount, buyFee, fee, failedSinceSale);
++        if (exitRisk && allowed && !exceedsImpact && lot > 0n) {
++          const sold = split ? trades - 1 : 0;
++          const left = stagedSaleFees(policy, tokens, lot, sold);
++          minimum = executionExit({
++            minimum, order: amount, buyFee, sellFee: fee, original, held: tokens, lot,
++            proceeds: split?.proceeds ?? 0n, parts: sold + Number(left),
++            pressure: executionPressure(entryProduct, book.x * book.t, elapsed, failedSinceSale),
++          });
++        }
+         if (exceedsImpact || !allowed || out < minimum + failedSinceSale || (clock && tokens > lotCap)) skippedQuotes++;
+         else if (lot > 0n) {
+           const result = clock ? settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;

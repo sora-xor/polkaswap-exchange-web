@@ -1,0 +1,96 @@
+// Shared by the wallet and bridge account selectors, including teleported dialogs.
+.account-select-dialog.dialog-wrapper {
+  font-family: var(--s-font-family-default, 'Sora, sans-serif');
+
+  .dialog-card {
+    // Keep the close button on screen while long provider lists scroll inside the dialog.
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    background: transparent;
+    box-shadow: none !important;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .dialog-card__header,
+  .el-dialog > .el-dialog__header {
+    display: none;
+  }
+
+  .dialog-card__content,
+  .el-dialog > .el-dialog__body {
+    padding: 0;
+  }
+
+  .dialog-card__content {
+    min-height: 0;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog-card__content > .el-card.base,
+  .el-dialog > .el-dialog__body .el-card.base {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    box-shadow: none !important;
+    padding: 24px 24px 32px;
+    font-family: inherit;
+
+    > .el-card__body {
+      padding: 0;
+    }
+  }
+
+  .wallet-connection,
+  .wallet-connection * {
+    font-family: inherit;
+  }
+
+  .dialog-card .base-title.base-title--center,
+  .dialog-card .base-title.base-title--actions.base-title--center {
+    padding-left: calc(var(--s-size-medium) + 8px);
+    padding-right: calc(var(--s-size-medium) + 8px);
+  }
+
+  .dialog-card .base-title_text {
+    min-width: 0;
+  }
+
+  @media (max-width: 480px) {
+    .dialog-card .base-title {
+      height: auto;
+      min-height: var(--s-size-medium);
+      align-items: flex-start;
+    }
+
+    .dialog-card .base-title_text {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      font-size: var(--s-font-size-medium);
+      line-height: var(--s-line-height-small);
+    }
+  }
+
+  .dialog-card__content .connection-items.el-scrollbar > .el-scrollbar__wrap {
+    overflow-y: auto !important;
+  }
+
+  .dialog-card .base-title_close.el-button {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    border-radius: 50% !important;
+    background-color: var(--s-color-utility-body);
+    color: #d5cdd0;
+    box-shadow: var(--s-shadow-element) !important;
+  }
+
+  .dialog-card .base-title_close.el-button .s-button__icon > i {
+    color: #d5cdd0 !important;
+    opacity: 1 !important;
+  }
+}

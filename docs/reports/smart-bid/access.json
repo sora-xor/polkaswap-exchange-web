@@ -1,0 +1,600 @@
+[
+  {
+    "scenario": "delay",
+    "all": {
+      "quotes": 1331,
+      "hours": 165,
+      "unknown": 8,
+      "nowOnly": 137,
+      "both": 952,
+      "laterOnly": 0,
+      "neither": 242,
+      "staleRecheck": 136,
+      "submitted": 68,
+      "failed": 32,
+      "profitable": 33,
+      "open": 3,
+      "firstCashXor": "-2.225154621612102984",
+      "stale": {
+        "n": 68,
+        "hours": 16,
+        "forecast": 0.32466392819982753,
+        "observed": 0.47058823529411764,
+        "brier": 0.3071959981814032,
+        "hourWeightedBrier": 0.174861743105562
+      },
+      "profit": {
+        "n": 68,
+        "hours": 16,
+        "forecast": 0.5890724909338494,
+        "observed": 0.4852941176470588,
+        "brier": 0.3064832053855997,
+        "hourWeightedBrier": 0.19602347729867667
+      }
+    },
+    "unsigned": {
+      "idle": {
+        "sessions": 49,
+        "noQuote": 1,
+        "noFill": 11,
+        "noExit": 22,
+        "possible": 15,
+        "possibleAfterRecheck": 15,
+        "onlyNow": 0,
+        "uniqueQuotes": 38,
+        "uniqueFirstSales": 7
+      },
+      "feeOnly": {
+        "sessions": 32,
+        "noQuote": 18,
+        "noFill": 3,
+        "noExit": 0,
+        "possible": 11,
+        "possibleAfterRecheck": 10,
+        "onlyNow": 1,
+        "uniqueQuotes": 29,
+        "uniqueFirstSales": 3
+      }
+    },
+    "action": {
+      "rejected": {
+        "quotes": 1227,
+        "hours": 149,
+        "unknown": 8,
+        "nowOnly": 103,
+        "both": 922,
+        "laterOnly": 0,
+        "neither": 202,
+        "staleRecheck": 102,
+        "submitted": 0,
+        "failed": 0,
+        "profitable": 0,
+        "open": 0,
+        "firstCashXor": "0",
+        "stale": null,
+        "profit": null
+      },
+      "defer": {
+        "quotes": 36,
+        "hours": 4,
+        "unknown": 0,
+        "nowOnly": 18,
+        "both": 10,
+        "laterOnly": 0,
+        "neither": 8,
+        "staleRecheck": 18,
+        "submitted": 0,
+        "failed": 0,
+        "profitable": 0,
+        "open": 0,
+        "firstCashXor": "0",
+        "stale": null,
+        "profit": null
+      },
+      "retained": {
+        "quotes": 55,
+        "hours": 14,
+        "unknown": 0,
+        "nowOnly": 15,
+        "both": 20,
+        "laterOnly": 0,
+        "neither": 20,
+        "staleRecheck": 15,
+        "submitted": 55,
+        "failed": 20,
+        "profitable": 32,
+        "open": 3,
+        "firstCashXor": "-1.035998268731414943",
+        "stale": {
+          "n": 55,
+          "hours": 14,
+          "forecast": 0.33886823960353374,
+          "observed": 0.36363636363636365,
+          "brier": 0.26389895746438413,
+          "hourWeightedBrier": 0.16007746371975023
+        },
+        "profit": {
+          "n": 55,
+          "hours": 14,
+          "forecast": 0.5546549144107761,
+          "observed": 0.5818181818181818,
+          "brier": 0.26327242549819585,
+          "hourWeightedBrier": 0.18434569953553775
+        }
+      },
+      "add": {
+        "quotes": 13,
+        "hours": 2,
+        "unknown": 0,
+        "nowOnly": 1,
+        "both": 0,
+        "laterOnly": 0,
+        "neither": 12,
+        "staleRecheck": 1,
+        "submitted": 13,
+        "failed": 12,
+        "profitable": 1,
+        "open": 0,
+        "firstCashXor": "-1.189156352880688041",
+        "stale": {
+          "n": 13,
+          "hours": 2,
+          "forecast": 0.2645687645687645,
+          "observed": 0.9230769230769231,
+          "brier": 0.4903757858303313,
+          "hourWeightedBrier": 0.2783516988062443
+        },
+        "profit": {
+          "n": 13,
+          "hours": 2,
+          "forecast": 0.7346853146853148,
+          "observed": 0.07692307692307693,
+          "brier": 0.48929804337077065,
+          "hourWeightedBrier": 0.2777679216406489
+        }
+      }
+    },
+    "state": {
+      "quiet": {
+        "quotes": 943,
+        "hours": 109,
+        "unknown": 0,
+        "nowOnly": 67,
+        "both": 798,
+        "laterOnly": 0,
+        "neither": 78,
+        "staleRecheck": 66,
+        "submitted": 13,
+        "failed": 0,
+        "profitable": 13,
+        "open": 0,
+        "firstCashXor": "3.738978545201796237",
+        "stale": {
+          "n": 13,
+          "hours": 3,
+          "forecast": 0.2389705882352941,
+          "observed": 0,
+          "brier": 0.06524799540857067,
+          "hourWeightedBrier": 0.06659548010380623
+        },
+        "profit": {
+          "n": 13,
+          "hours": 3,
+          "forecast": 0.7190459174071188,
+          "observed": 1,
+          "brier": 0.08362629624228407,
+          "hourWeightedBrier": 0.08249838067900588
+        }
+      },
+      "shock": {
+        "quotes": 156,
+        "hours": 26,
+        "unknown": 0,
+        "nowOnly": 28,
+        "both": 51,
+        "laterOnly": 0,
+        "neither": 77,
+        "staleRecheck": 28,
+        "submitted": 3,
+        "failed": 1,
+        "profitable": 2,
+        "open": 0,
+        "firstCashXor": "-0.059660183075005169",
+        "stale": {
+          "n": 3,
+          "hours": 3,
+          "forecast": 0.26666666666666666,
+          "observed": 0.3333333333333333,
+          "brier": 0.11333333333333334,
+          "hourWeightedBrier": 0.11333333333333334
+        },
+        "profit": {
+          "n": 3,
+          "hours": 3,
+          "forecast": 0.7169590643274854,
+          "observed": 0.6666666666666666,
+          "brier": 0.0966717964501898,
+          "hourWeightedBrier": 0.0966717964501898
+        }
+      },
+      "pause": {
+        "quotes": 97,
+        "hours": 12,
+        "unknown": 0,
+        "nowOnly": 10,
+        "both": 48,
+        "laterOnly": 0,
+        "neither": 39,
+        "staleRecheck": 10,
+        "submitted": 26,
+        "failed": 19,
+        "profitable": 4,
+        "open": 3,
+        "firstCashXor": "-5.479987449503334707",
+        "stale": {
+          "n": 26,
+          "hours": 6,
+          "forecast": 0.2806846999154691,
+          "observed": 0.7307692307692307,
+          "brier": 0.3468844806925956,
+          "hourWeightedBrier": 0.17609597159047707
+        },
+        "profit": {
+          "n": 26,
+          "hours": 6,
+          "forecast": 0.5286387883941408,
+          "observed": 0.15384615384615385,
+          "brier": 0.32911271665536374,
+          "hourWeightedBrier": 0.2028570598144405
+        }
+      },
+      "rebound": {
+        "quotes": 40,
+        "hours": 7,
+        "unknown": 0,
+        "nowOnly": 7,
+        "both": 33,
+        "laterOnly": 0,
+        "neither": 0,
+        "staleRecheck": 7,
+        "submitted": 0,
+        "failed": 0,
+        "profitable": 0,
+        "open": 0,
+        "firstCashXor": "0",
+        "stale": null,
+        "profit": null
+      },
+      "continuation": {
+        "quotes": 95,
+        "hours": 11,
+        "unknown": 8,
+        "nowOnly": 25,
+        "both": 22,
+        "laterOnly": 0,
+        "neither": 48,
+        "staleRecheck": 25,
+        "submitted": 26,
+        "failed": 12,
+        "profitable": 14,
+        "open": 0,
+        "firstCashXor": "-0.424485534235559345",
+        "stale": {
+          "n": 26,
+          "hours": 4,
+          "forecast": 0.418181818181818,
+          "observed": 0.46153846153846156,
+          "brier": 0.4108502860775587,
+          "hourWeightedBrier": 0.30035640495867766
+        },
+        "profit": {
+          "n": 26,
+          "hours": 4,
+          "forecast": 0.5697633371530432,
+          "observed": 0.5384615384615384,
+          "brier": 0.41949115741081033,
+          "hourWeightedBrier": 0.3454306866261492
+        }
+      }
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "all": {
+      "quotes": 1331,
+      "hours": 165,
+      "unknown": 8,
+      "nowOnly": 137,
+      "both": 952,
+      "laterOnly": 0,
+      "neither": 242,
+      "staleRecheck": 136,
+      "submitted": 68,
+      "failed": 32,
+      "profitable": 22,
+      "open": 8,
+      "firstCashXor": "-10.711332369147792973",
+      "stale": {
+        "n": 68,
+        "hours": 16,
+        "forecast": 0.32466392819982753,
+        "observed": 0.47058823529411764,
+        "brier": 0.3071959981814032,
+        "hourWeightedBrier": 0.174861743105562
+      },
+      "profit": {
+        "n": 68,
+        "hours": 16,
+        "forecast": 0.5583525013590306,
+        "observed": 0.3235294117647059,
+        "brier": 0.29025059029676326,
+        "hourWeightedBrier": 0.195647721296858
+      }
+    },
+    "unsigned": {
+      "idle": {
+        "sessions": 49,
+        "noQuote": 1,
+        "noFill": 11,
+        "noExit": 29,
+        "possible": 8,
+        "possibleAfterRecheck": 8,
+        "onlyNow": 0,
+        "uniqueQuotes": 36,
+        "uniqueFirstSales": 6
+      },
+      "feeOnly": {
+        "sessions": 32,
+        "noQuote": 18,
+        "noFill": 3,
+        "noExit": 0,
+        "possible": 11,
+        "possibleAfterRecheck": 10,
+        "onlyNow": 1,
+        "uniqueQuotes": 29,
+        "uniqueFirstSales": 3
+      }
+    },
+    "action": {
+      "rejected": {
+        "quotes": 1227,
+        "hours": 149,
+        "unknown": 8,
+        "nowOnly": 103,
+        "both": 922,
+        "laterOnly": 0,
+        "neither": 202,
+        "staleRecheck": 102,
+        "submitted": 0,
+        "failed": 0,
+        "profitable": 0,
+        "open": 0,
+        "firstCashXor": "0",
+        "stale": null,
+        "profit": null
+      },
+      "defer": {
+        "quotes": 36,
+        "hours": 4,
+        "unknown": 0,
+        "nowOnly": 18,
+        "both": 10,
+        "laterOnly": 0,
+        "neither": 8,
+        "staleRecheck": 18,
+        "submitted": 0,
+        "failed": 0,
+        "profitable": 0,
+        "open": 0,
+        "firstCashXor": "0",
+        "stale": null,
+        "profit": null
+      },
+      "retained": {
+        "quotes": 55,
+        "hours": 14,
+        "unknown": 0,
+        "nowOnly": 15,
+        "both": 20,
+        "laterOnly": 0,
+        "neither": 20,
+        "staleRecheck": 15,
+        "submitted": 55,
+        "failed": 20,
+        "profitable": 21,
+        "open": 8,
+        "firstCashXor": "-9.563632558285782834",
+        "stale": {
+          "n": 55,
+          "hours": 14,
+          "forecast": 0.33886823960353374,
+          "observed": 0.36363636363636365,
+          "brier": 0.26389895746438413,
+          "hourWeightedBrier": 0.16007746371975023
+        },
+        "profit": {
+          "n": 55,
+          "hours": 14,
+          "forecast": 0.5166738363910003,
+          "observed": 0.38181818181818183,
+          "brier": 0.24320301047927065,
+          "hourWeightedBrier": 0.18391626410488793
+        }
+      },
+      "add": {
+        "quotes": 13,
+        "hours": 2,
+        "unknown": 0,
+        "nowOnly": 1,
+        "both": 0,
+        "laterOnly": 0,
+        "neither": 12,
+        "staleRecheck": 1,
+        "submitted": 13,
+        "failed": 12,
+        "profitable": 1,
+        "open": 0,
+        "firstCashXor": "-1.147699810862010139",
+        "stale": {
+          "n": 13,
+          "hours": 2,
+          "forecast": 0.2645687645687645,
+          "observed": 0.9230769230769231,
+          "brier": 0.4903757858303313,
+          "hourWeightedBrier": 0.2783516988062443
+        },
+        "profit": {
+          "n": 13,
+          "hours": 2,
+          "forecast": 0.7346853146853148,
+          "observed": 0.07692307692307693,
+          "brier": 0.48929804337077065,
+          "hourWeightedBrier": 0.2777679216406489
+        }
+      }
+    },
+    "state": {
+      "quiet": {
+        "quotes": 943,
+        "hours": 109,
+        "unknown": 0,
+        "nowOnly": 67,
+        "both": 798,
+        "laterOnly": 0,
+        "neither": 78,
+        "staleRecheck": 66,
+        "submitted": 13,
+        "failed": 0,
+        "profitable": 8,
+        "open": 3,
+        "firstCashXor": "-0.822263885047891269",
+        "stale": {
+          "n": 13,
+          "hours": 3,
+          "forecast": 0.2389705882352941,
+          "observed": 0,
+          "brier": 0.06524799540857067,
+          "hourWeightedBrier": 0.06659548010380623
+        },
+        "profit": {
+          "n": 13,
+          "hours": 3,
+          "forecast": 0.5823772572914971,
+          "observed": 0.6153846153846154,
+          "brier": 0.12483107077271333,
+          "hourWeightedBrier": 0.11820918527204456
+        }
+      },
+      "shock": {
+        "quotes": 156,
+        "hours": 26,
+        "unknown": 0,
+        "nowOnly": 28,
+        "both": 51,
+        "laterOnly": 0,
+        "neither": 77,
+        "staleRecheck": 28,
+        "submitted": 3,
+        "failed": 1,
+        "profitable": 2,
+        "open": 0,
+        "firstCashXor": "-0.045370357915338827",
+        "stale": {
+          "n": 3,
+          "hours": 3,
+          "forecast": 0.26666666666666666,
+          "observed": 0.3333333333333333,
+          "brier": 0.11333333333333334,
+          "hourWeightedBrier": 0.11333333333333334
+        },
+        "profit": {
+          "n": 3,
+          "hours": 3,
+          "forecast": 0.7169590643274854,
+          "observed": 0.6666666666666666,
+          "brier": 0.0966717964501898,
+          "hourWeightedBrier": 0.0966717964501898
+        }
+      },
+      "pause": {
+        "quotes": 97,
+        "hours": 12,
+        "unknown": 0,
+        "nowOnly": 10,
+        "both": 48,
+        "laterOnly": 0,
+        "neither": 39,
+        "staleRecheck": 10,
+        "submitted": 26,
+        "failed": 19,
+        "profitable": 4,
+        "open": 3,
+        "firstCashXor": "-5.297994109922280547",
+        "stale": {
+          "n": 26,
+          "hours": 6,
+          "forecast": 0.2806846999154691,
+          "observed": 0.7307692307692307,
+          "brier": 0.3468844806925956,
+          "hourWeightedBrier": 0.17609597159047707
+        },
+        "profit": {
+          "n": 26,
+          "hours": 6,
+          "forecast": 0.5127172302362331,
+          "observed": 0.15384615384615385,
+          "brier": 0.31261479718468715,
+          "hourWeightedBrier": 0.1951116277266014
+        }
+      },
+      "rebound": {
+        "quotes": 40,
+        "hours": 7,
+        "unknown": 0,
+        "nowOnly": 7,
+        "both": 33,
+        "laterOnly": 0,
+        "neither": 0,
+        "staleRecheck": 7,
+        "submitted": 0,
+        "failed": 0,
+        "profitable": 0,
+        "open": 0,
+        "firstCashXor": "0",
+        "stale": null,
+        "profit": null
+      },
+      "continuation": {
+        "quotes": 95,
+        "hours": 11,
+        "unknown": 8,
+        "nowOnly": 25,
+        "both": 22,
+        "laterOnly": 0,
+        "neither": 48,
+        "staleRecheck": 25,
+        "submitted": 26,
+        "failed": 12,
+        "profitable": 8,
+        "open": 2,
+        "firstCashXor": "-4.54570401626228233",
+        "stale": {
+          "n": 26,
+          "hours": 4,
+          "forecast": 0.418181818181818,
+          "observed": 0.46153846153846156,
+          "brier": 0.4108502860775587,
+          "hourWeightedBrier": 0.30035640495867766
+        },
+        "profit": {
+          "n": 26,
+          "hours": 4,
+          "forecast": 0.573674637250005,
+          "observed": 0.3076923076923077,
+          "brier": 0.37293215784546885,
+          "hourWeightedBrier": 0.32876270730585433
+        }
+      }
+    }
+  }
+]

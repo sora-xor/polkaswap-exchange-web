@@ -7,6 +7,7 @@ import {
   quantArchiveCandles,
   quantDenomination,
   quantImpactCeiling,
+  quantOutputCap,
   quantResearchSettings,
   quantResearchSnapshot,
   quantSignalWindow,
@@ -99,6 +100,32 @@ describe('quant deployment templates', () => {
     expect(strategy).toMatchObject({ kind: 'rules', amount: '3', intervalMs: 6_000, prompt: '' });
     expect(strategy.rules).toEqual(candidate.rules);
     expect(strategy.rules).not.toBe(candidate.rules);
+    expect(strategy).not.toHaveProperty('quotePolicy');
+  });
+
+  it('keeps the reviewed quote policy on paper templates and rejects detached policies', () => {
+    const reviewed = market();
+    reviewed.final!.candidate = {
+      ...candidate,
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      quotePolicy: 'range-switch',
+      rules: {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [{ kind: 'deviation', window: 168, direction: 'below', threshold: '50' }],
+        },
+        exit: null,
+      },
+    };
+    const bot = createQuantBot(reviewed, ASSETS, 'Range', fees.queriedAt, fees);
+    expect(bot.strategy).toMatchObject({
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      quotePolicy: 'range-switch',
+    });
+    expect(() => quantStrategy({ ...reviewed.final!.candidate, exitFloor: undefined })).toThrow('bots.errors.strategy');
   });
 
   it('builds an idle paper template with the researched capacity limits', () => {
@@ -123,6 +150,12 @@ describe('quant deployment templates', () => {
     const unpriced = market();
     unpriced.walkForward!.equity = [];
     expect(() => createQuantBot(unpriced, ASSETS, 'x', 1)).toThrow('bots.errors.history');
+  });
+
+  it('rounds the cap up at the output precision without losing large or fractional units', () => {
+    expect(quantOutputCap('10', '3', { ...TOKEN, decimals: 6 })).toBe('3333334');
+    expect(quantOutputCap('1.000000000000000001', '1', TOKEN)).toBe('1000000000000000001');
+    expect(() => quantOutputCap('1', '0', TOKEN)).toThrow('bots.errors.history');
   });
 
   it('refuses markets that are not deployable', () => {
@@ -164,10 +197,37 @@ describe('quant deployment templates', () => {
     expect(snapshot.trainPercent).toBeGreaterThanOrEqual(50);
     expect(snapshot.folds).toBeGreaterThanOrEqual(2);
     expect(snapshot.returnPercent).toMatch(/^-?(0|[1-9]\d*)(\.\d+)?$/);
-    expect(snapshot.feeObservation).toMatchObject({ blockNumber: 27_900_000, genesisHash: fees.genesisHash });
+    expect(snapshot.feeObservation).toStrictEqual({
+      blockNumber: 27_900_000,
+      blockHash: fees.blockHash,
+      genesisHash: fees.genesisHash,
+      endpoint: fees.endpoint,
+      queriedAt: fees.queriedAt,
+      finalizedAt: fees.finalizedAt,
+      amountIn: '3',
+      sellAmountIn: '100',
+    });
     expect(snapshot.feeObservation!.queriedAt).toBeLessThanOrEqual(testedAt);
     expect(snapshot).not.toHaveProperty('qualification');
     expect(quantDenomination(result)).toEqual({ genesisHash: `0x${'7e'.repeat(32)}`, denominator: '100' });
+  });
+
+  it('detaches fees and tested metrics without keeping quote routes or the replay ledger', () => {
+    const quote = { ...fees, sellNetworkFeeXor: '0.11', sellSwapFeePercent: '0.7' };
+    const selected = market();
+    const snapshot = quantResearchSnapshot(result, selected, quote, quote.queriedAt);
+    quote.sellNetworkFeeXor = '0';
+    quote.sellAmountIn = '0';
+    selected.walkForward!.trades = 0;
+    expect(snapshot).toMatchObject({
+      trades: 37,
+      sellNetworkFeeXor: '0.11',
+      sellSwapFeePercent: '0.7',
+      priceImpactPercent: '5.2',
+      sellPriceImpactPercent: '4.9',
+      feeObservation: { sellAmountIn: '100' },
+    });
+    for (const key of ['route', 'sellRoute', 'equity', 'fills']) expect(snapshot).not.toHaveProperty(key);
   });
 
   it('uses the same settings shape the research workspace expects', () => {

@@ -1,5 +1,5 @@
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
-import { FPNumber } from '@sora-substrate/sdk';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -11,7 +11,7 @@ import {
   isOrderBookPriceUnique,
 } from '@/features/misc/components/order-book/form';
 
-import type { OrderBook, OrderBookPriceVolume } from '@sora-substrate/liquidity-proxy';
+import type { OrderBook, OrderBookPriceVolume } from '@/lib/substrate/liquidity-proxy';
 
 const priceVolume = (price: string): OrderBookPriceVolume =>
   [new FPNumber(price), FPNumber.ONE] as OrderBookPriceVolume;
@@ -34,6 +34,7 @@ describe('order-book form helpers', () => {
   it('converts between slider percentage and order amount', () => {
     expect(calculateOrderBookSliderPercent('5', new FPNumber('20'))).toBe(25);
     expect(calculateOrderBookSliderPercent('', new FPNumber('20'))).toBe(0);
+    expect(calculateOrderBookSliderPercent('1', FPNumber.ZERO)).toBe(0);
     expect(calculateOrderBookSliderAmount('25', new FPNumber('20'), 2).toString()).toBe('5');
   });
 
@@ -41,6 +42,7 @@ describe('order-book form helpers', () => {
     const prices = [priceVolume('1'), priceVolume('2')];
 
     expect(isOrderBookPriceUnique(prices, '1')).toBe(false);
+    expect(isOrderBookPriceUnique(prices, '1.00')).toBe(false);
     expect(isOrderBookPriceUnique(prices, '3')).toBe(true);
   });
 

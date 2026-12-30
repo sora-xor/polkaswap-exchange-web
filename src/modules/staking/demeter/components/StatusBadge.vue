@@ -3,56 +3,33 @@
     :active="hasStake"
     :stopped="!activeStatus"
     :apr="apr"
-    :reward-asset="rewardAssetValue"
+    :reward-asset="rewardAsset"
     @click="handleBadgeClick"
   ></status-badge-shared>
 </template>
 
 <script lang="ts" setup>
-import { computed, toRefs, type PropType } from 'vue';
-
 import StatusBadgeShared from '@/components/shared/StatusBadge.vue';
 import { ZeroStringValue } from '@/consts';
 
 import { useDemeterPoolStatus } from '../composables/useDemeterPoolStatus';
-
-import type { DemeterAsset, DemeterPool, DemeterAccountPool } from '../types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { Nullable } from '@/types/common';
+import { demeterDialogProps } from './dialogProps';
 
 const props = defineProps({
-  liquidity: { type: Object as PropType<Nullable<AccountLiquidity>>, default: null },
-  pool: { type: Object as PropType<Nullable<DemeterPool>>, default: null },
-  accountPool: { type: Object as PropType<Nullable<DemeterAccountPool>>, default: null },
-  poolAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  rewardAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
+  ...demeterDialogProps,
   apr: { type: String, default: ZeroStringValue },
 });
 
+const { hasStake, activeStatus, depositDisabled, emitParams } = useDemeterPoolStatus(props);
 const emit = defineEmits<{
-  (event: 'add', payload: { baseAsset: string; poolAsset: string; rewardAsset: string }): void;
+  (event: 'add', payload: typeof emitParams.value): void;
 }>();
 
-const { liquidity, pool, accountPool, poolAsset, rewardAsset } = toRefs(props);
-
-const statusApi = useDemeterPoolStatus({
-  liquidity,
-  pool,
-  accountPool,
-  poolAsset,
-  rewardAsset,
-});
-
-const apr = computed(() => props.apr);
-const rewardAssetValue = computed(() => rewardAsset.value);
-const hasStake = computed(() => statusApi.hasStake.value);
-const activeStatus = computed(() => statusApi.activeStatus.value);
-const depositDisabled = computed(() => statusApi.depositDisabled.value);
-
+/** A disabled badge lets the surrounding pool expand instead of starting a deposit. */
 const handleBadgeClick = (event: Event) => {
   if (depositDisabled.value) return;
 
   event.stopPropagation();
-  emit('add', statusApi.emitParams.value);
+  emit('add', emitParams.value);
 };
 </script>

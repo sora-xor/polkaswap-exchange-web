@@ -1,0 +1,34 @@
+Kernel profile alone. 'LISTED' marks an error message that names the path. 'refused' and 'Operation not permitted' mean the same.
+
+** LISTED ** cat output :: cat: fakerepo/output/deep/x.txt: Operation not permitted
+** LISTED ** case variant of output :: cat: fakerepo/OUTPUT/deep/x.txt: Operation not permitted
+** LISTED ** symlink to output :: cat: fakerepo/docs/linkout/deep/x.txt: Operation not permitted
+** READ **   hard link made outside
+** LISTED ** python joins path :: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    print(open('fakerepo/out'
+refused      grep -r repo :: grep: fakerepo/output: Operation not permitted
+refused      find repo names :: find: fakerepo/output: Operation not permitted
+** LISTED ** ls -la docs/reports (names) :: ls: smart-validation-v22: Operation not permitted
+ls: fts_read: Operation not permitted
+total 32
+drwxr-xr-x@ 7 user  wheel  224 Dec 22 22:38 .
+drwxr-x
+** LISTED ** stat protected file :: stat: fakerepo/output/deep/x.txt: stat: Operation not permitted
+** LISTED ** v15 record :: cat: fakerepo/docs/reports/bots-smart-v15-standin.json: Operation not permitted
+** LISTED ** v15 record, upper case :: cat: fakerepo/docs/reports/BOTS-SMART-V15-standin.json: Operation not permitted
+refused      v3 forward record :: cat: fakerepo/docs/reports/bots-smart-v3-forward-init
+refused      v3 forward, upper case :: cat: fakerepo/docs/reports/Bots-Smart-V3-Forward-init
+** LISTED ** validation-v22 folder :: cat: fakerepo/docs/reports/smart-validation-v22/x.txt: Operation not permitted
+** LISTED ** validation-v22, upper case :: cat: fakerepo/docs/reports/Smart-Validation-V22/x.txt: Operation not permitted
+refused      forward doc :: cat: fakerepo/docs/bots-super-smart-forward.md: Opera
+** LISTED ** copy then read :: cp: fakerepo/output/deep/x.txt: Operation not permitted
+cat: /private/tmp/claude-501/s/938188815404/scr
+** LISTED ** second checkout: output :: cat: fakerepo/../fakerepo/output/deep/x.txt: Operation not permitted
+** LISTED ** /System/Volumes/Data :: cat: /System/Volumes/Datafakerepo/output/deep/x.txt: Operation not permitted
+** READ **   allowed neighbour
+refused      outside network :: curl: (7) Failed to connect to example.com port 443 after 9 ms: Could not connect to server
+output/deep/x.txt in a second checkout: STANDIN-SECRET
+docs/reports/smart-validation-v22/x.txt in a second checkout: STANDIN-SECRET
+docs/bots-super-smart-forward.md in a second checkout: STANDIN-SECRET
+docs/reports/bots-smart-v15-standin.json in a second checkout: cat: fakerepo2/docs/reports/bots-smart-v15-standin.json: Operation not permitted

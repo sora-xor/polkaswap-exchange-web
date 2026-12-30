@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
-import { Storage } from '@sora-substrate/sdk';
+import { nextTick, watch } from 'vue';
+import { Storage } from '@/lib/substrate/sdk';
 
 const walletApiMock = {
   divideAssets: vi.fn(() => '0'),
@@ -34,7 +34,7 @@ const assetDataByAddress = vi.hoisted(() =>
   }))
 );
 
-vi.mock('@sora-substrate/sdk/build/dex/consts', () => ({
+vi.mock('@/lib/substrate/sdk/dex/consts', () => ({
   DexId: { XOR: 0 },
 }));
 
@@ -140,6 +140,67 @@ describe('useSwapAmounts', () => {
     expect(swap.isZeroToAmount.value).toBe(true);
     expect(swap.hasZeroAmount.value).toBe(true);
     expect(swap.areZeroAmounts.value).toBe(true);
+  });
+
+  it('shares the selected pair across consumers without subscribing to the entire swap store', async () => {
+    const store = useSwapStore();
+    const subscribe = vi.spyOn(store, '$subscribe');
+    const consumers = [useSwapAmounts(), useSwapAmounts(), useSwapAmounts()];
+
+    store.setTokenFromAddress('token-a');
+    store.setTokenToAddress('token-b');
+    store.setFromValue('123');
+    store.setRoute(['token-a', 'token-b']);
+    await nextTick();
+
+    expect(subscribe).not.toHaveBeenCalled();
+    for (const amounts of consumers) {
+      expect(amounts.tokenFrom.value).toBe(store.tokenFrom);
+      expect(amounts.tokenTo.value).toBe(store.tokenTo);
+      expect(amounts.fromValue.value).toBe('123');
+    }
+  });
+
+  it('reflects token selection and balance invalidation immediately and notifies reactive consumers', async () => {
+    const store = useSwapStore();
+    const amounts = useSwapAmounts();
+    const balances: (string | undefined)[] = [];
+    const stop = watch(
+      () => amounts.tokenTo.value?.balance?.transferable,
+      (balance) => balances.push(balance)
+    );
+
+    try {
+      expect(amounts.areTokensSelected.value).toBe(false);
+      amounts.setTokenFromAddress('token-a');
+      amounts.setTokenToAddress('token-b');
+      expect(amounts.tokenFrom.value?.address).toBe('token-a');
+      expect(amounts.areTokensSelected.value).toBe(true);
+
+      const value = '900719925474099312345';
+      store.setTokenToBalance({
+        free: value,
+        reserved: '0',
+        frozen: '0',
+        bonded: '0',
+        locked: '0',
+        total: value,
+        transferable: value,
+      });
+      expect(amounts.tokenTo.value?.balance?.transferable).toBe(value);
+      await nextTick();
+
+      store.setTokenToBalance(null);
+      expect(amounts.tokenTo.value?.balance).toBeUndefined();
+      await nextTick();
+      expect(balances).toEqual([value, undefined]);
+
+      amounts.setTokenToAddress();
+      expect(amounts.tokenTo.value).toBeNull();
+      expect(amounts.areTokensSelected.value).toBe(false);
+    } finally {
+      stop();
+    }
   });
 
   it('passes through setter helpers', () => {

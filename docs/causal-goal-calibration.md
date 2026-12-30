@@ -37,8 +37,8 @@ From the repository root, using Node 26 and the pinned Yarn release, replace
 `NEW_OUTPUT_DIRECTORY` with one new absolute directory whose parent exists:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/run-causal-goal-calibration.ts prepare NEW_OUTPUT_DIRECTORY
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/run-causal-goal-calibration.ts run NEW_OUTPUT_DIRECTORY > NEW_OUTPUT_DIRECTORY/process.log 2>&1
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/run-causal-goal-calibration.ts prepare NEW_OUTPUT_DIRECTORY
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/run-causal-goal-calibration.ts run NEW_OUTPUT_DIRECTORY > NEW_OUTPUT_DIRECTORY/process.log 2>&1
 ```
 
 `prepare` makes no network requests. It exclusively creates source snapshots and
@@ -48,7 +48,9 @@ executable. Imported package manifests and resolved entry bytes supplement the
 lockfile; this is not authentication of every installed third-party byte.
 
 Review registration before `run`. Keep all bound source, configuration, protocol,
-and dependencies unchanged. The runner verifies the bindings before acquisition
+and dependencies unchanged; an import-only rewrite such as the `@/lib/substrate`
+migration also changes bound bytes and stops the run with `changed-source`.
+The runner verifies the bindings before acquisition
 and after the full replay. It executes all three candidates for episode zero and
 publishes its completion marker before collecting episode one; the remaining
 27 episodes then proceed unchanged.

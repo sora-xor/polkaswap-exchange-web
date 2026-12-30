@@ -1,0 +1,73 @@
+{
+  "null holds at every look": {
+    "coin +-1": {
+      "ever": 0.0425,
+      "within57": 0.0323,
+      "se": 0.0033
+    },
+    "small +-0.3": {
+      "ever": 0.043,
+      "within57": 0.0095,
+      "se": 0.0033
+    },
+    "many small gains, rare loss": {
+      "ever": 0.0395,
+      "within57": 0.0,
+      "se": 0.0031
+    },
+    "many small losses, rare gain": {
+      "ever": 0.0285,
+      "within57": 0.0,
+      "se": 0.0027
+    },
+    "drift, running mean <= 0": {
+      "ever": 0.016,
+      "within57": 0.0125,
+      "se": 0.002
+    },
+    "reacts to earlier scores": {
+      "ever": 0.0375,
+      "within57": 0.0222,
+      "se": 0.0031
+    },
+    "heavy tails cut at the bound": {
+      "ever": 0.0462,
+      "within57": 0.022,
+      "se": 0.0034
+    }
+  },
+  "uncut mean exactly 0, horizon 57": {
+    "5% disasters, gain 0.06": {
+      "loss per session, XOR": 1.14,
+      "cut mean, XOR": 0.0445,
+      "claims better": 0.3772
+    },
+    "4% disasters, gain 0.05": {
+      "loss per session, XOR": 1.2,
+      "cut mean, XOR": 0.038,
+      "claims better": 0.4055
+    },
+    "3% disasters, gain 0.036": {
+      "loss per session, XOR": 1.164,
+      "cut mean, XOR": 0.0274,
+      "claims better": 0.4045
+    },
+    "10% disasters, gain 0.1": {
+      "loss per session, XOR": 0.9,
+      "cut mean, XOR": 0.065,
+      "claims better": 0.2843
+    }
+  },
+  "true gain equals m in both books, claim \"not worthwhile\"": {
+    "books independent": {
+      "one book": 0.032,
+      "either book": 0.0638,
+      "either book within 57": 0.0517
+    },
+    "books 90% shared": {
+      "one book": 0.0387,
+      "either book": 0.0508,
+      "either book within 57": 0.041
+    }
+  }
+}

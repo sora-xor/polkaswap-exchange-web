@@ -1,163 +1,115 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const tMock = vi.fn((key: string, payload?: Record<string, unknown>) =>
-  payload ? `${key}:${JSON.stringify(payload)}` : key
-);
-const teMock = vi.fn((key: string) => key === 'translated.message');
-const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+import { useNotification } from '@/composables/useNotification';
+import { useNotification as useWalletNotification } from '@/lib/soraneo-wallet/src/composables/useNotification';
+import notificationService from '@/services/notification';
+import { useNotificationStore } from '@/stores/notification';
+import { AppError } from '@/util';
+import { reloadPage } from '@/utils/window';
 
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (...args: Parameters<typeof tMock>) => tMock(...args),
-    te: (...args: Parameters<typeof teMock>) => teMock(...args),
-  }),
+const translation = vi.hoisted(() => ({
+  t: (key: string, payload?: Record<string, unknown>) => (payload ? `${key}:${JSON.stringify(payload)}` : key),
+  te: vi.fn((key: string) => key === 'translated.message'),
 }));
 
-const { localStorageMock } = vi.hoisted(() => {
-  const storage = {
-    getItem: vi.fn(() => null),
-    setItem: vi.fn(),
-    removeItem: vi.fn(),
-    clear: vi.fn(),
-  };
+vi.mock('@/composables/useTranslation', () => ({ useTranslation: () => translation }));
+vi.mock('@/lib/soraneo-wallet/src/composables/useWalletTranslation', () => ({
+  useWalletTranslation: () => translation,
+}));
+vi.mock('@/utils/window', () => ({ reloadPage: vi.fn() }));
 
-  vi.stubGlobal('localStorage', storage);
-
-  return { localStorageMock: storage };
+beforeEach(() => {
+  setActivePinia(createPinia());
+  vi.clearAllMocks();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(notificationService, 'notify').mockImplementation(() => {});
+  vi.spyOn(notificationService, 'alert').mockImplementation(() => {});
 });
 
-async function setupNotification() {
-  const notificationService = await import('@/services/notification');
+afterEach(() => vi.restoreAllMocks());
 
-  const notifySpy = vi.spyOn(notificationService.default, 'notify').mockImplementation(() => {});
-  const alertSpy = vi.spyOn(notificationService.default, 'alert').mockImplementation(() => {});
-
-  const module = await import('@/composables/useNotification');
-
-  return {
-    notifySpy,
-    alertSpy,
-    notification: module.useNotification(),
-    cleanup: () => {
-      notifySpy.mockRestore();
-      alertSpy.mockRestore();
-    },
-  };
-}
-
-describe('useNotification', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia());
-    tMock.mockClear();
-    teMock.mockClear();
-    consoleErrorSpy.mockClear();
-    localStorageMock.getItem.mockClear();
-    localStorageMock.setItem.mockClear();
-    localStorageMock.removeItem.mockClear();
-    localStorageMock.clear.mockClear();
-  });
-
-  afterAll(() => {
-    consoleErrorSpy.mockRestore();
-    vi.unstubAllGlobals();
-  });
-
-  it('translates AppErrors with payload metadata', async () => {
-    const { notification, cleanup } = await setupNotification();
-    const { AppError } = await import('@/util');
-
+describe.each([
+  ['app', useNotification],
+  ['wallet', useWalletNotification],
+] as const)('%s notification actions', (_, useActions) => {
+  it('translates AppErrors with payload metadata', () => {
     const error = new AppError({ key: 'errors.custom', payload: { code: 42 } });
-
-    expect(notification.getErrorMessage(error)).toBe('errors.custom:{"code":42}');
-    cleanup();
+    expect(useActions().getErrorMessage(error)).toBe('errors.custom:{"code":42}');
   });
 
-  it('prioritises existing translation keys and registered mappings', async () => {
-    teMock.mockImplementation((key: string) => key === 'translated.message');
-
-    const { useNotificationStore } = await import('@/stores/notification');
-    const { notification, cleanup } = await setupNotification();
-    const store = useNotificationStore();
-
-    expect(notification.getErrorMessage(new Error('translated.message'))).toBe('translated.message');
-
-    teMock.mockReturnValue(false);
-    store.replaceErrorMappings([]);
-    store.registerErrorMapping({ pattern: 'Insufficient', translationKey: 'errors.insufficient' });
-
-    expect(notification.getErrorMessage(new Error('Insufficient balance detected'))).toBe('errors.insufficient');
-    cleanup();
+  it('prioritizes translations over registered patterns and observes changes to mappings', () => {
+    const actions = useActions();
+    actions.replaceErrorMappings([{ pattern: 'message', translationKey: 'errors.mapped' }]);
+    actions.registerErrorMapping({ pattern: 'Insufficient', translationKey: 'errors.insufficient' });
+    expect(actions.getErrorMessage(new Error('translated.message'))).toBe('translated.message');
+    expect(actions.getErrorMessage(new Error('another message'))).toBe('errors.mapped');
+    expect(actions.getErrorMessage(new Error('Insufficient balance'))).toBe('errors.insufficient');
   });
 
-  it('logs unexpected values and falls back to the default key', async () => {
-    teMock.mockReturnValue(false);
-
-    const { notification, cleanup } = await setupNotification();
-
-    expect(notification.getErrorMessage('mystery')).toBe('unknownErrorText');
-    expect(consoleErrorSpy).toHaveBeenCalled();
-
-    cleanup();
+  it('logs unexpected values and reads the current default error key', () => {
+    const actions = useActions();
+    expect(actions.getErrorMessage('mystery')).toBe('unknownErrorText');
+    expect(console.error).toHaveBeenCalledWith('mystery');
+    actions.setDefaultErrorTranslationKey('errors.custom');
+    expect(actions.getErrorMessage('mystery')).toBe('errors.custom');
   });
 
-  it('wraps tasks with toast notifications and can rethrow', async () => {
-    teMock.mockReturnValue(false);
-    const { notification, notifySpy, cleanup } = await setupNotification();
+  it('reports toast failures and can rethrow the original error', async () => {
+    const { withAppNotification } = useActions();
     const failure = new Error('boom');
-
-    await notification.withAppNotification(async () => {
-      throw failure;
+    const fail = () => Promise.reject(failure);
+    await withAppNotification(fail);
+    expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith({
+      message: 'unknownErrorText',
+      severity: 'error',
     });
-
-    expect(notifySpy).toHaveBeenCalledWith({ message: 'unknownErrorText', severity: 'error' });
-
-    await expect(
-      notification.withAppNotification(async () => {
-        throw failure;
-      }, true)
-    ).rejects.toBe(failure);
-    cleanup();
+    await expect(withAppNotification(fail, true)).rejects.toBe(failure);
   });
 
-  it('shows alerts for fatal flows and exposes the confirm handler', async () => {
-    teMock.mockReturnValue(false);
-    const { notification, alertSpy, cleanup } = await setupNotification();
-    const reload = vi.fn();
-    const windowUtils = await import('@/utils/window');
-    const reloadSpy = vi.spyOn(windowUtils, 'reloadPage').mockImplementation(reload);
-
-    await notification.withAppAlert(async () => {
-      throw new Error('fatal');
+  it('reloads only when a fatal alert is confirmed and preserves the rejection on request', async () => {
+    const { withAppAlert } = useActions();
+    const failure = new Error('fatal');
+    const fail = () => Promise.reject(failure);
+    await withAppAlert(fail);
+    const [alert] = vi.mocked(notificationService.alert).mock.calls[0];
+    expect(alert).toMatchObject({
+      message: 'unknownErrorText',
+      title: 'errorText',
+      cancelText: 'cancelText',
+      confirmText: 'provider.messages.reloadPage',
     });
-
-    expect(alertSpy).toHaveBeenCalled();
-    const payload = alertSpy.mock.calls[0]?.[0];
-    expect(payload?.title).toBe('errorText');
-    expect(payload?.confirmText).toBe('provider.messages.reloadPage');
-    expect(payload?.cancelText).toBe('cancelText');
-
-    payload?.onConfirm?.();
-    expect(reload).toHaveBeenCalledTimes(1);
-
-    reloadSpy.mockRestore();
-    cleanup();
-
-    await expect(
-      notification.withAppAlert(async () => {
-        throw new Error('fatal');
-      }, true)
-    ).rejects.toThrow();
+    expect(reloadPage).not.toHaveBeenCalled();
+    alert.onConfirm?.();
+    expect(reloadPage).toHaveBeenCalledOnce();
+    await expect(withAppAlert(fail, true)).rejects.toBe(failure);
   });
 
-  it('exposes direct notification helpers', async () => {
-    const { notification, notifySpy, alertSpy, cleanup } = await setupNotification();
-
-    notification.showAppNotification('hello', 'success');
-    notification.showAppAlert('alert message', 'title');
-
-    expect(notifySpy).toHaveBeenCalledWith({ message: 'hello', severity: 'success' });
-    expect(alertSpy).toHaveBeenCalledWith({ message: 'alert message', title: 'title' });
-    cleanup();
+  it('runs successful tasks once without showing any errors', async () => {
+    const actions = useActions();
+    const task = vi.fn(async () => undefined);
+    await actions.withAppAlert(task);
+    await actions.withAppNotification(task, true);
+    expect(task).toHaveBeenCalledTimes(2);
+    expect(notificationService.notify).not.toHaveBeenCalled();
+    expect(notificationService.alert).not.toHaveBeenCalled();
   });
+
+  it('exposes direct notification helpers', () => {
+    const actions = useActions();
+    actions.showAppNotification('hello', 'success');
+    actions.showAppAlert('alert message', 'title');
+    expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith({ message: 'hello', severity: 'success' });
+    expect(notificationService.alert).toHaveBeenCalledExactlyOnceWith({ message: 'alert message', title: 'title' });
+  });
+});
+
+it('keeps the wallet translation helpers and distinguishes a blank fallback from the app default', () => {
+  useNotificationStore().defaultErrorTranslationKey = '';
+  const wallet = useWalletNotification();
+  expect(wallet.t).toBe(translation.t);
+  expect(useNotification().getErrorMessage(new Error(''))).toBe('unknownErrorText');
+  expect(translation.te).not.toHaveBeenCalled();
+  expect(wallet.getErrorMessage(new Error(''))).toBe('');
+  expect(translation.te).toHaveBeenCalledWith('');
 });

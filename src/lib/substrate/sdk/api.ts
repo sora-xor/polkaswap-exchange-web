@@ -1,10 +1,9 @@
-import { ApiPromise, WsProvider } from '@polkadot/api';
-import { options } from '@sora-substrate/api';
-import { FPNumber, type CodecString, type NumberLike } from '@sora-substrate/math';
-import { Connection } from '@sora-substrate/connection';
+import { FPNumber, type CodecString, type NumberLike } from '@/lib/substrate/math';
+import { Connection } from '@/lib/substrate/connection';
 import type { CreateResult } from '@polkadot/ui-keyring/types';
 import type { Signer } from '@polkadot/types/types';
 
+import { loadAsyncImportWithRetry } from '@/shared/asyncImport';
 import { parseStoredBoolean } from '@/utils/storageParsing';
 
 import { BaseApi } from './BaseApi';
@@ -271,9 +270,16 @@ export class Api<T = void> extends BaseApi<T> {
 }
 
 /**
- * Base SORA connection object (without cache by default)
+ * Keep the shared SORA connection available synchronously. Only the first
+ * open needs the RPC client, runtime types and chain options.
  */
-export const connection = new Connection(ApiPromise, WsProvider, options());
+export const connection = new Connection(async () => {
+  const [{ ApiPromise, WsProvider }, { options }] = await Promise.all([
+    loadAsyncImportWithRetry(() => import('@polkadot/api')),
+    loadAsyncImportWithRetry(() => import('@/lib/substrate/api')),
+  ]);
+  return { ApiPromise, WsProvider, apiOptions: options() };
+});
 
 /** Api object */
 const api = new Api();

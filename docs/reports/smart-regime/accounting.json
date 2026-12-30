@@ -1,0 +1,2956 @@
+[
+  {
+    "scenario": "direct",
+    "daily": false,
+    "scheduled": 14,
+    "wait": {
+      "closed": "1.869777922546634348",
+      "openPrincipal": "0",
+      "openFees": "0",
+      "unattachedFees": "0",
+      "cash": "1.869777922546634348"
+    },
+    "regime": {
+      "closed": "1.759423864897837006",
+      "openPrincipal": "0",
+      "openFees": "0",
+      "unattachedFees": "0",
+      "cash": "1.759423864897837006"
+    },
+    "delta": {
+      "closed": "-0.110354057648797342",
+      "openPrincipal": "0",
+      "openFees": "0",
+      "unattachedFees": "0",
+      "cash": "-0.110354057648797342"
+    },
+    "changed": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.047944442075539559",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.047944442075539559"
+        }
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006906471557110716",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006906471557110716"
+        }
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.011082380177487155",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.011082380177487155"
+        }
+      },
+      {
+        "startUtc": "2026-07-26T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006173697273638556",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006173697273638556"
+        }
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.019474529630705423",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.019474529630705423"
+        }
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "hours": [
+          "2026-12-02T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.018772536934315933",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.018772536934315933"
+        }
+      }
+    ],
+    "omitEither": [
+      {
+        "hour": "2026-06-03T02:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.062409615573257783",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.062409615573257783"
+        }
+      },
+      {
+        "hour": "2026-06-03T05:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.062409615573257783",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.062409615573257783"
+        }
+      },
+      {
+        "hour": "2026-06-30T23:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.103447586091686626",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.103447586091686626"
+        }
+      },
+      {
+        "hour": "2026-07-22T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.099271677471310187",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.099271677471310187"
+        }
+      },
+      {
+        "hour": "2026-08-03T16:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.104180360375158786",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.104180360375158786"
+        }
+      },
+      {
+        "hour": "2026-09-12T18:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.090879528018091919",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.090879528018091919"
+        }
+      },
+      {
+        "hour": "2026-12-02T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.091581520714481409",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.091581520714481409"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "direct",
+    "daily": true,
+    "scheduled": 177,
+    "wait": {
+      "closed": "20.699324138988905929",
+      "openPrincipal": "0",
+      "openFees": "0",
+      "unattachedFees": "0",
+      "cash": "20.699324138988905929"
+    },
+    "regime": {
+      "closed": "17.688203423615411348",
+      "openPrincipal": "0",
+      "openFees": "0",
+      "unattachedFees": "0",
+      "cash": "17.688203423615411348"
+    },
+    "delta": {
+      "closed": "-3.011120715373494581",
+      "openPrincipal": "0",
+      "openFees": "0",
+      "unattachedFees": "0",
+      "cash": "-3.011120715373494581"
+    },
+    "changed": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T04:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.012238330515892509",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.012238330515892509"
+        }
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T04:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.012238330515892509",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.012238330515892509"
+        }
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.045298063966268394",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.045298063966268394"
+        }
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.045298063966268394",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.045298063966268394"
+        }
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.473012547022060381",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.473012547022060381"
+        }
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.473012547022060381",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.473012547022060381"
+        }
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.047944442075539559",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.047944442075539559"
+        }
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.048036759915371214",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.048036759915371214"
+        }
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.048036759915371214",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.048036759915371214"
+        }
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.048036759915371214",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.048036759915371214"
+        }
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "hours": [
+          "2026-06-04T04:00:00.000Z",
+          "2026-06-04T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.000297275585493098",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.000297275585493098"
+        }
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "hours": [
+          "2026-06-06T02:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.160778890027502688",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.160778890027502688"
+        }
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "hours": [
+          "2026-06-06T02:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.160778890027502688",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.160778890027502688"
+        }
+      },
+      {
+        "startUtc": "2026-06-07T01:00:00.000Z",
+        "hours": [
+          "2026-06-09T14:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.603763084109327175",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.603763084109327175"
+        }
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006740815504213482",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006740815504213482"
+        }
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006740815504213482",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006740815504213482"
+        }
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006740815504213482",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006740815504213482"
+        }
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006740815504213482",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006740815504213482"
+        }
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006740815504213482",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006740815504213482"
+        }
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006740815504213482",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006740815504213482"
+        }
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006906471557110716",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006906471557110716"
+        }
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006906471557110716",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006906471557110716"
+        }
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006906471557110716",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006906471557110716"
+        }
+      },
+      {
+        "startUtc": "2026-07-06T01:00:00.000Z",
+        "hours": [
+          "2026-07-06T13:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006350177208453441",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006350177208453441"
+        }
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.011082380177487155",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.011082380177487155"
+        }
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.011082380177487155",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.011082380177487155"
+        }
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.152980982998113376",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.152980982998113376"
+        }
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.020148686907797733",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.020148686907797733"
+        }
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.020148686907797733",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.020148686907797733"
+        }
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.025064507366692459",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.025064507366692459"
+        }
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.025064507366692459",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.025064507366692459"
+        }
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.117140915155780168",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.117140915155780168"
+        }
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.02568682732906508",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.02568682732906508"
+        }
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.076542229103306711",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.076542229103306711"
+        }
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.076542229103306711",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.076542229103306711"
+        }
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "hours": [
+          "2026-07-23T01:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.010098526202688254",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.010098526202688254"
+        }
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "hours": [
+          "2026-07-24T19:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.014827176384706192",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.014827176384706192"
+        }
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "hours": [
+          "2026-07-25T03:00:00.000Z",
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.007091764396074462",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.007091764396074462"
+        }
+      },
+      {
+        "startUtc": "2026-07-26T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006173697273638556",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006173697273638556"
+        }
+      },
+      {
+        "startUtc": "2026-07-27T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.01343982009264074",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.01343982009264074"
+        }
+      },
+      {
+        "startUtc": "2026-07-28T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.01343982009264074",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.01343982009264074"
+        }
+      },
+      {
+        "startUtc": "2026-07-29T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.010729639087698284",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.010729639087698284"
+        }
+      },
+      {
+        "startUtc": "2026-07-30T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.010729639087698284",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.010729639087698284"
+        }
+      },
+      {
+        "startUtc": "2026-07-31T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.010729639087698284",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.010729639087698284"
+        }
+      },
+      {
+        "startUtc": "2026-08-01T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.010729639087698284",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.010729639087698284"
+        }
+      },
+      {
+        "startUtc": "2026-08-02T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.010729639087698284",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.010729639087698284"
+        }
+      },
+      {
+        "startUtc": "2026-08-03T01:00:00.000Z",
+        "hours": [
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.008030578758653572",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.008030578758653572"
+        }
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.019474529630705423",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.019474529630705423"
+        }
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.019474529630705423",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.019474529630705423"
+        }
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.019474529630705423",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.019474529630705423"
+        }
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "hours": [
+          "2026-12-02T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.018772536934315933",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.018772536934315933"
+        }
+      }
+    ],
+    "omitEither": [
+      {
+        "hour": "2026-06-03T02:00:00.000Z",
+        "removed": 10,
+        "scheduled": 167,
+        "delta": {
+          "closed": "-1.757968110543398812",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-1.757968110543398812"
+        }
+      },
+      {
+        "hour": "2026-06-03T04:00:00.000Z",
+        "removed": 2,
+        "scheduled": 175,
+        "delta": {
+          "closed": "-2.986644054341709563",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.986644054341709563"
+        }
+      },
+      {
+        "hour": "2026-06-03T05:00:00.000Z",
+        "removed": 8,
+        "scheduled": 169,
+        "delta": {
+          "closed": "-1.78244477157518383",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-1.78244477157518383"
+        }
+      },
+      {
+        "hour": "2026-06-04T04:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.011417990958987679",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.011417990958987679"
+        }
+      },
+      {
+        "hour": "2026-06-04T05:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.011417990958987679",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.011417990958987679"
+        }
+      },
+      {
+        "hour": "2026-06-06T02:00:00.000Z",
+        "removed": 2,
+        "scheduled": 175,
+        "delta": {
+          "closed": "-2.689562935318489205",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.689562935318489205"
+        }
+      },
+      {
+        "hour": "2026-06-09T14:00:00.000Z",
+        "removed": 3,
+        "scheduled": 174,
+        "delta": {
+          "closed": "-2.407357631264167406",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.407357631264167406"
+        }
+      },
+      {
+        "hour": "2026-06-30T23:00:00.000Z",
+        "removed": 9,
+        "scheduled": 168,
+        "delta": {
+          "closed": "-2.949956407676881541",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.949956407676881541"
+        }
+      },
+      {
+        "hour": "2026-07-06T13:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.00477053816504114",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.00477053816504114"
+        }
+      },
+      {
+        "hour": "2026-07-13T01:00:00.000Z",
+        "removed": 5,
+        "scheduled": 172,
+        "delta": {
+          "closed": "-3.011120715373494581",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.011120715373494581"
+        }
+      },
+      {
+        "hour": "2026-07-22T07:00:00.000Z",
+        "removed": 11,
+        "scheduled": 166,
+        "delta": {
+          "closed": "-2.449636382779967841",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.449636382779967841"
+        }
+      },
+      {
+        "hour": "2026-07-23T01:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.001022189170806327",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.001022189170806327"
+        }
+      },
+      {
+        "hour": "2026-07-24T19:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-2.996293538988788389",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.996293538988788389"
+        }
+      },
+      {
+        "hour": "2026-07-25T03:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.004028950977420119",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.004028950977420119"
+        }
+      },
+      {
+        "hour": "2026-08-03T16:00:00.000Z",
+        "removed": 10,
+        "scheduled": 167,
+        "delta": {
+          "closed": "-2.909296839321355091",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.909296839321355091"
+        }
+      },
+      {
+        "hour": "2026-09-12T18:00:00.000Z",
+        "removed": 3,
+        "scheduled": 174,
+        "delta": {
+          "closed": "-2.952697126481378312",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.952697126481378312"
+        }
+      },
+      {
+        "hour": "2026-12-02T01:00:00.000Z",
+        "removed": 7,
+        "scheduled": 170,
+        "delta": {
+          "closed": "-3.011120715373494581",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-3.011120715373494581"
+        }
+      },
+      {
+        "hour": "2026-12-02T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-2.992348178439178648",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-2.992348178439178648"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "daily": false,
+    "scheduled": 14,
+    "wait": {
+      "closed": "0.558285131705252857",
+      "openPrincipal": "1.025",
+      "openFees": "0.200041225179414652",
+      "unattachedFees": "0.100020612589707326",
+      "cash": "-0.766776706063869121"
+    },
+    "regime": {
+      "closed": "0.461406618962629675",
+      "openPrincipal": "1.000234375",
+      "openFees": "0.200041225179414652",
+      "unattachedFees": "0.200041225179414652",
+      "cash": "-0.938910206396199629"
+    },
+    "delta": {
+      "closed": "-0.096878512742623182",
+      "openPrincipal": "-0.024765625",
+      "openFees": "0",
+      "unattachedFees": "0.100020612589707326",
+      "cash": "-0.172133500332330508"
+    },
+    "changed": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.009291938121064302",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.009291938121064302"
+        }
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.007025782199761227",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.007025782199761227"
+        }
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "hours": [
+          "2026-12-02T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.01763327262972418",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.01763327262972418"
+        }
+      }
+    ],
+    "omitEither": [
+      {
+        "hour": "2026-06-03T02:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.033950992950549709",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.009185367950549709"
+        }
+      },
+      {
+        "hour": "2026-06-03T05:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.033950992950549709",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.009185367950549709"
+        }
+      },
+      {
+        "hour": "2026-06-30T23:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.096878512742623182",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.196899125332330508"
+        }
+      },
+      {
+        "hour": "2026-07-22T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.08758657462155888",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162841562211266206"
+        }
+      },
+      {
+        "hour": "2026-08-03T16:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.096878512742623182",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.172133500332330508"
+        }
+      },
+      {
+        "hour": "2026-09-12T18:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.089852730542861955",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.165107718132569281"
+        }
+      },
+      {
+        "hour": "2026-12-02T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.079245240112899002",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.154500227702606328"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "scheduled": 177,
+    "wait": {
+      "closed": "5.268812856521710263",
+      "openPrincipal": "9.225",
+      "openFees": "1.800371026614731868",
+      "unattachedFees": "1.100226738486780586",
+      "cash": "-6.856784908579802191"
+    },
+    "regime": {
+      "closed": "3.70627106960564227",
+      "openPrincipal": "11.127109375",
+      "openFees": "2.600535927332390476",
+      "unattachedFees": "2.100432864383853846",
+      "cash": "-12.121807097110602052"
+    },
+    "delta": {
+      "closed": "-1.562541786916067993",
+      "openPrincipal": "1.902109375",
+      "openFees": "0.800164900717658608",
+      "unattachedFees": "1.00020612589707326",
+      "cash": "-5.265022188530799861"
+    },
+    "changed": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T04:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T04:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.062927519792073473",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.162948132381780799"
+        }
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "hours": [
+          "2026-06-04T04:00:00.000Z",
+          "2026-06-04T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.132000088634489419",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.232020701224196745"
+        }
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "hours": [
+          "2026-06-06T02:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.20210147566455694",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.20210147566455694"
+        }
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "hours": [
+          "2026-06-06T02:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.20210147566455694",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.20210147566455694"
+        }
+      },
+      {
+        "startUtc": "2026-06-07T01:00:00.000Z",
+        "hours": [
+          "2026-06-09T14:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "-0.100020612589707326",
+          "cash": "0.100020612589707326"
+        }
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.009291938121064302",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.009291938121064302"
+        }
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.009291938121064302",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.009291938121064302"
+        }
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.011182999325734692",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.011182999325734692"
+        }
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.021778070625211388",
+          "openPrincipal": "1.0625",
+          "openFees": "0.400082450358829304",
+          "unattachedFees": "0",
+          "cash": "-1.484360520984040692"
+        }
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.19156538710371901",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.19156538710371901"
+        }
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.021778070625211388",
+          "openPrincipal": "1.0625",
+          "openFees": "0.400082450358829304",
+          "unattachedFees": "0",
+          "cash": "-1.484360520984040692"
+        }
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006338002413550753",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006338002413550753"
+        }
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006338002413550753",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006338002413550753"
+        }
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.006338002413550753",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.006338002413550753"
+        }
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "hours": [
+          "2026-07-24T19:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "-0.100020612589707326",
+          "cash": "0.100020612589707326"
+        }
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "hours": [
+          "2026-07-25T03:00:00.000Z",
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.074450518640064762",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.174471131229772088"
+        }
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.007025782199761227",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.007025782199761227"
+        }
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.007025782199761227",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.007025782199761227"
+        }
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.007025782199761227",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.007025782199761227"
+        }
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "hours": [
+          "2026-12-02T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.01763327262972418",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.01763327262972418"
+        }
+      }
+    ],
+    "omitEither": [
+      {
+        "hour": "2026-06-03T02:00:00.000Z",
+        "removed": 10,
+        "scheduled": 167,
+        "delta": {
+          "closed": "-0.933266588995333263",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0",
+          "cash": "-3.635540864712991871"
+        }
+      },
+      {
+        "hour": "2026-06-03T04:00:00.000Z",
+        "removed": 2,
+        "scheduled": 175,
+        "delta": {
+          "closed": "-1.436686747331921047",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0.800164900717658608",
+          "cash": "-4.939125923767238263"
+        }
+      },
+      {
+        "hour": "2026-06-03T05:00:00.000Z",
+        "removed": 8,
+        "scheduled": 169,
+        "delta": {
+          "closed": "-1.059121628579480209",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0.200041225179414652",
+          "cash": "-3.961437129476553469"
+        }
+      },
+      {
+        "hour": "2026-06-04T04:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.430541698281578574",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-5.033001487306603116"
+        }
+      },
+      {
+        "hour": "2026-06-04T05:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.430541698281578574",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-5.033001487306603116"
+        }
+      },
+      {
+        "hour": "2026-06-06T02:00:00.000Z",
+        "removed": 2,
+        "scheduled": 175,
+        "delta": {
+          "closed": "-1.158338835586954113",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-4.860819237201685981"
+        }
+      },
+      {
+        "hour": "2026-06-09T14:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.562541786916067993",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.100226738486780586",
+          "cash": "-5.365042801120507187"
+        }
+      },
+      {
+        "hour": "2026-06-30T23:00:00.000Z",
+        "removed": 9,
+        "scheduled": 168,
+        "delta": {
+          "closed": "-1.562541786916067993",
+          "openPrincipal": "2.125",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-5.487912813530799861"
+        }
+      },
+      {
+        "hour": "2026-07-13T01:00:00.000Z",
+        "removed": 5,
+        "scheduled": 172,
+        "delta": {
+          "closed": "-1.562541786916067993",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-5.265022188530799861"
+        }
+      },
+      {
+        "hour": "2026-07-22T07:00:00.000Z",
+        "removed": 11,
+        "scheduled": 166,
+        "delta": {
+          "closed": "-1.278639375753410652",
+          "openPrincipal": "-0.222890625",
+          "openFees": "0",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-2.055954876650483912"
+        }
+      },
+      {
+        "hour": "2026-07-23T01:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.562541786916067993",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-5.265022188530799861"
+        }
+      },
+      {
+        "hour": "2026-07-24T19:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.562541786916067993",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.100226738486780586",
+          "cash": "-5.365042801120507187"
+        }
+      },
+      {
+        "hour": "2026-07-25T03:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.488091268276003231",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-5.090551057301027773"
+        }
+      },
+      {
+        "hour": "2026-08-03T16:00:00.000Z",
+        "removed": 10,
+        "scheduled": 167,
+        "delta": {
+          "closed": "-1.488091268276003231",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-5.090551057301027773"
+        }
+      },
+      {
+        "hour": "2026-09-12T18:00:00.000Z",
+        "removed": 3,
+        "scheduled": 174,
+        "delta": {
+          "closed": "-1.541464440316784312",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-5.24394484193151618"
+        }
+      },
+      {
+        "hour": "2026-12-02T01:00:00.000Z",
+        "removed": 7,
+        "scheduled": 170,
+        "delta": {
+          "closed": "-1.562541786916067993",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-5.265022188530799861"
+        }
+      },
+      {
+        "hour": "2026-12-02T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-1.544908514286343813",
+          "openPrincipal": "1.902109375",
+          "openFees": "0.800164900717658608",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-5.247388915901075681"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "scheduled": 14,
+    "wait": {
+      "closed": "0.637028909225393346",
+      "openPrincipal": "1.025",
+      "openFees": "0.200041225179414652",
+      "unattachedFees": "0.100020612589707326",
+      "cash": "-0.688032928543728632"
+    },
+    "regime": {
+      "closed": "0.241584174125519319",
+      "openPrincipal": "1.000234375",
+      "openFees": "0.200041225179414652",
+      "unattachedFees": "0.200041225179414652",
+      "cash": "-1.158732651233309985"
+    },
+    "delta": {
+      "closed": "-0.395444735099874027",
+      "openPrincipal": "-0.024765625",
+      "openFees": "0",
+      "unattachedFees": "0.100020612589707326",
+      "cash": "-0.470699722689581353"
+    },
+    "changed": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.018969933427789549",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.018969933427789549"
+        }
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.08366757063642033",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.08366757063642033"
+        }
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "hours": [
+          "2026-12-02T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.016313062582887719",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.016313062582887719"
+        }
+      }
+    ],
+    "omitEither": [
+      {
+        "hour": "2026-06-03T02:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.0810106997915185",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.0562450747915185"
+        }
+      },
+      {
+        "hour": "2026-06-03T05:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.0810106997915185",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.0562450747915185"
+        }
+      },
+      {
+        "hour": "2026-06-30T23:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.395444735099874027",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.495465347689581353"
+        }
+      },
+      {
+        "hour": "2026-07-22T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.414414668527663576",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.489669656117370902"
+        }
+      },
+      {
+        "hour": "2026-08-03T16:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.395444735099874027",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.470699722689581353"
+        }
+      },
+      {
+        "hour": "2026-09-12T18:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.311777164463453697",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.387032152053161023"
+        }
+      },
+      {
+        "hour": "2026-12-02T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 13,
+        "delta": {
+          "closed": "-0.379131672516986308",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.454386660106693634"
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "scheduled": 177,
+    "wait": {
+      "closed": "5.931802050308587971",
+      "openPrincipal": "16.264765625",
+      "openFees": "3.400700828050049084",
+      "unattachedFees": "1.100226738486780586",
+      "cash": "-14.833891141228241699"
+    },
+    "regime": {
+      "closed": "2.3120998548807396",
+      "openPrincipal": "13.604375",
+      "openFees": "2.400494702152975824",
+      "unattachedFees": "2.100432864383853846",
+      "cash": "-15.79320271165609007"
+    },
+    "delta": {
+      "closed": "-3.619702195427848371",
+      "openPrincipal": "-2.660390625",
+      "openFees": "-1.00020612589707326",
+      "unattachedFees": "1.00020612589707326",
+      "cash": "-0.959311570427848371"
+    },
+    "changed": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T04:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-1.15",
+          "openFees": "-0.50010306294853663",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "1.550082450358829304"
+        }
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T04:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "hours": [
+          "2026-06-03T02:00:00.000Z",
+          "2026-06-03T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.314434035308355527",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.414454647898062853"
+        }
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "hours": [
+          "2026-06-04T04:00:00.000Z",
+          "2026-06-04T05:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.107851902387733046",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.207872514977440372"
+        }
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "hours": [
+          "2026-06-06T02:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.172481029950822073",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.172481029950822073"
+        }
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "hours": [
+          "2026-06-06T02:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.172481029950822073",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.172481029950822073"
+        }
+      },
+      {
+        "startUtc": "2026-06-07T01:00:00.000Z",
+        "hours": [
+          "2026-06-09T14:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "-0.100020612589707326",
+          "cash": "0.100020612589707326"
+        }
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "hours": [
+          "2026-06-30T23:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.024765625",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.024765625"
+        }
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.018969933427789549",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.018969933427789549"
+        }
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.008515736251279211",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.008515736251279211"
+        }
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.007980322144202112",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.007980322144202112"
+        }
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "-0.1125",
+          "openFees": "-0.100020612589707326",
+          "unattachedFees": "0",
+          "cash": "0.212520612589707326"
+        }
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.085175199504578936",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.085175199504578936"
+        }
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.243085585912313862",
+          "openPrincipal": "-1.175",
+          "openFees": "-0.400082450358829304",
+          "unattachedFees": "0",
+          "cash": "1.331996864446515442"
+        }
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.037429621138481862",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.037429621138481862"
+        }
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.037429621138481862",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.037429621138481862"
+        }
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "hours": [
+          "2026-07-22T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0.037429621138481862",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "0.037429621138481862"
+        }
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "hours": [
+          "2026-07-24T19:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "0",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "-0.100020612589707326",
+          "cash": "0.100020612589707326"
+        }
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "hours": [
+          "2026-07-25T03:00:00.000Z",
+          "2026-08-03T16:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.026518492911141613",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0.100020612589707326",
+          "cash": "-0.126539105500848939"
+        }
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.08366757063642033",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.08366757063642033"
+        }
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.08366757063642033",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.08366757063642033"
+        }
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "hours": [
+          "2026-09-12T18:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.08366757063642033",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.08366757063642033"
+        }
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "hours": [
+          "2026-12-02T07:00:00.000Z"
+        ],
+        "delta": {
+          "closed": "-0.016313062582887719",
+          "openPrincipal": "0",
+          "openFees": "0",
+          "unattachedFees": "0",
+          "cash": "-0.016313062582887719"
+        }
+      }
+    ],
+    "omitEither": [
+      {
+        "hour": "2026-06-03T02:00:00.000Z",
+        "removed": 10,
+        "scheduled": 167,
+        "delta": {
+          "closed": "-0.789795877652648628",
+          "openPrincipal": "-1.510390625",
+          "openFees": "-0.50010306294853663",
+          "unattachedFees": "0",
+          "cash": "1.220697810295888002"
+        }
+      },
+      {
+        "hour": "2026-06-03T04:00:00.000Z",
+        "removed": 2,
+        "scheduled": 175,
+        "delta": {
+          "closed": "-3.305268160119492844",
+          "openPrincipal": "-1.510390625",
+          "openFees": "-0.50010306294853663",
+          "unattachedFees": "0.800164900717658608",
+          "cash": "-2.094939372888614822"
+        }
+      },
+      {
+        "hour": "2026-06-03T05:00:00.000Z",
+        "removed": 8,
+        "scheduled": 169,
+        "delta": {
+          "closed": "-1.104229912961004155",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "0.200041225179414652",
+          "cash": "2.356325612756654453"
+        }
+      },
+      {
+        "hour": "2026-06-04T04:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.511850293040115325",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-0.751439055450407999"
+        }
+      },
+      {
+        "hour": "2026-06-04T05:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.511850293040115325",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-0.751439055450407999"
+        }
+      },
+      {
+        "hour": "2026-06-06T02:00:00.000Z",
+        "removed": 2,
+        "scheduled": 175,
+        "delta": {
+          "closed": "-3.274740135526204225",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-0.614349510526204225"
+        }
+      },
+      {
+        "hour": "2026-06-09T14:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.619702195427848371",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.100226738486780586",
+          "cash": "-1.059332183017555697"
+        }
+      },
+      {
+        "hour": "2026-06-30T23:00:00.000Z",
+        "removed": 9,
+        "scheduled": 168,
+        "delta": {
+          "closed": "-3.619702195427848371",
+          "openPrincipal": "-2.4375",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-1.182202195427848371"
+        }
+      },
+      {
+        "hour": "2026-07-13T01:00:00.000Z",
+        "removed": 5,
+        "scheduled": 172,
+        "delta": {
+          "closed": "-3.619702195427848371",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-0.959311570427848371"
+        }
+      },
+      {
+        "hour": "2026-07-22T07:00:00.000Z",
+        "removed": 11,
+        "scheduled": 166,
+        "delta": {
+          "closed": "-3.576554547467867257",
+          "openPrincipal": "-1.372890625",
+          "openFees": "-0.50010306294853663",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-2.703766985416403887"
+        }
+      },
+      {
+        "hour": "2026-07-23T01:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.619702195427848371",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-0.959311570427848371"
+        }
+      },
+      {
+        "hour": "2026-07-24T19:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.619702195427848371",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.100226738486780586",
+          "cash": "-1.059332183017555697"
+        }
+      },
+      {
+        "hour": "2026-07-25T03:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.593183702516706758",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-0.832772464926999432"
+        }
+      },
+      {
+        "hour": "2026-08-03T16:00:00.000Z",
+        "removed": 10,
+        "scheduled": 167,
+        "delta": {
+          "closed": "-3.593183702516706758",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "0.900185513307365934",
+          "cash": "-0.832772464926999432"
+        }
+      },
+      {
+        "hour": "2026-09-12T18:00:00.000Z",
+        "removed": 3,
+        "scheduled": 174,
+        "delta": {
+          "closed": "-3.368699483518587381",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-0.708308858518587381"
+        }
+      },
+      {
+        "hour": "2026-12-02T01:00:00.000Z",
+        "removed": 7,
+        "scheduled": 170,
+        "delta": {
+          "closed": "-3.619702195427848371",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-0.959311570427848371"
+        }
+      },
+      {
+        "hour": "2026-12-02T07:00:00.000Z",
+        "removed": 1,
+        "scheduled": 176,
+        "delta": {
+          "closed": "-3.603389132844960652",
+          "openPrincipal": "-2.660390625",
+          "openFees": "-1.00020612589707326",
+          "unattachedFees": "1.00020612589707326",
+          "cash": "-0.942998507844960652"
+        }
+      }
+    ]
+  }
+]

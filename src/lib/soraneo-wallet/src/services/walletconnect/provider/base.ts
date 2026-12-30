@@ -152,7 +152,7 @@ export class WcProvider {
   private waitForApproval(approval: () => Promise<SessionTypes.Struct>): Promise<SessionTypes.Struct> {
     return new Promise((resolve, reject) => {
       let settled = false;
-      let unsubscribe = () => undefined;
+      let unsubscribe: () => void = () => undefined;
 
       const finish = (callback: () => void): void => {
         if (settled) return;

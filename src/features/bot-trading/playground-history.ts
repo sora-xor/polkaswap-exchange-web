@@ -88,14 +88,17 @@ export async function readHistoryIdentity(): Promise<HistoryIdentity> {
   assertCurrent();
   const state = await chain.at(hash);
   assertCurrent();
-  const denominator = (await state.query.denomination.denominator()).toString();
-  assertCurrent();
-  if (!/^[1-9]\d{0,119}$/.test(denominator)) throw new Error('bots.errors.denomination');
+  // Both reads target the same finalized state and can share one RPC round trip.
+  let denominator: string;
   let finalizedAt: number;
   try {
+    const [coefficient, time] = await Promise.all([
+      state.query.denomination.denominator(),
+      state.query.timestamp.now(),
+    ]);
     assertCurrent();
-    const timestamp = (await state.query.timestamp.now()).toString();
-    assertCurrent();
+    denominator = coefficient.toString();
+    const timestamp = time.toString();
     if (typeof timestamp !== 'string' || !/^[1-9]\d{0,15}$/.test(timestamp)) throw new Error();
     finalizedAt = Number(timestamp);
     if (!Number.isSafeInteger(finalizedAt)) throw new Error();
@@ -103,6 +106,7 @@ export async function readHistoryIdentity(): Promise<HistoryIdentity> {
     // Public callers receive one stable key, never raw RPC/codec failure text.
     throw new Error('bots.errors.stale');
   }
+  if (!/^[1-9]\d{0,119}$/.test(denominator)) throw new Error('bots.errors.denomination');
   return {
     key: JSON.stringify([endpoint, genesis, denominator]),
     genesisHash: genesis,

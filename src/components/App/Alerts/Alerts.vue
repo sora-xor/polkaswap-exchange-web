@@ -4,6 +4,7 @@
       v-model:visible="showAlertsPopup"
       :title="title"
       :show-back="showBack"
+      :close-on-esc="!showAlertSelectTokenDialog"
       :tooltip="t('alerts.alertsTooltip')"
       @back="handleBack"
     >
@@ -13,11 +14,14 @@
         @back="handleBack"
         @open-select-token="openSelectTokenDialog"
         :alert-to-edit="alertToEdit"
-        @select-asset="selectAsset"
+        :selected-asset="pendingAsset"
       ></create-alert>
     </dialog-base>
+    <!-- Mount after the editor in the same teleport target so the picker receives pointer events. -->
     <alerts-select-token
+      v-if="showAlertSelectTokenDialog"
       v-model:visible="showAlertSelectTokenDialog"
+      append-to-body
       disabled-custom
       @select="selectAsset"
     ></alerts-select-token>
@@ -33,7 +37,7 @@ import type { NumberedAlert } from '@/consts';
 import { createAsyncComponent } from '@/shared/ui/async';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 enum AlertPages {
   AlertList,
@@ -67,11 +71,13 @@ function openSelectTokenDialog(): void {
 }
 
 function handleCreate(): void {
+  pendingAsset.value = null;
   alertToEdit.value = null;
   step.value = AlertPages.CreateAlert;
 }
 
 function handleEdit(alert: NumberedAlert): void {
+  pendingAsset.value = null;
   alertToEdit.value = alert;
   step.value = AlertPages.CreateAlert;
 }

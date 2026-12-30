@@ -3,15 +3,7 @@ import type { GetTsPlan } from './getTsPlan';
 
 export type GetTsJourneyStage = 'card' | 'ton' | 'conversion' | 'bridge' | 'swap' | 'burn';
 export type GetTsJourneyStatus =
-  | 'next'
-  | 'current'
-  | 'pending'
-  | 'confirmed'
-  | 'failed'
-  | 'unavailable'
-  | 'check'
-  | 'reported'
-  | 'existing';
+  'next' | 'current' | 'pending' | 'confirmed' | 'failed' | 'unavailable' | 'check' | 'reported' | 'existing';
 export interface GetTsJourneyItem {
   id: GetTsJourneyStage;
   step: GetTsStep;

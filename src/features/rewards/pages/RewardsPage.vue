@@ -30,7 +30,7 @@
                   <dt>{{ t('rewards.stats.unlocked') }}</dt>
                   <dd>{{ formatShare(unlocked.share) }}</dd>
                 </div>
-                <div v-if="unlocked.lockedFiat && unlocked.lockedFiat.isGtZero()" class="rewards-stat">
+                <div v-if="unlocked.lockedFiat?.isGtZero()" class="rewards-stat">
                   <dt>{{ t('rewards.stats.locked') }}</dt>
                   <dd>
                     <formatted-amount
@@ -41,15 +41,15 @@
                   </dd>
                 </div>
               </dl>
-              <div v-if="claimingInProgressOrFinished" class="rewards-progress" aria-live="polite">
+              <div v-if="stepsStatus" class="rewards-progress" aria-live="polite">
                 <rewards-claim-steps
                   :total="transactionStepsCount"
-                  :current="transactionStep"
+                  :current="rewardsStore.transactionStep"
                   :status="stepsStatus"
                   :label="t('rewards.action.signAndClaim')"
                 ></rewards-claim-steps>
-                <div v-if="claimingStatusMessage" class="rewards-claiming-text">
-                  {{ claimingStatusMessage }}
+                <div v-if="stepsStatus !== 'error'" class="rewards-claiming-text">
+                  {{ statusText }}
                 </div>
                 <div class="rewards-claiming-text--transaction">
                   {{ transactionStatusMessage }}
@@ -59,7 +59,7 @@
           </div>
           <rewards-reactor
             class="rewards-hero__reactor"
-            :tokens="reactorTokens"
+            :tokens="rankedAssets"
             :progress="unlocked.share"
             :active="heroState === 'ready'"
             :label="`${t('rewards.stats.unlocked')} ${formatShare(unlocked.share)}`"
@@ -69,123 +69,114 @@
       </rewards-gradient-box>
 
       <div :class="['rewards-grid', { 'rewards-grid--solo': !hasClaimColumn }]">
-        <section v-if="!claimingInProgressOrFinished" class="rw-card rewards-claim" :style="{ '--rw-i': 0 }">
-          <header class="rw-card__head">
-            <h3 class="rw-card__title">
-              {{ isLoggedIn ? t('rewards.claimSection.title') : t('rewards.howTo.title') }}
-            </h3>
-          </header>
-          <ol v-if="!isLoggedIn" class="rewards-howto">
-            <li>{{ t('rewards.howTo.connect') }}</li>
-            <li>{{ t('rewards.howTo.choose') }}</li>
-            <li>{{ t('rewards.action.signAndClaim') }}</li>
-          </ol>
-          <div v-else class="rewards-amount">
-            <rewards-amount-table
-              class="rewards-table"
-              v-if="internalRewards"
-              v-model="selectedInternalRewardsModel"
-              source="liquidity"
-              :title="t('rewards.events.LiquidityProvision')"
-              :items="[internalRewards]"
-              :theme="libraryTheme"
-              is-codec-string
-            ></rewards-amount-table>
-            <rewards-amount-table
-              class="rewards-table"
-              v-model="selectedVestedRewardsModel"
-              source="strategic"
-              :title="t('rewards.groups.strategic')"
-              :items="vestedRewadsGroupItems"
-              :theme="libraryTheme"
-              is-codec-string
-            ></rewards-amount-table>
-            <rewards-amount-table
-              class="rewards-table"
-              v-if="Object.keys(crowdloanRewards).length"
-              v-model="selectedCrowdloanRewardsModel"
-              source="crowdloan"
-              :title="t('rewards.groups.crowdloan')"
-              :items="crowdloanRewardsGroupItems"
-              :theme="libraryTheme"
-              is-codec-string
-            ></rewards-amount-table>
-            <rewards-amount-table
-              class="rewards-table"
-              v-model="selectedExternalRewardsModel"
-              source="external"
-              :title="t('rewards.groups.external')"
-              :items="externalRewardsGroupItems"
-              :show-table="!!externalRewards.length"
-              :theme="libraryTheme"
-              simple-group
-            >
-              <div class="rewards-footer">
-                <s-divider></s-divider>
-                <div v-if="evmAddress" class="rewards-account">
-                  <div class="rewards-account-group">
-                    <img
-                      v-if="evmProvider"
-                      :src="getEvmProviderIcon(evmProvider)"
-                      :alt="evmProvider"
-                      class="rewards-account-logo"
-                    />
-                    <formatted-address :value="evmAddress" :symbols="8"></formatted-address>
-                  </div>
-                  <div class="rewards-account-group">
-                    <span v-if="changeWalletEvm" v-button class="rewards-account-btn" @click="connectEvmWallet()">
-                      {{ t('changeAccountText') }}
-                    </span>
-                    <span v-else>{{ t('connectedText') }}</span>
-                    <span
-                      v-if="changeWalletEvm"
-                      v-button
-                      class="rewards-account-btn disconnect"
-                      @click="disconnectEvmWallet"
-                    >
-                      {{ t('disconnectWalletText') }}
-                    </span>
-                  </div>
-                </div>
-                <s-button v-else class="rewards-connect-button" type="tertiary" @click="connectEvmWallet()">
-                  {{ t('rewards.action.connectExternalWallet') }}
-                </s-button>
-                <div v-if="externalRewardsHintText" class="rewards-footer-hint">{{ externalRewardsHintText }}</div>
-              </div>
-            </rewards-amount-table>
-            <div v-if="fee && rewardsAvailable" class="rewards-fee-block">
-              <info-line
-                v-bind="feeInfo"
-                :class="['rewards-fee', libraryTheme]"
-                :fiat-value="getFiatAmountByCodecString(fee)"
-                is-formatted
-              ></info-line>
-              <p v-if="feePercent" class="rewards-fee-share">
-                {{ t('rewards.analytics.feeShare', { percent: formatPercent(feePercent) }) }}
-              </p>
-            </div>
-          </div>
-          <div v-if="isLoggedIn && hintText" class="rewards-hint">
-            {{ hintText }}
-          </div>
-          <s-button
-            v-if="isLoggedIn && showActionButton"
-            class="rewards-action-button s-typography-button--large"
-            data-test-name="LoginAndGet"
-            type="primary"
-            @click="handleAction"
-            :loading="actionButtonLoading"
-            :disabled="actionButtonDisabled"
-          >
-            {{ actionButtonText }}
-          </s-button>
-        </section>
         <section
-          v-else-if="showActionButton"
-          class="rw-card rewards-claim rewards-claim--retry"
+          v-if="hasClaimColumn"
+          class="rw-card rewards-claim"
+          :class="{ 'rewards-claim--retry': stepsStatus }"
           :style="{ '--rw-i': 0 }"
         >
+          <template v-if="!stepsStatus">
+            <header class="rw-card__head">
+              <h3 class="rw-card__title">
+                {{ isLoggedIn ? t('rewards.claimSection.title') : t('rewards.howTo.title') }}
+              </h3>
+            </header>
+            <ol v-if="!isLoggedIn" class="rewards-howto">
+              <li>{{ t('rewards.howTo.connect') }}</li>
+              <li>{{ t('rewards.howTo.choose') }}</li>
+              <li>{{ t('rewards.action.signAndClaim') }}</li>
+            </ol>
+            <div v-else class="rewards-amount">
+              <rewards-amount-table
+                class="rewards-table"
+                v-if="rewardsStore.internalRewards"
+                v-model="selectedInternalRewardsModel"
+                source="liquidity"
+                :title="t('rewards.events.LiquidityProvision')"
+                :items="[rewardsStore.internalRewards]"
+                :theme="libraryTheme"
+                is-codec-string
+              ></rewards-amount-table>
+              <rewards-amount-table
+                class="rewards-table"
+                v-model="selectedVestedRewardsModel"
+                source="strategic"
+                :title="t('rewards.groups.strategic')"
+                :items="vestedRewardsGroupItems"
+                :theme="libraryTheme"
+                is-codec-string
+              ></rewards-amount-table>
+              <rewards-amount-table
+                class="rewards-table"
+                v-if="crowdloanRewardsGroupItems.length"
+                v-model="selectedCrowdloanRewardsModel"
+                source="crowdloan"
+                :title="t('rewards.groups.crowdloan')"
+                :items="crowdloanRewardsGroupItems"
+                :theme="libraryTheme"
+                is-codec-string
+              ></rewards-amount-table>
+              <rewards-amount-table
+                class="rewards-table"
+                v-model="selectedExternalRewardsModel"
+                source="external"
+                :title="t('rewards.groups.external')"
+                :items="externalRewardsGroupItems"
+                :show-table="!!rewardsStore.externalRewards.length"
+                :theme="libraryTheme"
+                simple-group
+              >
+                <div class="rewards-footer">
+                  <s-divider></s-divider>
+                  <div v-if="evmAddress" class="rewards-account">
+                    <div class="rewards-account-group">
+                      <img
+                        v-if="evmProvider"
+                        :src="getEvmProviderIcon(evmProvider)"
+                        :alt="evmProvider"
+                        class="rewards-account-logo"
+                      />
+                      <formatted-address :value="evmAddress" :symbols="8"></formatted-address>
+                    </div>
+                    <div class="rewards-account-group">
+                      <span v-if="evmProvider" v-button class="rewards-account-btn" @click="connectEvmWallet()">
+                        {{ t('changeAccountText') }}
+                      </span>
+                      <span v-else>{{ t('connectedText') }}</span>
+                      <span
+                        v-if="evmProvider"
+                        v-button
+                        class="rewards-account-btn disconnect"
+                        @click="disconnectEvmWallet"
+                      >
+                        {{ t('disconnectWalletText') }}
+                      </span>
+                    </div>
+                  </div>
+                  <s-button v-else class="rewards-connect-button" type="tertiary" @click="connectEvmWallet()">
+                    {{ t('rewards.action.connectExternalWallet') }}
+                  </s-button>
+                  <div v-if="externalRewardsHintText" class="rewards-footer-hint">{{ externalRewardsHintText }}</div>
+                </div>
+              </rewards-amount-table>
+              <div v-if="rewardsStore.fee && rewardsStore.rewardsAvailable" class="rewards-fee-block">
+                <info-line
+                  v-bind="feeInfo"
+                  :class="['rewards-fee', libraryTheme]"
+                  :fiat-value="getFiatAmountByCodecString(rewardsStore.fee)"
+                  is-formatted
+                ></info-line>
+                <p v-if="feePercent" class="rewards-fee-share">
+                  {{ t('rewards.analytics.feeShare', { percent: formatPercent(feePercent) }) }}
+                </p>
+              </div>
+            </div>
+            <div v-if="isLoggedIn && hintText" class="rewards-hint">
+              {{ hintText }}
+            </div>
+          </template>
           <s-button
+            v-if="showActionButton && (isLoggedIn || stepsStatus)"
             class="rewards-action-button s-typography-button--large"
             data-test-name="LoginAndGet"
             type="primary"
@@ -196,7 +187,6 @@
             {{ actionButtonText }}
           </s-button>
         </section>
-
         <div class="rewards-insights">
           <rewards-breakdown :breakdown="breakdown" :connected="isLoggedIn" :index="1"></rewards-breakdown>
           <rewards-vesting :vesting="vesting" :connected="isLoggedIn" :index="2"></rewards-vesting>
@@ -209,14 +199,13 @@
 </template>
 
 <script lang="ts" setup>
-import { CodecString, FPNumber } from '@sora-substrate/sdk';
-import { KnownAssets, KnownSymbols } from '@sora-substrate/sdk/build/assets/consts';
-import { RewardType } from '@sora-substrate/sdk/build/rewards/consts';
-import { computed, onBeforeUnmount, onMounted, onUnmounted, toRef, watch } from 'vue';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { KnownAssets, KnownSymbols } from '@/lib/substrate/sdk/assets/consts';
+import { RewardType } from '@/lib/substrate/sdk/rewards/consts';
+import { computed, onBeforeUnmount, toRef, watch } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useInternalConnect } from '@/composables/useInternalConnect';
-import { useNotification } from '@/composables/useNotification';
 import { useSubscriptions } from '@/composables/useSubscriptions';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
@@ -225,22 +214,19 @@ import { groupRewardsByAssetsList } from '@/lib/soraneo-wallet/src/util';
 import { Theme } from '@/consts/theme';
 import { useAssetsStore } from '@/stores/assets';
 import { useRewardsStore } from '@/stores/rewards';
-import type { ClaimRewardsParams } from '@/stores/rewards/types';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
-import type { Nullable } from '@/types/common';
-import type { RewardsAmountHeaderItem, RewardInfoGroup, SelectedRewards } from '@/types/rewards';
+import type { RewardInfoGroup } from '@/types/rewards';
 import { useRewardsAnalytics } from '@/features/rewards/composables/useRewardsAnalytics';
 import { formatPercent, formatShare } from '@/features/rewards/utils/analytics';
 import { getMissingRewardFiatPriceAssets } from '@/features/rewards/utils/fiat';
 import { hasInsufficientXorForFee } from '@/utils';
 import ethersUtil from '@/utils/ethers-util';
 
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { RewardInfo, RewardsInfo } from '@sora-substrate/sdk/build/rewards/types';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-import WalletComponentFormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import FormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import RewardsAmountHeader from '@/features/rewards/components/rewards/AmountHeader.vue';
 import RewardsAmountTable from '@/features/rewards/components/rewards/AmountTable.vue';
 import RewardsBreakdown from '@/features/rewards/components/rewards/RewardsBreakdown.vue';
@@ -254,35 +240,10 @@ import SelectProviderDialog from '@/components/shared/Dialog/SelectProvider.vue'
 
 import '@/features/rewards/styles/rewards.scss';
 
-defineOptions({
-  name: 'RewardsPage',
-  components: {
-    RewardsGradientBox,
-    RewardsAmountHeader,
-    RewardsAmountTable,
-    RewardsBreakdown,
-    RewardsBurst,
-    RewardsClaimSteps,
-    RewardsMarket,
-    RewardsReactor,
-    RewardsVesting,
-    SelectProviderDialog,
-    InfoLine: WalletComponentInfoLine,
-    FormattedAddress: WalletComponentFormattedAddress,
-    FormattedAmount: WalletComponentFormattedAmount,
-  },
-});
+defineOptions({ name: 'RewardsPage' });
 
-const props = withDefaults(
-  defineProps<{
-    parentLoading?: boolean;
-  }>(),
-  {
-    parentLoading: false,
-  }
-);
-
-const parentLoadingRef = toRef(props, 'parentLoading');
+const props = defineProps<{ parentLoading?: boolean }>();
+const parentLoadingRef = toRef(props, 'parentLoading', false);
 
 const { t, tc, tOrdinal } = useTranslation();
 const { formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
@@ -295,76 +256,33 @@ const {
   disconnectExternalNetwork,
   getEvmProviderIcon,
 } = useWalletConnect();
-const { showAppNotification } = useNotification();
 const { loading, withNotifications } = useTransaction({ parentLoading: parentLoadingRef });
 const assetsStore = useAssetsStore();
 const rewardsStore = useRewardsStore();
 const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
 
-const subscribeOnRewardsAction = () => rewardsStore.subscribeOnRewards();
-const unsubscribeFromRewardsAction = () => rewardsStore.unsubscribeFromRewards();
+/** Restart external reads too when the SORA v2 account or connection changes. */
+const subscribeOnRewardsAction = () => {
+  const subscriptions = rewardsStore.subscribeOnRewards();
+  if (isLoggedIn.value && evmAddress.value) void rewardsStore.getExternalRewards(evmAddress.value);
+  return subscriptions;
+};
 
-const { subscriptionsDataLoading, withApi: withSubscriptionsApi } = useSubscriptions({
+const { subscriptionsDataLoading } = useSubscriptions({
   parentLoading: parentLoadingRef,
   startSubscriptions: [subscribeOnRewardsAction],
-  resetSubscriptions: [unsubscribeFromRewardsAction],
+  resetSubscriptions: [rewardsStore.unsubscribeFromRewards],
 });
 
-const feeFetching = computed(() => rewardsStore.feeFetching);
-const rewardsFetching = computed(() => rewardsStore.rewardsFetching);
-const rewardsClaiming = computed(() => rewardsStore.rewardsClaiming);
-const transactionError = computed(() => rewardsStore.transactionError);
-const transactionStep = computed(() => rewardsStore.transactionStep);
-const receivedRewards = computed(() => rewardsStore.receivedRewards as RewardsAmountHeaderItem[]);
-const fee = computed(() => rewardsStore.fee as CodecString);
-
-const vestedRewards = computed(() => rewardsStore.vestedRewards as Nullable<RewardsInfo>);
-const crowdloanRewards = computed(() => rewardsStore.crowdloanRewards as Record<string, RewardInfo[]>);
-const internalRewards = computed(() => rewardsStore.internalRewards as Nullable<RewardInfo>);
-const externalRewards = computed(() => rewardsStore.externalRewards as RewardInfo[]);
-
-const selectedVestedRewards = computed(() => rewardsStore.selectedVested as Nullable<RewardsInfo>);
-const selectedInternalRewards = computed(() => rewardsStore.selectedInternal as Nullable<RewardInfo>);
-const selectedExternalRewards = computed(() => rewardsStore.selectedExternal as RewardInfo[]);
-const selectedCrowdloanRewards = computed(() => rewardsStore.selectedCrowdloan as Record<string, RewardInfo[]>);
-
-const xor = computed(() => assetsStore.xor as AccountAsset);
-const rewardsAvailable = computed(() => rewardsStore.rewardsAvailable);
-const externalRewardsAvailable = computed(() => rewardsStore.externalRewardsAvailable);
-const externalRewardsSelected = computed(() => rewardsStore.externalRewardsSelected);
-const internalRewardsAvailable = computed(() => rewardsStore.internalRewardsAvailable);
-const vestedRewardsAvailable = computed(() => rewardsStore.vestedRewardsAvailable);
-const rewardsByAssetsList = computed(() => rewardsStore.rewardsByAssetsList as RewardsAmountHeaderItem[]);
-const libraryTheme = computed(() => (settingsStore.libraryTheme ?? Theme.LIGHT) as Theme);
-
-const setSelectedRewardsAction = (payload: SelectedRewards) => rewardsStore.setSelectedRewards(payload);
-const getExternalRewardsAction = (address: string) => rewardsStore.getExternalRewards(address);
-const claimRewardsAction = (payload: ClaimRewardsParams) => rewardsStore.claimRewards(payload);
-const resetRewards = () => rewardsStore.reset();
-
-const transactionStepsCount = computed(() => (externalRewardsSelected.value ? 2 : 1));
-const rewardsReceivedFlag = computed(() => receivedRewards.value.length !== 0);
-const rewardsReceived = rewardsReceivedFlag;
-
-const rewardsAmountHeaderItems = computed<RewardsAmountHeaderItem[]>(() =>
-  rewardsReceivedFlag.value ? receivedRewards.value : rewardsByAssetsList.value
+const libraryTheme = computed(() => settingsStore.libraryTheme ?? Theme.LIGHT);
+const transactionStepsCount = computed(() => (rewardsStore.externalRewardsSelected ? 2 : 1));
+const rewardsReceived = computed(() => rewardsStore.receivedRewards.length > 0);
+const rewardsAmountHeaderItems = computed(() =>
+  rewardsReceived.value ? rewardsStore.receivedRewards : rewardsStore.rewardsByAssetsList
 );
-
-const rewardTokens = computed<Asset[]>(() => rewardsAmountHeaderItems.value.map((item) => item.asset));
-const rewardAssetsMissingFiatPrices = computed<Asset[]>(() =>
-  getMissingRewardFiatPriceAssets(rewardsAmountHeaderItems.value, walletStore.fiatPriceObject)
-);
-const rewardAssetsMissingFiatPriceKey = computed(() =>
-  rewardAssetsMissingFiatPrices.value.map((asset) => asset.address).join('|')
-);
-const activeIndexerEndpoint = computed(() => {
-  const indexerType = walletStore.indexerType;
-
-  return indexerType ? walletStore.indexers?.[indexerType]?.endpoint : '';
-});
-const rewardTokenSymbols = computed<Array<KnownSymbols>>(() =>
-  rewardTokens.value.map((item) => item.symbol as KnownSymbols)
+const rewardTokenSymbols = computed(() =>
+  rewardsAmountHeaderItems.value.map(({ asset }) => asset.symbol as KnownSymbols)
 );
 const gradientSymbol = computed(() => (rewardTokenSymbols.value.length === 1 ? rewardTokenSymbols.value[0] : ''));
 
@@ -374,13 +292,13 @@ const { sources, breakdown, vesting, unlocked, rankedAssets, feePercent } =
 const externalRewardsGroupItems = computed<RewardInfoGroup[]>(() => [
   {
     type: [RewardType.External, t('rewards.groups.external')],
-    limit: groupRewardsByAssetsList(externalRewards.value),
-    rewards: externalRewards.value,
+    limit: groupRewardsByAssetsList(rewardsStore.externalRewards),
+    rewards: rewardsStore.externalRewards,
   },
 ]);
 
-const vestedRewadsGroupItems = computed<RewardInfoGroup[]>(() => {
-  const rewards = vestedRewards.value?.rewards ?? [];
+const vestedRewardsGroupItems = computed<RewardInfoGroup[]>(() => {
+  const rewards = rewardsStore.vestedRewards?.rewards ?? [];
   const pswap = KnownAssets.get(KnownSymbols.PSWAP);
 
   return [
@@ -389,12 +307,12 @@ const vestedRewadsGroupItems = computed<RewardInfoGroup[]>(() => {
       title: t('rewards.claimableAmountDoneVesting'),
       limit: [
         {
-          amount: FPNumber.fromCodecValue(vestedRewards.value?.limit ?? 0, pswap.decimals).toCodecString(),
+          amount: FPNumber.fromCodecValue(rewardsStore.vestedRewards?.limit ?? 0, pswap.decimals).toCodecString(),
           asset: pswap,
         },
       ],
       total: {
-        amount: FPNumber.fromCodecValue(vestedRewards.value?.total ?? 0, pswap.decimals).toLocaleString(),
+        amount: FPNumber.fromCodecValue(rewardsStore.vestedRewards?.total ?? 0, pswap.decimals).toLocaleString(),
         asset: pswap,
       },
       rewards,
@@ -403,7 +321,7 @@ const vestedRewadsGroupItems = computed<RewardInfoGroup[]>(() => {
 });
 
 const crowdloanRewardsGroupItems = computed<RewardInfoGroup[]>(() =>
-  Object.entries(crowdloanRewards.value).map(([tag, rewards]) => ({
+  Object.entries(rewardsStore.crowdloanRewards).map(([tag, rewards]) => ({
     type: [RewardType.Crowdloan, tag],
     title: tag,
     limit: rewards.map((item) => ({
@@ -417,102 +335,72 @@ const crowdloanRewardsGroupItems = computed<RewardInfoGroup[]>(() =>
 );
 
 const selectedInternalRewardsModel = computed<boolean>({
-  get: () => internalRewardsAvailable.value && selectedInternalRewards.value !== null,
-  set(flag) {
-    const selectedInternal = flag ? internalRewards.value : null;
-    void setSelectedRewardsAction({ selectedInternal });
-  },
+  get: () => rewardsStore.internalRewardsAvailable && rewardsStore.selectedInternal !== null,
+  set: (enabled) =>
+    void rewardsStore.setSelectedRewards({ selectedInternal: enabled ? rewardsStore.internalRewards : null }),
 });
 
 const selectedExternalRewardsModel = computed<boolean>({
-  get: () => selectedExternalRewards.value.length !== 0,
-  set(flag) {
-    const selectedExternal = flag ? externalRewards.value : [];
-    void setSelectedRewardsAction({ selectedExternal });
-  },
+  get: () => rewardsStore.externalRewardsSelected,
+  set: (enabled) =>
+    void rewardsStore.setSelectedRewards({ selectedExternal: enabled ? rewardsStore.externalRewards : [] }),
 });
 
 const selectedVestedRewardsModel = computed<boolean>({
-  get: () => vestedRewardsAvailable.value && selectedVestedRewards.value !== null,
-  set(flag) {
-    const selectedVested = flag ? vestedRewards.value : null;
-    void setSelectedRewardsAction({ selectedVested });
-  },
+  get: () => rewardsStore.vestedRewardsAvailable && rewardsStore.selectedVested !== null,
+  set: (enabled) =>
+    void rewardsStore.setSelectedRewards({ selectedVested: enabled ? rewardsStore.vestedRewards : null }),
 });
 
 const selectedCrowdloanRewardsModel = computed<string[]>({
-  get: () => Object.keys(selectedCrowdloanRewards.value),
-  set(value) {
-    const selectedCrowdloan = value.reduce<Record<string, RewardInfo[]>>((buffer, tag) => {
-      const rewards = crowdloanRewards.value[tag];
-      if (rewards) buffer[tag] = rewards;
-      return buffer;
-    }, {});
-
-    void setSelectedRewardsAction({ selectedCrowdloan });
+  get: () => Object.keys(rewardsStore.selectedCrowdloan),
+  set(tags) {
+    // Read fresh amounts for each selected tag and drop groups that disappeared.
+    const groups = rewardsStore.crowdloanRewards;
+    const selectedCrowdloan = Object.fromEntries(
+      tags.filter((tag) => Object.hasOwn(groups, tag)).map((tag) => [tag, groups[tag]])
+    );
+    void rewardsStore.setSelectedRewards({ selectedCrowdloan });
   },
 });
 
-const isInsufficientBalance = computed(() => hasInsufficientXorForFee(xor.value, fee.value));
+const isInsufficientBalance = computed(() => hasInsufficientXorForFee(assetsStore.xor, rewardsStore.fee));
 
 const feeInfo = computed(() => ({
   label: t('networkFeeText'),
   labelTooltip: t('networkFeeTooltipText'),
-  value: formatCodecNumber(fee.value),
+  value: formatCodecNumber(rewardsStore.fee),
   assetSymbol: KnownSymbols.XOR,
 }));
 
-const claimingInProgressOrFinished = computed(
-  () => rewardsClaiming.value || transactionError.value || rewardsReceivedFlag.value
-);
+const statusKeys = {
+  success: 'rewards.claiming.success',
+  claiming: 'rewards.claiming.pending',
+  error: 'rewards.status.failed',
+  connect: 'rewards.status.connect',
+  ready: 'rewards.status.ready',
+  empty: 'rewards.status.empty',
+} as const;
 
-type HeroState = 'connect' | 'empty' | 'ready' | 'claiming' | 'success' | 'error';
-
-/** One word for what the page is doing, used for the status pill and to tint the hero. */
-const heroState = computed<HeroState>(() => {
-  if (rewardsReceivedFlag.value) return 'success';
-  if (rewardsClaiming.value) return 'claiming';
-  if (transactionError.value) return 'error';
+const heroState = computed<keyof typeof statusKeys>(() => {
+  if (rewardsReceived.value) return 'success';
+  if (rewardsStore.rewardsClaiming) return 'claiming';
+  if (rewardsStore.transactionError) return 'error';
   if (!isLoggedIn.value) return 'connect';
-
-  return rewardsAvailable.value ? 'ready' : 'empty';
+  return rewardsStore.rewardsAvailable ? 'ready' : 'empty';
 });
+const statusText = computed(() => t(statusKeys[heroState.value]));
 
-const statusText = computed(() => {
-  switch (heroState.value) {
-    case 'success':
-      return t('rewards.claiming.success');
-    case 'claiming':
-      return t('rewards.claiming.pending');
-    case 'error':
-      return t('rewards.status.failed');
-    case 'connect':
-      return t('rewards.status.connect');
-    case 'ready':
-      return t('rewards.status.ready');
-    default:
-      return t('rewards.status.empty');
-  }
-});
-
+// A failed step suppresses the pending headline even before the transaction finishes unwinding.
 const stepsStatus = computed(() => {
-  if (rewardsReceivedFlag.value) return 'done';
-
-  return transactionError.value ? 'error' : 'pending';
+  if (rewardsReceived.value) return 'done';
+  if (rewardsStore.transactionError) return 'error';
+  return rewardsStore.rewardsClaiming ? 'pending' : null;
 });
 
-const showStats = computed(
-  () => isLoggedIn.value && !claimingInProgressOrFinished.value && unlocked.value.share !== null
-);
-
-/** The action stays available after a failed claim so the user can retry; it is hidden while a claim is running. */
-const showActionButton = computed(() => !rewardsClaiming.value && !rewardsReceivedFlag.value && !loading.value);
-
-/** The claim list, or the retry card after a failure, fills the first column. While claiming and after success it is gone. */
-const hasClaimColumn = computed(() => !claimingInProgressOrFinished.value || showActionButton.value);
-
-/** Tokens in the reactor, the most valuable of the selected rewards first. */
-const reactorTokens = computed<Asset[]>(() => rankedAssets.value);
+const showStats = computed(() => isLoggedIn.value && !stepsStatus.value && unlocked.value.share !== null);
+const showActionButton = computed(() => !rewardsStore.rewardsClaiming && !rewardsReceived.value && !loading.value);
+const hasClaimColumn = computed(() => !stepsStatus.value || showActionButton.value);
 
 /** Tokens in the price card: everything claimable, then PSWAP and VAL so the card is useful without rewards too. */
 const marketAssets = computed<Asset[]>(() => {
@@ -528,167 +416,108 @@ const marketAssets = computed<Asset[]>(() => {
   });
 });
 
-/** The headline of the claim progress. After a failure only the failure message is shown, not "Claiming...". */
-const claimingStatusMessage = computed(() => {
-  if (rewardsReceivedFlag.value) return t('rewards.claiming.success');
-
-  return transactionError.value ? '' : t('rewards.claiming.pending');
-});
-
 const transactionStatusMessage = computed(() => {
-  if (rewardsReceivedFlag.value) {
-    return t('rewards.transactions.success');
-  }
+  if (rewardsReceived.value) return t('rewards.transactions.success');
 
-  const order = tOrdinal(transactionStep.value);
-  const translationKey = transactionError.value ? 'rewards.transactions.failed' : 'rewards.transactions.confimation';
-
-  return t(translationKey, { order, total: transactionStepsCount.value });
+  const key = rewardsStore.transactionError ? 'rewards.transactions.failed' : 'rewards.transactions.confimation';
+  return t(key, { order: tOrdinal(rewardsStore.transactionStep), total: transactionStepsCount.value });
 });
 
 const hintText = computed(() => {
-  if (!isLoggedIn.value) return t('rewards.hint.connectAccounts');
-  if (rewardsAvailable.value) {
-    const symbols = rewardTokenSymbols.value.join(` ${t('rewards.andText')} `);
-    const transactions = tc('transactionText', transactionStepsCount.value);
-    const count = transactionStepsCount.value > 1 ? transactionStepsCount.value : '';
-    const destination =
-      transactionStepsCount.value > 1 ? t('rewards.signing.accounts') : t('rewards.signing.extension');
-
-    return t('rewards.hint.howToClaimRewards', { symbols, transactions, count, destination });
-  }
-
-  return '';
+  if (!rewardsStore.rewardsAvailable) return '';
+  const total = transactionStepsCount.value;
+  return t('rewards.hint.howToClaimRewards', {
+    symbols: rewardTokenSymbols.value.join(` ${t('rewards.andText')} `),
+    transactions: tc('transactionText', total),
+    count: total > 1 ? total : '',
+    destination: t(total > 1 ? 'rewards.signing.accounts' : 'rewards.signing.extension'),
+  });
 });
 
 const externalRewardsHintText = computed(() => {
   if (!evmAddress.value) return t('rewards.hint.connectExternalAccount');
-  if (!externalRewardsAvailable.value) return t('rewards.hint.connectAnotherAccount');
+  if (!rewardsStore.externalRewardsAvailable) return t('rewards.hint.connectAnotherAccount');
   return '';
 });
 
-const actionButtonLoading = computed(() => rewardsFetching.value || feeFetching.value);
+const actionButtonLoading = computed(() => rewardsStore.rewardsFetching || rewardsStore.feeFetching);
 
 const actionButtonText = computed(() => {
   if (actionButtonLoading.value) return '';
   if (!isLoggedIn.value) return t('connectWalletText');
-  if (transactionError.value) return t('retryText');
+  if (rewardsStore.transactionError) return t('retryText');
   if (isInsufficientBalance.value) {
     return t('insufficientBalanceText', { tokenSymbol: KnownSymbols.XOR });
   }
-  if (!rewardsClaiming.value) return t('rewards.action.signAndClaim');
-  if (externalRewardsAvailable.value && transactionStep.value === 1) {
-    return t('rewards.action.pendingExternal');
-  }
-  if (!externalRewardsAvailable.value || transactionStep.value === 2) {
-    return t('rewards.action.pendingInternal');
-  }
-  return '';
+  return t('rewards.action.signAndClaim');
 });
 
 const actionButtonDisabled = computed(
-  () => rewardsClaiming.value || (isLoggedIn.value && (!rewardsAvailable.value || isInsufficientBalance.value))
+  () =>
+    rewardsStore.rewardsClaiming ||
+    (isLoggedIn.value &&
+      (actionButtonLoading.value || !rewardsStore.rewardsAvailable || !rewardsStore.fee || isInsufficientBalance.value))
 );
-
-const changeWalletEvm = computed(() => Boolean(evmProvider.value));
 
 const viewLoading = computed(() => parentLoadingRef.value || subscriptionsDataLoading.value || loading.value);
 
-const checkExternalRewards = async (showNotification = false): Promise<void> => {
-  if (!isLoggedIn.value) return;
-
-  await getRewardsProcess(showNotification);
-};
-
-let lastRewardFiatPriceRefreshKey = '';
-
-const ensureRewardFiatPrices = async (): Promise<void> => {
-  const missingPricesKey = rewardAssetsMissingFiatPriceKey.value;
-
-  if (
-    !isLoggedIn.value ||
-    !activeIndexerEndpoint.value ||
-    !missingPricesKey ||
-    missingPricesKey === lastRewardFiatPriceRefreshKey
-  ) {
+/** Keep both wallet identities stable through the provider check before claiming. */
+async function handleAction() {
+  if (!isLoggedIn.value) {
+    connectSoraWallet();
     return;
   }
-
-  lastRewardFiatPriceRefreshKey = missingPricesKey;
-
-  try {
-    await walletStore.subscribeOnFiatPrice();
-  } catch (error) {
-    lastRewardFiatPriceRefreshKey = '';
-    console.error(error);
-  }
-};
-
-const getRewardsProcess = async (showNotification = false): Promise<void> => {
-  await getExternalRewardsAction(evmAddress.value);
-
-  if (!rewardsAvailable.value && showNotification) {
-    showAppNotification(t('rewards.notification.empty'));
-  }
-};
-
-const claimRewardsProcess = async (): Promise<void> => {
+  if (!rewardsStore.rewardsAvailable) return;
   const internalAddress = soraAddress.value;
   const externalAddress = evmAddress.value;
 
   if (!internalAddress) return;
 
-  if (externalAddress && externalRewardsSelected.value) {
+  if (externalAddress && rewardsStore.externalRewardsSelected) {
     const isConnected = await ethersUtil.checkAccountIsConnected(externalAddress);
 
-    if (!isConnected) return;
+    if (!isConnected || internalAddress !== soraAddress.value || externalAddress !== evmAddress.value) return;
   }
+  if (actionButtonDisabled.value) return;
 
-  await withNotifications(async () => {
-    await claimRewardsAction({ internalAddress, externalAddress });
-  });
-};
-
-const handleAction = async (): Promise<void> => {
-  if (!isLoggedIn.value) {
-    connectSoraWallet();
-    return;
-  }
-
-  if (rewardsAvailable.value) {
-    await claimRewardsProcess();
-  }
-};
+  await withNotifications(() => rewardsStore.claimRewards({ internalAddress, externalAddress }));
+}
 
 watch(
   evmAddress,
-  () => {
-    void checkExternalRewards();
+  (address) => {
+    if (isLoggedIn.value) void rewardsStore.getExternalRewards(address);
   },
-  { flush: 'post' }
+  { flush: 'sync' }
 );
 
+const missingPriceKey = computed(() =>
+  getMissingRewardFiatPriceAssets(rewardsAmountHeaderItems.value, walletStore.fiatPriceObject)
+    .map(({ address }) => address)
+    .join('|')
+);
+const indexerEndpoint = computed(() => {
+  const type = walletStore.indexerType;
+  return type && walletStore.indexers?.[type]?.endpoint;
+});
+
+let requestedPriceKey = '';
 watch(
-  [isLoggedIn, rewardAssetsMissingFiatPriceKey, activeIndexerEndpoint],
-  () => {
-    void ensureRewardFiatPrices();
+  [isLoggedIn, missingPriceKey, indexerEndpoint],
+  async ([loggedIn, key, endpoint]) => {
+    if (!loggedIn || !endpoint || !key || key === requestedPriceKey) return;
+    requestedPriceKey = key;
+    try {
+      await walletStore.subscribeOnFiatPrice();
+    } catch (error) {
+      requestedPriceKey = '';
+      console.error(error);
+    }
   },
   { flush: 'post', immediate: true }
 );
 
-onMounted(async () => {
-  await withSubscriptionsApi(async () => {
-    await checkExternalRewards();
-  });
-});
-
-onBeforeUnmount(() => {
-  disconnectExternalNetwork();
-});
-
-onUnmounted(() => {
-  resetRewards();
-});
+onBeforeUnmount(disconnectExternalNetwork);
 </script>
 
 <style lang="scss">

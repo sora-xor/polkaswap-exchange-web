@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="DataType extends TableRow">
-import type { TableActionColumnApi, TableColumnApi } from '@soramitsu-ui/ui/components/Table/api';
-import type { TableRow } from '@soramitsu-ui/ui/components/Table/types';
+import { computed } from 'vue';
+import type { TableActionColumnApi, TableColumnApi } from './api';
+import type { TableRow } from './types';
 import { IconArrowsChevronDownRounded24, IconArrowRight16 } from '@soramitsu-ui/ui/components/icons';
 import {
   isDefaultColumn,
@@ -9,7 +10,7 @@ import {
   getDefaultCellValue,
   getCellTooltipContent,
   isSelectionColumn,
-} from '@soramitsu-ui/ui/components/Table/utils';
+} from './utils';
 import SButton from '@soramitsu-ui/ui/components/Button/SButton.vue';
 
 const props = withDefaults(

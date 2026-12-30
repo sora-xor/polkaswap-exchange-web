@@ -1,6 +1,8 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { BalanceType, XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { BalanceType, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.unmock('@/lib/substrate/sdk/assets/consts');
 
 const walletStoreMock = vi.hoisted(() => ({
   fiatPriceObject: {
@@ -10,14 +12,6 @@ const walletStoreMock = vi.hoisted(() => ({
 
 vi.mock('@/stores/wallet', () => ({
   useWalletStore: () => walletStoreMock,
-}));
-
-vi.mock('@/composables/useNumberFormatter', () => ({
-  useNumberFormatter: () => ({
-    getFPNumber: (value: string | number, decimals = 18) => FPNumber.fromNatural(value || '0', decimals),
-    getFPNumberFromCodec: (value: string | number, decimals = 18) =>
-      FPNumber.fromCodecValue(String(value || '0'), decimals),
-  }),
 }));
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
@@ -75,6 +69,17 @@ describe('useFormattedAmount', () => {
     expect(getFiatAmountByString(undefined as any, asset)).toBeNull();
     expect(getFiatAmount('', asset)).toBe(zeroFiat);
     expect(getFiatAmountByString('', asset)).toBe(zeroFiat);
+  });
+
+  it('keeps a zero quote distinct from a missing quote across conversion methods', () => {
+    const { getFiatAmountByString, getFiatAmountByFPNumber, getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
+    const asset = { ...XOR, address: 'priced-zero', decimals: 6 };
+    walletStoreMock.fiatPriceObject[asset.address] = '0';
+    const amount = FPNumber.fromNatural('1.25', asset.decimals);
+
+    expect(getFiatAmountByString('1.25', asset)).toBe('0');
+    expect(getFiatAmountByFPNumber(amount, asset)).toBe('0');
+    expect(getFPNumberFiatAmountByFPNumber(amount, asset)?.isZero()).toBe(true);
   });
 
   it('keeps fiat conversion working for valid assets', () => {

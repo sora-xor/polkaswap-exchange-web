@@ -1,12 +1,13 @@
-import { OrderBookStatus } from '@sora-substrate/liquidity-proxy';
+import { OrderBookStatus } from '@/lib/substrate/liquidity-proxy';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { expectWidget } from '@stubs/orderBook';
 import { Cancel } from '@/types/orderBook';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
+import type { OrderBook } from '@/lib/substrate/liquidity-proxy';
+import type { LimitOrder } from '@/lib/substrate/sdk/orderBook/types';
 
 const walletApiMocks = vi.hoisted(() => ({
   cancelLimitOrder: vi.fn(),
@@ -38,28 +39,6 @@ vi.mock('@/composables/useInternalConnect', () => ({
     soraAddress: soraAddressRef,
     connectSoraWallet: connectWalletMock,
   }),
-}));
-
-const orderBookIdRef = ref('order-book-1');
-const baseAssetRef = ref({ symbol: 'AAA' });
-const quoteAssetRef = ref({ symbol: 'BBB' });
-const usePiniaTelemetryMock = vi.fn();
-const orderBookStoreStub = { $id: 'order-book-store' };
-
-vi.mock('@/composables/useOrderBook', () => ({
-  useOrderBook: () => ({
-    orderBookId: computed(() => orderBookIdRef.value),
-    baseAsset: computed(() => baseAssetRef.value),
-    quoteAsset: computed(() => quoteAssetRef.value),
-  }),
-}));
-
-vi.mock('@/composables/usePiniaTelemetry', () => ({
-  usePiniaTelemetry: (...args: unknown[]) => usePiniaTelemetryMock(...args),
-}));
-
-vi.mock('@/stores/orderBook', () => ({
-  useOrderBookStore: () => orderBookStoreStub,
 }));
 
 const transactionLoading = ref(false);
@@ -96,7 +75,7 @@ const orderBookUserOrdersMocks = vi.hoisted(() => ({
   ordersToBeCancelled: { value: [] as LimitOrder[] },
   nodeIsConnected: { value: true },
   currentOrderBook: { value: null as OrderBook | null },
-  subscribeToUserLimitOrders: vi.fn(async () => undefined),
+  subscribeToUserLimitOrders: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   unsubscribeFromUserLimitOrders: vi.fn(async () => undefined),
   setOrdersToBeCancelled: vi.fn((orders: LimitOrder[]) => {
     orderBookUserOrdersMocks.ordersToBeCancelled.value = orders;
@@ -163,7 +142,6 @@ describe('HistoryOrderWidget.vue', () => {
     confirmDialogVisible.value = false;
     isLoggedInRef.value = true;
     soraAddressRef.value = 'addr-1';
-    orderBookIdRef.value = 'order-book-1';
     orderBookUserOrdersMocks.userLimitOrders.value = [];
     orderBookUserOrdersMocks.ordersToBeCancelled.value = [];
     orderBookUserOrdersMocks.nodeIsConnected.value = true;
@@ -180,22 +158,10 @@ describe('HistoryOrderWidget.vue', () => {
   });
 
   it('registers telemetry metadata', async () => {
-    usePiniaTelemetryMock.mockClear();
-
     const wrapper = await mountWidget();
     await flushPromises();
 
-    expect(usePiniaTelemetryMock).toHaveBeenCalledTimes(1);
-    const [flowId, targets, options] = usePiniaTelemetryMock.mock.calls[0];
-    expect(flowId).toBe('order-book');
-    expect(targets).toEqual([{ store: orderBookStoreStub, storeId: 'orderBook' }]);
-    expect(options?.metadata?.()).toEqual({
-      widget: 'history',
-      orderBookId: 'order-book-1',
-      baseAsset: 'AAA',
-      quoteAsset: 'BBB',
-    });
-
+    expectWidget('history');
     wrapper.unmount();
   });
 
@@ -211,11 +177,11 @@ describe('HistoryOrderWidget.vue', () => {
   });
 
   it('keeps the current account loading when the previous subscription finishes late', async () => {
-    let resolvePrevious!: () => void;
-    let resolveCurrent!: () => void;
+    const previous = Promise.withResolvers<void>();
+    const current = Promise.withResolvers<void>();
     orderBookUserOrdersMocks.subscribeToUserLimitOrders
-      .mockReturnValueOnce(new Promise<void>((resolve) => (resolvePrevious = resolve)))
-      .mockReturnValueOnce(new Promise<void>((resolve) => (resolveCurrent = resolve)));
+      .mockReturnValueOnce(previous.promise)
+      .mockReturnValueOnce(current.promise);
     const wrapper = await mountWidget();
     await flushPromises();
     const vm = wrapper.vm as unknown as { openOrdersLoading: boolean };
@@ -224,10 +190,10 @@ describe('HistoryOrderWidget.vue', () => {
     soraAddressRef.value = 'addr-2';
     await flushPromises();
     expect(orderBookUserOrdersMocks.subscribeToUserLimitOrders).toHaveBeenCalledTimes(2);
-    resolvePrevious();
+    previous.resolve();
     await flushPromises();
     expect(vm.openOrdersLoading).toBe(true);
-    resolveCurrent();
+    current.resolve();
     await flushPromises();
     expect(vm.openOrdersLoading).toBe(false);
     wrapper.unmount();

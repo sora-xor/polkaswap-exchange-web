@@ -1,11 +1,7 @@
-import { ref, watch } from 'vue';
-
-import type { Ref } from 'vue';
-
-type EmitFn = (value: boolean) => void;
+import { ref, watch, type Ref } from 'vue';
 
 type UseDialogOptions = {
-  emit?: EmitFn;
+  emit?: (value: boolean) => void;
   onClose?: () => void;
 };
 
@@ -15,41 +11,27 @@ export interface UseDialogResult {
   closeDialog: () => void;
 }
 
-export function useDialogVisibility(propVisible: Ref<boolean>, options: UseDialogOptions = {}): UseDialogResult {
-  const { emit, onClose } = options;
+/** Mirror the parent's visibility and route local changes to the emitter or a writable model. */
+export function useDialogVisibility(
+  propVisible: Ref<boolean>,
+  { emit, onClose }: UseDialogOptions = {}
+): UseDialogResult {
   const isVisible = ref(propVisible.value);
-
-  watch(
-    propVisible,
-    (value) => {
-      if (isVisible.value !== value) {
-        isVisible.value = value;
-      }
-    },
-    { immediate: true }
-  );
-
-  watch(isVisible, (value, oldValue) => {
-    if (value === oldValue) return;
-    if (emit) {
-      emit(value);
-    } else if (propVisible.value !== value) {
-      propVisible.value = value;
-    }
-  });
 
   const setVisible = (value: boolean) => {
     isVisible.value = value;
   };
+
+  watch(propVisible, setVisible);
+  watch(isVisible, (value) => {
+    if (emit) emit(value);
+    else if (propVisible.value !== value) propVisible.value = value;
+  });
 
   const closeDialog = () => {
     onClose?.();
     setVisible(false);
   };
 
-  return {
-    isVisible,
-    setVisible,
-    closeDialog,
-  };
+  return { isVisible, setVisible, closeDialog };
 }

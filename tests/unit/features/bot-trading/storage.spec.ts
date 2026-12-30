@@ -461,6 +461,16 @@ describe('bot durable allocation policy', () => {
     saveBotRecord(ledger, { ...structuredClone(bot), status: 'running' });
     expect(ledger.bots[0].status).toBe('stopped');
   });
+  it.each([
+    ['attention', 'paused', 'attention'],
+    ['running', 'paused', 'paused'],
+    ['running', 'attention', 'attention'],
+  ] as const)('a stored %s live bot that is saved as %s ends as %s', (stored, status, expected) => {
+    const bot = { ...executionBot(), status: stored };
+    const ledger = { bots: [bot], orders: [] };
+    saveBotRecord(ledger, { ...structuredClone(bot), status });
+    expect(ledger.bots[0].status).toBe(expected);
+  });
   it('fails closed when IndexedDB is unavailable', async () => {
     await expect(createBotStorage(undefined).listBots()).rejects.toThrow('bots.errors.storage');
   });

@@ -1,0 +1,1722 @@
+[
+  {
+    "scenario": "direct",
+    "sensitivity": {
+      "scheduled": 177,
+      "meanCashDeltaXor": "0",
+      "withoutQuote": []
+    },
+    "comparisons": [],
+    "bidInterval": {
+      "lowXor": "1.00020612589707326",
+      "highXor": "3",
+      "failedBids": []
+    }
+  },
+  {
+    "scenario": "delay",
+    "sensitivity": {
+      "scheduled": 177,
+      "meanCashDeltaXor": "0.023585872668382101",
+      "withoutQuote": [
+        {
+          "quoteUtc": "2026-06-06T02:00:00.000Z",
+          "removed": 2,
+          "cashDeltaXor": "0.030678160198459318",
+          "remainingMeanDeltaXor": "0.023680121726315272"
+        },
+        {
+          "quoteUtc": "2026-07-13T01:00:00.000Z",
+          "removed": 5,
+          "cashDeltaXor": "4.295756003998803805",
+          "remainingMeanDeltaXor": "-0.000703817102878906"
+        },
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 2,
+          "cashDeltaXor": "0.011085052851028314",
+          "remainingMeanDeltaXor": "0.023792082339729163"
+        },
+        {
+          "quoteUtc": "2026-07-23T01:00:00.000Z",
+          "removed": 1,
+          "cashDeltaXor": "0.005997304822094489",
+          "remainingMeanDeltaXor": "0.023685807712963281"
+        },
+        {
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "removed": 1,
+          "cashDeltaXor": "-0.171644095398263033",
+          "remainingMeanDeltaXor": "0.024695133850578948"
+        },
+        {
+          "quoteUtc": "2026-07-25T03:00:00.000Z",
+          "removed": 1,
+          "cashDeltaXor": "0.002827035831509055",
+          "remainingMeanDeltaXor": "0.023703820604955243"
+        },
+        {
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 9,
+          "cashDeltaXor": "0",
+          "remainingMeanDeltaXor": "0.024849401561331142"
+        }
+      ]
+    },
+    "comparisons": [
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "phase": 9,
+        "quoteUtc": "2026-06-06T02:00:00.000Z",
+        "selectedXor": "1.1375",
+        "reason": "lost",
+        "historical": {
+          "full": {
+            "pairs": 324,
+            "lost": 4,
+            "raised": 324,
+            "extraFeeSpan": 479
+          },
+          "half": {
+            "pairs": 235,
+            "lost": 0,
+            "raised": 235,
+            "extraFeeSpan": 357
+          }
+        },
+        "original": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 308,
+          "withinImpact": 308,
+          "positiveQuotes": 292,
+          "settledPositiveQuotes": 208,
+          "profitableSettlements": 212
+        },
+        "reduced": {
+          "principal": "1.0875",
+          "state": "filled",
+          "hours": 308,
+          "withinImpact": 308,
+          "positiveQuotes": 291,
+          "settledPositiveQuotes": 207,
+          "profitableSettlements": 212
+        }
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "phase": 8,
+        "quoteUtc": "2026-06-06T02:00:00.000Z",
+        "selectedXor": "1.1375",
+        "reason": "lost",
+        "historical": {
+          "full": {
+            "pairs": 324,
+            "lost": 4,
+            "raised": 324,
+            "extraFeeSpan": 479
+          },
+          "half": {
+            "pairs": 235,
+            "lost": 0,
+            "raised": 235,
+            "extraFeeSpan": 357
+          }
+        },
+        "original": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 332,
+          "withinImpact": 332,
+          "positiveQuotes": 296,
+          "settledPositiveQuotes": 210,
+          "profitableSettlements": 216
+        },
+        "reduced": {
+          "principal": "1.0875",
+          "state": "filled",
+          "hours": 332,
+          "withinImpact": 332,
+          "positiveQuotes": 295,
+          "settledPositiveQuotes": 209,
+          "profitableSettlements": 216
+        }
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "phase": 5,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 189,
+          "withinImpact": 189,
+          "positiveQuotes": 2,
+          "settledPositiveQuotes": 1,
+          "profitableSettlements": 2
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 189,
+          "withinImpact": 189,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "phase": 4,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 213,
+          "withinImpact": 213,
+          "positiveQuotes": 2,
+          "settledPositiveQuotes": 1,
+          "profitableSettlements": 2
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 213,
+          "withinImpact": 213,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "phase": 3,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 237,
+          "withinImpact": 237,
+          "positiveQuotes": 2,
+          "settledPositiveQuotes": 1,
+          "profitableSettlements": 2
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 237,
+          "withinImpact": 237,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "phase": 2,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 261,
+          "withinImpact": 261,
+          "positiveQuotes": 2,
+          "settledPositiveQuotes": 1,
+          "profitableSettlements": 2
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 261,
+          "withinImpact": 261,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "phase": 1,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 285,
+          "withinImpact": 285,
+          "positiveQuotes": 2,
+          "settledPositiveQuotes": 1,
+          "profitableSettlements": 2
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 285,
+          "withinImpact": 285,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "phase": 5,
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "selectedXor": "1.175",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          },
+          "half": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          }
+        },
+        "original": {
+          "principal": "1.175",
+          "state": "filled",
+          "hours": 303,
+          "withinImpact": 303,
+          "positiveQuotes": 161,
+          "settledPositiveQuotes": 114,
+          "profitableSettlements": 137
+        },
+        "reduced": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 303,
+          "withinImpact": 303,
+          "positiveQuotes": 160,
+          "settledPositiveQuotes": 114,
+          "profitableSettlements": 137
+        }
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "phase": 4,
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "selectedXor": "1.175",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          },
+          "half": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          }
+        },
+        "original": {
+          "principal": "1.175",
+          "state": "filled",
+          "hours": 327,
+          "withinImpact": 327,
+          "positiveQuotes": 178,
+          "settledPositiveQuotes": 129,
+          "profitableSettlements": 154
+        },
+        "reduced": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 327,
+          "withinImpact": 327,
+          "positiveQuotes": 177,
+          "settledPositiveQuotes": 129,
+          "profitableSettlements": 154
+        }
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "phase": 3,
+        "quoteUtc": "2026-07-23T01:00:00.000Z",
+        "selectedXor": "1.1625",
+        "reason": "lost",
+        "historical": {
+          "full": {
+            "pairs": 420,
+            "lost": 0,
+            "raised": 420,
+            "extraFeeSpan": 479
+          },
+          "half": {
+            "pairs": 418,
+            "lost": 4,
+            "raised": 418,
+            "extraFeeSpan": 463
+          }
+        },
+        "original": {
+          "principal": "1.1625",
+          "state": "filled",
+          "hours": 333,
+          "withinImpact": 333,
+          "positiveQuotes": 100,
+          "settledPositiveQuotes": 77,
+          "profitableSettlements": 91
+        },
+        "reduced": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 333,
+          "withinImpact": 333,
+          "positiveQuotes": 99,
+          "settledPositiveQuotes": 77,
+          "profitableSettlements": 90
+        }
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "phase": 2,
+        "quoteUtc": "2026-07-24T05:00:00.000Z",
+        "selectedXor": "1.025",
+        "reason": "restored",
+        "historical": {
+          "full": {
+            "pairs": 398,
+            "lost": 0,
+            "raised": 0,
+            "extraFeeSpan": 451
+          },
+          "half": {
+            "pairs": 398,
+            "lost": 0,
+            "raised": 0,
+            "extraFeeSpan": 451
+          }
+        },
+        "original": {
+          "principal": "1.025",
+          "state": "failed"
+        },
+        "reduced": null
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "phase": 1,
+        "quoteUtc": "2026-07-25T03:00:00.000Z",
+        "selectedXor": "1.025",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 398,
+            "lost": 0,
+            "raised": 398,
+            "extraFeeSpan": 490
+          },
+          "half": {
+            "pairs": 395,
+            "lost": 0,
+            "raised": 395,
+            "extraFeeSpan": 490
+          }
+        },
+        "original": {
+          "principal": "1.025",
+          "state": "filled",
+          "hours": 331,
+          "withinImpact": 331,
+          "positiveQuotes": 297,
+          "settledPositiveQuotes": 246,
+          "profitableSettlements": 252
+        },
+        "reduced": {
+          "principal": "1.0125",
+          "state": "filled",
+          "hours": 331,
+          "withinImpact": 331,
+          "positiveQuotes": 297,
+          "settledPositiveQuotes": 246,
+          "profitableSettlements": 252
+        }
+      },
+      {
+        "startUtc": "2026-07-26T01:00:00.000Z",
+        "phase": 0,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-27T01:00:00.000Z",
+        "phase": 13,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-28T01:00:00.000Z",
+        "phase": 12,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-29T01:00:00.000Z",
+        "phase": 11,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-30T01:00:00.000Z",
+        "phase": 10,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-31T01:00:00.000Z",
+        "phase": 9,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-08-01T01:00:00.000Z",
+        "phase": 8,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-08-02T01:00:00.000Z",
+        "phase": 7,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-08-03T01:00:00.000Z",
+        "phase": 6,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      }
+    ],
+    "bidInterval": {
+      "lowXor": "1.00020612589707326",
+      "highXor": "3",
+      "failedBids": [
+        {
+          "startUtc": "2026-05-22T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "inputXor": "1.1659375",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-05-23T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "inputXor": "1.1659375",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-05-24T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "inputXor": "1.1659375",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-24T01:00:00.000Z",
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "inputXor": "1.025",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-26T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-27T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-28T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-29T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-30T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-31T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-01T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-02T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-03T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "sensitivity": {
+      "scheduled": 177,
+      "meanCashDeltaXor": "-0.001053478317319131",
+      "withoutQuote": [
+        {
+          "quoteUtc": "2026-06-06T02:00:00.000Z",
+          "removed": 2,
+          "cashDeltaXor": "0.025801127459204506",
+          "remainingMeanDeltaXor": "-0.001212953083569661"
+        },
+        {
+          "quoteUtc": "2026-07-13T01:00:00.000Z",
+          "removed": 5,
+          "cashDeltaXor": "-0.03925449896539208",
+          "remainingMeanDeltaXor": "-0.000855878855814501"
+        },
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 2,
+          "cashDeltaXor": "0.021349752030433532",
+          "remainingMeanDeltaXor": "-0.001187516652548113"
+        },
+        {
+          "quoteUtc": "2026-07-23T01:00:00.000Z",
+          "removed": 1,
+          "cashDeltaXor": "-0.07412312181872756",
+          "remainingMeanDeltaXor": "-0.000638309888333856"
+        },
+        {
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "removed": 1,
+          "cashDeltaXor": "-0.123389013185926803",
+          "remainingMeanDeltaXor": "-0.000358390051020224"
+        },
+        {
+          "quoteUtc": "2026-07-25T03:00:00.000Z",
+          "removed": 1,
+          "cashDeltaXor": "0.003150092314922136",
+          "remainingMeanDeltaXor": "-0.001077362241365956"
+        },
+        {
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 9,
+          "cashDeltaXor": "0",
+          "remainingMeanDeltaXor": "-0.001109914655746942"
+        }
+      ]
+    },
+    "comparisons": [
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "phase": 9,
+        "quoteUtc": "2026-06-06T02:00:00.000Z",
+        "selectedXor": "1.1375",
+        "reason": "lost",
+        "historical": {
+          "full": {
+            "pairs": 324,
+            "lost": 4,
+            "raised": 324,
+            "extraFeeSpan": 479
+          },
+          "half": {
+            "pairs": 235,
+            "lost": 0,
+            "raised": 235,
+            "extraFeeSpan": 357
+          }
+        },
+        "original": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 308,
+          "withinImpact": 308,
+          "positiveQuotes": 289,
+          "settledPositiveQuotes": 206,
+          "profitableSettlements": 212
+        },
+        "reduced": {
+          "principal": "1.0875",
+          "state": "filled",
+          "hours": 308,
+          "withinImpact": 308,
+          "positiveQuotes": 288,
+          "settledPositiveQuotes": 205,
+          "profitableSettlements": 212
+        }
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "phase": 8,
+        "quoteUtc": "2026-06-06T02:00:00.000Z",
+        "selectedXor": "1.1375",
+        "reason": "lost",
+        "historical": {
+          "full": {
+            "pairs": 324,
+            "lost": 4,
+            "raised": 324,
+            "extraFeeSpan": 479
+          },
+          "half": {
+            "pairs": 235,
+            "lost": 0,
+            "raised": 235,
+            "extraFeeSpan": 357
+          }
+        },
+        "original": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 332,
+          "withinImpact": 332,
+          "positiveQuotes": 293,
+          "settledPositiveQuotes": 208,
+          "profitableSettlements": 216
+        },
+        "reduced": {
+          "principal": "1.0875",
+          "state": "filled",
+          "hours": 332,
+          "withinImpact": 332,
+          "positiveQuotes": 292,
+          "settledPositiveQuotes": 207,
+          "profitableSettlements": 216
+        }
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "phase": 5,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 189,
+          "withinImpact": 189,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 189,
+          "withinImpact": 189,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "phase": 4,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 213,
+          "withinImpact": 213,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 213,
+          "withinImpact": 213,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "phase": 3,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 237,
+          "withinImpact": 237,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 237,
+          "withinImpact": 237,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "phase": 2,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 261,
+          "withinImpact": 261,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 261,
+          "withinImpact": 261,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "phase": 1,
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "selectedXor": "1.179921875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 7
+          },
+          "half": {
+            "pairs": 45,
+            "lost": 0,
+            "raised": 45,
+            "extraFeeSpan": 0
+          }
+        },
+        "original": {
+          "principal": "1.179921875",
+          "state": "filled",
+          "hours": 285,
+          "withinImpact": 285,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        },
+        "reduced": {
+          "principal": "1.167578125",
+          "state": "filled",
+          "hours": 285,
+          "withinImpact": 285,
+          "positiveQuotes": 0,
+          "settledPositiveQuotes": 0,
+          "profitableSettlements": 0
+        }
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "phase": 5,
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "selectedXor": "1.175",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          },
+          "half": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          }
+        },
+        "original": {
+          "principal": "1.175",
+          "state": "filled",
+          "hours": 303,
+          "withinImpact": 303,
+          "positiveQuotes": 124,
+          "settledPositiveQuotes": 86,
+          "profitableSettlements": 106
+        },
+        "reduced": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 303,
+          "withinImpact": 303,
+          "positiveQuotes": 120,
+          "settledPositiveQuotes": 85,
+          "profitableSettlements": 103
+        }
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "phase": 4,
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "selectedXor": "1.175",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          },
+          "half": {
+            "pairs": 442,
+            "lost": 0,
+            "raised": 442,
+            "extraFeeSpan": 497
+          }
+        },
+        "original": {
+          "principal": "1.175",
+          "state": "filled",
+          "hours": 327,
+          "withinImpact": 327,
+          "positiveQuotes": 140,
+          "settledPositiveQuotes": 100,
+          "profitableSettlements": 122
+        },
+        "reduced": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 327,
+          "withinImpact": 327,
+          "positiveQuotes": 136,
+          "settledPositiveQuotes": 99,
+          "profitableSettlements": 119
+        }
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "phase": 3,
+        "quoteUtc": "2026-07-23T01:00:00.000Z",
+        "selectedXor": "1.1625",
+        "reason": "lost",
+        "historical": {
+          "full": {
+            "pairs": 420,
+            "lost": 0,
+            "raised": 420,
+            "extraFeeSpan": 479
+          },
+          "half": {
+            "pairs": 418,
+            "lost": 4,
+            "raised": 418,
+            "extraFeeSpan": 463
+          }
+        },
+        "original": {
+          "principal": "1.1625",
+          "state": "filled",
+          "hours": 333,
+          "withinImpact": 333,
+          "positiveQuotes": 83,
+          "settledPositiveQuotes": 63,
+          "profitableSettlements": 75
+        },
+        "reduced": {
+          "principal": "1.1375",
+          "state": "filled",
+          "hours": 333,
+          "withinImpact": 333,
+          "positiveQuotes": 83,
+          "settledPositiveQuotes": 63,
+          "profitableSettlements": 75
+        }
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "phase": 2,
+        "quoteUtc": "2026-07-24T05:00:00.000Z",
+        "selectedXor": "1.025",
+        "reason": "restored",
+        "historical": {
+          "full": {
+            "pairs": 398,
+            "lost": 0,
+            "raised": 0,
+            "extraFeeSpan": 451
+          },
+          "half": {
+            "pairs": 398,
+            "lost": 0,
+            "raised": 0,
+            "extraFeeSpan": 451
+          }
+        },
+        "original": {
+          "principal": "1.025",
+          "state": "failed"
+        },
+        "reduced": null
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "phase": 1,
+        "quoteUtc": "2026-07-25T03:00:00.000Z",
+        "selectedXor": "1.025",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 398,
+            "lost": 0,
+            "raised": 398,
+            "extraFeeSpan": 490
+          },
+          "half": {
+            "pairs": 395,
+            "lost": 0,
+            "raised": 395,
+            "extraFeeSpan": 490
+          }
+        },
+        "original": {
+          "principal": "1.025",
+          "state": "filled",
+          "hours": 331,
+          "withinImpact": 331,
+          "positiveQuotes": 278,
+          "settledPositiveQuotes": 228,
+          "profitableSettlements": 240
+        },
+        "reduced": {
+          "principal": "1.0125",
+          "state": "filled",
+          "hours": 331,
+          "withinImpact": 331,
+          "positiveQuotes": 278,
+          "settledPositiveQuotes": 228,
+          "profitableSettlements": 240
+        }
+      },
+      {
+        "startUtc": "2026-07-26T01:00:00.000Z",
+        "phase": 0,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-27T01:00:00.000Z",
+        "phase": 13,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-28T01:00:00.000Z",
+        "phase": 12,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-29T01:00:00.000Z",
+        "phase": 11,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-30T01:00:00.000Z",
+        "phase": 10,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-07-31T01:00:00.000Z",
+        "phase": 9,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-08-01T01:00:00.000Z",
+        "phase": 8,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-08-02T01:00:00.000Z",
+        "phase": 7,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      },
+      {
+        "startUtc": "2026-08-03T01:00:00.000Z",
+        "phase": 6,
+        "quoteUtc": "2026-08-03T16:00:00.000Z",
+        "selectedXor": "1.0875",
+        "reason": "raised",
+        "historical": {
+          "full": {
+            "pairs": 203,
+            "lost": 0,
+            "raised": 203,
+            "extraFeeSpan": 481
+          },
+          "half": {
+            "pairs": 198,
+            "lost": 0,
+            "raised": 198,
+            "extraFeeSpan": 481
+          }
+        },
+        "original": {
+          "principal": "1.0875",
+          "state": "failed"
+        },
+        "reduced": {
+          "principal": "1.075",
+          "state": "failed"
+        }
+      }
+    ],
+    "bidInterval": {
+      "lowXor": "1.00020612589707326",
+      "highXor": "3",
+      "failedBids": [
+        {
+          "startUtc": "2026-05-22T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "inputXor": "1.1659375",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-05-23T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "inputXor": "1.1659375",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-05-24T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "inputXor": "1.1659375",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-24T01:00:00.000Z",
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "inputXor": "1.025",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-26T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-27T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-28T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-29T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-30T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-31T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-01T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-02T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-03T01:00:00.000Z",
+          "quoteUtc": "2026-08-03T16:00:00.000Z",
+          "inputXor": "1.0875",
+          "allStale": true
+        }
+      ]
+    }
+  }
+]

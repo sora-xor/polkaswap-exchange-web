@@ -23,6 +23,7 @@
       :placeholder="t('createToken.tokenSupply.placeholder')"
       :decimals="decimals"
       has-locale-string
+      format-on-blur
       :delimiters="delimiters"
       :max="maxTotalSupply"
       :disabled="loading"
@@ -37,49 +38,23 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
-import { MaxTotalSupply } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
-import { useTranslation } from '@/composables/useTranslation';
 import { useNumberFormatter } from '@/composables/useNumberFormatter';
+import { useTranslation } from '@/composables/useTranslation';
 import { api } from '@/lib/soraneo-wallet/src/api';
+import { useSimpleTokenForm } from '@/lib/soraneo-wallet/src/composables/useSimpleTokenForm';
+
+withDefaults(defineProps<{ loading?: boolean }>(), { loading: false });
 
 const { t } = useTranslation();
 const { formatStringValue, getCorrectSupply } = useNumberFormatter();
 
-withDefaults(
-  defineProps<{
-    loading?: boolean;
-  }>(),
-  {
-    loading: false,
-  }
-);
+const { fields, draft, supply, isCreateDisabled } = useSimpleTokenForm();
+const { tokenSymbol, tokenName, tokenSupply, extensibleSupply } = fields;
+const { decimals, delimiters, maxTotalSupply, tokenSymbolMask, tokenNameMask } = fields;
 
-const decimals = FPNumber.DEFAULT_PRECISION;
-const delimiters = FPNumber.DELIMITERS_CONFIG;
-const maxTotalSupply = MaxTotalSupply;
-const tokenSymbolMask = 'AAAAAAA';
-const tokenNameMask = { mask: 'Z*', tokens: { Z: { pattern: /[0-9a-zA-Z ]/ } } };
-
-const tokenSymbol = ref('');
-const tokenName = ref('');
-const tokenSupply = ref('');
-const extensibleSupply = ref(false);
-
-const hasPositiveSupply = computed(() => {
-  try {
-    const supply = new FPNumber(tokenSupply.value || '0', decimals);
-    return supply.isFinity() && FPNumber.gt(supply, FPNumber.ZERO);
-  } catch {
-    return false;
-  }
-});
-const isCreateDisabled = computed(() => {
-  return !(tokenSymbol.value.trim() && tokenName.value.trim() && hasPositiveSupply.value);
-});
-
+const hasPositiveSupply = computed(() => !!supply.value);
 const formattedTokenSupply = computed(() => formatStringValue(tokenSupply.value, decimals));
 const buttonTitle = computed(() => {
   if (!tokenSymbol.value.trim()) return t('createToken.enterSymbol');
@@ -100,26 +75,19 @@ const resetForm = () => {
 const registerAsset = async (): Promise<void> => {
   if (isCreateDisabled.value) return;
 
-  tokenSupply.value = getCorrectSupply(tokenSupply.value, decimals);
-  await api.assets.register(tokenSymbol.value.trim(), tokenName.value.trim(), tokenSupply.value, extensibleSupply.value);
+  const normalizedSupply = getCorrectSupply(tokenSupply.value, decimals);
+  await api.assets.register(tokenSymbol.value.trim(), tokenName.value.trim(), normalizedSupply, extensibleSupply.value);
 };
 
 defineExpose({
-  tokenSymbol,
-  tokenName,
-  tokenSupply,
-  extensibleSupply,
+  ...fields,
+  draft,
   hasPositiveSupply,
   isCreateDisabled,
   buttonTitle,
   formattedTokenSupply,
   resetForm,
   registerAsset,
-  decimals,
-  delimiters,
-  maxTotalSupply,
-  tokenSymbolMask,
-  tokenNameMask,
   t,
 });
 </script>

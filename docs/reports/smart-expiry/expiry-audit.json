@@ -1,0 +1,3944 @@
+[
+  {
+    "scenario": "direct",
+    "daily": false,
+    "scheduled": 14,
+    "accepted": 10,
+    "refused": 4,
+    "wait": {
+      "failures": 0,
+      "failedBuys": 0,
+      "failedSales": 0,
+      "episodes": 0,
+      "remainingHours": 0,
+      "exposureHours": 0,
+      "recovered": {
+        "count": 0,
+        "hours": 0
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 0,
+        "hours": 0
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 72,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 168,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        }
+      ],
+      "firstStale": 0,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 0,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 0,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 0,
+        "hours": 0,
+        "censored": 0
+      },
+      "longestHours": 0,
+      "totalFeesXor": "2.596574703108530933",
+      "failedBidFeesXor": "0",
+      "firstFailureFeesXor": "0",
+      "retryNetworkFeesXor": "0",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "0",
+      "cashXor": "1.869777922546634348",
+      "details": [],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        }
+      }
+    },
+    "expiry": {
+      "failures": 0,
+      "failedBuys": 0,
+      "failedSales": 0,
+      "episodes": 0,
+      "remainingHours": 0,
+      "exposureHours": 0,
+      "recovered": {
+        "count": 0,
+        "hours": 0
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 0,
+        "hours": 0
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 72,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 168,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        }
+      ],
+      "firstStale": 0,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 0,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 0,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 0,
+        "hours": 0,
+        "censored": 0
+      },
+      "longestHours": 0,
+      "totalFeesXor": "2.596223599307996405",
+      "failedBidFeesXor": "0",
+      "firstFailureFeesXor": "0",
+      "retryNetworkFeesXor": "0",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "0",
+      "cashXor": "1.862871450989523632",
+      "details": [],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        }
+      }
+    },
+    "cashDeltaXor": "-0.006906471557110716",
+    "omitEither": []
+  },
+  {
+    "scenario": "direct",
+    "daily": true,
+    "scheduled": 177,
+    "accepted": 117,
+    "refused": 60,
+    "wait": {
+      "failures": 0,
+      "failedBuys": 0,
+      "failedSales": 0,
+      "episodes": 0,
+      "remainingHours": 0,
+      "exposureHours": 0,
+      "recovered": {
+        "count": 0,
+        "hours": 0
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 0,
+        "hours": 0
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 72,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 168,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        }
+      ],
+      "firstStale": 0,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 0,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 0,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 0,
+        "hours": 0,
+        "censored": 0
+      },
+      "longestHours": 0,
+      "totalFeesXor": "28.551459915851859304",
+      "failedBidFeesXor": "0",
+      "firstFailureFeesXor": "0",
+      "retryNetworkFeesXor": "0",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "0",
+      "cashXor": "20.699324138988905929",
+      "details": [],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        }
+      }
+    },
+    "expiry": {
+      "failures": 0,
+      "failedBuys": 0,
+      "failedSales": 0,
+      "episodes": 0,
+      "remainingHours": 0,
+      "exposureHours": 0,
+      "recovered": {
+        "count": 0,
+        "hours": 0
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 0,
+        "hours": 0
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 72,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        },
+        {
+          "hours": 168,
+          "episodes": 0,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 0,
+          "maximumHoldingHours": 0
+        }
+      ],
+      "firstStale": 0,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 0,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 0,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 0,
+        "hours": 0,
+        "censored": 0
+      },
+      "longestHours": 0,
+      "totalFeesXor": "28.548368229560184958",
+      "failedBidFeesXor": "0",
+      "firstFailureFeesXor": "0",
+      "retryNetworkFeesXor": "0",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "0",
+      "cashXor": "20.638159831292292889",
+      "details": [],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        }
+      }
+    },
+    "cashDeltaXor": "-0.06116430769661304",
+    "omitEither": []
+  },
+  {
+    "scenario": "delay",
+    "daily": false,
+    "scheduled": 14,
+    "accepted": 10,
+    "refused": 4,
+    "wait": {
+      "failures": 3,
+      "failedBuys": 1,
+      "failedSales": 2,
+      "episodes": 2,
+      "remainingHours": 366,
+      "exposureHours": 235,
+      "recovered": {
+        "count": 1,
+        "hours": 29
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 1,
+        "hours": 206
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 2,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 48,
+          "maximumHoldingHours": 48
+        },
+        {
+          "hours": 72,
+          "episodes": 2,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 101,
+          "maximumHoldingHours": 101
+        },
+        {
+          "hours": 168,
+          "episodes": 2,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 197,
+          "maximumHoldingHours": 197
+        }
+      ],
+      "firstStale": 2,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 1,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 1,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 1,
+        "hours": 28,
+        "censored": 1
+      },
+      "longestHours": 206,
+      "totalFeesXor": "1.271670498238114167",
+      "failedBidFeesXor": "0.100020612589707326",
+      "firstFailureFeesXor": "0.200041225179414652",
+      "retryNetworkFeesXor": "0.100020612589707326",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "0.200041225179414652",
+      "cashXor": "-0.766776706063869121",
+      "details": [
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-09-06T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 160
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 1,
+          "remainingHours": 160,
+          "exposureHours": 29,
+          "recovered": {
+            "count": 1,
+            "hours": 29
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 1,
+          "remainingHours": 206,
+          "exposureHours": 206,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 1,
+            "hours": 206
+          }
+        }
+      }
+    },
+    "expiry": {
+      "failures": 3,
+      "failedBuys": 1,
+      "failedSales": 2,
+      "episodes": 2,
+      "remainingHours": 366,
+      "exposureHours": 235,
+      "recovered": {
+        "count": 1,
+        "hours": 29
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 1,
+        "hours": 206
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 2,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 48,
+          "maximumHoldingHours": 48
+        },
+        {
+          "hours": 72,
+          "episodes": 2,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 101,
+          "maximumHoldingHours": 101
+        },
+        {
+          "hours": 168,
+          "episodes": 2,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 197,
+          "maximumHoldingHours": 197
+        }
+      ],
+      "firstStale": 2,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 1,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 1,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 1,
+        "hours": 28,
+        "censored": 1
+      },
+      "longestHours": 206,
+      "totalFeesXor": "1.271521904488114167",
+      "failedBidFeesXor": "0.100020612589707326",
+      "firstFailureFeesXor": "0.200041225179414652",
+      "retryNetworkFeesXor": "0.100020612589707326",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "0.200041225179414652",
+      "cashXor": "-0.742011081063869121",
+      "details": [
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-09-06T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 160
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 1,
+          "remainingHours": 160,
+          "exposureHours": 29,
+          "recovered": {
+            "count": 1,
+            "hours": 29
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 1,
+          "remainingHours": 206,
+          "exposureHours": 206,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 1,
+            "hours": 206
+          }
+        }
+      }
+    },
+    "cashDeltaXor": "0.024765625",
+    "omitEither": [
+      {
+        "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+        "removed": 1,
+        "kept": 13,
+        "wait": {
+          "failures": 2,
+          "failedSales": 1,
+          "exposureHours": 29
+        },
+        "expiry": {
+          "failures": 2,
+          "failedSales": 1,
+          "exposureHours": 29
+        },
+        "cashDeltaXor": "0"
+      },
+      {
+        "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+        "removed": 1,
+        "kept": 13,
+        "wait": {
+          "failures": 2,
+          "failedSales": 1,
+          "exposureHours": 206
+        },
+        "expiry": {
+          "failures": 2,
+          "failedSales": 1,
+          "exposureHours": 206
+        },
+        "cashDeltaXor": "0.024765625"
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "scheduled": 177,
+    "accepted": 117,
+    "refused": 60,
+    "wait": {
+      "failures": 24,
+      "failedBuys": 11,
+      "failedSales": 13,
+      "episodes": 13,
+      "remainingHours": 2146,
+      "exposureHours": 1696,
+      "recovered": {
+        "count": 4,
+        "hours": 274
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 9,
+        "hours": 1422
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 13,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 312,
+          "maximumHoldingHours": 312
+        },
+        {
+          "hours": 72,
+          "episodes": 13,
+          "lost": 0,
+          "unknown": 1,
+          "minimumRecoveries": 3,
+          "maximumRecoveries": 4,
+          "minimumHoldingHours": 797,
+          "maximumHoldingHours": 807
+        },
+        {
+          "hours": 168,
+          "episodes": 13,
+          "lost": 0,
+          "unknown": 5,
+          "minimumRecoveries": 3,
+          "maximumRecoveries": 8,
+          "minimumHoldingHours": 1477,
+          "maximumHoldingHours": 1767
+        }
+      ],
+      "firstStale": 13,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 4,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 4,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 4,
+        "hours": 270,
+        "censored": 9
+      },
+      "longestHours": 254,
+      "totalFeesXor": "12.431549976040086691",
+      "failedBidFeesXor": "1.100226738486780586",
+      "firstFailureFeesXor": "1.300267963666195238",
+      "retryNetworkFeesXor": "0.400082450358829304",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "1.300267963666195238",
+      "cashXor": "-6.856784908579802191",
+      "details": [
+        {
+          "startUtc": "2026-06-22T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 62,
+          "closedNetXor": null,
+          "remainingHours": 62
+        },
+        {
+          "startUtc": "2026-06-23T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 86,
+          "closedNetXor": null,
+          "remainingHours": 86
+        },
+        {
+          "startUtc": "2026-06-24T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 110,
+          "closedNetXor": null,
+          "remainingHours": 110
+        },
+        {
+          "startUtc": "2026-06-25T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 134,
+          "closedNetXor": null,
+          "remainingHours": 134
+        },
+        {
+          "startUtc": "2026-06-26T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 158,
+          "closedNetXor": null,
+          "remainingHours": 158
+        },
+        {
+          "startUtc": "2026-06-27T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 182,
+          "closedNetXor": null,
+          "remainingHours": 182
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-06-29T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 230,
+          "closedNetXor": null,
+          "remainingHours": 230
+        },
+        {
+          "startUtc": "2026-06-30T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 254,
+          "closedNetXor": null,
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-07-23T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-23T21:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 186,
+          "outcome": "recovered",
+          "exposureHours": 187,
+          "closedNetXor": "0.029269431318902286",
+          "remainingHours": 316
+        },
+        {
+          "startUtc": "2026-09-04T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 112
+        },
+        {
+          "startUtc": "2026-09-05T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 136
+        },
+        {
+          "startUtc": "2026-09-06T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 160
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 1,
+          "remainingHours": 62,
+          "exposureHours": 62,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 1,
+            "hours": 62
+          }
+        },
+        "73-168": {
+          "episodes": 7,
+          "remainingHours": 896,
+          "exposureHours": 575,
+          "recovered": {
+            "count": 3,
+            "hours": 87
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 4,
+            "hours": 488
+          }
+        },
+        ">168": {
+          "episodes": 5,
+          "remainingHours": 1188,
+          "exposureHours": 1059,
+          "recovered": {
+            "count": 1,
+            "hours": 187
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 4,
+            "hours": 872
+          }
+        }
+      }
+    },
+    "expiry": {
+      "failures": 25,
+      "failedBuys": 11,
+      "failedSales": 14,
+      "episodes": 14,
+      "remainingHours": 2464,
+      "exposureHours": 1699,
+      "recovered": {
+        "count": 5,
+        "hours": 277
+      },
+      "soldAtLoss": {
+        "count": 0,
+        "hours": 0
+      },
+      "censored": {
+        "count": 9,
+        "hours": 1422
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 14,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 315,
+          "maximumHoldingHours": 315
+        },
+        {
+          "hours": 72,
+          "episodes": 14,
+          "lost": 0,
+          "unknown": 1,
+          "minimumRecoveries": 4,
+          "maximumRecoveries": 5,
+          "minimumHoldingHours": 800,
+          "maximumHoldingHours": 810
+        },
+        {
+          "hours": 168,
+          "episodes": 14,
+          "lost": 0,
+          "unknown": 5,
+          "minimumRecoveries": 4,
+          "maximumRecoveries": 9,
+          "minimumHoldingHours": 1480,
+          "maximumHoldingHours": 1770
+        }
+      ],
+      "firstStale": 14,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 5,
+        "stale": 0,
+        "failed": 0,
+        "partial": 0,
+        "closed": 5,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 5,
+        "hours": 272,
+        "censored": 9
+      },
+      "longestHours": 254,
+      "totalFeesXor": "12.530699320327365431",
+      "failedBidFeesXor": "1.100226738486780586",
+      "firstFailureFeesXor": "1.400288576255902564",
+      "retryNetworkFeesXor": "0.50010306294853663",
+      "failedRetryFeesXor": "0",
+      "failedSaleFeesXor": "1.400288576255902564",
+      "cashXor": "-6.657087796184250265",
+      "details": [
+        {
+          "startUtc": "2026-06-22T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 62,
+          "closedNetXor": null,
+          "remainingHours": 62
+        },
+        {
+          "startUtc": "2026-06-23T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 86,
+          "closedNetXor": null,
+          "remainingHours": 86
+        },
+        {
+          "startUtc": "2026-06-24T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 110,
+          "closedNetXor": null,
+          "remainingHours": 110
+        },
+        {
+          "startUtc": "2026-06-25T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 134,
+          "closedNetXor": null,
+          "remainingHours": 134
+        },
+        {
+          "startUtc": "2026-06-26T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 158,
+          "closedNetXor": null,
+          "remainingHours": 158
+        },
+        {
+          "startUtc": "2026-06-27T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 182,
+          "closedNetXor": null,
+          "remainingHours": 182
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-06-29T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 230,
+          "closedNetXor": null,
+          "remainingHours": 230
+        },
+        {
+          "startUtc": "2026-06-30T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 254,
+          "closedNetXor": null,
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-07-23T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-23T21:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 186,
+          "outcome": "recovered",
+          "exposureHours": 187,
+          "closedNetXor": "0.029269431318902286",
+          "remainingHours": 316
+        },
+        {
+          "startUtc": "2026-07-25T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-07-25T19:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-25T21:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 2,
+          "outcome": "recovered",
+          "exposureHours": 3,
+          "closedNetXor": "0.051257006035616688",
+          "remainingHours": 318
+        },
+        {
+          "startUtc": "2026-09-04T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 112
+        },
+        {
+          "startUtc": "2026-09-05T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 136
+        },
+        {
+          "startUtc": "2026-09-06T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-09-14T13:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 28,
+          "outcome": "recovered",
+          "exposureHours": 29,
+          "closedNetXor": "0.007025782199761227",
+          "remainingHours": 160
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 1,
+          "remainingHours": 62,
+          "exposureHours": 62,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 1,
+            "hours": 62
+          }
+        },
+        "73-168": {
+          "episodes": 7,
+          "remainingHours": 896,
+          "exposureHours": 575,
+          "recovered": {
+            "count": 3,
+            "hours": 87
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 4,
+            "hours": 488
+          }
+        },
+        ">168": {
+          "episodes": 6,
+          "remainingHours": 1506,
+          "exposureHours": 1062,
+          "recovered": {
+            "count": 2,
+            "hours": 190
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 4,
+            "hours": 872
+          }
+        }
+      }
+    },
+    "cashDeltaXor": "0.199697112395551926",
+    "omitEither": [
+      {
+        "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+        "removed": 9,
+        "kept": 168,
+        "wait": {
+          "failures": 15,
+          "failedSales": 4,
+          "exposureHours": 274
+        },
+        "expiry": {
+          "failures": 16,
+          "failedSales": 5,
+          "exposureHours": 277
+        },
+        "cashDeltaXor": "-0.023193512604448074"
+      },
+      {
+        "firstFailureUtc": "2026-07-23T21:00:00.000Z",
+        "removed": 1,
+        "kept": 176,
+        "wait": {
+          "failures": 23,
+          "failedSales": 12,
+          "exposureHours": 1509
+        },
+        "expiry": {
+          "failures": 24,
+          "failedSales": 13,
+          "exposureHours": 1512
+        },
+        "cashDeltaXor": "0.199697112395551926"
+      },
+      {
+        "firstFailureUtc": "2026-07-25T19:00:00.000Z",
+        "removed": 1,
+        "kept": 176,
+        "wait": {
+          "failures": 24,
+          "failedSales": 13,
+          "exposureHours": 1696
+        },
+        "expiry": {
+          "failures": 24,
+          "failedSales": 13,
+          "exposureHours": 1696
+        },
+        "cashDeltaXor": "0.222890625"
+      },
+      {
+        "firstFailureUtc": "2026-09-13T09:00:00.000Z",
+        "removed": 3,
+        "kept": 174,
+        "wait": {
+          "failures": 21,
+          "failedSales": 10,
+          "exposureHours": 1609
+        },
+        "expiry": {
+          "failures": 22,
+          "failedSales": 11,
+          "exposureHours": 1612
+        },
+        "cashDeltaXor": "0.199697112395551926"
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "scheduled": 14,
+    "accepted": 10,
+    "refused": 4,
+    "wait": {
+      "failures": 6,
+      "failedBuys": 1,
+      "failedSales": 5,
+      "episodes": 3,
+      "remainingHours": 520,
+      "exposureHours": 384,
+      "recovered": {
+        "count": 1,
+        "hours": 122
+      },
+      "soldAtLoss": {
+        "count": 1,
+        "hours": 56
+      },
+      "censored": {
+        "count": 1,
+        "hours": 206
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 3,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 72,
+          "maximumHoldingHours": 72
+        },
+        {
+          "hours": 72,
+          "episodes": 3,
+          "lost": 1,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 200,
+          "maximumHoldingHours": 200
+        },
+        {
+          "hours": 168,
+          "episodes": 3,
+          "lost": 1,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 346,
+          "maximumHoldingHours": 346
+        }
+      ],
+      "firstStale": 3,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 4,
+        "stale": 2,
+        "failed": 0,
+        "partial": 0,
+        "closed": 2,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 2,
+        "hours": 49,
+        "censored": 1
+      },
+      "longestHours": 206,
+      "totalFeesXor": "1.574030379233160107",
+      "failedBidFeesXor": "0.100020612589707326",
+      "firstFailureFeesXor": "0.300061837769121978",
+      "retryNetworkFeesXor": "0.400082450358829304",
+      "failedRetryFeesXor": "0.200041225179414652",
+      "failedSaleFeesXor": "0.50010306294853663",
+      "cashXor": "-0.688032928543728632",
+      "details": [
+        {
+          "startUtc": "2026-05-31T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-25T20:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 56,
+          "closedNetXor": "-0.203233906290970412",
+          "remainingHours": 60
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 1,
+          "remainingHours": 60,
+          "exposureHours": 56,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 1,
+            "hours": 56
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 2,
+          "remainingHours": 460,
+          "exposureHours": 328,
+          "recovered": {
+            "count": 1,
+            "hours": 122
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 1,
+            "hours": 206
+          }
+        }
+      }
+    },
+    "expiry": {
+      "failures": 6,
+      "failedBuys": 1,
+      "failedSales": 5,
+      "episodes": 3,
+      "remainingHours": 520,
+      "exposureHours": 384,
+      "recovered": {
+        "count": 1,
+        "hours": 122
+      },
+      "soldAtLoss": {
+        "count": 1,
+        "hours": 56
+      },
+      "censored": {
+        "count": 1,
+        "hours": 206
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 3,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 72,
+          "maximumHoldingHours": 72
+        },
+        {
+          "hours": 72,
+          "episodes": 3,
+          "lost": 1,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 200,
+          "maximumHoldingHours": 200
+        },
+        {
+          "hours": 168,
+          "episodes": 3,
+          "lost": 1,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 346,
+          "maximumHoldingHours": 346
+        }
+      ],
+      "firstStale": 3,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 4,
+        "stale": 2,
+        "failed": 0,
+        "partial": 0,
+        "closed": 2,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 2,
+        "hours": 49,
+        "censored": 1
+      },
+      "longestHours": 206,
+      "totalFeesXor": "1.573881785483160107",
+      "failedBidFeesXor": "0.100020612589707326",
+      "firstFailureFeesXor": "0.300061837769121978",
+      "retryNetworkFeesXor": "0.400082450358829304",
+      "failedRetryFeesXor": "0.200041225179414652",
+      "failedSaleFeesXor": "0.50010306294853663",
+      "cashXor": "-0.663267303543728632",
+      "details": [
+        {
+          "startUtc": "2026-05-31T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-25T20:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 56,
+          "closedNetXor": "-0.203233906290970412",
+          "remainingHours": 60
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 1,
+          "remainingHours": 60,
+          "exposureHours": 56,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 1,
+            "hours": 56
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "73-168": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        ">168": {
+          "episodes": 2,
+          "remainingHours": 460,
+          "exposureHours": 328,
+          "recovered": {
+            "count": 1,
+            "hours": 122
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 1,
+            "hours": 206
+          }
+        }
+      }
+    },
+    "cashDeltaXor": "0.024765625",
+    "omitEither": [
+      {
+        "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+        "removed": 1,
+        "kept": 13,
+        "wait": {
+          "failures": 4,
+          "failedSales": 3,
+          "exposureHours": 262
+        },
+        "expiry": {
+          "failures": 4,
+          "failedSales": 3,
+          "exposureHours": 262
+        },
+        "cashDeltaXor": "0.024765625"
+      },
+      {
+        "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+        "removed": 1,
+        "kept": 13,
+        "wait": {
+          "failures": 5,
+          "failedSales": 4,
+          "exposureHours": 178
+        },
+        "expiry": {
+          "failures": 5,
+          "failedSales": 4,
+          "exposureHours": 178
+        },
+        "cashDeltaXor": "0"
+      },
+      {
+        "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+        "removed": 1,
+        "kept": 13,
+        "wait": {
+          "failures": 4,
+          "failedSales": 3,
+          "exposureHours": 328
+        },
+        "expiry": {
+          "failures": 4,
+          "failedSales": 3,
+          "exposureHours": 328
+        },
+        "cashDeltaXor": "0.024765625"
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "scheduled": 177,
+    "accepted": 117,
+    "refused": 60,
+    "wait": {
+      "failures": 68,
+      "failedBuys": 11,
+      "failedSales": 57,
+      "episodes": 32,
+      "remainingHours": 6216,
+      "exposureHours": 4501,
+      "recovered": {
+        "count": 16,
+        "hours": 2264
+      },
+      "soldAtLoss": {
+        "count": 4,
+        "hours": 393
+      },
+      "censored": {
+        "count": 12,
+        "hours": 1844
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 32,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 748,
+          "maximumHoldingHours": 748
+        },
+        {
+          "hours": 72,
+          "episodes": 32,
+          "lost": 1,
+          "unknown": 1,
+          "minimumRecoveries": 1,
+          "maximumRecoveries": 2,
+          "minimumHoldingHours": 2210,
+          "maximumHoldingHours": 2220
+        },
+        {
+          "hours": 168,
+          "episodes": 32,
+          "lost": 4,
+          "unknown": 7,
+          "minimumRecoveries": 10,
+          "maximumRecoveries": 17,
+          "minimumHoldingHours": 4135,
+          "maximumHoldingHours": 4519
+        }
+      ],
+      "firstStale": 32,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 45,
+        "stale": 25,
+        "failed": 0,
+        "partial": 0,
+        "closed": 20,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 23,
+        "hours": 686,
+        "censored": 9
+      },
+      "longestHours": 254,
+      "totalFeesXor": "16.206997382205011551",
+      "failedBidFeesXor": "1.100226738486780586",
+      "firstFailureFeesXor": "3.200659602870634432",
+      "retryNetworkFeesXor": "4.50092756653682967",
+      "failedRetryFeesXor": "2.50051531474268315",
+      "failedSaleFeesXor": "5.701174917613317582",
+      "cashXor": "-14.833891141228241699",
+      "details": [
+        {
+          "startUtc": "2026-05-25T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-07T19:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-07T21:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "censored",
+          "exposureHours": 110,
+          "closedNetXor": null,
+          "remainingHours": 110
+        },
+        {
+          "startUtc": "2026-05-26T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 134
+        },
+        {
+          "startUtc": "2026-05-27T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 158
+        },
+        {
+          "startUtc": "2026-05-28T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 182
+        },
+        {
+          "startUtc": "2026-05-29T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-05-30T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 230
+        },
+        {
+          "startUtc": "2026-05-31T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-06-01T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 278
+        },
+        {
+          "startUtc": "2026-06-02T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 302
+        },
+        {
+          "startUtc": "2026-06-03T01:00:00.000Z",
+          "phase": 11,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 326
+        },
+        {
+          "startUtc": "2026-06-22T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 62,
+          "closedNetXor": null,
+          "remainingHours": 62
+        },
+        {
+          "startUtc": "2026-06-23T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 86,
+          "closedNetXor": null,
+          "remainingHours": 86
+        },
+        {
+          "startUtc": "2026-06-24T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 110,
+          "closedNetXor": null,
+          "remainingHours": 110
+        },
+        {
+          "startUtc": "2026-06-25T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 134,
+          "closedNetXor": null,
+          "remainingHours": 134
+        },
+        {
+          "startUtc": "2026-06-26T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 158,
+          "closedNetXor": null,
+          "remainingHours": 158
+        },
+        {
+          "startUtc": "2026-06-27T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 182,
+          "closedNetXor": null,
+          "remainingHours": 182
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-06-29T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 230,
+          "closedNetXor": null,
+          "remainingHours": 230
+        },
+        {
+          "startUtc": "2026-06-30T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 254,
+          "closedNetXor": null,
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-25T20:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 56,
+          "closedNetXor": "-0.203233906290970412",
+          "remainingHours": 60
+        },
+        {
+          "startUtc": "2026-07-13T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-26T23:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 83,
+          "closedNetXor": "-0.168115299245316583",
+          "remainingHours": 84
+        },
+        {
+          "startUtc": "2026-07-14T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-27T19:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 103,
+          "closedNetXor": "-0.206532500839993411",
+          "remainingHours": 108
+        },
+        {
+          "startUtc": "2026-07-15T01:00:00.000Z",
+          "phase": 11,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-28T19:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "censored",
+          "exposureHours": 132,
+          "closedNetXor": null,
+          "remainingHours": 132
+        },
+        {
+          "startUtc": "2026-07-16T01:00:00.000Z",
+          "phase": 10,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-29T19:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 151,
+          "closedNetXor": "-0.176797880306327476",
+          "remainingHours": 156
+        },
+        {
+          "startUtc": "2026-07-17T01:00:00.000Z",
+          "phase": 9,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-30T19:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "censored",
+          "exposureHours": 180,
+          "closedNetXor": null,
+          "remainingHours": 180
+        },
+        {
+          "startUtc": "2026-07-18T01:00:00.000Z",
+          "phase": 8,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 204
+        },
+        {
+          "startUtc": "2026-07-19T01:00:00.000Z",
+          "phase": 7,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 228
+        },
+        {
+          "startUtc": "2026-07-20T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 252
+        },
+        {
+          "startUtc": "2026-07-21T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 276
+        },
+        {
+          "startUtc": "2026-07-22T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 300
+        },
+        {
+          "startUtc": "2026-07-23T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-23T21:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 186,
+          "outcome": "recovered",
+          "exposureHours": 187,
+          "closedNetXor": "0.002102714459890726",
+          "remainingHours": 316
+        },
+        {
+          "startUtc": "2026-07-25T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-07-25T19:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-25T22:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 3,
+          "outcome": "recovered",
+          "exposureHours": 4,
+          "closedNetXor": "0.026518492911141613",
+          "remainingHours": 318
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 2,
+          "remainingHours": 122,
+          "exposureHours": 118,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 1,
+            "hours": 56
+          },
+          "censored": {
+            "count": 1,
+            "hours": 62
+          }
+        },
+        "73-168": {
+          "episodes": 11,
+          "remainingHours": 1370,
+          "exposureHours": 1311,
+          "recovered": {
+            "count": 2,
+            "hours": 244
+          },
+          "soldAtLoss": {
+            "count": 3,
+            "hours": 337
+          },
+          "censored": {
+            "count": 6,
+            "hours": 730
+          }
+        },
+        ">168": {
+          "episodes": 19,
+          "remainingHours": 4724,
+          "exposureHours": 3072,
+          "recovered": {
+            "count": 14,
+            "hours": 2020
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 5,
+            "hours": 1052
+          }
+        }
+      }
+    },
+    "expiry": {
+      "failures": 67,
+      "failedBuys": 11,
+      "failedSales": 56,
+      "episodes": 31,
+      "remainingHours": 5898,
+      "exposureHours": 4497,
+      "recovered": {
+        "count": 15,
+        "hours": 2260
+      },
+      "soldAtLoss": {
+        "count": 4,
+        "hours": 393
+      },
+      "censored": {
+        "count": 12,
+        "hours": 1844
+      },
+      "bounds": [
+        {
+          "hours": 24,
+          "episodes": 31,
+          "lost": 0,
+          "unknown": 0,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 0,
+          "minimumHoldingHours": 744,
+          "maximumHoldingHours": 744
+        },
+        {
+          "hours": 72,
+          "episodes": 31,
+          "lost": 1,
+          "unknown": 1,
+          "minimumRecoveries": 0,
+          "maximumRecoveries": 1,
+          "minimumHoldingHours": 2206,
+          "maximumHoldingHours": 2216
+        },
+        {
+          "hours": 168,
+          "episodes": 31,
+          "lost": 4,
+          "unknown": 7,
+          "minimumRecoveries": 9,
+          "maximumRecoveries": 16,
+          "minimumHoldingHours": 4131,
+          "maximumHoldingHours": 4515
+        }
+      ],
+      "firstStale": 31,
+      "firstFailed": 0,
+      "retries": {
+        "submitted": 44,
+        "stale": 25,
+        "failed": 0,
+        "partial": 0,
+        "closed": 19,
+        "pending": 0
+      },
+      "firstRetry": {
+        "observed": 22,
+        "hours": 683,
+        "censored": 9
+      },
+      "longestHours": 254,
+      "totalFeesXor": "16.105480559917893049",
+      "failedBidFeesXor": "1.100226738486780586",
+      "firstFailureFeesXor": "3.100638990280927106",
+      "retryNetworkFeesXor": "4.400906953947122344",
+      "failedRetryFeesXor": "2.50051531474268315",
+      "failedSaleFeesXor": "5.601154305023610256",
+      "cashXor": "-14.537167101633213585",
+      "details": [
+        {
+          "startUtc": "2026-05-25T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-07T19:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-07T21:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "censored",
+          "exposureHours": 110,
+          "closedNetXor": null,
+          "remainingHours": 110
+        },
+        {
+          "startUtc": "2026-05-26T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 134
+        },
+        {
+          "startUtc": "2026-05-27T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 158
+        },
+        {
+          "startUtc": "2026-05-28T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 182
+        },
+        {
+          "startUtc": "2026-05-29T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-05-30T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 230
+        },
+        {
+          "startUtc": "2026-05-31T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-06-01T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 278
+        },
+        {
+          "startUtc": "2026-06-02T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 302
+        },
+        {
+          "startUtc": "2026-06-03T01:00:00.000Z",
+          "phase": 11,
+          "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-06-05T05:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-06-08T12:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 42,
+          "outcome": "recovered",
+          "exposureHours": 122,
+          "closedNetXor": "0.314434035308355527",
+          "remainingHours": 326
+        },
+        {
+          "startUtc": "2026-06-22T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 62,
+          "closedNetXor": null,
+          "remainingHours": 62
+        },
+        {
+          "startUtc": "2026-06-23T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 86,
+          "closedNetXor": null,
+          "remainingHours": 86
+        },
+        {
+          "startUtc": "2026-06-24T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 110,
+          "closedNetXor": null,
+          "remainingHours": 110
+        },
+        {
+          "startUtc": "2026-06-25T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 134,
+          "closedNetXor": null,
+          "remainingHours": 134
+        },
+        {
+          "startUtc": "2026-06-26T01:00:00.000Z",
+          "phase": 2,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 158,
+          "closedNetXor": null,
+          "remainingHours": 158
+        },
+        {
+          "startUtc": "2026-06-27T01:00:00.000Z",
+          "phase": 1,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 182,
+          "closedNetXor": null,
+          "remainingHours": 182
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 206,
+          "closedNetXor": null,
+          "remainingHours": 206
+        },
+        {
+          "startUtc": "2026-06-29T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 230,
+          "closedNetXor": null,
+          "remainingHours": 230
+        },
+        {
+          "startUtc": "2026-06-30T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [],
+          "firstRetryHours": null,
+          "outcome": "censored",
+          "exposureHours": 254,
+          "closedNetXor": null,
+          "remainingHours": 254
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "phase": 0,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-25T20:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 56,
+          "closedNetXor": "-0.203233906290970412",
+          "remainingHours": 60
+        },
+        {
+          "startUtc": "2026-07-13T01:00:00.000Z",
+          "phase": 13,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-26T23:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 83,
+          "closedNetXor": "-0.168115299245316583",
+          "remainingHours": 84
+        },
+        {
+          "startUtc": "2026-07-14T01:00:00.000Z",
+          "phase": 12,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-27T19:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 103,
+          "closedNetXor": "-0.206532500839993411",
+          "remainingHours": 108
+        },
+        {
+          "startUtc": "2026-07-15T01:00:00.000Z",
+          "phase": 11,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-28T19:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "censored",
+          "exposureHours": 132,
+          "closedNetXor": null,
+          "remainingHours": 132
+        },
+        {
+          "startUtc": "2026-07-16T01:00:00.000Z",
+          "phase": 10,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-29T19:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "soldAtLoss",
+          "exposureHours": 151,
+          "closedNetXor": "-0.176797880306327476",
+          "remainingHours": 156
+        },
+        {
+          "startUtc": "2026-07-17T01:00:00.000Z",
+          "phase": 9,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-30T19:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "censored",
+          "exposureHours": 180,
+          "closedNetXor": null,
+          "remainingHours": 180
+        },
+        {
+          "startUtc": "2026-07-18T01:00:00.000Z",
+          "phase": 8,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 204
+        },
+        {
+          "startUtc": "2026-07-19T01:00:00.000Z",
+          "phase": 7,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 228
+        },
+        {
+          "startUtc": "2026-07-20T01:00:00.000Z",
+          "phase": 6,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 252
+        },
+        {
+          "startUtc": "2026-07-21T01:00:00.000Z",
+          "phase": 5,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 276
+        },
+        {
+          "startUtc": "2026-07-22T01:00:00.000Z",
+          "phase": 4,
+          "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-23T20:00:00.000Z",
+              "outcome": "stale",
+              "feeXor": "0.100020612589707326"
+            },
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 7,
+          "outcome": "recovered",
+          "exposureHours": 195,
+          "closedNetXor": "0.021314771985018976",
+          "remainingHours": 300
+        },
+        {
+          "startUtc": "2026-07-23T01:00:00.000Z",
+          "phase": 3,
+          "firstFailureUtc": "2026-07-23T21:00:00.000Z",
+          "cause": "stale",
+          "firstFeeXor": "0.100020612589707326",
+          "retries": [
+            {
+              "submittedUtc": "2026-07-31T15:00:00.000Z",
+              "outcome": "closed",
+              "feeXor": "0.100020612589707326"
+            }
+          ],
+          "firstRetryHours": 186,
+          "outcome": "recovered",
+          "exposureHours": 187,
+          "closedNetXor": "0.002102714459890726",
+          "remainingHours": 316
+        }
+      ],
+      "byRemainingHours": {
+        "<=24": {
+          "episodes": 0,
+          "remainingHours": 0,
+          "exposureHours": 0,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 0,
+            "hours": 0
+          }
+        },
+        "25-72": {
+          "episodes": 2,
+          "remainingHours": 122,
+          "exposureHours": 118,
+          "recovered": {
+            "count": 0,
+            "hours": 0
+          },
+          "soldAtLoss": {
+            "count": 1,
+            "hours": 56
+          },
+          "censored": {
+            "count": 1,
+            "hours": 62
+          }
+        },
+        "73-168": {
+          "episodes": 11,
+          "remainingHours": 1370,
+          "exposureHours": 1311,
+          "recovered": {
+            "count": 2,
+            "hours": 244
+          },
+          "soldAtLoss": {
+            "count": 3,
+            "hours": 337
+          },
+          "censored": {
+            "count": 6,
+            "hours": 730
+          }
+        },
+        ">168": {
+          "episodes": 18,
+          "remainingHours": 4406,
+          "exposureHours": 3068,
+          "recovered": {
+            "count": 13,
+            "hours": 2016
+          },
+          "soldAtLoss": {
+            "count": 0,
+            "hours": 0
+          },
+          "censored": {
+            "count": 5,
+            "hours": 1052
+          }
+        }
+      }
+    },
+    "cashDeltaXor": "0.296724039595028114",
+    "omitEither": [
+      {
+        "firstFailureUtc": "2026-06-03T11:00:00.000Z",
+        "removed": 10,
+        "kept": 167,
+        "wait": {
+          "failures": 46,
+          "failedSales": 35,
+          "exposureHours": 3293
+        },
+        "expiry": {
+          "failures": 45,
+          "failedSales": 34,
+          "exposureHours": 3289
+        },
+        "cashDeltaXor": "0.296724039595028114"
+      },
+      {
+        "firstFailureUtc": "2026-07-03T11:00:00.000Z",
+        "removed": 9,
+        "kept": 168,
+        "wait": {
+          "failures": 59,
+          "failedSales": 48,
+          "exposureHours": 3079
+        },
+        "expiry": {
+          "failures": 58,
+          "failedSales": 47,
+          "exposureHours": 3075
+        },
+        "cashDeltaXor": "0.073833414595028114"
+      },
+      {
+        "firstFailureUtc": "2026-07-23T13:00:00.000Z",
+        "removed": 11,
+        "kept": 166,
+        "wait": {
+          "failures": 44,
+          "failedSales": 33,
+          "exposureHours": 2821
+        },
+        "expiry": {
+          "failures": 43,
+          "failedSales": 32,
+          "exposureHours": 2817
+        },
+        "cashDeltaXor": "0.296724039595028114"
+      },
+      {
+        "firstFailureUtc": "2026-07-23T21:00:00.000Z",
+        "removed": 1,
+        "kept": 176,
+        "wait": {
+          "failures": 67,
+          "failedSales": 56,
+          "exposureHours": 4314
+        },
+        "expiry": {
+          "failures": 66,
+          "failedSales": 55,
+          "exposureHours": 4310
+        },
+        "cashDeltaXor": "0.296724039595028114"
+      },
+      {
+        "firstFailureUtc": "2026-07-25T19:00:00.000Z",
+        "removed": 1,
+        "kept": 176,
+        "wait": {
+          "failures": 67,
+          "failedSales": 56,
+          "exposureHours": 4497
+        },
+        "expiry": {
+          "failures": 67,
+          "failedSales": 56,
+          "exposureHours": 4497
+        },
+        "cashDeltaXor": "0.222890625"
+      }
+    ]
+  }
+]

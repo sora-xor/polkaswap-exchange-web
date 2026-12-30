@@ -1,0 +1,5 @@
+d8d84841507fb659846be93c788f054c867566c4ec4a207d0d32503692b747f8  src/features/bot-trading/pair-rule.ts
+06833cb8c8325ba4d157d246e64f85a3caecdf621d666d07ed0e3b5095390feb  docs/reports/smart-pairs/protocol.md
+7cc998b46e04bb0c1a34a5ddad5af178de9da9cf026fef9a82bcb10405a4929d  scripts/bots/pairs-study.ts
+220ad29e266049717939374dc16caf0964855e75ef92b5faba7df885f93993c3  scripts/bots/pairs-score.ts
+f95574a1e9cca0989ef77bcb5cd01430cfde0a390c0fc9a834e5b97308c2c573  scripts/bots/pairs-old-smart.ts

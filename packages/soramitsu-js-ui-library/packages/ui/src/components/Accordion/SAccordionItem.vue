@@ -84,20 +84,34 @@ if (groupApi) {
           <template v-if="title">
             {{ title }}
           </template>
-          <slot v-else name="title" />
+          <slot
+            v-else
+            name="title"
+          />
         </div>
         <div class="s-accordion-item__subtitle sora-tpg-p4">
           <template v-if="subtitle">
             {{ subtitle }}
           </template>
-          <slot v-else name="subtitle" />
+          <slot
+            v-else
+            name="subtitle"
+          />
         </div>
       </div>
-      <IconArrowsChevronDownRounded24 class="s-accordion-item__chevron" aria-hidden="true" />
+      <IconArrowsChevronDownRounded24
+        class="s-accordion-item__chevron"
+        aria-hidden="true"
+      />
     </button>
 
     <SCollapseTransition>
-      <div v-show="model" :id="contentId" class="s-accordion-item__body-wrapper" data-testid="content">
+      <div
+        v-show="model"
+        :id="contentId"
+        class="s-accordion-item__body-wrapper"
+        data-testid="content"
+      >
         <div class="s-accordion-item__body">
           <slot />
         </div>

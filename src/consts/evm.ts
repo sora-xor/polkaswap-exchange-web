@@ -1,11 +1,11 @@
-import { EvmNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/evm/consts';
+import { EvmNetworkId } from '@/lib/substrate/sdk/bridgeProxy/evm/consts';
 
 import INTERNAL_ABI from '@/abi/ethereum/internal/MASTER.json';
 import BRIDGE_ABI from '@/abi/ethereum/other/BRIDGE.json';
 import ERC20_ABI from '@/abi/ethereum/other/ERC20.json';
 import type { NetworkData } from '@/types/bridge';
 
-import type { EvmNetwork } from '@sora-substrate/sdk/build/bridgeProxy/evm/types';
+import type { EvmNetwork } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
 
 // Temporary extension until SDK exposes Arbitrum Sepolia id
 // TODO: Replace with SDK-provided enum when available
@@ -40,7 +40,7 @@ export const SmartContracts = {
 
 // EVM networks data
 // This data could be added to Metamask automatically using "switchOrAddChain" function
-export const EVM_NETWORKS: Record<EvmNetwork, NetworkData> = {
+export const EVM_NETWORKS: Record<EvmNetwork, NetworkData & { id: EvmNetwork }> = {
   [EvmNetworkId.EthereumMainnet]: {
     id: EvmNetworkId.EthereumMainnet,
     name: 'Ethereum Mainnet',
@@ -199,9 +199,7 @@ export const EVM_NETWORKS: Record<EvmNetwork, NetworkData> = {
   },
   // Arbitrum Sepolia Testnet (temporary local id until SDK exposes it)
   // TODO: Deploy bridge contracts on Arbitrum Sepolia and update ETH_BRIDGE addresses in env.json when ready
-  // @ts-expect-error: temporary numeric key until SDK provides enum
-  [EvmNetworkIdExt.ArbitrumSepoliaTestnet as unknown as EvmNetwork]: {
-    // @ts-expect-error: see above comment
+  [EvmNetworkIdExt.ArbitrumSepoliaTestnet]: {
     id: EvmNetworkIdExt.ArbitrumSepoliaTestnet,
     name: 'Arbitrum Sepolia Testnet',
     nativeCurrency: {

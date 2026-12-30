@@ -1,9 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import { mount } from '@vue/test-utils';
 import { defineComponent } from 'vue';
 import { describe, expect, it } from 'vitest';
 
 import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import dialogBaseSource from '@/lib/soraneo-wallet/src/components/DialogBase.vue?raw';
+import { WALLET_CONNECT_Z_INDEX } from '@/lib/soraneo-wallet/src/services/walletconnect/config';
 
 const serializeClass = (value: unknown): string => {
   if (Array.isArray(value)) {
@@ -85,6 +89,15 @@ describe('DialogBase', () => {
     expect(dialogBaseSource).toMatch(/\.dialog-card\s*\{[\s\S]*overflow:\s*hidden;/);
   });
 
+  it('stays below the WalletConnect windows it opens', async () => {
+    const layoutSource = await readFile(path.resolve(__dirname, '../../../../../src/styles/_layout.scss'), 'utf8');
+    const dialogLayer = Number(layoutSource.match(/\$app-dialog-layer:\s*(\d+);/)?.[1]);
+
+    expect(dialogBaseSource).toMatch(/\.dialog-wrapper__root\s*\{\s*z-index:\s*\$app-dialog-layer;/);
+    expect(dialogLayer).toBeGreaterThan(0);
+    expect(WALLET_CONNECT_Z_INDEX).toBeGreaterThan(dialogLayer);
+  });
+
   it('defines the shared compact modal header treatment', () => {
     expect(dialogBaseSource).toMatch(/\.dialog-card__header\s*\{[\s\S]*border-bottom:\s*1px solid/);
     expect(dialogBaseSource).toMatch(/\.dialog-card__header\s*\{[\s\S]*box-shadow:\s*none;/);
@@ -163,6 +176,24 @@ describe('DialogBase', () => {
     });
 
     expect(wrapper.get('.s-modal-stub').attributes('data-teleport-to')).toBe('inline');
+  });
+
+  it('can disable backdrop blur without removing the overlay or its close behavior', async () => {
+    const wrapper = mount(DialogBase, {
+      props: { visible: true },
+      global: {
+        stubs: { SModal: SModalStub, SButton: true, SIcon: true },
+      },
+    });
+    const modal = wrapper.get('.s-modal-stub');
+    expect(modal.attributes('data-overlay-class')).toBe('dialog-wrapper__overlay');
+
+    await wrapper.setProps({ blurOverlay: false });
+    expect(modal.attributes('data-overlay-class')).toBe('dialog-wrapper__overlay dialog-wrapper__overlay--unblurred');
+    expect(modal.attributes('data-show')).toBe('true');
+    expect(modal.attributes('data-close-on-overlay-click')).toBe('true');
+    expect(dialogBaseSource).toMatch(/&--unblurred\s*\{\s*backdrop-filter:\s*none;\s*-webkit-backdrop-filter:\s*none;/);
+    wrapper.unmount();
   });
 
   it('forwards the modal after-open event for dialog focus restoration', async () => {

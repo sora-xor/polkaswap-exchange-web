@@ -1,0 +1,37 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -29,7 +29,7 @@
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+ import { selectMargin } from '@/../scripts/bots/smart-margin-rule';
+-import { confirmOpening, confirmTiming } from '@/../scripts/bots/smart-confirm-rule';
++import { waitOpening, waitTiming } from '@/../scripts/bots/smart-wait-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+ import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+@@ -2307,13 +2307,13 @@
+           const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint) => {
+             const smart = priced.smart;
+             if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint' || !clockRisk) return;
+-            return confirmOpening({
++            return waitOpening({
+               at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap: sizeLimit,
+               costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+             }, xs, trailing, clockRisk);
+           };
+-          let opening: ReturnType<typeof confirmOpening>;
+-          let reference: ReturnType<typeof confirmOpening>;
++          let opening: ReturnType<typeof waitOpening>;
++          let reference: ReturnType<typeof waitOpening>;
+           if (explore && clockRisk && cap < normalCap) {
+             const uncut = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, normalCap);
+             for (const q of uncut) {
+@@ -2360,7 +2360,7 @@
+             }
+           }
+           if (explore && checked && opening?.admitted) {
+-            opening = confirmTiming(opening, xs, trailing, terms.costs);
++            opening = waitTiming(opening, xs, trailing, terms);
+             if (!opening.admitted) checked = undefined;
+           }
+           if (opening) scenario?.observePatience?.(opening);

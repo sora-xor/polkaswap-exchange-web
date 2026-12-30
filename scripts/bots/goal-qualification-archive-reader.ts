@@ -117,9 +117,17 @@ export interface GoalQualificationArchiveManifest {
   maximumHttpRequests: number;
   maximumResponseBytes: number;
 }
+type EvidenceReceipt = { sha256: string; bytes: number };
 /** Must durably retain exact own-data bytes before resolving. A digest-only sink is not sufficient. */
 export interface GoalArchiveEvidenceSink {
-  retainEvidence(name: string, value: unknown): Promise<{ sha256: string; bytes: number }>;
+  retainEvidence(name: string, value: unknown): Promise<EvidenceReceipt>;
+  /** Optional ordered publication of raw evidence and its dependent projection. */
+  retainEvidencePair?(
+    firstName: string,
+    first: unknown,
+    secondName: string,
+    second: unknown
+  ): Promise<readonly [EvidenceReceipt, EvidenceReceipt]>;
 }
 export interface GoalQualificationArchiveInput {
   plan: GoalQualificationPlan;
@@ -613,14 +621,31 @@ function createArchiveSource(
     };
   const readOptions = Object.freeze({ fetch: transportFor(upstream, false), signal, timeoutMs });
   const marketReadOptions = Object.freeze({ fetch: transportFor(marketUpstream, true), signal, timeoutMs });
-  const retain = async (name: string, data: unknown) => {
-    const detached = copy(data),
-      encoded = canonical(detached),
-      expected = createHash('sha256').update(encoded).digest('hex');
-    const result = await sink.retainEvidence(name, detached);
-    check(result.sha256 === expected && result.bytes === Buffer.byteLength(encoded), 'receipt-persistence');
-    return result.sha256;
+  /** Bind each receipt to the detached bytes independently of the storage implementation. */
+  const prepare = (name: string, data: unknown) => {
+    const value = copy(data),
+      encoded = canonical(value);
+    return {
+      name,
+      value,
+      sha256: createHash('sha256').update(encoded).digest('hex'),
+      bytes: Buffer.byteLength(encoded),
+    };
   };
+  /** Require both the exact digest and the UTF-8 length, even for paired writes. */
+  const verified = (expected: EvidenceReceipt, result: EvidenceReceipt) => {
+    check(result.sha256 === expected.sha256 && result.bytes === expected.bytes, 'receipt-persistence');
+    return expected.sha256;
+  };
+  /** Publish one checked value when no dependent projection is available. */
+  const publish = async (item: ReturnType<typeof prepare>) =>
+    verified(item, await sink.retainEvidence(item.name, item.value));
+  const retain = async (name: string, data: unknown) => publish(prepare(name, data));
+  // Do not invoke a getter on a legacy sink to discover this optional capability.
+  const pair: GoalArchiveEvidenceSink['retainEvidencePair'] = Object.getOwnPropertyDescriptor(
+    sink,
+    'retainEvidencePair'
+  )?.value;
   const requestDigest = goalQualificationDigest(request);
   let targetSession: Awaited<ReturnType<typeof createGoalTargetRuntimeArchiveQuote>> | undefined;
   const exactRequest = (value: GoalQualificationEvaluationRequest) =>
@@ -694,6 +719,7 @@ function createArchiveSource(
     storageOffset = 0;
   let schemaSha256 = '';
   let sourceMetadataHex = '',
+    sourceSchemaBlock = '',
     propertiesKey = '';
   const cache = new Map<
     number,
@@ -714,180 +740,207 @@ function createArchiveSource(
   ) => {
     check(selected.timestampMs <= captureStartedAtMs && ageAtMs - selected.timestampMs <= 60_000, 'stale-state');
     let known = cache.get(selected.height);
-    if (!known) {
-      if (!market || markCount === 64) {
+    let pending: ReturnType<typeof prepare> | undefined;
+    try {
+      if (!known) {
+        if (!market || markCount === 64) {
+          if (catalogModel) {
+            assertGoalRuntimeCatalog(catalog);
+            market = await createCatalogHistoricalGoalMarketReader(
+              {
+                source: partition.source as CatalogHistoricalBlockReaderSource,
+                expectedDenominator: binding.denominator,
+              },
+              { ...marketReadOptions, catalog }
+            );
+            check(
+              market.context.genesisHash === manifest.genesisHash &&
+                market.context.catalogSha256 === catalog.catalogSha256,
+              'runtime-catalog'
+            );
+            check(
+              same(
+                market.context.profiles.map(({ profile }) => ({
+                  specVersion: profile.specVersion,
+                  transactionVersion: profile.transactionVersion,
+                  metadataSha256: profile.metadataSha256,
+                  codeHash: profile.codeHash,
+                })),
+                plan.runtimeProfiles
+              ),
+              'runtime-profiles'
+            );
+          } else {
+            market = await createHistoricalGoalMarketReader(
+              { source: partition.source as HistoricalBlockReaderSource, expectedDenominator: binding.denominator },
+              marketReadOptions
+            );
+            const schema = market.context.schema;
+            const profile = {
+              specVersion: schema.runtimeVersion.specVersion,
+              transactionVersion: schema.runtimeVersion.transactionVersion,
+              metadataSha256: schema.metadataSha256,
+              codeHash: schema.codeHash,
+            };
+            check(
+              market.context.genesisHash === manifest.genesisHash && plan.runtimeProfiles.some((p) => same(p, profile)),
+              'runtime-profile'
+            );
+            if (v3) {
+              const metadata = market.evidence().blockEvidence.filter((row) => row.method === 'state_getMetadata');
+              check(metadata.length === 1 && metadata[0].responseBody, 'target-source-metadata');
+              const result: unknown = JSON.parse(metadata[0].responseBody).result;
+              check(typeof result === 'string' && /^0x(?:[0-9a-fA-F]{2})+$/.test(result), 'target-source-metadata');
+              check(
+                createHash('sha256')
+                  .update(Buffer.from(result.slice(2), 'hex'))
+                  .digest('hex') === schema.metadataSha256,
+                'target-source-metadata'
+              );
+              // Legacy v3 shards share this episode's genesis and runtime 130. Reuse only the derived
+              // key when the verified metadata and anchor match. Each shard still retains its own proof.
+              const blockHash = market.context.schemaAnchor.hash;
+              if (blockHash !== sourceSchemaBlock || result !== sourceMetadataHex) {
+                propertiesKey = createHistoricalExecutionPoolCodec({
+                  genesisHash: manifest.genesisHash,
+                  blockHash,
+                  metadataHex: result,
+                  runtimeVersion: { specVersion: 130, transactionVersion: 130 },
+                }).storageKeys().properties;
+                sourceMetadataHex = result;
+                sourceSchemaBlock = blockHash;
+              }
+            }
+          }
+          schemaSha256 = await retain(`market-schema-${++shard}.json`, {
+            context: market.context,
+            evidence: market.evidence(),
+          });
+          markCount = 0;
+          blockOffset = market.evidence().blockEvidence.length;
+          storageOffset = 0;
+        }
+        const value = await market.readMark(selected.height);
+        markCount++;
+        const raw = market.evidence();
+        let runtimeProfile: GoalQualificationRuntimeProfile;
         if (catalogModel) {
           assertGoalRuntimeCatalog(catalog);
-          market = await createCatalogHistoricalGoalMarketReader(
-            {
-              source: partition.source as CatalogHistoricalBlockReaderSource,
-              expectedDenominator: binding.denominator,
-            },
-            { ...marketReadOptions, catalog }
-          );
+          const mark = value as Awaited<ReturnType<CatalogMarket['readMark']>>;
+          runtimeProfile = mark.runtimeProfile;
+          const entry = lookupGoalRuntimeCatalogEntry(catalog, runtimeProfile.codeHash);
           check(
-            market.context.genesisHash === manifest.genesisHash &&
-              market.context.catalogSha256 === catalog.catalogSha256,
-            'runtime-catalog'
+            entry.role === 'historical-source' &&
+              plan.runtimeProfiles.some((profile) => same(profile, runtimeProfile)) &&
+              mark.catalogBinding.catalogSha256 === catalog.catalogSha256,
+            'mark-runtime-profile'
           );
-          check(
-            same(
-              market.context.profiles.map(({ profile }) => ({
-                specVersion: profile.specVersion,
-                transactionVersion: profile.transactionVersion,
-                metadataSha256: profile.metadataSha256,
-                codeHash: profile.codeHash,
-              })),
-              plan.runtimeProfiles
-            ),
-            'runtime-profiles'
-          );
+          sourceMetadataHex = entry.metadataHex;
+          propertiesKey = entry.storage.properties.keyHex;
         } else {
-          market = await createHistoricalGoalMarketReader(
-            { source: partition.source as HistoricalBlockReaderSource, expectedDenominator: binding.denominator },
-            marketReadOptions
-          );
-          const schema = market.context.schema;
-          const profile = {
-            specVersion: schema.runtimeVersion.specVersion,
-            transactionVersion: schema.runtimeVersion.transactionVersion,
+          const schema = (market as LegacyMarket).context.schema;
+          runtimeProfile = {
+            specVersion: schema.runtimeVersion.specVersion as 130 | 131,
+            transactionVersion: schema.runtimeVersion.transactionVersion as 130 | 131,
             metadataSha256: schema.metadataSha256,
             codeHash: schema.codeHash,
           };
-          check(
-            market.context.genesisHash === manifest.genesisHash && plan.runtimeProfiles.some((p) => same(p, profile)),
-            'runtime-profile'
-          );
-          if (v3) {
-            const metadata = market.evidence().blockEvidence.filter((row) => row.method === 'state_getMetadata');
-            check(metadata.length === 1 && metadata[0].responseBody, 'target-source-metadata');
-            const result: unknown = JSON.parse(metadata[0].responseBody).result;
-            check(typeof result === 'string' && /^0x(?:[0-9a-fA-F]{2})+$/.test(result), 'target-source-metadata');
-            check(
-              createHash('sha256')
-                .update(Buffer.from(result.slice(2), 'hex'))
-                .digest('hex') === schema.metadataSha256,
-              'target-source-metadata'
-            );
-            sourceMetadataHex = result;
-            propertiesKey = createHistoricalExecutionPoolCodec({
-              genesisHash: manifest.genesisHash,
-              blockHash: market.context.schemaAnchor.hash,
-              metadataHex: result,
-              runtimeVersion: { specVersion: 130, transactionVersion: 130 },
-            }).storageKeys().properties;
-          }
         }
-        schemaSha256 = await retain(`market-schema-${++shard}.json`, {
-          context: market.context,
-          evidence: market.evidence(),
-        });
-        markCount = 0;
-        blockOffset = market.evidence().blockEvidence.length;
-        storageOffset = 0;
-      }
-      const value = await market.readMark(selected.height);
-      markCount++;
-      const raw = market.evidence();
-      let runtimeProfile: GoalQualificationRuntimeProfile;
-      if (catalogModel) {
-        assertGoalRuntimeCatalog(catalog);
-        const mark = value as Awaited<ReturnType<CatalogMarket['readMark']>>;
-        runtimeProfile = mark.runtimeProfile;
-        const entry = lookupGoalRuntimeCatalogEntry(catalog, runtimeProfile.codeHash);
-        check(
-          entry.role === 'historical-source' &&
-            plan.runtimeProfiles.some((profile) => same(profile, runtimeProfile)) &&
-            mark.catalogBinding.catalogSha256 === catalog.catalogSha256,
-          'mark-runtime-profile'
-        );
-        sourceMetadataHex = entry.metadataHex;
-        propertiesKey = entry.storage.properties.keyHex;
-      } else {
-        const schema = (market as LegacyMarket).context.schema;
-        runtimeProfile = {
-          specVersion: schema.runtimeVersion.specVersion as 130 | 131,
-          transactionVersion: schema.runtimeVersion.transactionVersion as 130 | 131,
-          metadataSha256: schema.metadataSha256,
-          codeHash: schema.codeHash,
-        };
-      }
 
-      const rawSha256 = await retain(`market-state-${selected.height}.json`, {
-        schemaSha256,
-        value,
-        blockEvidence: raw.blockEvidence.slice(blockOffset),
-        storageEvidence: raw.storageEvidence.slice(storageOffset),
-        ...(catalogModel
-          ? {
-              blockProfiles: (raw as ReturnType<CatalogMarket['evidence']>).blockProfiles.filter(
-                (profile) => profile.hash === selected.hash && profile.height === selected.height
-              ),
-            }
-          : {}),
-      });
-      blockOffset = raw.blockEvidence.length;
-      storageOffset = raw.storageEvidence.length;
-      check(same(value.block, selected) && value.mark && value.poolEvidence.status === 'present', 'missing-pool-mark');
-      let targetSource: { sourceMetadataHex: string; sourcePropertiesHex: string; sourceCodeHash?: string } | undefined;
-      if (v3) {
-        const rows = raw.storageEvidence.filter((row) => row.blockHash === selected.hash);
-        check(rows.length === 1 && rows[0].responseBody, 'target-source-properties');
-        const result = JSON.parse(rows[0].responseBody).result;
+        const state = prepare(`market-state-${selected.height}.json`, {
+          schemaSha256,
+          value,
+          blockEvidence: raw.blockEvidence.slice(blockOffset),
+          storageEvidence: raw.storageEvidence.slice(storageOffset),
+          ...(catalogModel
+            ? {
+                blockProfiles: (raw as ReturnType<CatalogMarket['evidence']>).blockProfiles.filter(
+                  (profile) => profile.hash === selected.hash && profile.height === selected.height
+                ),
+              }
+            : {}),
+        });
+        if (typeof pair === 'function') pending = state;
+        else await publish(state);
+        blockOffset = raw.blockEvidence.length;
+        storageOffset = raw.storageEvidence.length;
         check(
-          Array.isArray(result) &&
-            result.length === 1 &&
-            result[0].block === selected.hash &&
-            Array.isArray(result[0].changes),
-          'target-source-properties'
+          same(value.block, selected) && value.mark && value.poolEvidence.status === 'present',
+          'missing-pool-mark'
         );
-        const matches = result[0].changes.filter(
-          (entry: unknown) => Array.isArray(entry) && entry[0] === propertiesKey
-        );
-        check(
-          matches.length === 1 &&
-            matches[0].length === 2 &&
-            typeof matches[0][1] === 'string' &&
-            /^0x[0-9a-f]{128}$/.test(matches[0][1]),
-          'target-source-properties'
-        );
-        const sourcePropertiesHex = matches[0][1] as string;
-        check(
-          sourcePropertiesHex ===
-            `${value.poolEvidence.accounts.reservesAccountId}${value.poolEvidence.accounts.feesAccountId.slice(2)}`,
-          'target-pool-account-binding'
-        );
-        targetSource = {
-          sourceMetadataHex,
-          sourcePropertiesHex,
-          ...(catalogModel ? { sourceCodeHash: runtimeProfile.codeHash } : {}),
+        let targetSource:
+          { sourceMetadataHex: string; sourcePropertiesHex: string; sourceCodeHash?: string } | undefined;
+        if (v3) {
+          const rows = raw.storageEvidence.filter((row) => row.blockHash === selected.hash);
+          check(rows.length === 1 && rows[0].responseBody, 'target-source-properties');
+          const result = JSON.parse(rows[0].responseBody).result;
+          check(
+            Array.isArray(result) &&
+              result.length === 1 &&
+              result[0].block === selected.hash &&
+              Array.isArray(result[0].changes),
+            'target-source-properties'
+          );
+          const matches = result[0].changes.filter(
+            (entry: unknown) => Array.isArray(entry) && entry[0] === propertiesKey
+          );
+          check(
+            matches.length === 1 &&
+              matches[0].length === 2 &&
+              typeof matches[0][1] === 'string' &&
+              /^0x[0-9a-f]{128}$/.test(matches[0][1]),
+            'target-source-properties'
+          );
+          const sourcePropertiesHex = matches[0][1] as string;
+          check(
+            sourcePropertiesHex ===
+              `${value.poolEvidence.accounts.reservesAccountId}${value.poolEvidence.accounts.feesAccountId.slice(2)}`,
+            'target-pool-account-binding'
+          );
+          targetSource = {
+            sourceMetadataHex,
+            sourcePropertiesHex,
+            ...(catalogModel ? { sourceCodeHash: runtimeProfile.codeHash } : {}),
+          };
+        }
+        known = {
+          block: selected,
+          mark: { ...value.mark, blockNumber: selected.height, denominator: binding.denominator },
+          runtimeProfile,
+          rawSha256: state.sha256,
+          ...(targetSource ? { targetSource } : {}),
         };
       }
-      known = {
-        block: selected,
-        mark: { ...value.mark, blockNumber: selected.height, denominator: binding.denominator },
-        runtimeProfile,
-        rawSha256,
-        ...(targetSource ? { targetSource } : {}),
+      const projection = {
+        sourceManifestSha256: plan.source.manifestSha256,
+        genesisHash: manifest.genesisHash,
+        block: known.block,
+        mark: known.mark,
+        runtimeProfile: known.runtimeProfile,
+        captureStartedAtMs,
+        receivedAtMs,
       };
+      const item = prepare(name, { ...projection, rawSha256: known.rawSha256, timingKind: timing.kind });
+      let evidenceSha256: string;
+      if (pending && pair) {
+        const state = pending;
+        pending = undefined;
+        const [rawReceipt, receipt] = await pair.call(sink, state.name, state.value, item.name, item.value);
+        verified(state, rawReceipt);
+        evidenceSha256 = verified(item, receipt);
+      } else evidenceSha256 = await publish(item);
       cache.set(selected.height, known);
+      return copy({ ...projection, evidenceSha256 });
+    } finally {
+      // A failed mark or runtime binding still needs the original state as diagnostic evidence.
+      // Once a pair is submitted neither record may be submitted again.
+      if (pending) await publish(pending);
     }
-    const projection = {
-      sourceManifestSha256: plan.source.manifestSha256,
-      genesisHash: manifest.genesisHash,
-      block: known.block,
-      mark: known.mark,
-      runtimeProfile: known.runtimeProfile,
-      captureStartedAtMs,
-      receivedAtMs,
-    };
-    const evidenceSha256 = await retain(name, { ...projection, rawSha256: known.rawSha256, timingKind: timing.kind });
-    return copy({ ...projection, evidenceSha256 });
   };
+  /** All three callers pass a clock check from the detached request snapshot. */
   const suppliedCheck = (value: GoalQualificationClockCheck) => {
-    const detached = copy(value),
-      expected = clock.checks[detached.id - 1];
-    check(expected && same(detached, expected), 'check-changed');
+    const expected = clock.checks[value.id - 1];
+    check(expected && same(value, expected), 'check-changed');
     return expected;
   };
   const histories = new Map<number, number>();

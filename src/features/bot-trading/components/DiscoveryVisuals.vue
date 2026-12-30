@@ -146,8 +146,7 @@
         <strong>{{ t('bots.discovery.skipReasons') }}</strong>
         <ul>
           <li v-for="item in counts.reasons" :key="item.reason" :data-reason="item.reason">
-            <span>{{ skipReasonLabel(item.reason) }}</span
-            ><strong>{{ item.count }}</strong>
+            <span>{{ skipReasonLabel(item.reason) }}</span><strong>{{ item.count }}</strong>
           </li>
         </ul>
       </div>

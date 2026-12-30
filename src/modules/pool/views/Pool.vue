@@ -93,8 +93,8 @@
       {{ t('connectWalletText') }}
     </s-button>
 
-    <add-liquidity-dialog v-model:visible="addLiquidityVisibility"></add-liquidity-dialog>
-    <remove-liquidity-dialog v-model:visible="removeLiquidityVisibility"></remove-liquidity-dialog>
+    <liquidity-dialog v-model:visible="addLiquidityVisibility" mode="add" />
+    <liquidity-dialog v-model:visible="removeLiquidityVisibility" mode="remove" />
   </div>
 </template>
 
@@ -109,85 +109,56 @@ import { useInternalConnect } from '@/composables/useInternalConnect';
 import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
 import { usePoolApy } from '@/modules/pool/composables/usePoolApy';
-import AddLiquidityDialog from '@/modules/pool/components/AddLiquidity/Dialog.vue';
-import RemoveLiquidityDialog from '@/modules/pool/components/RemoveLiquidity/Dialog.vue';
+import LiquidityDialog from '@/modules/pool/components/LiquidityDialog.vue';
 import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import { FPNumber } from '@/lib/substrate/math';
 import { useAssetsStore } from '@/stores/assets';
 import { usePoolStore } from '@/stores/pool';
-import type { LiquidityParams } from '@/stores/pool/types';
 import { sortPools } from '@/utils';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-
-type LiquidityItem = AccountLiquidity & {
-  firstAsset: AccountAsset;
-  firstAssetSymbol?: string;
-  firstBalanceFormatted?: string;
-  firstBalanceFiat?: Nullable<string>;
-  secondAsset: AccountAsset;
-  secondAssetSymbol?: string;
-  secondBalanceFormatted?: string;
-  secondBalanceFiat?: Nullable<string>;
-  poolShareFormatted?: string;
-  apyFormatted?: string;
-  title?: string;
-};
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
 const { t } = useTranslation();
-const { loading } = useLoading();
-const parentLoading = loading;
+const { loading: parentLoading } = useLoading();
 const { connectSoraWallet, isLoggedIn } = useInternalConnect();
 const { formatCodecNumber, formatStringValue, getFiatAmountByCodecString } = useFormattedAmount();
 const { getPoolApyFormatted } = usePoolApy();
 const assetsStore = useAssetsStore();
 const poolStore = usePoolStore();
 
-const accountLiquidity = computed(() => poolStore.accountLiquidity as Array<AccountLiquidity>);
-const getAsset = assetsStore.assetDataByAddress as (addr?: string) => Nullable<AccountAsset>;
-
 const addLiquidityVisibility = ref(false);
 const removeLiquidityVisibility = ref(false);
 const activeCollapseItems = ref<string[]>([]);
 
-const hasAccountLiquidities = computed(() => accountLiquidity.value.length > 0);
+const hasAccountLiquidities = computed(() => poolStore.accountLiquidity.length > 0);
 
-const getLiquidityAsset = (address: string, decimals: number): AccountAsset => {
-  const asset = getAsset(address);
+/** Missing registry entries use the pool precision or the codec formatter's own default. */
+function getLiquidityAsset(address: string, decimals = FPNumber.DEFAULT_PRECISION): Asset {
+  const asset = assetsStore.assetDataByAddress(address);
+  if (asset) return asset;
 
-  if (asset) {
-    return asset;
-  }
+  const label = t('unknownAssetText');
+  return { address, symbol: label, name: label, decimals, isMintable: false };
+}
 
-  const unknownAssetText = t('unknownAssetText');
-
-  return {
-    address,
-    symbol: unknownAssetText,
-    name: unknownAssetText,
-    decimals,
-    balance: '0',
-    isMintable: false,
-  } as AccountAsset;
-};
-
-const accountLiquidityData = computed<LiquidityItem[]>(() => {
-  const items = accountLiquidity.value.map((liquidity) => {
+/** Format pooled balances using each underlying asset's precision, which may differ from LP precision. */
+const accountLiquidityData = computed(() => {
+  const items = poolStore.accountLiquidity.map((liquidity) => {
     const firstAsset = getLiquidityAsset(liquidity.firstAddress, liquidity.decimals);
-    const secondAsset = getLiquidityAsset(liquidity.secondAddress, liquidity.decimals2 || liquidity.decimals);
-    const firstAssetSymbol = getAssetSymbol(firstAsset);
-    const secondAssetSymbol = getAssetSymbol(secondAsset);
+    const secondAsset = getLiquidityAsset(liquidity.secondAddress, liquidity.decimals2 ?? liquidity.decimals);
+    const firstAssetSymbol = firstAsset.symbol ?? t('unknownAssetText');
+    const secondAssetSymbol = secondAsset.symbol ?? t('unknownAssetText');
 
     return {
       ...liquidity,
       firstAsset,
       firstAssetSymbol,
-      firstBalanceFormatted: formatCodecNumber(liquidity.firstBalance, liquidity.decimals),
-      firstBalanceFiat: firstAsset ? getFiatAmountByCodecString(liquidity.firstBalance, firstAsset) : null,
+      firstBalanceFormatted: formatCodecNumber(liquidity.firstBalance, firstAsset.decimals),
+      firstBalanceFiat: getFiatAmountByCodecString(liquidity.firstBalance, firstAsset),
       secondAsset,
       secondAssetSymbol,
-      secondBalanceFormatted: formatCodecNumber(liquidity.secondBalance, liquidity.decimals),
-      secondBalanceFiat: secondAsset ? getFiatAmountByCodecString(liquidity.secondBalance, secondAsset) : null,
+      secondBalanceFormatted: formatCodecNumber(liquidity.secondBalance, secondAsset.decimals),
+      secondBalanceFiat: getFiatAmountByCodecString(liquidity.secondBalance, secondAsset),
       poolShareFormatted: `${formatStringValue(liquidity.poolShare)}%`,
       apyFormatted: getPoolApyFormatted(liquidity.firstAddress, liquidity.secondAddress),
       title: getPairTitle(firstAssetSymbol, secondAssetSymbol),
@@ -202,11 +173,13 @@ const accountLiquidityData = computed<LiquidityItem[]>(() => {
   );
 });
 
+type LiquidityItem = (typeof accountLiquidityData.value)[number];
+
 const handleAddLiquidity = (item?: LiquidityItem) => {
   const firstAddress = item?.firstAsset.address ?? '';
   const secondAddress = item?.secondAsset.address ?? '';
 
-  void poolStore.setAddLiquidityDataFromLiquidity({ firstAddress, secondAddress } as LiquidityParams);
+  void poolStore.setAddLiquidityDataFromLiquidity({ firstAddress, secondAddress });
 
   addLiquidityVisibility.value = true;
 };
@@ -215,15 +188,13 @@ const handleRemoveLiquidity = (item: LiquidityItem) => {
   const firstAddress = item.firstAsset.address;
   const secondAddress = item.secondAsset.address;
 
-  poolStore.setRemoveLiquidityAddresses({ firstAddress, secondAddress } as LiquidityParams);
+  poolStore.setRemoveLiquidityAddresses({ firstAddress, secondAddress });
   removeLiquidityVisibility.value = true;
 };
 
 const updateActiveCollapseItems = (items: string[]) => {
   activeCollapseItems.value = items;
 };
-
-const getAssetSymbol = (asset: Nullable<AccountAsset>): string => asset?.symbol ?? t('unknownAssetText');
 
 const getPairTitle = (firstTokenSymbol?: string, secondTokenSymbol?: string): string => {
   if (firstTokenSymbol && secondTokenSymbol) {

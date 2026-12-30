@@ -50,8 +50,7 @@
           </div>
           <ul class="failure-checks">
             <li v-for="check in failedChecks(candidate)" :key="check.label">
-              <span>{{ check.label }}</span
-              ><strong :title="check.exact">{{ check.observed }}</strong>
+              <span>{{ check.label }}</span><strong :title="check.exact">{{ check.observed }}</strong>
             </li>
           </ul>
         </li>
@@ -68,8 +67,7 @@
             </div>
             <ul class="failure-checks">
               <li v-for="check in failedChecks(candidate)" :key="check.label">
-                <span>{{ check.label }}</span
-                ><strong :title="check.exact">{{ check.observed }}</strong>
+                <span>{{ check.label }}</span><strong :title="check.exact">{{ check.observed }}</strong>
               </li>
             </ul>
           </li>

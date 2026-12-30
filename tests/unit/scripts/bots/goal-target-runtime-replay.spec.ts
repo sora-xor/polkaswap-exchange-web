@@ -14,6 +14,7 @@ import {
   type GoalTargetRuntimeEstimateReplayInput,
 } from '../../../../scripts/bots/goal-target-runtime-replay';
 import { createGoalTargetRuntimeQuoteAdapter } from '../../../../scripts/bots/goal-target-runtime-quote';
+import { createGoalTargetOracleFixture } from './fixtures/goal-target-oracle-fixture';
 import {
   createGoalTargetRuntimeStateCodec,
   type GoalTargetStateReceipt,
@@ -29,12 +30,24 @@ type AsyncAdapter = Awaited<
   >
 >;
 const hooks = vi.hoisted(() => ({
+  replayLayouts: 0,
   created: [] as Array<{
     quote: ReturnType<typeof vi.fn<AsyncAdapter['quote']>>;
     dispose: ReturnType<typeof vi.fn<() => Promise<void>>>;
   }>,
   onDisposed: undefined as undefined | (() => void),
 }));
+// Count the real constructor across replays without replacing its registry, SCALE checks or receipt verification.
+vi.mock('../../../../scripts/bots/goal-target-runtime-state', async (original) => {
+  const actual = await original<typeof import('../../../../scripts/bots/goal-target-runtime-state')>();
+  return {
+    ...actual,
+    createGoalTargetRuntimeStateCodec(input: unknown) {
+      hooks.replayLayouts++;
+      return actual.createGoalTargetRuntimeStateCodec(input);
+    },
+  };
+});
 vi.mock('../../../../scripts/bots/goal-target-runtime-quote', async (original) => {
   const actual = await original<typeof import('../../../../scripts/bots/goal-target-runtime-quote')>();
   return {
@@ -65,6 +78,7 @@ let bytes: Buffer;
 let sourceMetadataHex: string;
 let codec: ReturnType<typeof createGoalTargetRuntimeStateCodec>;
 let oracle: ReturnType<typeof createGoalTargetRuntimeQuoteAdapter>;
+let expectedQuote: ReturnType<typeof createGoalTargetOracleFixture>;
 const network = vi.fn(() => {
   throw new Error('Network forbidden');
 });
@@ -107,7 +121,7 @@ function fixture(disabled = false, reverse = false): GoalTargetRuntimeEstimateRe
     [keys.filter((key) => key > codec.xstPrefix).sort()[0]]
   );
   const state = codec.verify({ sourceBlock: block, receipts });
-  const estimate = oracle.quote({
+  const estimate = expectedQuote({
     state,
     assetIn: reverse ? XOR : KUSD,
     assetOut: reverse ? KUSD : XOR,
@@ -118,7 +132,7 @@ function fixture(disabled = false, reverse = false): GoalTargetRuntimeEstimateRe
     sourceBlock: { ...block },
     sourceMetadataHex,
     receipts,
-    estimate: structuredClone(estimate),
+    estimate,
   };
 }
 
@@ -135,7 +149,9 @@ beforeAll(() => {
   bytes = readFileSync(binaryPath);
   sourceMetadataHex = metadata(130);
   codec = createGoalTargetRuntimeStateCodec({ sourceMetadataHex, targetMetadataHex: metadata(131) });
+  hooks.replayLayouts = 0; // The independent fixture codec is outside the replay path.
   oracle = createGoalTargetRuntimeQuoteAdapter(bytes);
+  expectedQuote = createGoalTargetOracleFixture(oracle);
 }, 30000);
 beforeEach(() => {
   hooks.created = [];
@@ -169,6 +185,7 @@ describe('offline target runtime complete estimate replay', () => {
       });
       expect(Object.isFrozen(result)).toBe(true);
       expect(Object.isFrozen(result.apis[0].hostReceipt)).toBe(true);
+      expect(hooks.replayLayouts).toBe(1);
       expect(hooks.created).toHaveLength(1);
       expect(hooks.created[0].quote).toHaveBeenCalledOnce();
       expect(hooks.created[0].dispose).toHaveBeenCalledOnce();
@@ -249,6 +266,7 @@ describe('offline target runtime complete estimate replay', () => {
       record(receipt).responseSha256 = sha(receipt.responseBody);
     }
     await expect(replayGoalTargetRuntimeEstimate(input)).rejects.toThrow();
+    expect(hooks.replayLayouts).toBe(1);
     expect(hooks.created).toHaveLength(1);
     expect(hooks.created[0].quote).not.toHaveBeenCalled();
     expect(hooks.created[0].dispose).toHaveBeenCalledOnce();
@@ -376,5 +394,38 @@ describe('offline target runtime complete estimate replay', () => {
     };
     await expect(replayGoalTargetRuntimeEstimate(fixture())).rejects.toThrow('Invalid target-runtime replay: timeout');
     expect(hooks.created[0].dispose).toHaveBeenCalledOnce();
+  });
+});
+
+describe('synthetic target oracle inputs', () => {
+  const swap = { assetIn: KUSD, assetOut: XOR, amountInCodec: '2500000000000000000' };
+
+  it('isolates mutable estimates across independently verified copies of the same receipts', () => {
+    const quote = vi.fn((input: unknown) => oracle.quote(input));
+    const expected = createGoalTargetOracleFixture({ quote });
+    const { receipts } = fixture();
+    const state = codec.verify({ sourceBlock: block, receipts });
+    const first = expected({ state, ...swap });
+    const pristine = structuredClone(first);
+    Object.assign(first.apis[0].hostReceipt, { resultHex: '0x00' });
+    expect(first).not.toEqual(pristine);
+    const next = codec.verify({ sourceBlock: block, receipts: structuredClone(receipts) });
+    expect(next).not.toBe(state);
+    expect(expected({ state: next, ...swap })).toEqual(pristine);
+    expect(() => expected({ state: structuredClone(state), ...swap })).toThrow('unowned verified state');
+    expect(quote).toHaveBeenCalledOnce();
+  });
+
+  it('distinguishes verified receipt times even when the storage state is identical', () => {
+    const { receipts } = fixture();
+    const state = codec.verify({ sourceBlock: block, receipts });
+    const changed = codec.verify({
+      sourceBlock: block,
+      receipts: receipts.map((r) => ({ ...r, completedAt: '2026-01-01T00:00:00.002Z' })),
+    });
+    expect(changed.stateSha256).toBe(state.stateSha256);
+    expect(changed.receiptSha256).not.toBe(state.receiptSha256);
+    expect(expectedQuote({ state, ...swap }).source.receiptSha256).toBe(state.receiptSha256);
+    expect(expectedQuote({ state: changed, ...swap }).source.receiptSha256).toBe(changed.receiptSha256);
   });
 });

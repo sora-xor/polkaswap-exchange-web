@@ -86,14 +86,12 @@ export function getPricingCurvePosition(market?: PolkamarktMarket): PricingCurve
   const virtualDepth = finiteNumber(market?.virtualDepth);
   const realYesShares = finiteNumber(market?.realYesShares);
   const realNoShares = finiteNumber(market?.realNoShares);
-  const qYes =
-    virtualDepth !== undefined && realYesShares !== undefined ? virtualDepth + realYesShares : undefined;
+  const qYes = virtualDepth !== undefined && realYesShares !== undefined ? virtualDepth + realYesShares : undefined;
   const qNo = virtualDepth !== undefined && realNoShares !== undefined ? virtualDepth + realNoShares : undefined;
-  const totalQ = qYes !== undefined && qNo !== undefined && qYes + qNo > 0 ? qYes + qNo : undefined;
   const derivedDemand =
-    totalQ === undefined
-      ? bpsToPercent(market?.impliedYesProbabilityBps) ?? finiteNumber(market?.probability)
-      : (qYes / totalQ) * 100;
+    qYes !== undefined && qNo !== undefined && qYes + qNo > 0
+      ? (qYes / (qYes + qNo)) * 100
+      : (bpsToPercent(market?.impliedYesProbabilityBps) ?? finiteNumber(market?.probability));
   const yesDemand = derivedDemand === undefined ? undefined : clamp(derivedDemand, 1, 99);
   const derivedYesQuote = yesDemand === undefined ? undefined : pricingCurveSharePrice(yesDemand / 100);
   const derivedNoQuote = yesDemand === undefined ? undefined : pricingCurveSharePrice(1 - yesDemand / 100);

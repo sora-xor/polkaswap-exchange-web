@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { pointer, stubStudioCanvas } from './studioCanvas';
 import QuantSignalChart from '@/features/bot-trading/components/quant/studio/QuantSignalChart.vue';
 import { defaultStudioState, studioRecipe, type StudioSeries } from '@/features/bot-trading/quant-studio';
 
@@ -57,20 +58,25 @@ function render(props: Record<string, unknown> = {}) {
   });
 }
 
-beforeEach(() => {
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  vi.stubGlobal(
-    'requestAnimationFrame',
-    vi.fn(() => 1)
-  );
-  vi.stubGlobal('cancelAnimationFrame', vi.fn());
-});
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
+stubStudioCanvas();
 
 describe('QuantSignalChart', () => {
+  it('stops a replay when reduced motion is enabled and removes its listener on unmount', async () => {
+    const motion = new EventTarget();
+    const remove = vi.spyOn(motion, 'removeEventListener');
+    vi.stubGlobal('matchMedia', () => motion);
+    const wrapper = render();
+    const play = wrapper.get('[data-testid="studio-replay"]');
+    await play.trigger('click');
+    expect(play.attributes('aria-pressed')).toBe('true');
+    motion.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
+    await flushPromises();
+    expect(play.attributes('aria-pressed')).toBe('false');
+    expect(play.attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+    expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
+  });
+
   it('offers keyboard sliders for the buy and sell lines with their grid range', async () => {
     const wrapper = render();
     await flushPromises();
@@ -111,13 +117,13 @@ describe('QuantSignalChart', () => {
     await flushPromises();
     const handle = wrapper.get('[data-testid="studio-handle-buy"]');
     const stage = wrapper.get('.signal-stage').element;
-    handle.element.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 0 }));
+    pointer(handle.element, 'pointerdown', 10, 0);
     // Drag to the very bottom of the indicator panel: the deepest grid value.
-    stage.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 1000 }));
+    pointer(stage, 'pointermove', 10, 1000);
     expect(wrapper.emitted('change')?.at(-1)).toEqual([{ buy: 50 }]);
-    stage.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: -1000 }));
+    pointer(stage, 'pointermove', 10, -1000);
     expect(wrapper.emitted('change')?.at(-1)).toEqual([{ buy: 5 }]);
-    stage.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 10, clientY: -1000 }));
+    pointer(stage, 'pointerup', 10, -1000);
     expect(handle.classes()).not.toContain('is-active');
   });
 

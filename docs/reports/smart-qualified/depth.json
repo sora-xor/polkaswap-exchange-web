@@ -1,0 +1,2285 @@
+[
+  {
+    "startUtc": "2026-06-22T01:00:00.000Z",
+    "quoteUtc": "2026-06-30T23:00:00.000Z",
+    "originalXor": "1.025",
+    "selectedXor": "1.0003125",
+    "rows": [
+      {
+        "depth": 10,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 11,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 12,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 13,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-1.200353725179414652",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 1201,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 14,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 15,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 16,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 17,
+        "screen": {
+          "cashXor": "-1.125020612589707326",
+          "markedXor": "-1.125020612589707326",
+          "feesXor": "0.106170612589707326",
+          "drawdownBps": 1126,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 18,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.100333112589707326",
+          "markedXor": "-1.100333112589707326",
+          "feesXor": "0.106022487589707326",
+          "drawdownBps": 1101,
+          "fills": 1,
+          "failures": 0,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.124708112589707326",
+        "markedDeltaXor": "0.124708112589707326"
+      },
+      {
+        "depth": 19,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-1.200353725179414652",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 1201,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 20,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-1.200353725179414652",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 1201,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 21,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-1.200353725179414652",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 1201,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 22,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-1.200353725179414652",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 1201,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.0246875"
+      },
+      {
+        "depth": 23,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-1.225041225179414652",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.384751006940507939",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 1201,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.840290218238906713"
+      },
+      {
+        "depth": 24,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.386267142095496228",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 1226,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.382850868372862995",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 624,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.003416273722633233"
+      },
+      {
+        "depth": 25,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.384429632823882175",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 609,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.381095762219886709",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 554,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.003333870603995466"
+      },
+      {
+        "depth": 26,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.382727074420565564",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 563,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.379469693994171993",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 493,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.003257380426393571"
+      },
+      {
+        "depth": 27,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.381145126820138673",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 500,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.377958937692609748",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 499,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.003186189127528925"
+      },
+      {
+        "depth": 28,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.379671412181158722",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 509,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.376551647396538094",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 500,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.003119764784620628"
+      },
+      {
+        "depth": 29,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.378295190361404014",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 510,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.375237546029887451",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 501,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.003057644331516563"
+      },
+      {
+        "depth": 30,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.377007096737251563",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 510,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.374007673965869418",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 501,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002999422771382145"
+      },
+      {
+        "depth": 31,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.375798928827675427",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 511,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.372854184472848341",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 502,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002944744354827086"
+      },
+      {
+        "depth": 32,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.3746634714427272",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.371770176124541776",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 503,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002893295318185424"
+      },
+      {
+        "depth": 33,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.37359435247880398",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.370749554609404128",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 503,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002844797869399852"
+      },
+      {
+        "depth": 34,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.372585923271754381",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 513,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.369786918093254946",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 504,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002799005178499435"
+      },
+      {
+        "depth": 35,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.371633158763298894",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.368877461581028204",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 505,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.00275569718227069"
+      },
+      {
+        "depth": 36,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.370731573755684219",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.368016896702822651",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 505,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002714677052861568"
+      },
+      {
+        "depth": 37,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.369877152308954221",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.367201384098028893",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 506,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002675768210925328"
+      },
+      {
+        "depth": 38,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.369066287935872161",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.366427476148045962",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 506,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002638811787826199"
+      },
+      {
+        "depth": 39,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.368295732715814241",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.365692068255726388",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 507,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002603664460087853"
+      },
+      {
+        "depth": 40,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.367562553813461268",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.364992357219539694",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 507,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002570196593921574"
+      },
+      {
+        "depth": 41,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.366864096174942961",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.364325805525687554",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 507,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002538290649255407"
+      },
+      {
+        "depth": 42,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.366197950401205912",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.363690110599308731",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 508,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002507839801897181"
+      },
+      {
+        "depth": 43,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365561924979281133",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.363083178229450021",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 508,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002478746749831112"
+      },
+      {
+        "depth": 44,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.364954022197036695",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 518,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.362503099521465681",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 508,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002450922675571014"
+      },
+      {
+        "depth": 45,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.364372417183701256",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 518,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.361948130842420621",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 509,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002424286341280635"
+      },
+      {
+        "depth": 46,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.363815439612907445",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 518,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.361416676315647412",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 509,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002398763297260033"
+      },
+      {
+        "depth": 47,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.363281557681840833",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 519,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.360907272494270708",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 509,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002374285187570125"
+      },
+      {
+        "depth": 48,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.362769364042870582",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 519,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.360418574903702005",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 510,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002350789139168577"
+      },
+      {
+        "depth": 49,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.362277563415578279",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 519,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.35994934619250662",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 510,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002328217223071659"
+      },
+      {
+        "depth": 50,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.361804961649587728",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 520,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.359498445671760957",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 510,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002306515977826771"
+      },
+      {
+        "depth": 51,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.361350456043764042",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 520,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.359064820056714532",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 511,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.00228563598704951"
+      },
+      {
+        "depth": 52,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.360913026756570511",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 520,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.358647495252567575",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 511,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002265531504002936"
+      },
+      {
+        "depth": 53,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.360491729166742645",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 520,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.358245569049522639",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 511,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002246160117220006"
+      },
+      {
+        "depth": 54,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.360085687063838602",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 521,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.357858204611809895",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 511,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002227482452028707"
+      },
+      {
+        "depth": 55,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.359694086565359889",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 521,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.357484624661797822",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002209461903562067"
+      },
+      {
+        "depth": 56,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.359316170671576568",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 521,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.357124106274130719",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002192064397445849"
+      },
+      {
+        "depth": 57,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.358951234381399598",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 521,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.356775976206525902",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002175258174873696"
+      },
+      {
+        "depth": 58,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.35859862030299642",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 522,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.356439606703777298",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002159013599219122"
+      },
+      {
+        "depth": 59,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.35825771470165234",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 522,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.356114411719944197",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 512,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002143302981708143"
+      },
+      {
+        "depth": 60,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.357927943934892273",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 522,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.355799843510895793",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 513,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.00212810042399648"
+      },
+      {
+        "depth": 61,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.357608771231303101",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 522,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.355495389555533574",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 513,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002113381675769527"
+      },
+      {
+        "depth": 62,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.357299693775007974",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 522,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.355200569769289103",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 513,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002099124005718871"
+      },
+      {
+        "depth": 63,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.357000240062482746",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 523,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.354914933978030593",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 513,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002085306084452153"
+      },
+      {
+        "depth": 64,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.356709967502489831",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 523,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.35463805962442154",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 513,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002071907878068291"
+      },
+      {
+        "depth": 65,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.356428460233434745",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 523,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.354369549682153014",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002058910551281731"
+      },
+      {
+        "depth": 66,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.356155327135507954",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 523,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.354109030756397012",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002046296379110942"
+      },
+      {
+        "depth": 67,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.355890200017628927",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 523,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.353856151351368146",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002034048666260781"
+      },
+      {
+        "depth": 68,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.35563273196151828",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 523,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.353610580288090325",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002022151673427955"
+      },
+      {
+        "depth": 69,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.355382595807237178",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.353372005257391376",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.002010590549845802"
+      },
+      {
+        "depth": 70,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.355139482766292022",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.35314013149483127",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001999351271460752"
+      },
+      {
+        "depth": 71,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354903101149942088",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.352914680565742619",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 514,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001988420584199469"
+      },
+      {
+        "depth": 72,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354673175201698318",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.352695389249853992",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001977785951844326"
+      },
+      {
+        "depth": 73,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354449444024188173",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.352482008516101846",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001967435508086327"
+      },
+      {
+        "depth": 74,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354231660591606249",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.35227430257923616",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001957358012370089"
+      },
+      {
+        "depth": 75,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354019590839891764",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 524,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.352072048030706207",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001947542809185557"
+      },
+      {
+        "depth": 76,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353813012827588096",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.351875033037091505",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001937979790496591"
+      },
+      {
+        "depth": 77,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353611715961059943",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.351683056600031877",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001928659361028066"
+      },
+      {
+        "depth": 78,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353415500278382245",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.351495927872221363",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001919572406160882"
+      },
+      {
+        "depth": 79,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353224175786781951",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.351313465524572744",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 515,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001910710262209207"
+      },
+      {
+        "depth": 80,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353037561849017845",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.351135497160141628",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001902064688876217"
+      },
+      {
+        "depth": 81,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.352855486614532587",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.35096185877082826",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001893627843704327"
+      },
+      {
+        "depth": 82,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.352677786491611535",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.350792394233258097",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001885392258353438"
+      },
+      {
+        "depth": 83,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.352504305657140557",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.350626954840584126",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001877350816556431"
+      },
+      {
+        "depth": 84,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.352334895600874844",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 525,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.350465398867259711",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001869496733615133"
+      },
+      {
+        "depth": 85,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.352169414701417307",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.350307591164104632",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001861823537312675"
+      },
+      {
+        "depth": 86,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.352007727831361957",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.350153402781232611",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001854325050129346"
+      },
+      {
+        "depth": 87,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.351849705989288473",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.350002710616629174",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001846995372659299"
+      },
+      {
+        "depth": 88,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.351695225956501536",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.349855397088366985",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001839828868134551"
+      },
+      {
+        "depth": 89,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.3515441699765953",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.349711349828624321",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001832820147970979"
+      },
+      {
+        "depth": 90,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.351396425456091698",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.34957046139783328",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 516,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001825964058258418"
+      },
+      {
+        "depth": 91,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.351251884684553166",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.349432629017429433",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001819255667123733"
+      },
+      {
+        "depth": 92,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.351110444572707627",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.349297754319805914",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001812690252901713"
+      },
+      {
+        "depth": 93,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350972006407247692",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.34916574311419349",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001806263293054202"
+      },
+      {
+        "depth": 94,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350836475621078466",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 526,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.349036505167295635",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001799970453782831"
+      },
+      {
+        "depth": 95,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350703761577890206",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 527,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.348909953997604986",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.00179380758028522"
+      },
+      {
+        "depth": 96,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350573777370024542",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 527,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.348786006682415938",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001787770687608604"
+      },
+      {
+        "depth": 97,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350446439628686984",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 527,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.348664583676628358",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001781855952058626"
+      },
+      {
+        "depth": 98,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350321668345634765",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 527,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.348545608642510443",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001776059703124322"
+      },
+      {
+        "depth": 99,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350199386705538641",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 527,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.348429008289655114",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001770378415883527"
+      },
+      {
+        "depth": 100,
+        "screen": {
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350079520928280521",
+          "feesXor": "0.206191225179414652",
+          "drawdownBps": 527,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "qualified": {
+          "cashXor": "-1.200353725179414652",
+          "markedXor": "-0.348314712224424878",
+          "feesXor": "0.206043100179414652",
+          "drawdownBps": 517,
+          "fills": 1,
+          "failures": 1,
+          "open": true,
+          "losses": 0
+        },
+        "cashDeltaXor": "0.0246875",
+        "markedDeltaXor": "0.001764808703855643"
+      }
+    ]
+  }
+]

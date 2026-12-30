@@ -1,58 +1,46 @@
 <template>
-  <order-table :orders="filtered" :parent-loading="loading"></order-table>
+  <order-table :orders="filtered" :parent-loading="orders === null" />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
-import { fetchOrderBookAccountOrders } from '@/indexer/queries/orderBook/orders';
-import { useLoading } from '@/composables/useLoading';
 import { useOrderBookUserOrders } from '@/composables/useOrderBookUserOrders';
+import { fetchOrderBookAccountOrders } from '@/indexer/queries/orderBook/orders';
 import { useWalletStore } from '@/stores/wallet';
-import { Filter, OrderStatus } from '@/types/orderBook';
+import { Filter, OrderStatus, type OrderData } from '@/types/orderBook';
 
 import OrderTable from './OrderTable.vue';
 
-import type { OrderData } from '@/types/orderBook';
-
-const props = withDefaults(
-  defineProps<{
-    filter?: string;
-  }>(),
-  { filter: '' }
-);
-
-const { loading, withLoading } = useLoading();
-const walletStore = useWalletStore();
+const props = defineProps<{ filter?: Filter }>();
+const wallet = useWalletStore();
 const { currentOrderBook } = useOrderBookUserOrders();
-
-const orders = ref<OrderData[]>([]);
-
-const accountAddress = computed(() => walletStore.address);
-
-/**
- * Fetches account orders for the currently selected order book.
- */
-const fetchOrders = async () => {
-  const address = accountAddress.value;
-  if (!address) {
-    orders.value = [];
-    return;
-  }
-
-  await withLoading(async () => {
-    const data = await fetchOrderBookAccountOrders(address, currentOrderBook.value?.orderBookId);
-    orders.value = data ?? [];
-  });
-};
-
+const orders = shallowRef<OrderData[] | null>([]);
 const filtered = computed(() => {
-  if (props.filter !== Filter.executed) {
-    return orders.value;
-  }
-
-  return orders.value.filter((item) => item.status === OrderStatus.Filled);
+  const rows = orders.value ?? [];
+  return props.filter === Filter.executed ? rows.filter(({ status }) => status === OrderStatus.Filled) : rows;
 });
 
-onMounted(fetchOrders);
+// A late history read must never populate a different account or market.
+watch(
+  [() => wallet.address, () => wallet.soraNetwork, () => currentOrderBook.value?.orderBookId],
+  async ([account, , book], _, onCleanup) => {
+    if (!account) {
+      orders.value = [];
+      return;
+    }
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
+    orders.value = null;
+    try {
+      const result = await fetchOrderBookAccountOrders(account, book);
+      if (active) orders.value = result ?? [];
+    } catch {
+      if (active) orders.value = [];
+    }
+  },
+  { immediate: true }
+);
 </script>

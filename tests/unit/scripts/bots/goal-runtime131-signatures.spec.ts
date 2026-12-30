@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -173,7 +173,7 @@ describe.skipIf(!available)('runtime131 actual signatures and browser consumer c
     await expect(readGoalFinalizedReceipt(options(missing))).rejects.toThrow();
   });
 
-  it('writes only a no-clobber exact-byte verification receipt and rejects changed metadata', async () => {
+  it('publishes an exact-byte verification receipt and rejects changed metadata', async () => {
     const destination = join(directory, 'verified.json');
     const verified = await verifyDirectory131(directory, destination);
     expect(verified.vectors).toHaveLength(12);
@@ -182,8 +182,19 @@ describe.skipIf(!available)('runtime131 actual signatures and browser consumer c
       runtimeAdmissionGranted: false,
       productionFeeCeilingProven: false,
     });
-    await expect(verifyDirectory131(directory, destination)).rejects.toThrow(/EEXIST/);
+    expect(await readFile(destination)).toEqual(Buffer.from(JSON.stringify(verified, null, 2) + '\n'));
     expect(() => registry131(metadataHex.slice(0, -2) + '00')).toThrow('exact-131-metadata');
+  }, 30000);
+
+  it('preserves the exact bytes of an existing receipt after verifying all runtime vectors', async () => {
+    const destination = join(directory, 'retained-verification.json');
+    const retained = Buffer.from('{"retained":"original receipt"}\n');
+    await writeFile(destination, retained, { flag: 'wx' });
+    await expect(verifyDirectory131(directory, destination)).rejects.toMatchObject({
+      code: 'EEXIST',
+      path: destination,
+    });
+    expect(await readFile(destination)).toEqual(retained);
   }, 30000);
 });
 

@@ -1,9 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { computed, defineComponent, h, ref } from 'vue';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, ref } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ValidatorsListMode } from '@/modules/staking/sora/consts';
-import type { ValidatorInfoFull } from '@sora-substrate/sdk/build/staking/types';
+import { emptyValidatorsFilter, ValidatorsListMode } from '@/modules/staking/sora/consts';
+import type { ValidatorInfoFull } from '@/lib/substrate/sdk/staking/types';
 
 type Validator = {
   address: string;
@@ -30,83 +30,31 @@ const createValidator = (address: string, extra: Partial<Validator> = {}): Valid
   ...extra,
 });
 
-const tMock = vi.fn((key: string) => key);
-
 const validatorsRef = ref<Validator[]>([]);
 const stakingAssetRef = ref({ symbol: 'XOR', decimals: 18 });
-const validatorsFilterRef = ref({
-  hasIdentity: false,
-  notSlashed: false,
-  notOversubscribed: false,
-  twoValidatorsPerIdentity: false,
-});
-const maxNominationsRef = ref<number | null>(null);
+const validatorsFilterRef = ref({ ...emptyValidatorsFilter });
+const maxNominationsRef = ref<number | null | undefined>(null);
 const stakingInfoRef = ref<{ myValidators: string[] } | null>({ myValidators: [] });
 const setShowFiltersMock = vi.fn();
 const setValidatorsFilterMock = vi.fn();
 
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      FormattedAddress: defineComponent({
-        name: 'FormattedAddressStub',
-        props: {
-          value: { type: String, required: true },
-        },
-        setup(props) {
-          return () => h('span', { class: 'formatted-address-stub' }, props.value);
-        },
-      }),
-    },
-  });
-});
-
-vi.mock('@/modules/staking/sora/components/ValidatorAvatar.vue', () => ({
-  __esModule: true,
-  default: defineComponent({
-    name: 'ValidatorAvatarStub',
-    props: {
-      validator: { type: Object, required: true },
-    },
-    setup(props, { slots }) {
-      return () =>
-        h(
-          'div',
-          { class: 'validator-avatar-stub', 'data-address': (props.validator as Validator).address },
-          slots.icon?.()
-        );
-    },
-  }),
+vi.mock('@/composables/useTranslation', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('vue-i18n', async () => {
-  const actual = await vi.importActual<typeof import('vue-i18n')>('vue-i18n');
-
-  return {
-    __esModule: true,
-    ...actual,
-    useI18n: () => ({
-      t: tMock,
-    }),
-  };
-});
-
 vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
-  __esModule: true,
   useSoraStaking: () => ({
-    validators: computed(() => validatorsRef.value),
-    validatorsFilter: computed(() => validatorsFilterRef.value),
+    validators: validatorsRef,
+    validatorsFilter: validatorsFilterRef,
     setShowValidatorsFilterDialog: setShowFiltersMock,
     setValidatorsFilter: setValidatorsFilterMock,
-    maxNominations: computed(() => maxNominationsRef.value),
-    stakingInfo: computed(() => stakingInfoRef.value),
-    stakingAsset: computed(() => stakingAssetRef.value),
+    maxNominations: maxNominationsRef,
+    stakingInfo: stakingInfoRef,
+    stakingAsset: stakingAssetRef,
   }),
 }));
 
 vi.mock('@/modules/staking/sora/composables/useValidatorsFormatting', () => ({
-  __esModule: true,
   useValidatorsFormatting: () => ({
     formatName: (validator: Validator) => validator.identity?.info?.display ?? validator.address,
     decodeName: (validator: Validator) => validator.identity?.info?.display ?? validator.address,
@@ -131,98 +79,22 @@ const globalMountOptions = {
     's-scrollbar': {
       template: '<div class="scrollbar-stub"><slot /></div>',
     },
-    's-button': defineComponent({
-      name: 'SButtonStub',
-      inheritAttrs: false,
-      emits: ['click'],
-      setup(_, { attrs, emit, slots }) {
-        return () =>
-          h(
-            'button',
-            {
-              ...attrs,
-              class: ['s-button-stub', attrs.class],
-              onClick: (event: Event) => emit('click', event),
-            },
-            slots.default?.()
-          );
-      },
-    }),
-    SButton: defineComponent({
-      name: 'SButtonStubPascal',
-      inheritAttrs: false,
-      emits: ['click'],
-      setup(_, { attrs, emit, slots }) {
-        return () =>
-          h(
-            'button',
-            {
-              ...attrs,
-              class: ['s-button-stub', attrs.class],
-              onClick: (event: Event) => emit('click', event),
-            },
-            slots.default?.()
-          );
-      },
-    }),
-    's-tooltip': {
-      template: '<span class="tooltip-stub"><slot /></span>',
-    },
-    's-icon': {
-      template: '<span class="icon-stub" />',
-    },
-    's-input': defineComponent({
-      name: 'SInputStub',
-      inheritAttrs: false,
-      props: {
-        modelValue: { type: String, default: '' },
-      },
+    's-button': { template: '<button class="s-button-stub"><slot /></button>' },
+    's-tooltip': { template: '<span class="tooltip-stub"><slot /></span>' },
+    's-icon': true,
+    's-input': {
+      props: ['modelValue', 'prefix'],
       emits: ['update:modelValue'],
-      setup(props, { attrs, emit, slots }) {
-        return () => {
-          const { class: className, ...restAttrs } = attrs;
-
-          return h('div', { ...restAttrs, class: ['input-stub', className] }, [
-            h('input', {
-              value: props.modelValue,
-              onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value),
-            }),
-            slots.suffix?.(),
-            slots.right?.(),
-          ]);
-        };
-      },
-    }),
-    SInput: defineComponent({
-      name: 'SInputStubPascal',
-      inheritAttrs: false,
-      props: {
-        modelValue: { type: String, default: '' },
-      },
-      emits: ['update:modelValue'],
-      setup(props, { attrs, emit, slots }) {
-        return () => {
-          const { class: className, ...restAttrs } = attrs;
-
-          return h('div', { ...restAttrs, class: ['input-stub', className] }, [
-            h('input', {
-              value: props.modelValue,
-              onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value),
-            }),
-            slots.suffix?.(),
-            slots.right?.(),
-          ]);
-        };
-      },
-    }),
+      template: `<div class="input-stub"><input :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" /><slot name="suffix"/><slot name="right"/></div>`,
+    },
+    ValidatorAvatar: {
+      props: ['validator'],
+      template: '<div class="validator-avatar-stub" :data-address="validator.address"><slot name="icon" /></div>',
+    },
+    FormattedAddress: { props: ['value'], template: '<span class="formatted-address-stub">{{ value }}</span>' },
   },
   directives: {
     button: vi.fn(),
-  },
-  config: {
-    compilerOptions: {
-      isCustomElement: (tag: string) => ['s-icon', 's-tooltip'].includes(tag),
-    },
   },
 };
 
@@ -238,56 +110,27 @@ const mountComponent = (
     global: globalMountOptions,
   });
 
-const mountParentForMode = (mode: ValidatorsListMode = ValidatorsListMode.SELECT, showSelectionControls = false) => {
-  const Parent = defineComponent({
-    components: { ValidatorsList },
-    setup() {
-      const selected = ref<Validator[]>([]);
-      const handleUpdate = (value: Validator[]) => {
-        selected.value = value;
-      };
-      return { selected, handleUpdate };
-    },
-    render() {
-      return h(ValidatorsList, {
-        mode,
-        selectedValidators: this.selected,
-        showSelectionControls,
-        'onUpdate:selected': this.handleUpdate,
-      });
-    },
-  });
-
-  return mount(Parent, { global: globalMountOptions });
-};
-
-const mountParentForSelect = () => mountParentForMode(ValidatorsListMode.SELECT);
+/** Let the parent feed list updates back through the public selection binding. */
+const mountParentForMode = (mode: ValidatorsListMode = ValidatorsListMode.SELECT, showSelectionControls = false) =>
+  mount(
+    defineComponent({
+      components: { ValidatorsList },
+      setup: () => ({ selected: ref<Validator[]>([]), mode, showSelectionControls }),
+      template:
+        '<ValidatorsList :mode="mode" :selected-validators="selected" @update:selected="selected = $event" :show-selection-controls="showSelectionControls" />',
+    }),
+    { global: globalMountOptions }
+  );
 
 describe('ValidatorsList.vue', () => {
-  beforeAll(() => {
-    Object.defineProperty(Element.prototype, 'prefix', {
-      configurable: true,
-      get() {
-        return undefined;
-      },
-      set() {},
-    });
-  });
-
   beforeEach(() => {
     validatorsRef.value = [createValidator('addr-1'), createValidator('addr-2'), createValidator('addr-3')];
     stakingAssetRef.value = { symbol: 'XOR', decimals: 18 };
-    validatorsFilterRef.value = {
-      hasIdentity: false,
-      notSlashed: false,
-      notOversubscribed: false,
-      twoValidatorsPerIdentity: false,
-    };
+    validatorsFilterRef.value = { ...emptyValidatorsFilter };
     maxNominationsRef.value = 2;
     stakingInfoRef.value = { myValidators: ['addr-1'] };
     setShowFiltersMock.mockClear();
     setValidatorsFilterMock.mockClear();
-    tMock.mockImplementation((key: string) => key);
   });
 
   it('auto-selects recommended validators and limits by max nominations', async () => {
@@ -300,35 +143,15 @@ describe('ValidatorsList.vue', () => {
     expect(setValidatorsFilterMock).toHaveBeenCalledWith(expect.objectContaining({ hasIdentity: false }));
   });
 
-  it('auto-selects nothing when the chain reports zero max nominations', async () => {
-    maxNominationsRef.value = 0;
-
-    const wrapper = mountComponent({ mode: ValidatorsListMode.RECOMMENDED });
-    await flushPromises();
-
-    const emitted = wrapper.emitted('update:selected');
-    expect(emitted?.[0]?.[0]).toEqual([]);
-  });
-
-  it('auto-selects nothing when the chain reports an invalid negative max nominations value', async () => {
-    maxNominationsRef.value = -1;
-
-    const wrapper = mountComponent({ mode: ValidatorsListMode.RECOMMENDED });
-    await flushPromises();
-
-    const emitted = wrapper.emitted('update:selected');
-    expect(emitted?.[0]?.[0]).toEqual([]);
-  });
-
-  it('auto-selects nothing when the chain reports a non-finite max nominations value', async () => {
-    maxNominationsRef.value = Number.NaN;
-
-    const wrapper = mountComponent({ mode: ValidatorsListMode.RECOMMENDED });
-    await flushPromises();
-
-    const emitted = wrapper.emitted('update:selected');
-    expect(emitted?.[0]?.[0]).toEqual([]);
-  });
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, undefined])(
+    'auto-selects nothing for an unsafe nomination limit of %s',
+    async (limit) => {
+      maxNominationsRef.value = limit;
+      const wrapper = mountComponent();
+      await flushPromises();
+      expect(wrapper.emitted('update:selected')?.[0]?.[0]).toEqual([]);
+    }
+  );
 
   it('floors fractional max nominations before recommended auto-selection', async () => {
     maxNominationsRef.value = 1.9;
@@ -419,7 +242,7 @@ describe('ValidatorsList.vue', () => {
   });
 
   it('emits selection in select mode', async () => {
-    const wrapper = mountParentForSelect();
+    const wrapper = mountParentForMode();
     await flushPromises();
 
     const list = wrapper.getComponent(ValidatorsList);
@@ -458,9 +281,7 @@ describe('ValidatorsList.vue', () => {
     await selectAll?.trigger('click');
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected.map((validator) => validator.address)).toEqual(
-      ['addr-2']
-    );
+    expect(wrapper.vm.selected.map((validator) => validator.address)).toEqual(['addr-2']);
     expect(list.findAll('.selection-controls .s-button-stub').at(0)?.attributes('disabled')).toBeDefined();
   });
 
@@ -472,12 +293,12 @@ describe('ValidatorsList.vue', () => {
     await list.findAll('.selection-controls .s-button-stub').at(0)?.trigger('click');
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected).toHaveLength(3);
+    expect(wrapper.vm.selected).toHaveLength(3);
 
     await list.findAll('.selection-controls .s-button-stub').at(1)?.trigger('click');
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected).toEqual([]);
+    expect(wrapper.vm.selected).toEqual([]);
     expect(list.findAll('.selection-controls .s-button-stub').at(1)?.attributes('disabled')).toBeDefined();
   });
 
@@ -546,9 +367,7 @@ describe('ValidatorsList.vue', () => {
     await flushPromises();
 
     const list = wrapper.getComponent(ValidatorsList);
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected.map((validator) => validator.address)).toEqual(
-      ['addr-1', 'addr-2']
-    );
+    expect(wrapper.vm.selected.map((validator) => validator.address)).toEqual(['addr-1', 'addr-2']);
 
     await list.findAll('.selection-controls .s-button-stub').at(1)?.trigger('click');
     await flushPromises();
@@ -560,7 +379,7 @@ describe('ValidatorsList.vue', () => {
     ];
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected).toEqual([]);
+    expect(wrapper.vm.selected).toEqual([]);
   });
 
   it('removes duplicate selected entries for the same validator address when deselecting', async () => {
@@ -631,9 +450,7 @@ describe('ValidatorsList.vue', () => {
     await flushPromises();
 
     const list = wrapper.getComponent(ValidatorsList);
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected.map((validator) => validator.address)).toEqual(
-      ['addr-1', 'addr-2']
-    );
+    expect(wrapper.vm.selected.map((validator) => validator.address)).toEqual(['addr-1', 'addr-2']);
 
     const firstSelectButton = list.findAll('button.select-area').at(0);
     expect(firstSelectButton?.attributes('aria-labelledby')).toBe('validator-name-addr-1');
@@ -642,16 +459,12 @@ describe('ValidatorsList.vue', () => {
     await firstSelectButton?.trigger('click');
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected.map((validator) => validator.address)).toEqual(
-      ['addr-2']
-    );
+    expect(wrapper.vm.selected.map((validator) => validator.address)).toEqual(['addr-2']);
 
     list.vm.setCommissionSort();
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected.map((validator) => validator.address)).toEqual(
-      ['addr-2']
-    );
+    expect(wrapper.vm.selected.map((validator) => validator.address)).toEqual(['addr-2']);
   });
 
   it('does not reselect a manually removed recommended validator after validator data refreshes', async () => {
@@ -669,9 +482,7 @@ describe('ValidatorsList.vue', () => {
     ];
     await flushPromises();
 
-    expect((wrapper.vm as unknown as { selected: Validator[] }).selected.map((validator) => validator.address)).toEqual(
-      ['addr-2']
-    );
+    expect(wrapper.vm.selected.map((validator) => validator.address)).toEqual(['addr-2']);
   });
 
   it('opens filter dialog via exposed handler', async () => {
@@ -900,6 +711,29 @@ describe('ValidatorsList.vue', () => {
     expect(firstRow.get('.validator-staked').text()).toBe('2.5 XOR');
   });
 
+  it('keeps header and row directions in sync across column changes', async () => {
+    const wrapper = mountComponent({ mode: ValidatorsListMode.SELECT });
+    expect(wrapper.findAll('.table-header-metric').map((column) => column.text())).toEqual([
+      'soraStaking.validatorsList.commission',
+      'soraStaking.validatorsList.return',
+      'soraStaking.validatorsList.staked',
+    ]);
+    expect(wrapper.get('.table-header-return').classes()).toContain('table-header-return--desc');
+    for (const [metric, direction] of [
+      ['commission', 'asc'],
+      ['commission', 'desc'],
+      ['return', 'asc'],
+      ['staked', 'desc'],
+      ['staked', 'asc'],
+    ]) {
+      const header = wrapper.get(`.table-header-${metric}`);
+      await header.trigger('click');
+      expect(header.classes()).toContain(`table-header-${metric}--${direction}`);
+      expect(wrapper.get(`.info-${metric}`).classes()).toContain(`info-${metric}--${direction}`);
+      expect(wrapper.findAll('.table-header-metric[class*="--active"]')).toHaveLength(1);
+    }
+  });
+
   it('sorts validators by total stake using codec totals', async () => {
     validatorsRef.value = [
       createValidator('addr-low', { apy: '0', stake: { total: '1000000000000000000', own: '0' } }),
@@ -1102,6 +936,16 @@ describe('ValidatorsList.vue', () => {
       'addr-small',
       'addr-mid',
     ]);
+  });
+
+  it('distinguishes one codec unit between two large stake totals', async () => {
+    validatorsRef.value = [
+      createValidator('smaller', { stake: { total: '1000000000000000000000000000000', own: '0' } }),
+      createValidator('larger', { stake: { total: '1000000000000000000000000000001', own: '0' } }),
+    ];
+    const wrapper = mountComponent({ mode: ValidatorsListMode.SELECT });
+    await wrapper.get('.table-header-staked').trigger('click');
+    expect(wrapper.findAll('.validator .name').map((item) => item.text())).toEqual(['larger', 'smaller']);
   });
 
   it('treats signed and exponent codec stake totals as zero during stake sorting', async () => {

@@ -107,11 +107,15 @@ const dropdownHeight = computed(() => {
   <div
     class="s-select-dropdown"
     :class="`s-select-dropdown_size_${api.size}`"
-    :style="{ height: dropdownHeight ?? 'auto' }"
+    :style="{ 'height': dropdownHeight ?? 'auto' }"
     data-testid="select-dropdown"
     @mousedown="handleMouseDown"
   >
-    <div v-if="search" class="s-select-dropdown__search flex items-center" data-testid="select-dropdown-search">
+    <div
+      v-if="search"
+      class="s-select-dropdown__search flex items-center"
+      data-testid="select-dropdown-search"
+    >
       <IconBasicSearch24
         class="s-select-dropdown__search-icon flex-shrink-0 mr-8px"
         :width="SEARCH_ICON_SIZE[api.size]"
@@ -125,21 +129,39 @@ const dropdownHeight = computed(() => {
         :value="api.searchQuery"
         placeholder="Search"
         @input="handleSearchInput"
-      />
+      >
     </div>
 
-    <div v-if="api.loading" class="s-select-dropdown__loading flex items-center justify-center">
+    <div
+      v-if="api.loading"
+      class="s-select-dropdown__loading flex items-center justify-center"
+    >
       <SSpinner />
     </div>
 
-    <div v-else-if="isNothingToShow" class="flex items-center justify-center m-16px" :class="MAIN_FONT[api.size]">
-      <slot name="empty"> No data </slot>
+    <div
+      v-else-if="isNothingToShow"
+      class="flex items-center justify-center m-16px"
+      :class="MAIN_FONT[api.size]"
+    >
+      <slot name="empty">
+        No data
+      </slot>
     </div>
 
     <template v-else>
-      <template v-for="(optionGroup, i) in shownOptionGroups" :key="i">
-        <div v-if="isHeaderShown(optionGroup)" class="s-select-dropdown__header flex items-center justify-between">
-          <div v-if="optionGroup.header" :class="HEADER_FONT[api.size]">
+      <template
+        v-for="(optionGroup, i) in shownOptionGroups"
+        :key="i"
+      >
+        <div
+          v-if="isHeaderShown(optionGroup)"
+          class="s-select-dropdown__header flex items-center justify-between"
+        >
+          <div
+            v-if="optionGroup.header"
+            :class="HEADER_FONT[api.size]"
+          >
             {{ optionGroup.header }}
           </div>
           <button

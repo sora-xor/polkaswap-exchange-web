@@ -1,0 +1,42 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -34,8 +34,8 @@
+ import { probeBid } from '@/../scripts/bots/smart-bid-rule';
+ import { qualifiedOpening as sizeOpening } from '@/../scripts/bots/smart-qualified-rule';
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+-import { windowOpening } from '@/../scripts/bots/smart-window-rule';
+-import type { WindowMode } from '@/../scripts/bots/smart-window-validation';
++import { jointOpening } from '@/../scripts/bots/smart-joint-rule';
++import type { JointMode } from '@/../scripts/bots/smart-joint-validation';
+ import { screenOpening, partialPlan, type UnwindMode } from '@/../scripts/bots/smart-unwind-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+@@ -227,7 +227,7 @@
+   entryMode?: EntryMode;
+   unwindMode?: UnwindMode;
+   sizingMode?: SizingMode;
+-  windowMode?: WindowMode;
++  jointMode?: JointMode;
+   /** Offline paired forks only. Override the first eligible decision and resume the normal policy. */
+   firstTiming?: 'now' | 'hour';
+   bidObservations?: readonly BidObservation[];
+@@ -2035,7 +2035,7 @@
+         }, market.closeUnits.slice(i - 167, i + 1), history, at,
+         Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
+-    const wait = !scenario?.windowMode && !!score && scenario?.auditFlipAt === at;
++    const wait = !scenario?.jointMode && !!score && scenario?.auditFlipAt === at;
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+@@ -2400,8 +2400,8 @@
+               watch = selected.watch;
+             } else {
+               const decision = screen ? screenOpening(choice.opening, xs, trailing, terms) : choice.opening;
+-              opening = scenario?.windowMode && screen && !history && fees === 0n
+-                ? windowOpening(scenario.windowMode, decision, xs, trailing, terms, market.timestamps[from])
++              opening = scenario?.jointMode && screen && !history && fees === 0n
++                ? jointOpening(scenario.jointMode, decision, xs, trailing, terms, market.timestamps[from])
+                 : decision;
+               watch = opening.admitted ? undefined : choice.watch;
+             }

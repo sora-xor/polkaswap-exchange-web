@@ -1,0 +1,36 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -1905,4 +1905,6 @@
+   let lastSuccess = 0;
+   let pendingSwap = false;
++  // Signed orders whose window closed before inclusion. They leave no receipt and cost nothing.
++  let lapses = 0;
+   let receiptPool: HistoricalPool | undefined;
+   const failedFills: QuantFailedFill[] = [];
+@@ -2023,4 +2025,10 @@
+       markEquity(i + 1, at, open.x, open.t, (expiresAt - at) / HOUR_MS);
+     }
++    // Busy until the window closed, with any earlier sale offer void. Nothing else was observed or paid.
++    if (shared?.lapsed) {
++      lastReceipt = timestamp;
++      lapses++;
++      return;
++    }
+     const before = stress?.preQuoteCompetitors ?? timing.preQuoteCompetitors ?? 0;
+     const after = stress?.competitors ?? timing.competitors ?? 0;
+@@ -2569,5 +2577,5 @@
+                 : decision;
+               const early = !candidate.admitted && candidate.timing.action === 'watch' &&
+-                candidate.timing.from === undefined && !history && !fees && !before && remainingMs > 25 * HOUR_MS &&
++                candidate.timing.from === undefined && !history && !fees && !lapses && !before && remainingMs > 25 * HOUR_MS &&
+                 scenario?.advanceWatch?.(candidate, xs, trailing, terms);
+               opening = early ? { ...candidate, admitted: true } : candidate;
+@@ -2604,6 +2612,7 @@
+         else {
+           const { net, out, received, smart } = checked;
++          const lapsed = lapses;
+           const result = clock ? yield* settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
+-          if (patience && !result && !pendingSwap && !trades) {
++          if (patience && !result && !pendingSwap && lapses === lapsed && !trades) {
+             const failure = failedFills.at(-1)!;
+             option = recoveryOption(failedFills.length, trades, failure.reason, history!.lastMs,

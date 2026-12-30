@@ -1,326 +1,178 @@
-import { flushPromises, shallowMount } from '@vue/test-utils';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Pinia } from 'pinia';
-import { defineComponent } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const walletApiStub = vi.hoisted(() => ({
-  swap: { isALT: false },
-}));
-const storageStub = vi.hoisted(() => ({
-  get: vi.fn(),
-  set: vi.fn(),
-  remove: vi.fn(),
-}));
-const settingsStorageStub = vi.hoisted(() => ({
-  get: vi.fn(),
-  set: vi.fn(),
-  remove: vi.fn(),
-}));
-const walletConstsStub = vi.hoisted(() => ({
-  TranslationConsts: {},
-  IndexerType: {
-    POLKASWAP: 'polkaswap',
-  },
-  SoraNetwork: {
-    Test: 'test',
-    Prod: 'prod',
-  },
-  LogoSize: {
-    SMALL: 'small',
-  },
-  FontWeightRate: {
-    MEDIUM: 'medium',
-  },
-  FontSizeRate: {
-    MEDIUM: 'medium',
-  },
-}));
-const walletTypesStub = vi.hoisted(() => ({
-  FilterOptions: {},
-}));
-const connectionStub = vi.hoisted(() => ({
-  nodeIsConnected: false,
-}));
-const walletStoreState = vi.hoisted(() => ({
-  currency: 'usd' as Currency,
-  currencies: [] as Array<{ key: string; symbol: string; name: string }>,
-  setFiatCurrency: vi.fn((currency?: Currency) => {
-    walletStoreState.currency = (currency ?? 'dai') as Currency;
-    settingsStorageStub.set('currency', walletStoreState.currency);
+import SelectCurrencyDialog from '@/components/App/Settings/Currency/SelectCurrencyDialog.vue';
+import selectCurrencyDialogSource from '@/components/App/Settings/Currency/SelectCurrencyDialog.vue?raw';
+import SelectLanguageDialog from '@/components/App/Settings/Language/SelectLanguageDialog.vue';
+import selectLanguageDialogSource from '@/components/App/Settings/Language/SelectLanguageDialog.vue?raw';
+import { useSettingsStore } from '@/stores/settings';
+import { settingsStorage } from '@/utils/storage';
+
+const wallet = vi.hoisted(() => ({
+  currency: 'usd',
+  currencies: [] as Array<{ key: string; symbol?: string; name?: string }>,
+  setFiatCurrency: vi.fn((currency: string) => {
+    wallet.currency = currency;
   }),
 }));
 
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    api: walletApiStub,
-    storage: storageStub,
-    settingsStorage: settingsStorageStub,
-    WALLET_CONSTS: walletConstsStub,
-    WALLET_TYPES: walletTypesStub,
-    connection: connectionStub,
-  });
-});
-vi.mock('@/lib/soraneo-wallet/src/core', () => ({
-  api: walletApiStub,
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
+vi.mock('@/lang', () => ({
+  getLocale: () => 'en',
+  getSupportedLocale: (value: string) => value,
+  setDayJsLocale: vi.fn(),
+  setI18nLocale: vi.fn(),
 }));
-vi.mock('@/lang', () => {
-  const getLocale = () => 'en';
-  const getSupportedLocale = (value: string) => value;
-  const setDayJsLocale = vi.fn().mockResolvedValue(undefined);
-  const setI18nLocale = vi.fn().mockResolvedValue(undefined);
-  const i18n = {
-    global: {
-      t: vi.fn((key: string) => key),
-      locale: {
-        value: 'en',
-      },
-    },
-  };
-  return {
-    __esModule: true,
-    default: i18n,
-    getLocale,
-    getSupportedLocale,
-    setDayJsLocale,
-    setI18nLocale,
-  };
-});
-vi.mock('@/utils/documentTitle', () => ({
-  __esModule: true,
-  updateDocumentTitle: vi.fn(),
+vi.mock('@/composables/useTranslation', () => ({
+  useTranslation: () => ({ t: (key: string) => (key === 'languages.de' ? 'Translated German' : key) }),
 }));
-vi.mock('@/utils/fp-locale', () => ({
-  __esModule: true,
-  updateFpNumberLocale: vi.fn(),
-}));
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => walletStoreState,
-}));
-
-let createPiniaInstance: (() => Pinia) | null = null;
-let setActivePiniaInstance: ((pinia: Pinia) => void) | null = null;
-
-beforeAll(async () => {
-  const pinia = await import('pinia');
-  createPiniaInstance = pinia.createPinia;
-  setActivePiniaInstance = pinia.setActivePinia;
-});
-
-import selectLanguageDialogSource from '@/components/App/Settings/Language/SelectLanguageDialog.vue?raw';
-import selectCurrencyDialogSource from '@/components/App/Settings/Currency/SelectCurrencyDialog.vue?raw';
-import SelectLanguageDialog from '@/components/App/Settings/Language/SelectLanguageDialog.vue';
-import SelectCurrencyDialog from '@/components/App/Settings/Currency/SelectCurrencyDialog.vue';
-import { useSettingsStore } from '@/stores/settings';
-
-import type { Currency } from '@/lib/soraneo-wallet/src/types/currency';
-
+vi.mock('@/utils/documentTitle', () => ({ updateDocumentTitle: vi.fn() }));
+vi.mock('@/utils/fp-locale', () => ({ updateFpNumberLocale: vi.fn() }));
 vi.mock('@/utils/staticAssets', () => ({
   resolveStaticAssetUrl: (value: string) => value,
   resolveVersionedStaticAssetUrl: (value: string) => value,
 }));
 
-const makeSettingsStore = () => {
-  if (!createPiniaInstance || !setActivePiniaInstance) {
-    throw new Error('Pinia was not initialized');
-  }
-  setActivePiniaInstance(createPiniaInstance());
-  walletStoreState.currency = 'usd' as Currency;
-  walletStoreState.currencies = [
-    { key: 'usd', symbol: '$', name: 'US Dollar' },
-    { key: 'eur', symbol: 'EUR', name: 'Euro' },
-  ];
-
-  return {
-    store: useSettingsStore(),
-    walletStore: walletStoreState,
-  };
+const focus = vi.fn();
+const stubs = {
+  DialogBase: {
+    name: 'DialogBase',
+    props: ['blurOverlay', 'customClass', 'visible'],
+    emits: ['update:visible'],
+    template: '<div><slot /></div>',
+  },
+  SearchInput: {
+    name: 'SearchInput',
+    props: ['modelValue'],
+    emits: ['update:modelValue', 'clear'],
+    methods: { focus },
+    template: `<input :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" />`,
+  },
+  SScrollbar: { template: '<div><slot /></div>' },
+  SRadioGroup: {
+    name: 'SRadioGroup',
+    props: ['modelValue'],
+    emits: ['update:modelValue'],
+    template: '<div><slot /></div>',
+  },
+  SRadio: { template: '<div class="radio"><slot /></div>' },
 };
 
-describe('settings dialogs (BVT)', () => {
+describe('settings selectors', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    walletStoreState.currency = 'usd' as Currency;
-    walletStoreState.currencies = [];
+    localStorage.clear();
+    setActivePinia(createPinia());
+    wallet.currency = 'usd';
+    wallet.currencies = [
+      { key: 'usd', symbol: '$', name: 'US Dollar' },
+      { key: 'eur', symbol: '€', name: 'Euro' },
+    ];
   });
 
-  it('selects a language and persists via settings store', async () => {
-    const { store } = makeSettingsStore();
+  it('filters translated and fallback names, keeps the scrollbar and persists a language change', async () => {
+    const store = useSettingsStore();
     store.setSelectLanguageDialogVisibility(true);
+    const wrapper = mount(SelectLanguageDialog, { global: { stubs } });
+    const dialog = wrapper.getComponent({ name: 'DialogBase' });
+    expect(dialog.props('blurOverlay')).toBe(false);
+    expect(dialog.props('customClass')).toBe('select-language-dialog');
+    expect(wrapper.get('.select-language-item__value').text()).toBe('English');
+    expect(wrapper.get('.select-language-item__name').text()).toBe('English (UK)');
 
-    const wrapper = shallowMount(SelectLanguageDialog, {
-      global: {
-        stubs: {
-          DialogBase: defineComponent({
-            name: 'DialogBase',
-            template: '<div><slot /><slot name="title" /></div>',
-          }),
-          SearchInput: defineComponent({
-            name: 'SearchInputStub',
-            template: '<input class="search-input-stub" />',
-          }),
-          SScrollbar: defineComponent({
-            name: 'SScrollbar',
-            template: '<div><slot /></div>',
-          }),
-          SRadioGroup: defineComponent({
-            name: 'SRadioGroup',
-            props: ['modelValue'],
-            emits: ['update:modelValue'],
-            template: '<div><slot /></div>',
-          }),
-          SRadio: defineComponent({
-            name: 'SRadio',
-            props: ['label'],
-            emits: ['update:modelValue'],
-            template: '<div class="radio" @click="$emit(\'update:modelValue\', label)"><slot /></div>',
-          }),
-        },
-      },
-    });
+    const scrollContainer = wrapper.get('.select-language-scrollbar').element;
+    const search = wrapper.get('input');
+    expect(search.attributes('placeholder')).toBe('searchText');
+    await search.setValue('Translated');
+    expect(wrapper.get('.select-language-item__name').text()).toBe('Translated German');
+    await search.setValue('  FR  ');
+    expect(wrapper.get('.select-language-scrollbar').element).toBe(scrollContainer);
+    expect(wrapper.findAll('.select-language-list__item')).toHaveLength(1);
+    expect(wrapper.get('.select-language-list__item').attributes('size')).toBe('lg');
+    expect(wrapper.get('.select-language-item__value').text()).toBe('French');
+    expect(wrapper.get('.select-language-item__name').text()).toBe('Français');
 
-    expect(store.selectLanguageDialogVisibility).toBe(true);
-
-    const vm = wrapper.vm as {
-      query: string;
-      selectedLang: string;
-      entries: Array<{ key: string; value: string; name: string }>;
-      filteredEntries: Array<{ key: string; value: string; name: string }>;
-    };
-    expect(vm.entries[0]).toMatchObject({
-      key: 'en',
-      value: 'English',
-      name: 'English (UK)',
-    });
-
-    vm.query = 'fr';
+    wrapper.getComponent({ name: 'SRadioGroup' }).vm.$emit('update:modelValue', 'fr');
     await flushPromises();
-
-    expect(vm.filteredEntries).toHaveLength(1);
-    expect(vm.filteredEntries[0]).toMatchObject({
-      key: 'fr',
-      value: 'French',
-      name: 'Français',
-    });
-
-    await store.setLanguage('ru' as any);
-    await flushPromises();
-
-    expect(store.language).toBe('ru');
+    expect(store.language).toBe('fr');
+    expect(settingsStorage.get('language')).toBe('fr');
     expect(store.selectLanguageDialogVisibility).toBe(true);
   });
 
-  it('uses the production dialog class hook and search/filter workflow for language selection', () => {
-    expect(selectLanguageDialogSource).toContain('custom-class="select-language-dialog"');
-    expect(selectLanguageDialogSource).toContain(
-      'const { search, query, searchQuery, handleClearSearch, focusSearchInput } = useSearchInput();'
-    );
-    expect(selectLanguageDialogSource).toContain(':placeholder="t(\'searchText\')"');
-    expect(selectLanguageDialogSource).toContain('const filteredEntries = computed(() => {');
+  it('focuses search and reveals the current language on open, then clears search on close', async () => {
+    const store = useSettingsStore();
+    const wrapper = mount(SelectLanguageDialog, { global: { stubs } });
+    const scroll = vi.fn();
+    wrapper.get('.select-language-item').element.scrollIntoView = scroll;
+    store.setSelectLanguageDialogVisibility(true);
+    await flushPromises();
+    expect(focus).toHaveBeenCalledOnce();
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ behavior: 'smooth', block: 'nearest' });
+
+    const search = wrapper.get('input');
+    await search.setValue('fr');
+    wrapper.getComponent({ name: 'DialogBase' }).vm.$emit('update:visible', false);
+    await flushPromises();
+    expect(store.selectLanguageDialogVisibility).toBe(false);
+    expect(search.element.value).toBe('');
+  });
+
+  it('focuses and reveals the saved currency on a dialog open event', async () => {
+    const wrapper = mount(SelectCurrencyDialog, { global: { stubs } });
+    const scroll = vi.fn();
+    wrapper.get('.select-currency-item').element.scrollIntoView = scroll;
+    expect(wrapper.get('input').attributes('autofocus')).toBeUndefined();
+    wrapper.getComponent({ name: 'DialogBase' }).vm.$emit('update:visible', true);
+    await flushPromises();
+    expect(useSettingsStore().selectCurrencyDialogVisibility).toBe(true);
+    expect(focus).toHaveBeenCalledOnce();
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ behavior: 'smooth' });
+  });
+
+  it('filters incomplete currency rows by symbol and code, clears the search and forwards the choice', async () => {
+    wallet.currencies.push({ key: 'broken' });
+    useSettingsStore().setSelectCurrencyDialogVisibility(true);
+    const wrapper = mount(SelectCurrencyDialog, { global: { stubs } });
+    const search = wrapper.get('input');
+    await search.setValue('  UsD  ');
+    expect(wrapper.findAll('.select-currency-item')).toHaveLength(1);
+    expect(wrapper.get('.select-currency-item__value').text()).toBe('US Dollar');
+    await search.setValue('€');
+    expect(wrapper.get('.select-currency-item__value').text()).toBe('Euro');
+    wrapper.getComponent({ name: 'SearchInput' }).vm.$emit('clear');
+    await flushPromises();
+    expect(wrapper.findAll('.select-currency-item')).toHaveLength(3);
+    wrapper.getComponent({ name: 'SRadioGroup' }).vm.$emit('update:modelValue', 'eur');
+    expect(wallet.setFiatCurrency).toHaveBeenCalledExactlyOnceWith('eur');
+    expect(wallet.currency).toBe('eur');
+  });
+
+  it('keeps the search field fixed and the language list within the dialog width', () => {
     expect(selectLanguageDialogSource).toContain('.select-language-list {');
     expect(selectLanguageDialogSource).toContain('flex-direction: column;');
     expect(selectLanguageDialogSource).toContain('box-sizing: border-box;');
-    expect(selectLanguageDialogSource).toContain('padding: 6px;');
     expect(selectLanguageDialogSource).toContain('overflow-x: hidden;');
   });
 
-  it('uses the shared search focus helper for currency selection instead of raw autofocus', () => {
-    expect(selectCurrencyDialogSource).toContain(
-      'const { search, query, handleClearSearch, focusSearchInput } = useSearchInput();'
-    );
-    expect(selectCurrencyDialogSource).toContain('ref="search"');
-    expect(selectCurrencyDialogSource).toContain('void focusSearchInput()');
-    expect(selectCurrencyDialogSource).not.toContain('autofocus');
+  it('keeps the final language row and its focus indicators clear of the scroll edges', () => {
+    const listStyles = selectLanguageDialogSource.match(/\.select-language-list\s*\{([^}]*)\}/)?.[1];
+    const rowStyles = selectLanguageDialogSource.match(/\.select-language-list__item\s*\{([\s\S]*?)\n\}/)?.[1];
+
+    expect(selectLanguageDialogSource).toMatch(/\.select-language-scrollbar\.el-scrollbar\s*\{[^}]*flex: 0 1 462px;/);
+    expect(listStyles).not.toContain('height:');
+    expect(listStyles).toContain('padding: 6px 12px 6px 6px;');
+    expect(rowStyles).toContain('--tw-ring-inset: inset;');
+    expect(rowStyles).toMatch(/&:focus-visible\s*\{\s*outline-offset: -4px !important;/);
   });
 
-  it('filters and selects a currency', async () => {
-    const { store, walletStore } = makeSettingsStore();
-    store.setSelectCurrencyDialogVisibility(true);
+  it('keeps the currency focus ring and keyboard outline inside the row and clear of the scrollbar', () => {
+    const rowStyles = selectCurrencyDialogSource.match(/\.select-currency-list__item\s*\{([\s\S]*?)\n\}/)?.[1];
 
-    const wrapper = shallowMount(SelectCurrencyDialog, {
-      global: {
-        stubs: {
-          DialogBase: defineComponent({
-            name: 'DialogBase',
-            template: '<div><slot /><slot name="title" /></div>',
-          }),
-          SScrollbar: defineComponent({
-            name: 'SScrollbar',
-            template: '<div><slot /></div>',
-          }),
-          SRadioGroup: defineComponent({
-            name: 'SRadioGroup',
-            props: ['modelValue'],
-            emits: ['update:modelValue'],
-            template: '<div><slot /></div>',
-          }),
-          SRadio: defineComponent({
-            name: 'SRadio',
-            props: ['label'],
-            emits: ['update:modelValue'],
-            template: '<div class="radio" @click="$emit(\'update:modelValue\', label)"><slot /></div>',
-          }),
-          SearchInput: defineComponent({
-            name: 'SearchInputStub',
-            template: '<input class="search-input-stub" />',
-          }),
-        },
-      },
-    });
-
-    const vm = wrapper.vm as { selectedCurrency: string; filteredCurrencies: Array<unknown> };
-    expect(vm.filteredCurrencies).toHaveLength(2);
-
-    vm.selectedCurrency = 'eur';
-    await flushPromises();
-
-    expect(walletStore.currency).toBe('eur');
-    expect(settingsStorageStub.set).toHaveBeenCalledWith('currency', 'eur');
-  });
-
-  it('ignores malformed currency entries when filtering on extra narrow mobile flows', async () => {
-    const { store, walletStore } = makeSettingsStore();
-    store.setSelectCurrencyDialogVisibility(true);
-    walletStore.currencies = [
-      { key: 'usd', symbol: '$', name: 'US Dollar' },
-      { key: 'broken', symbol: undefined as unknown as string, name: undefined as unknown as string },
-    ];
-
-    const wrapper = shallowMount(SelectCurrencyDialog, {
-      global: {
-        stubs: {
-          DialogBase: defineComponent({
-            name: 'DialogBase',
-            template: '<div><slot /><slot name="title" /></div>',
-          }),
-          SScrollbar: defineComponent({
-            name: 'SScrollbar',
-            template: '<div><slot /></div>',
-          }),
-          SRadioGroup: defineComponent({
-            name: 'SRadioGroup',
-            props: ['modelValue'],
-            emits: ['update:modelValue'],
-            template: '<div><slot /></div>',
-          }),
-          SRadio: defineComponent({
-            name: 'SRadio',
-            props: ['label'],
-            emits: ['update:modelValue'],
-            template: '<div class="radio" @click="$emit(\'update:modelValue\', label)"><slot /></div>',
-          }),
-          SearchInput: defineComponent({
-            name: 'SearchInputStub',
-            template: '<input class="search-input-stub" />',
-          }),
-        },
-      },
-    });
-
-    const vm = wrapper.vm as { query: string; filteredCurrencies: Array<{ key: string }> };
-    vm.query = 'us';
-    await flushPromises();
-
-    expect(vm.filteredCurrencies).toEqual([{ key: 'usd', symbol: '$', name: 'US Dollar' }]);
+    expect(rowStyles).toContain('--tw-ring-inset: inset;');
+    expect(rowStyles).toContain('margin-right: 10px;');
+    expect(rowStyles).toContain('flex-shrink: 0;');
+    expect(rowStyles).toContain('min-height: 66px;');
+    expect(rowStyles).toMatch(/&:focus-visible\s*\{\s*outline-offset: -4px !important;/);
   });
 });

@@ -31,9 +31,10 @@ const onMenuClick = (data: PossiblePresetOption) => {
       @keydown="onMenuClick(item)"
     >
       {{ item.label }}
-      <span v-show="menuState === item.label" class="s-date-picker-options-panel__checkmark"
-        ><IconBasicCheckMark24
-      /></span>
+      <span
+        v-show="menuState === item.label"
+        class="s-date-picker-options-panel__checkmark"
+      ><IconBasicCheckMark24 /></span>
     </p>
   </div>
 </template>

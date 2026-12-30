@@ -1,0 +1,2365 @@
+[
+  {
+    "scenario": "delay",
+    "rows": [
+      {
+        "startUtc": "2026-03-22T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-22T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-23T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 4,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-24T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 5,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.062927519792073473",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-04T04:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.132000088634489419",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-06T03:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.20210147566455694",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-06T03:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.20210147566455694",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-07T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 4,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-08T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-09T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-10T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-11T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-12T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-13T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-14T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-15T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-16T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-17T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-18T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-19T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-20T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-21T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-01T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-02T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-03T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-03T02:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.379963100179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-04T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "belowCost",
+        "quotes": 26,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-05T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "belowCost",
+        "quotes": 17,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-06T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "belowCost",
+        "quotes": 6,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.001309694499228417",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.001309694499228417",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.001309694499228417",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.001309694499228417",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.001309694499228417",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021778070625211388",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-23T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.046216307124814858",
+        "failedSaleQuotes": [
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-24T19:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.100020612589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-25T04:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.100020612589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-26T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-27T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-28T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-29T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-30T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-31T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-01T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-02T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-03T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-04T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-05T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-06T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-07T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-08T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-09T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-10T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-11T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-12T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-13T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-14T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-15T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-16T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-17T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-18T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-19T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-20T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-21T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-22T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-23T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-24T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-25T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-26T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-27T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-28T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-29T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-30T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-31T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-09-01T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-09-02T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-09-03T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.007025782199761227",
+        "failedSaleQuotes": [
+          "2026-09-13T08:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.007025782199761227",
+        "failedSaleQuotes": [
+          "2026-09-13T08:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.007025782199761227",
+        "failedSaleQuotes": [
+          "2026-09-13T08:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.007025782199761227",
+        "failedSaleQuotes": [
+          "2026-09-13T08:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-11-25T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-26T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-27T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-28T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-29T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-30T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-12-01T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.466553759088206769",
+        "failedSaleQuotes": []
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "rows": [
+      {
+        "startUtc": "2026-03-22T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-22T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-23T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 4,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-24T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 5,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.65010306294853663",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z",
+          "2026-06-07T19:00:00.000Z",
+          "2026-06-07T21:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-03T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.314434035308355527",
+        "failedSaleQuotes": [
+          "2026-06-03T10:00:00.000Z",
+          "2026-06-05T05:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-06-04T04:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.107851902387733046",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-06T03:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.172481029950822073",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-06T03:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.172481029950822073",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-06-07T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 4,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-08T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-09T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-10T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-11T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-12T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-13T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-14T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-15T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-16T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-17T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-18T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-19T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 3,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-06-20T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-21T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-06-30T23:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-01T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-02T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-02T21:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.225041225179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-03T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "reversed",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-03T02:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.379963100179414652",
+        "failedSaleQuotes": [
+          "2026-07-03T10:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-04T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "belowCost",
+        "quotes": 26,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-05T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "belowCost",
+        "quotes": 17,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-06T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "belowCost",
+        "quotes": 6,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "belowCost",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.261490079790380229",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "belowCost",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.25823601906109227",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "belowCost",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.279942487589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "belowCost",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.279942487589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "belowCost",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-13T01:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.279942487589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.203233906290970412",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.168115299245316583",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.206532500839993411",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.575082450358829304",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z",
+          "2026-07-28T19:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.176797880306327476",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": false,
+        "open": true,
+        "firstCashXor": "-1.575082450358829304",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z",
+          "2026-07-30T19:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021314771985018976",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021314771985018976",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021314771985018976",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021314771985018976",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-22T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.021314771985018976",
+        "failedSaleQuotes": [
+          "2026-07-23T12:00:00.000Z",
+          "2026-07-23T20:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-23T02:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.018434615729335839",
+        "failedSaleQuotes": [
+          "2026-07-26T22:00:00.000Z"
+        ]
+      },
+      {
+        "startUtc": "2026-07-24T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-07-24T19:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.100020612589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-07-25T04:00:00.000Z",
+        "profit": false,
+        "open": false,
+        "firstCashXor": "-0.100020612589707326",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-07-26T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-27T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-28T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-29T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-30T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-07-31T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-01T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-02T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-03T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-04T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-05T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-06T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-07T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-08T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-09T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-10T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-11T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-12T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-13T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-14T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-15T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-16T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-17T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-18T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-19T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-20T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "absent",
+        "quotes": 0,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-21T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-22T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-23T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-24T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-25T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-26T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-27T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-28T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-29T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 1,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-30T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-08-31T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-09-01T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-09-02T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "stale",
+        "quotes": 2,
+        "choice": "idle"
+      },
+      {
+        "startUtc": "2026-09-03T01:00:00.000Z",
+        "waitIdle": true,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.08366757063642033",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.08366757063642033",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.08366757063642033",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "confirmed",
+        "quoteUtc": "2026-09-12T18:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.08366757063642033",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-25T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-26T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-27T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-28T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-29T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-11-30T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-12-01T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T01:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "waitIdle": false,
+        "feasible": "possible",
+        "quotes": 1,
+        "choice": "now",
+        "quoteUtc": "2026-12-02T07:00:00.000Z",
+        "profit": true,
+        "open": false,
+        "firstCashXor": "0.442161209571587901",
+        "failedSaleQuotes": []
+      }
+    ]
+  }
+]

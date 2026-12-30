@@ -1,6 +1,6 @@
 // @vitest-environment node
 /** Real capture/store/journal; invented RPC replies and explicitly synthetic admission receipts. No fitted model is read. */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,28 +33,81 @@ const H = 1785265200000,
 const sha = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
 const hash = (n: number) => `0x${n.toString(16).padStart(64, '0')}`;
 const root = path.resolve(fileURLToPath(new URL('../../../../', import.meta.url)));
-const roots: string[] = [];
-afterEach(async () => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  await Promise.all(roots.splice(0).map((p) => fs.rm(p, { recursive: true, force: true })));
-});
+let pendingCleanup: Promise<void> | undefined;
 
-async function fixture(
-  mode:
-    | 'wait'
-    | 'buy'
-    | 'late-buy'
-    | 'start-expiry'
-    | 'large-failure'
-    | 'capture-failure'
-    | 'wall-rollback'
-    | 'changed-prefix' = 'wait'
+// An owner that resumes after its test times out must never invoke an actual admission worker.
+vi.mock('../../../../scripts/bots/accumulation-subprocess', async (importOriginal) => ({
+  ...(await importOriginal<typeof workers>()),
+  runAccumulationSubprocess: vi.fn(() => {
+    throw Error('worker outside an active admission case');
+  }),
+}));
+
+type Mode =
+  | 'wait'
+  | 'buy'
+  | 'late-buy'
+  | 'start-expiry'
+  | 'monotonic-start-expiry'
+  | 'large-failure'
+  | 'capture-failure'
+  | 'wall-rollback'
+  | 'changed-prefix';
+
+/** Release mocks when Vitest finishes the case and keep its directory until its own writes settle. */
+function admissionCase(
+  name: string,
+  mode: Mode,
+  verify: (state: Awaited<ReturnType<typeof fixture>>) => Promise<void>,
+  timeoutMs?: number
 ) {
-  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'first-admission-test-')));
-  roots.push(base);
+  it(
+    name,
+    ({ onTestFinished, signal }) => {
+      if (pendingCleanup) throw Error('previous first-admission case is still draining');
+      let directory: string | undefined;
+      const work = (async () => {
+        directory = await fs.mkdtemp(path.join(os.tmpdir(), 'first-admission-test-'));
+        const state = await fixture(mode, await fs.realpath(directory), signal);
+        signal.throwIfAborted();
+        await verify(state);
+      })();
+      onTestFinished(() => {
+        vi.mocked(workers.runAccumulationSubprocess).mockReset();
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+        // This promise still owns only this directory if the drain exceeds Vitest's hook deadline.
+        pendingCleanup = work
+          .catch(() => {})
+          .then(async () => {
+            if (directory) await fs.rm(directory, { recursive: true, force: true });
+          })
+          .finally(() => {
+            pendingCleanup = undefined;
+          });
+        return pendingCleanup;
+      }, 60_000);
+      return work;
+    },
+    timeoutMs
+  );
+}
+
+/** Prepare an independent acquired opening and durable journal directory for one scenario. */
+async function fixture(mode: Mode, base: string, signal: AbortSignal) {
+  signal.throwIfAborted();
   let wall = H - 30000;
-  vi.spyOn(Date, 'now').mockImplementation(() => wall++);
+  let monotonicNs = 0n;
+  vi.spyOn(Date, 'now').mockImplementation(() => {
+    monotonicNs += 1_000_000n;
+    return wall++;
+  });
+  vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => monotonicNs);
+  const setWall = (value: number) => {
+    monotonicNs += BigInt(Math.max(0, value - wall)) * 1_000_000n;
+    wall = value;
+  };
   const synthetic = createAccumulationEvidenceFixture(H - 25000);
   const identity = { ...synthetic.identity, blockHash: hash(100) };
   const keys = createHistoricalExecutionPoolCodec(identity).storageKeys();
@@ -172,19 +225,24 @@ async function fixture(
     runtime,
   };
   const openingBytes = Buffer.from(JSON.stringify(openingReg) + '\n');
+  // The invented RPC replies complete within the synthetic opening slot.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const openingOwner = await prepareAccumulationOpeningCapture({
     baseDirectory: base,
+    signal,
     registrationBytes: openingBytes,
     expectedRegistrationSha256: sha(openingBytes),
     fetch: fetcher,
   });
-  wall = H - 20000;
+  setWall(H - 20000);
   expect((await openingOwner.bootstrap()).status).toBe('bootstrapped');
-  wall = H - 3000;
+  setWall(H - 3000);
   const acquired = await openingOwner.capture();
+  signal.throwIfAborted();
+  vi.useRealTimers();
   expect(acquired.status).toBe('verified');
   if (acquired.status !== 'verified') throw Error('opening fixture failed');
-  wall = H + 1000;
+  setWall(H + 1000);
   const decisionReg = {
     kind: 'accumulation-capture-registration-v1',
     attemptName: 'decision',
@@ -237,19 +295,27 @@ async function fixture(
     ownedOpeningCapture: acquired,
     decisionCaptureOptions: {
       baseDirectory: base,
+      signal,
       registrationBytes: decisionBytes,
       expectedRegistrationSha256: sha(decisionBytes),
       fetch: fetcher,
     },
     journalDirectory: path.join(base, 'journal'),
   };
-  const actualWorker = workers.runAccumulationSubprocess;
+  const { runAccumulationSubprocess: actualWorker } = await vi.importActual<typeof workers>(
+    '../../../../scripts/bots/accumulation-subprocess'
+  );
+  signal.throwIfAborted();
   let admissions = 0;
-  vi.spyOn(workers, 'runAccumulationSubprocess').mockImplementation(async (request) => {
+  vi.mocked(workers.runAccumulationSubprocess).mockImplementation(async (request) => {
+    signal.throwIfAborted();
     if (request.runner === 'journal') {
       const result = await actualWorker(request);
       const input = JSON.parse(Buffer.from(request.input).toString());
-      if (mode === 'start-expiry' && input.nextEvent?.kind === 'admission-start') wall += 6000;
+      if (input.nextEvent?.kind === 'admission-start') {
+        if (mode === 'start-expiry') wall += 6000;
+        if (mode === 'monotonic-start-expiry') monotonicNs += 6_000_000_000n;
+      }
       if (mode === 'wall-rollback' && input.operation === 'replay' && input.packet) wall -= 10000;
       return result;
     }
@@ -328,67 +394,74 @@ async function fixture(
     options,
     base,
     calls,
-    setWall: (value: number) => {
-      wall = value;
-    },
+    setWall,
     admissions: () => admissions,
   };
 }
 
-describe('first prospective shadow admission owner', () => {
-  it('records actual capture and B→X→durable S→worker result, without an order or a model read', async () => {
-    const f = await fixture();
-    const owner = await prepareAccumulationFirstAdmission(f.options);
-    await expect(owner.runOnce()).rejects.toThrow('not-due');
-    f.setWall(H + 30000);
-    const result = await owner.runOnce();
-    expect(result.status).toBe('evaluated');
-    expect(result).toMatchObject({
-      decision: { action: 'wait', reason: 'no_candidates' },
-      financialActions: false,
-      qualificationAuthority: false,
-      completeEpisodeVerified: false,
-    });
-    expect(f.admissions()).toBe(1);
-    await expect(owner.runOnce()).rejects.toThrow('already-attempted');
-    expect(await fs.readdir(path.join(f.base, 'journal', 'records'))).toHaveLength(5);
-    await expect(prepareAccumulationFirstAdmission(f.options)).rejects.toThrow('opening-already-consumed');
-  }, 15000);
-  it('rejects a JSON-cloned opening before observation or journal creation', async () => {
-    const f = await fixture();
-    const calls = f.calls.length;
-    await expect(
-      prepareAccumulationFirstAdmission({
-        ...f.options,
-        ownedOpeningCapture: JSON.parse(JSON.stringify(f.options.ownedOpeningCapture)),
-      })
-    ).rejects.toThrow('acquired-opening-required');
-    expect(f.calls).toHaveLength(calls);
-    await expect(fs.stat(f.options.journalDirectory)).rejects.toThrow();
-  }, 15000);
-  it.each(['journalSourceBindings', 'admissionSourceBindings'] as const)(
-    'rejects altered %s before capture or process creation',
-    async (key) => {
-      const f = await fixture();
+// Real Python replay and synced journal files took up to 57 seconds under contention.
+describe('first prospective shadow admission owner', { timeout: 90_000 }, () => {
+  admissionCase(
+    'records actual capture and B→X→durable S→worker result, without an order or a model read',
+    'wait',
+    async (f) => {
+      const owner = await prepareAccumulationFirstAdmission(f.options);
+      await expect(owner.runOnce()).rejects.toThrow('not-due');
+      f.setWall(H + 30000);
+      const result = await owner.runOnce();
+      expect(result.status).toBe('evaluated');
+      expect(result).toMatchObject({
+        decision: { action: 'wait', reason: 'no_candidates' },
+        financialActions: false,
+        qualificationAuthority: false,
+        completeEpisodeVerified: false,
+      });
+      expect(f.admissions()).toBe(1);
+      await expect(owner.runOnce()).rejects.toThrow('already-attempted');
+      expect(await fs.readdir(path.join(f.base, 'journal', 'records'))).toHaveLength(5);
+      await expect(prepareAccumulationFirstAdmission(f.options)).rejects.toThrow('opening-already-consumed');
+    }
+  );
+  admissionCase(
+    'rejects a JSON-cloned opening before observation or journal creation',
+    'wait',
+    async (f) => {
       const calls = f.calls.length;
-      const registration = JSON.parse(Buffer.from(f.options.registrationBytes).toString());
-      registration.runtime[key][0].sha256 = 'b'.repeat(64);
-      const bytes = Buffer.from(JSON.stringify(registration) + '\n');
       await expect(
         prepareAccumulationFirstAdmission({
           ...f.options,
-          registrationBytes: bytes,
-          expectedRegistrationSha256: sha(bytes),
+          ownedOpeningCapture: JSON.parse(JSON.stringify(f.options.ownedOpeningCapture)),
         })
-      ).rejects.toThrow('sealed-source-pin');
+      ).rejects.toThrow('acquired-opening-required');
       expect(f.calls).toHaveLength(calls);
-      expect(f.admissions()).toBe(0);
       await expect(fs.stat(f.options.journalDirectory)).rejects.toThrow();
     },
-    15000
+    15_000
   );
-  it('detaches capture bytes, pins and options before the first await', async () => {
-    const f = await fixture();
+  for (const key of ['journalSourceBindings', 'admissionSourceBindings'] as const) {
+    admissionCase(
+      `rejects altered ${key} before capture or process creation`,
+      'wait',
+      async (f) => {
+        const calls = f.calls.length;
+        const registration = JSON.parse(Buffer.from(f.options.registrationBytes).toString());
+        registration.runtime[key][0].sha256 = 'b'.repeat(64);
+        const bytes = Buffer.from(JSON.stringify(registration) + '\n');
+        await expect(
+          prepareAccumulationFirstAdmission({
+            ...f.options,
+            registrationBytes: bytes,
+            expectedRegistrationSha256: sha(bytes),
+          })
+        ).rejects.toThrow('sealed-source-pin');
+        expect(f.calls).toHaveLength(calls);
+        expect(f.admissions()).toBe(0);
+        await expect(fs.stat(f.options.journalDirectory)).rejects.toThrow();
+      },
+      15_000
+    );
+  }
+  admissionCase('detaches capture bytes, pins and options before the first await', 'wait', async (f) => {
     const pending = prepareAccumulationFirstAdmission(f.options);
     f.options.decisionCaptureOptions.registrationBytes.fill(0);
     f.options.expectedRegistrationSha256 = 'b'.repeat(64);
@@ -398,54 +471,67 @@ describe('first prospective shadow admission owner', () => {
     const owner = await pending;
     f.setWall(H + 30000);
     expect((await owner.runOnce()).status).toBe('evaluated');
-  }, 15000);
-  it('does not invoke a worker when the durable start consumes the original freshness budget', async () => {
-    const f = await fixture('start-expiry');
-    const owner = await prepareAccumulationFirstAdmission(f.options);
-    f.setWall(H + 30000);
-    expect((await owner.runOnce()).status).toBe('expired-before-invocation');
-    expect(f.admissions()).toBe(0);
-    const records = (await fs.readdir(path.join(f.base, 'journal', 'records'))).sort();
-    const last = JSON.parse(await fs.readFile(path.join(f.base, 'journal', 'records', records.at(-1)!), 'utf8'));
-    expect(last.kind).toBe('admission-failure');
-    expect(last.input.reason).toBe('expired-before-invocation');
-  }, 15000);
-  it('retains a late genuine synthetic buy and labels it unusable instead of changing it to wait', async () => {
-    const f = await fixture('late-buy');
-    const owner = await prepareAccumulationFirstAdmission(f.options);
-    f.setWall(H + 30000);
-    const result = await owner.runOnce();
-    expect(result).toMatchObject({
-      status: 'evaluated',
-      decision: { action: 'buy', selected_input_kusd: 1 },
-      completion: { status: 'unusable-buy' },
-      originalCaptureStillFresh: false,
-    });
-    expect(f.admissions()).toBe(1);
-  }, 15000);
-  it('retains an entire maximum-sized malformed child receipt before quarantining', async () => {
-    const f = await fixture('large-failure');
-    const owner = await prepareAccumulationFirstAdmission(f.options);
-    f.setWall(H + 30000);
-    await expect(owner.runOnce()).rejects.toThrow();
-    expect(f.admissions()).toBe(1);
-    const names = await fs.readdir(path.join(f.base, 'journal', 'evidence'));
-    const sizes = await Promise.all(
-      names.map(async (name) => (await fs.stat(path.join(f.base, 'journal', 'evidence', name))).size)
+  });
+  for (const mode of ['start-expiry', 'monotonic-start-expiry'] as const) {
+    admissionCase(
+      `skips the worker when ${mode} consumes the freshness budget during durable start`,
+      mode,
+      async (f) => {
+        const owner = await prepareAccumulationFirstAdmission(f.options);
+        f.setWall(H + 30000);
+        expect((await owner.runOnce()).status).toBe('expired-before-invocation');
+        expect(f.admissions()).toBe(0);
+        const records = (await fs.readdir(path.join(f.base, 'journal', 'records'))).sort();
+        const last = JSON.parse(await fs.readFile(path.join(f.base, 'journal', 'records', records.at(-1)!), 'utf8'));
+        expect(last.kind).toBe('admission-failure');
+        expect(last.input.reason).toBe('expired-before-invocation');
+      }
     );
-    expect(Math.max(...sizes)).toBeGreaterThan(426000);
-    expect(await fs.readdir(path.join(f.base, 'journal'))).toContain('RECOVERY.json');
-  }, 15000);
-  it('records a failed capture as a failed decision without invoking admission', async () => {
-    const f = await fixture('capture-failure');
-    const owner = await prepareAccumulationFirstAdmission(f.options);
-    f.setWall(H + 30000);
-    expect((await owner.runOnce()).status).toBe('capture-failed');
-    expect(f.admissions()).toBe(0);
-    expect(await fs.readdir(path.join(f.base, 'journal', 'records'))).toHaveLength(2);
-  }, 15000);
-  it('keeps an on-time synthetic buy as research only, with no order capability', async () => {
-    const f = await fixture('buy');
+  }
+  admissionCase(
+    'retains a late genuine synthetic buy and labels it unusable instead of changing it to wait',
+    'late-buy',
+    async (f) => {
+      const owner = await prepareAccumulationFirstAdmission(f.options);
+      f.setWall(H + 30000);
+      const result = await owner.runOnce();
+      expect(result).toMatchObject({
+        status: 'evaluated',
+        decision: { action: 'buy', selected_input_kusd: 1 },
+        completion: { status: 'unusable-buy' },
+        originalCaptureStillFresh: false,
+      });
+      expect(f.admissions()).toBe(1);
+    }
+  );
+  admissionCase(
+    'retains an entire maximum-sized malformed child receipt before quarantining',
+    'large-failure',
+    async (f) => {
+      const owner = await prepareAccumulationFirstAdmission(f.options);
+      f.setWall(H + 30000);
+      await expect(owner.runOnce()).rejects.toThrow();
+      expect(f.admissions()).toBe(1);
+      const names = await fs.readdir(path.join(f.base, 'journal', 'evidence'));
+      const sizes = await Promise.all(
+        names.map(async (name) => (await fs.stat(path.join(f.base, 'journal', 'evidence', name))).size)
+      );
+      expect(Math.max(...sizes)).toBeGreaterThan(426000);
+      expect(await fs.readdir(path.join(f.base, 'journal'))).toContain('RECOVERY.json');
+    }
+  );
+  admissionCase(
+    'records a failed capture as a failed decision without invoking admission',
+    'capture-failure',
+    async (f) => {
+      const owner = await prepareAccumulationFirstAdmission(f.options);
+      f.setWall(H + 30000);
+      expect((await owner.runOnce()).status).toBe('capture-failed');
+      expect(f.admissions()).toBe(0);
+      expect(await fs.readdir(path.join(f.base, 'journal', 'records'))).toHaveLength(2);
+    }
+  );
+  admissionCase('keeps an on-time synthetic buy as research only, with no order capability', 'buy', async (f) => {
     const owner = await prepareAccumulationFirstAdmission(f.options);
     f.setWall(H + 30000);
     const result = await owner.runOnce();
@@ -458,17 +544,14 @@ describe('first prospective shadow admission owner', () => {
       qualificationAuthority: false,
       profitabilityVerified: false,
     });
-  }, 15000);
-  it.each(['wall-rollback', 'changed-prefix'] as const)(
-    'quarantines %s instead of accepting a result',
-    async (mode) => {
-      const f = await fixture(mode);
+  });
+  for (const mode of ['wall-rollback', 'changed-prefix'] as const) {
+    admissionCase(`quarantines ${mode} instead of accepting a result`, mode, async (f) => {
       const owner = await prepareAccumulationFirstAdmission(f.options);
       f.setWall(H + 30000);
       await expect(owner.runOnce()).rejects.toThrow();
       expect(f.admissions()).toBe(mode === 'wall-rollback' ? 0 : 1);
       expect(await fs.readdir(path.join(f.base, 'journal'))).toContain('RECOVERY.json');
-    },
-    15000
-  );
+    });
+  }
 });

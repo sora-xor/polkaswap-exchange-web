@@ -1,0 +1,95 @@
+--- a/smart-recovery-validation.ts
++++ b/smart-recovery-validation.ts
+@@ -1,15 +1,32 @@
+ /**
+- * Development-only sensitivity for recoveryValidation(csv). All earlier decisions
++ * Development-only sensitivity for anchorValidation(csv). All earlier decisions
+  * were designed on reused history. Neither the selector nor the sign flips can
+  * turn their results into independent evidence or authorize a release.
+  */
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+-import { EMBARGO_HOURS } from './smart-validation-folds';
+-import { HOUR, HOURS, PRIOR, units, xor } from './smart-validation-replay';
+-
+-const previous = ['cadence', 'opportunity', 'continuation', 'speed', 'opening', 'opening/loss', 'trapped'] as const;
+-const trials = [...previous, 'recovery'] as const;
++import { fromCodec, toCodec } from '@/features/bot-trading/amounts';
++
++// Bind the frozen settings and exact codecs without importing any market fixtures.
++const HOUR = 3_600_000;
++const HOURS = 336;
++const PRIOR = 502;
++const EMBARGO_HOURS = 24;
++
++/** Parse signed XOR deltas in base units. */
++function units(value: string): bigint {
++  return value.startsWith('-') ? -BigInt(toCodec(value.slice(1), 18)) : BigInt(toCodec(value, 18));
++}
++
++/** Format signed XOR deltas in base units. */
++function xor(value: bigint) {
++  return (value < 0n ? '-' : '') + fromCodec((value < 0n ? -value : value).toString(), 18);
++}
++
++const previous = [
++  'cadence', 'opportunity', 'continuation', 'speed', 'opening', 'opening/loss', 'trapped', 'recovery',
++] as const;
++const trials = [...previous, 'anchor'] as const;
+ const scenarios = [
+   'direct',
+   'delay',
+@@ -144,7 +161,7 @@
+   }
+   const summarize = (rows: typeof folds) =>
+     scenarios.map((scenario) => {
+-      const score = (policy: 'v22' | 'recovery' | 'selected') => {
++      const score = (policy: 'v22' | 'anchor' | 'selected') => {
+         const values = rows.map(
+           ({ index, selected }) => outcomes[policy === 'selected' ? selected : policy][scenario][index]
+         );
+@@ -157,7 +174,7 @@
+           worstDrawdownBps: Math.max(...values.map((v) => Number(v.drawdownBps))),
+         };
+       };
+-      return { scenario, v22: score('v22'), recovery: score('recovery'), selected: score('selected') };
++      return { scenario, v22: score('v22'), anchor: score('anchor'), selected: score('selected') };
+     });
+   assert(folds.length >= 4);
+   return {
+@@ -218,7 +235,7 @@
+           score: d.reduce((s, v) => s + v, 0n),
+         };
+         vectors.set(key, column);
+-        if (trial === 'recovery')
++        if (trial === 'anchor')
+           targets.push({
+             scenario,
+             metric,
+@@ -256,7 +273,7 @@
+     blockSizes: blocks.map((b) => b.length),
+     assignments,
+     distinctVectors: vectors.size,
+-    recovery: targets.map(({ scenario, metric, active, raw, adjusted }) => ({
++    anchor: targets.map(({ scenario, metric, active, raw, adjusted }) => ({
+       scenario,
+       metric,
+       nonzeroBlocks: active,
+@@ -268,12 +285,12 @@
+
+-/** Pair recovery with all archived comparators before applying any sensitivity check. */
+-export function recoveryValidation(csv: string, supplied?: Readonly<Record<(typeof previous)[number], string>>) {
+-  const current = parse(csv, 'recovery');
+-  const outcomes = { v22: current.baseline, recovery: current.treatments } as Record<Policy, Outcomes>;
++/** Pair anchor with all archived comparators before applying any sensitivity check. */
++export function anchorValidation(csv: string, supplied?: Readonly<Record<(typeof previous)[number], string>>) {
++  const current = parse(csv, 'anchor');
++  const outcomes = { v22: current.baseline, anchor: current.treatments } as Record<Policy, Outcomes>;
+   const profiles = new Map<string, Trial[]>();
+   for (const trial of trials) {
+     const data =
+-      trial === 'recovery'
++      trial === 'anchor'
+         ? current
+         : parse(
+             supplied ? supplied[trial] : readFileSync('docs/reports/smart-' + trial + '/grants.csv', 'utf8'),

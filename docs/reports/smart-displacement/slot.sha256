@@ -1,0 +1,4 @@
+108f751c724f8b25f67af928ce9d0c169ef5232ce0e80ce39232956538ef035d  docs/reports/smart-displacement/protocol.sha256
+f748aebdf52eb28a373613b8a556f56720362f458b2b7c2b94e774b91f31ecbe  docs/reports/smart-displacement/slot.md
+a005419d4ac8a1f35be5c2780fa0f67d0132574b6b5fcff189fa94d032e5480b  scripts/bots/smart-displacement-slot.ts
+e521b6d764cfbd59adcf4c635542538ae3780bd39b952b1d5a3f66ad9ec4bf65  scripts/bots/smart-regime-odds-model.ts

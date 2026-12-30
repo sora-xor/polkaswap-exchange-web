@@ -16,6 +16,8 @@ const component: FunctionalComponent<Props> = ({ rotate, variant }) =>
         's-select-chevron_rotate': rotate,
       },
     ],
+    // SVG optimization drops the original viewBox, but the theme scales both icons to 1em.
+    viewBox: variant === 24 ? '0 0 24 24' : '0 0 16 16',
     width: '1em',
     height: '1em',
   });

@@ -1,0 +1,94 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,4 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
++import { remainderSale, type RemainderEvent } from '@/../scripts/bots/smart-remainder-rule';
++import type { RemainderMode } from '@/../scripts/bots/smart-remainder-validation';
+ import { replacementSale } from '@/../scripts/bots/smart-replacement-rule';
+ import type { ReplacementMode } from '@/../scripts/bots/smart-replacement-validation';
+@@ -230,4 +232,6 @@
+   sizingMode?: SizingMode;
+   replacementMode?: ReplacementMode;
++  remainderMode?: RemainderMode;
++  observeRemainder?: (event: RemainderEvent) => void;
+   /** Independent post-score fork. Zero signs all retries, otherwise skip only this eligible timestamp. */
+   replacementForkAt?: number;
+@@ -1676,5 +1680,6 @@
+   fee = exact.sellFeeCodec,
+   failed = 0n,
+-  voluntary = 0n
++  voluntary = 0n,
++  resized = 0n
+ ) {
+   if (split) {
+@@ -1686,5 +1691,7 @@
+   if (voluntary && (!smart || blocked || !first || split || voluntary <= 0n || voluntary >= held))
+     throw new Error('Invalid voluntary liquidation');
+-  const piece = voluntary ||
++  if (resized && (!smart || !blocked || !first || split || voluntary || resized <= 0n || resized >= held))
++    throw new Error('Invalid staged resizing');
++  const piece = resized || voluntary ||
+     (smart && blocked && (first || split?.canSplitAgain)
+       ? policy === 'smart-v3'
+@@ -1849,4 +1856,5 @@
+   const slice = patience && (scenario?.unwindMode === 'split' || scenario?.unwindMode === 'unwind');
+   let voluntarySplit = false;
++  let sizing: RemainderEvent | undefined;
+   let firstTiming = scenario?.firstTiming;
+   let previousOffer: SaleOffer | undefined;
+@@ -2072,4 +2080,5 @@
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }),
++      ...(sizing && sizing.at === at && side === 'sell' && { sizing }),
+       ...(calibration && { calibration }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+@@ -2522,5 +2531,5 @@
+         const requested = single || desired >= tokens ? tokens : desired;
+         /** A visible earlier sale may require a smaller fresh quote before signing. */
+-        const quoteSale = (book: HistoricalPool, voluntary = 0n) =>
++        const quoteSale = (book: HistoricalPool, voluntary = 0n, resized = 0n) =>
+           quantSale(
+             book.x,
+@@ -2540,5 +2549,6 @@
+             fee,
+             failedSinceSale,
+-            voluntary
++            voluntary,
++            resized
+           );
+         const salePool = { x: executionSellX, t: executionSellT };
+@@ -2602,5 +2612,5 @@
+         let protectedExit = !!split || partial || stressed || expiresAt - timestamp <= 6 * HOUR_MS;
+         const blocked = exceedsImpact || !allowed || (clock && tokens > lotCap);
+-        const originalTarget = minimum + failedSinceSale;
++        let originalTarget = minimum + failedSinceSale;
+         let hurdle = originalTarget;
+         if (patience && purchaseDelay && !blocked && !protectedExit && lot === tokens && lot > 0n && out > 0n) {
+@@ -2649,4 +2659,26 @@
+           };
+           scenario?.observePatience?.(decision);
++        }
++        // Only an already approved forced first partial may be resized. Requote
++        // the selected amount on the original book and repeat the native checks.
++        if (scenario?.remainderMode && !before && state && state.lagMs > 0 && !blocked && partial && !split &&
++            trades === 1 && out >= hurdle && expiresAt - timestamp > 6 * HOUR_MS && fee === exact.sellFeeCodec) {
++          sizing = remainderSale(scenario.remainderMode, {
++            ...book, at: quoteTime, ageMs: timestamp - openedAt, remainingMs: expiresAt - timestamp, lagMs: state.lagMs,
++            held: tokens, first: lot, credit: out, minimum: hurdle, wholeMinimum,
++            basis: costBasis, buyFee, maximum, failed: failedSinceSale, fee,
++            available: budget - fees, sellRate: capacityRate(exact.sellSwap),
++          }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1));
++          const chosen = BigInt(sizing.selected);
++          const revised = quoteSale(book, 0n, chosen);
++          const target = smartPartialMinimum(wholeMinimum, amount, maximum, buyFee, fee, chosen, original,
++            timestamp - openedAt, policy) + failedSinceSale;
++          if (chosen < lot || !revised.partial || !revised.allowed || revised.lot !== chosen ||
++              chosen * 10000n > saleLimitBps * revised.denominator || revised.out < target ||
++              revised.out !== BigInt(sizing.selectedCredit) || target !== BigInt(sizing.selectedMinimum))
++            throw new Error('Staged resizing mismatch');
++          ({ lot, gross, net, out, partial, stressed, denominator } = revised);
++          originalTarget = hurdle = target;
++          scenario.observeRemainder?.(sizing);
+         }
+         scenario?.observeReplacement?.({ at: quoteTime, raw: originalTarget, hurdle, credit: out, blocked: !!blocked, partial });

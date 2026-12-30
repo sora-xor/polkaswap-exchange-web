@@ -10,12 +10,13 @@ const child = join(root, 'tests/unit/scripts/bots/fixtures/accumulation-standalo
 
 describe('standalone accumulation research runtime', () => {
   it('runs real Node+tsx imports and all three pure stages outside Vitest/Vite mocks', () => {
+    // Run the same preflight and loader as the tsx CLI in one bounded Node child.
     const result = spawnSync(
       process.execPath,
-      [join(root, 'node_modules/tsx/dist/cli.mjs'), '--tsconfig', config, child],
+      ['--require', join(root, 'node_modules/tsx/dist/preflight.cjs'), '--import', 'tsx', child],
       {
         cwd: root,
-        env: { LANG: 'C', LC_ALL: 'C', TZ: 'UTC' },
+        env: { LANG: 'C', LC_ALL: 'C', TZ: 'UTC', TSX_TSCONFIG_PATH: config },
         encoding: 'utf8',
         shell: false,
         timeout: 10_000,
@@ -42,7 +43,7 @@ describe('standalone accumulation research runtime', () => {
     expect(result.stdout).toBe(JSON.stringify(receipt) + '\n');
     expect(receipt).toEqual({
       kind: 'accumulation-standalone-runtime-smoke-v1',
-      aliases: ['@/*', '@sora-substrate/math', '@sora-substrate/math/*', '@sora-substrate/liquidity-proxy'],
+      aliases: ['@/*'],
       amountCodec: '1250000000000000000',
       nativeMarkOwned: true,
       admissionOwned: true,

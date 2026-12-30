@@ -20,13 +20,14 @@ const ROOT = 'https://bundle-fixture.example.org/study/';
 const encode = (value: unknown) => new TextEncoder().encode(bundleCanonical(value) + '\n');
 /** Uses the actual journal, qualification boundary, exporter and browser reader against synthetic static bytes. */
 export async function createGoalBundleStudyFixture(
-  configure?: (files: Awaited<ReturnType<typeof bundleFixtureFiles>>) => Promise<void>
+  configure?: (files: Awaited<ReturnType<typeof bundleFixtureFiles>>) => Promise<void>,
+  blocksPerMinute: 1 | 10 = 10
 ) {
   const temp = await realpath(await mkdtemp(join(tmpdir(), 'browser-study-fixture-')));
   try {
     const files = await bundleFixtureFiles(temp);
     await configure?.(files);
-    const certificate = await completeBundleFixture(files);
+    const certificate = await completeBundleFixture({ ...files, blocksPerMinute });
     await exportGoalStudyBundle({
       studyRoot: files.studyRoot,
       runDirectory: files.runDirectory,
@@ -52,8 +53,11 @@ export async function createGoalBundleStudyFixture(
       manifest: files.protocol.manifest,
       certificate,
       fork() {
-        const content = new Map([...objects].map(([name, value]) => [name, new Uint8Array(value)])),
+        // Internal edits replace entries, and fetch returns a private response body.
+        // Keep untouched episode bytes shared until a caller asks for writable files.
+        const content = new Map(objects),
           index = JSON.parse(JSON.stringify(baseIndex)) as GoalStudyBundleIndex;
+        let exposed = false;
         const requests: string[] = [];
         let beforeFetch: ((url: string, init: RequestInit | undefined) => Promise<void>) | undefined;
         const fetcher = async (url: RequestInfo | URL, init?: RequestInit) => {
@@ -88,7 +92,7 @@ export async function createGoalBundleStudyFixture(
         };
         const evidence = async (context: Readonly<GoalBundleStudyEpisodeContext>) => {
           for (const receipt of context.receipts) await context.reader.read(receipt.name);
-          return bundleEpisode(context.request, context.plan);
+          return bundleEpisode(context.request, context.plan, blocksPerMinute);
         };
         const create = async (
           evaluateEpisode: (
@@ -100,7 +104,16 @@ export async function createGoalBundleStudyFixture(
         };
         return {
           index,
-          content,
+          /** Preserve in-place edits within this fork without exposing the exported originals. */
+          get content() {
+            if (!exposed) {
+              for (const [name, bytes] of content) {
+                if (objects.get(name) === bytes) content.set(name, bytes.slice());
+              }
+              exposed = true;
+            }
+            return content;
+          },
           requests,
           root: ROOT,
           rootValue,

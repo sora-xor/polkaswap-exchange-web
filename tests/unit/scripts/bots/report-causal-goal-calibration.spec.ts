@@ -97,11 +97,12 @@ function fixtureResult(ordinal: number, candidate: string) {
     qualificationAuthority: false,
   };
 }
-async function fixture() {
+/** Prepare a private episode tree once. Gap fixtures finish their timeline before the first seal. */
+async function fixture(mode: 'strict' | 'gap' = 'strict') {
   const directory = await mkdtemp(join(tmpdir(), 'causal-report-test-'));
   directories.push(directory);
   const body = {
-    kind: 'causal-goal-calibration-registration-v1',
+    kind: mode === 'gap' ? 'causal-gap-calibration-registration-v1' : 'causal-goal-calibration-registration-v1',
     scope: {
       startAtMs: START,
       endAtMs: START + 28 * DAY,
@@ -118,16 +119,25 @@ async function fixture() {
   const results = Array.from({ length: 28 }, (_, ordinal) =>
     CANDIDATES.map((candidate) => fixtureResult(ordinal, candidate))
   );
-  const write = async (name: string, value: unknown) => {
+  const episodes = join(directory, 'episodes');
+  await mkdir(episodes);
+  for (const ordinal of results.keys()) await mkdir(join(episodes, String(ordinal)));
+  const write = async (name: string, value: unknown, ensureParent = true) => {
     const path = join(directory, name);
-    await mkdir(join(path, '..'), { recursive: true });
+    // Direct writes can restore an ordinal removed by the incomplete-prefix case.
+    if (ensureParent && name.includes('/')) await mkdir(join(path, '..'), { recursive: true });
     await writeFile(path, JSON.stringify(value));
   };
   const seal = async () => {
     await write('registration.json', registration);
     await write('acquisition-started.json', { registrationSha256: registration.sha256, restartAllowed: false });
-    for (const [ordinal, row] of results.entries())
-      for (const result of row) await write(`episodes/${ordinal}/${result.candidate}.json`, result);
+    for (const [ordinal, row] of results.entries()) {
+      // Drain all three sibling writes before advancing or letting cleanup remove the tree.
+      const writes = await Promise.allSettled(
+        row.map((result) => write(`episodes/${ordinal}/${result.candidate}.json`, result, false))
+      );
+      for (const entry of writes) if (entry.status === 'rejected') throw entry.reason;
+    }
     await write('first-episode-complete.json', {
       ordinal: 0,
       candidates: CANDIDATES,
@@ -143,15 +153,13 @@ async function fixture() {
       qualificationAuthority: false,
     });
   };
-  await seal();
+  if (mode === 'strict') await seal();
   return { directory, write, seal, results, registration };
 }
 
 /** A gap fixture retains one fill, one expired order, and one stale signal per independent episode. */
 async function gapFixture() {
-  const data = await fixture();
-  data.registration.body.kind = 'causal-gap-calibration-registration-v1';
-  data.registration.sha256 = digest(data.registration.body);
+  const data = await fixture('gap');
   for (const [ordinal, row] of data.results.entries())
     for (const result of row) {
       const start = START + ordinal * DAY;

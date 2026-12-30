@@ -11,8 +11,8 @@
             :title="t('demeterFarming.amountAdd')"
             :token="baseAsset"
             :model-value="baseAssetValue"
-            @update:model-value="handleBaseAssetValue"
-            @max="handleBaseAssetMax"
+            @update:model-value="handleAssetValue('base', $event)"
+            @max="handleMax('base')"
           ></token-input>
 
           <s-icon v-if="poolAsset" class="icon-divider" name="plus-16"></s-icon>
@@ -25,8 +25,8 @@
           :title="t('demeterFarming.amountAdd')"
           :token="poolAsset"
           :model-value="poolAssetValue"
-          @update:model-value="handlePoolAssetValue"
-          @max="handlePoolAssetMax"
+          @update:model-value="handleAssetValue('pool', $event)"
+          @max="handleMax('pool')"
         ></token-input>
       </s-form>
 
@@ -60,69 +60,35 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber, Operation, type CodecString } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref, toRefs, watch, type PropType } from 'vue';
+import { FPNumber, Operation, type CodecString } from '@/lib/substrate/sdk';
+import { computed, ref, watch, type PropType } from 'vue';
 
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
-import { Links } from '@/consts';
 import { useTranslation } from '@/composables/useTranslation';
-import DialogTitle from '@/modules/staking/demeter/components/DialogTitle.vue';
-import { useAssetsStore } from '@/stores/assets';
+import { Links } from '@/consts';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 import { useSettingsStore } from '@/stores/settings';
-import { getAssetBalance, isMaxButtonAvailable, getMaxValue, formatDecimalPlaces } from '@/utils';
+import { formatDecimalPlaces, getAssetBalance, getMaxValue, isMaxButtonAvailable } from '@/utils';
 
-import { useDemeterPoolStatus } from '../composables/useDemeterPoolStatus';
 import { useDemeterPoolCard } from '../composables/useDemeterPoolCard';
-
-import type { DemeterAsset, DemeterPool, DemeterAccountPool } from '../types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Nullable } from '@/types/common';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-
-defineOptions({
-  components: {
-    DialogBase: WalletComponentDialogBase,
-    InfoLine: WalletComponentInfoLine,
-  },
-});
+import { useDemeterPoolStatus } from '../composables/useDemeterPoolStatus';
+import { demeterAmountDialogProps } from './dialogProps';
+import DialogTitle from './DialogTitle.vue';
 
 const props = defineProps({
-  parentLoading: { type: Boolean, default: false },
-  liquidity: { type: Object as PropType<Nullable<AccountLiquidity>>, default: null },
-  baseAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  pool: { type: Object as PropType<Nullable<DemeterPool>>, default: null },
-  accountPool: { type: Object as PropType<Nullable<DemeterAccountPool>>, default: null },
-  poolAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  rewardAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
+  ...demeterAmountDialogProps,
   emission: { type: Object as PropType<FPNumber>, default: () => FPNumber.ZERO },
 });
 
-const emit = defineEmits<{
-  (event: 'close'): void;
-}>();
+defineEmits<{ close: [] }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
-const { baseAsset, poolAsset, rewardAsset, liquidity, pool, accountPool } = toRefs(props);
-
 const settingsStore = useSettingsStore();
-const assetsStore = useAssetsStore();
-
-const networkFees = computed(() => settingsStore.networkFees);
-const xorAsset = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-
 const { t, TranslationConsts } = useTranslation();
-
-const statusApi = useDemeterPoolStatus({
-  liquidity,
-  pool,
-  accountPool,
-  poolAsset,
-  rewardAsset,
-});
-const cardApi = useDemeterPoolCard(statusApi);
+const statusApi = useDemeterPoolStatus(props);
+const { isFarm, lpBalance, poolAssetBalance, poolAsset, rewardAsset, liquidity } = statusApi;
+const { xor, rewardAssetSymbol, depositFee, poolAssetPrice, rewardAssetPrice } = useDemeterPoolCard(statusApi);
 
 const baseAssetValue = ref('');
 const poolAssetValue = ref('');
@@ -136,54 +102,46 @@ const intervals = [1, 7, 30, 90];
 const interval = ref(1);
 const link = Links.demeterFarmingPlatform;
 
-const isFarm = computed(() => statusApi.isFarm.value);
-const lpBalance = computed(() => statusApi.lpBalance.value);
-
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.DemeterFarmingDepositLiquidity] ?? '0');
+const networkFee = computed<CodecString>(
+  () => settingsStore.networkFees?.[Operation.DemeterFarmingDepositLiquidity] ?? '0'
+);
 const selectedPeriod = computed(() => String(interval.value));
+const rewardsText = computed(() => t('demeterFarming.rewards', { symbol: rewardAssetSymbol.value }));
 
-const rewardsText = computed(() => t('demeterFarming.rewards', { symbol: cardApi.rewardAssetSymbol.value }));
-
-const baseAssetDecimals = computed(() => baseAsset.value?.decimals ?? FPNumber.DEFAULT_PRECISION);
 const baseAssetBalance = computed(() =>
-  baseAsset.value
-    ? FPNumber.fromCodecValue(getAssetBalance(baseAsset.value) ?? 0, baseAssetDecimals.value)
-    : FPNumber.ZERO
-);
-const poolAssetBalance = computed(() =>
-  poolAsset.value
-    ? FPNumber.fromCodecValue(
-        getAssetBalance(poolAsset.value) ?? 0,
-        poolAsset.value.decimals ?? FPNumber.DEFAULT_PRECISION
-      )
-    : FPNumber.ZERO
+  FPNumber.fromCodecValue(getAssetBalance(props.baseAsset), props.baseAsset?.decimals ?? FPNumber.DEFAULT_PRECISION)
 );
 
-const isBaseAssetMaxButtonAvailable = computed(() => {
-  if (!baseAsset.value) return false;
-  return isMaxButtonAvailable(baseAsset.value, baseAssetValue.value, networkFee.value, xorAsset.value as AccountAsset);
-});
+const isBaseAssetMaxButtonAvailable = computed(() =>
+  Boolean(
+    props.baseAsset &&
+    xor.value &&
+    isMaxButtonAvailable(props.baseAsset, baseAssetValue.value, networkFee.value, xor.value)
+  )
+);
 
-const isPoolAssetMaxButtonAvailable = computed(() => {
-  if (!poolAsset.value) return false;
-  return isMaxButtonAvailable(poolAsset.value, poolAssetValue.value, networkFee.value, xorAsset.value as AccountAsset);
-});
+const isPoolAssetMaxButtonAvailable = computed(() =>
+  Boolean(
+    poolAsset.value &&
+    xor.value &&
+    isMaxButtonAvailable(poolAsset.value, poolAssetValue.value, networkFee.value, xor.value)
+  )
+);
 
 const userTokensDeposit = computed(() => {
   if (!poolAsset.value) return FPNumber.ZERO;
   const poolValue = new FPNumber(poolAssetValue.value || 0);
   if (!isFarm.value) return poolValue;
 
-  const secondBalance = FPNumber.fromCodecValue(statusApi.liquidity.value?.secondBalance ?? 0);
+  const secondBalance = FPNumber.fromCodecValue(liquidity.value?.secondBalance ?? 0);
   if (secondBalance.isZero()) return FPNumber.ZERO;
 
   return lpBalance.value.mul(poolValue).div(secondBalance);
 });
 
-const userTokensDepositWithFee = computed(() => {
-  const depositFee = new FPNumber(cardApi.depositFee.value);
-  return userTokensDeposit.value.mul(FPNumber.ONE.sub(depositFee));
-});
+const userTokensDepositWithFee = computed(() =>
+  userTokensDeposit.value.mul(FPNumber.ONE.sub(new FPNumber(depositFee.value)))
+);
 
 const calculatedRewards = computed(() => {
   const currentPool = statusApi.pool.value;
@@ -202,23 +160,23 @@ const calculatedRewards = computed(() => {
 const calculatedRewardsFormatted = computed(() => calculatedRewards.value.toLocaleString());
 const calculatedRewardsFiat = computed(() => {
   if (!rewardAsset.value) return null;
-  return statusApi.getFiatAmountByFPNumber(calculatedRewards.value, rewardAsset.value as AccountAsset);
+  return statusApi.getFiatAmountByFPNumber(calculatedRewards.value, rewardAsset.value);
 });
 
 const calculatedRoiPercent = computed(() => {
   if (!poolAsset.value) return FPNumber.ZERO;
   const deposit = new FPNumber(poolAssetValue.value || 0);
-  if (deposit.isZero() || cardApi.poolAssetPrice.value.isZero()) return FPNumber.ZERO;
+  if (deposit.isZero() || poolAssetPrice.value.isZero()) return FPNumber.ZERO;
 
   const multiplier = isFarm.value ? 2 : 1;
-  const valueOfDepositUSD = deposit.mul(new FPNumber(multiplier)).mul(cardApi.poolAssetPrice.value);
-  const costOfDepositFeeUSD = valueOfDepositUSD.mul(new FPNumber(cardApi.depositFee.value));
+  const valueOfDepositUSD = deposit.mul(new FPNumber(multiplier)).mul(poolAssetPrice.value);
+  const costOfDepositFeeUSD = valueOfDepositUSD.mul(new FPNumber(depositFee.value));
   const costOfNetworkFeeUSD = FPNumber.fromCodecValue(networkFee.value).mul(
-    FPNumber.fromCodecValue(statusApi.getAssetFiatPrice(xorAsset.value as AccountAsset) ?? 0)
+    FPNumber.fromCodecValue(statusApi.getAssetFiatPrice(xor.value) ?? 0)
   );
 
   const costOfInvestmentUSD = costOfDepositFeeUSD.add(costOfNetworkFeeUSD);
-  const valueOfInvestmentUSD = calculatedRewards.value.mul(cardApi.rewardAssetPrice.value);
+  const valueOfInvestmentUSD = calculatedRewards.value.mul(rewardAssetPrice.value);
 
   return valueOfInvestmentUSD.sub(costOfInvestmentUSD).div(valueOfDepositUSD).mul(FPNumber.HUNDRED);
 });
@@ -229,48 +187,31 @@ const selectPeriod = (name: string) => {
   interval.value = Number(name);
 };
 
-const syncPoolValueFromBase = () => {
-  if (!liquidity.value) return;
-  const second = FPNumber.fromCodecValue(liquidity.value.secondBalance ?? 0);
-  const first = FPNumber.fromCodecValue(liquidity.value.firstBalance ?? 0);
-  if (first.isZero()) return;
-  poolAssetValue.value = new FPNumber(baseAssetValue.value || 0).mul(second).div(first).toString();
-};
+type InputSide = 'base' | 'pool';
 
-const syncBaseValueFromPool = () => {
-  if (!liquidity.value) return;
-  const second = FPNumber.fromCodecValue(liquidity.value.secondBalance ?? 0);
-  const first = FPNumber.fromCodecValue(liquidity.value.firstBalance ?? 0);
-  if (second.isZero()) return;
-  baseAssetValue.value = new FPNumber(poolAssetValue.value || 0).mul(first).div(second).toString();
-};
-
-const handleBaseAssetValue = (value: string) => {
-  baseAssetValue.value = value;
+/** Keep the typed amount intact and convert only the opposite side of the pair. */
+const handleAssetValue = (side: InputSide, value: string) => {
+  const fromBase = side === 'base';
+  const input = fromBase ? baseAssetValue : poolAssetValue;
+  const paired = fromBase ? poolAssetValue : baseAssetValue;
+  input.value = value;
   if (!value) {
-    poolAssetValue.value = '';
-  } else {
-    syncPoolValueFromBase();
+    paired.value = '';
+    return;
   }
+  if (!liquidity.value) return;
+
+  const { firstBalance, secondBalance } = liquidity.value;
+  const source = FPNumber.fromCodecValue((fromBase ? firstBalance : secondBalance) ?? 0);
+  if (source.isZero()) return;
+  const target = FPNumber.fromCodecValue((fromBase ? secondBalance : firstBalance) ?? 0);
+  paired.value = new FPNumber(value).mul(target).div(source).toString();
 };
 
-const handlePoolAssetValue = (value: string) => {
-  poolAssetValue.value = value;
-  if (!value) {
-    baseAssetValue.value = '';
-  } else {
-    syncBaseValueFromPool();
-  }
-};
-
-const handleBaseAssetMax = () => {
-  if (!baseAsset.value) return;
-  handleBaseAssetValue(getMaxValue(baseAsset.value, networkFee.value));
-};
-
-const handlePoolAssetMax = () => {
-  if (!poolAsset.value) return;
-  handlePoolAssetValue(getMaxValue(poolAsset.value, networkFee.value));
+/** Apply the same pair conversion for fee-adjusted maximums and manual edits. */
+const handleMax = (side: InputSide) => {
+  const asset = side === 'base' ? props.baseAsset : poolAsset.value;
+  if (asset) handleAssetValue(side, getMaxValue(asset, networkFee.value));
 };
 </script>
 

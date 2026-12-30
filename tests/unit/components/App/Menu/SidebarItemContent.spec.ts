@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
+import botsArtwork from '@/assets/img/navigation/bots.svg?raw';
 import SidebarItemContent from '@/components/App/Menu/SidebarItemContent.vue';
 import sidebarItemContentSource from '@/components/App/Menu/SidebarItemContent.vue?raw';
 
@@ -39,6 +40,23 @@ describe('SidebarItemContent', () => {
     expect(wrapper.find('.s-icon-stub').exists()).toBe(false);
   });
 
+  it('keeps the Bots mask legible at sidebar size with a filled head and a cutout visor', () => {
+    const svg = new DOMParser().parseFromString(botsArtwork, 'image/svg+xml').documentElement;
+
+    expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(svg.getAttribute('fill')).toBe('currentColor');
+    expect(svg.querySelector('circle')?.getAttribute('cx')).toBe('12');
+    const head = svg.querySelector('path[fill-rule="evenodd"]');
+    expect(head?.getAttribute('d')?.match(/M/g)).toHaveLength(2);
+    expect(sidebarItemContentSource).toMatch(/\.sidebar-item-content__logo\s*\{[^}]*width: 28px;\s*height: 28px;/);
+  });
+
+  it('mirrors the icon inset and keeps spacing between the icon and label in both directions', () => {
+    expect(sidebarItemContentSource).toMatch(/\.sidebar-item-content\s*\{[^}]*column-gap: \$inner-spacing-small;/);
+    expect(sidebarItemContentSource).toMatch(/\.icon-container\s*\{[^}]*padding-inline-start: 1px;/);
+    expect(sidebarItemContentSource).not.toMatch(/margin-(left|right):/);
+  });
+
   it('renders branded SVG masks as a single design-system color in every state', () => {
     expect(sidebarItemContentSource).toContain('mask: var(--sidebar-item-logo) center / contain no-repeat;');
     expect(sidebarItemContentSource).toContain('background-color: var(--s-color-base-content-tertiary);');
@@ -73,6 +91,14 @@ describe('SidebarItemContent', () => {
     expect(wrapper.find('.sidebar-item-content__caption').exists()).toBe(false);
     expect(wrapper.find('.sidebar-item-content__live-dot').exists()).toBe(false);
     expect(wrapper.get('.s-icon-stub').attributes('data-tooltip')).toBe('Swap');
+  });
+
+  it('limits press, focus and selection motion to enabled icons and honors motion preferences', () => {
+    const motion = sidebarItemContentSource.split('@media (prefers-reduced-motion: no-preference)')[1];
+    expect(motion).toContain('.el-menu-item:not(.is-disabled)');
+    expect(motion).toContain('&:focus-visible .icon-container');
+    expect(motion).toContain('&:active .icon-container');
+    expect(motion).toMatch(/&\.is-active \.icon-container\s*\{\s*animation: sidebar-select [^;]+;/);
   });
 
   it('keeps the pill readable in both themes, never moves the row, and respects reduced motion', () => {

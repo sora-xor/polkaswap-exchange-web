@@ -112,10 +112,12 @@ export class BaseDotSamaWallet implements Wallet {
 
   /**
    * Requests access to the extension and caches the normalized response so
-   * concurrent and subsequent calls do not re-trigger provider setup.
+   * concurrent and subsequent calls do not re-trigger provider setup. Wallets
+   * report a declined request by leaving the signer undefined; that result is
+   * not final, so the next call asks again.
    */
   enable = async (): Promise<void> => {
-    if (this._extension) {
+    if (this._extension && this._signer !== undefined) {
       return;
     }
 
@@ -124,6 +126,14 @@ export class BaseDotSamaWallet implements Wallet {
     });
 
     await this.enablePromise;
+  };
+
+  /** Forgets a connection that has ended, so the next {@link enable} call starts a new one. */
+  reset = (): void => {
+    this._extension = undefined;
+    this._signer = undefined;
+    this._metadata = undefined;
+    this._provider = undefined;
   };
 
   /**

@@ -117,6 +117,8 @@
     "amountText": "Số lượng",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Tài sản đã ẩn",
+        "hide": "Ẩn tài sản",
         "receive": "Nhận {symbol}",
         "remove": "Loại bỏ tài sản",
         "select": "Chọn tài sản"
@@ -196,6 +198,10 @@
     },
     "backText": "Trở lại",
     "balanceText": "Số dư",
+    "blockArrivals": {
+        "description": "Mỗi chấm đánh dấu một khối SORA v2 nhận được tại đây. Sóng càng rộng thì thời gian giữa hai lần nhận khối càng dài.",
+        "label": "Thời điểm nhận khối"
+    },
     "blockNumberText": "Số block",
     "bots": {
         "above": "Bán trên ngưỡng",
@@ -348,6 +354,7 @@
         "backtestIntro": "Kiểm thử chiến lược bằng nến lịch sử trước khi bắt đầu phiên thật.",
         "backtestNote": "Tín hiệu dùng nến đã đóng và khớp tại giá đóng cửa khả dụng tiếp theo, gồm phí và trượt giá giả định. Không tái tạo đường giao dịch lịch sử.",
         "below": "Mua dưới ngưỡng",
+        "bidInclusionDelay": "Khối ghi nhận trước khi ký → khối chứa giao dịch · {duration}",
         "browserNote": "Closing the page, going offline or browser sleep pauses trading; unlock again to resume.",
         "browserNotice": "Giữ trình duyệt hoạt động. Ngủ, tải lại, đổi ví hoặc hết phiên sẽ dừng ký tự động.",
         "browserSession": "Phiên trình duyệt",
@@ -675,7 +682,8 @@
             "trainingCandidate": "Kết quả đào tạo",
             "unlockResume": "Mở khóa chiến dịch",
             "walletPassword": "Mật khẩu ví",
-            "walletRequired": "Kết nối ví SORA tích hợp để phê duyệt giao dịch trực tiếp."
+            "walletRequired": "Kết nối ví SORA tích hợp để phê duyệt giao dịch trực tiếp.",
+            "memberNote": "Bot này đang chạy trong một chiến dịch. Hãy tạm dừng hoặc đóng chiến dịch trong “Khám phá”."
         },
         "drawdown": "Mức sụt giảm",
         "durationMinutes": "Thời lượng phiên (phút)",
@@ -724,7 +732,8 @@
             "transaction": "Giao dịch thất bại. Phí mạng đã tính được ghi trong sổ giao dịch.",
             "wallet": "Kết nối ví phù hợp và mở khóa tài khoản hiện tại để bắt đầu.",
             "elsewhere": "Bot này đang chạy ở một thẻ Polkaswap khác. Hãy dùng thẻ đó hoặc đóng nó trước.",
-            "runEnded": "Phiên này đã kết thúc. Hãy bắt đầu một phiên mới."
+            "runEnded": "Phiên này đã kết thúc. Hãy bắt đầu một phiên mới.",
+            "noProgress": "Bot trong thẻ này không có tiến triển trong 3 phút. Giao dịch và lệnh bán để đóng vị thế có thể bị trễ. Hãy kiểm tra xem ví của bạn có yêu cầu nào đang mở không và kiểm tra kết nối. Nếu thông báo này không biến mất, hãy tải lại thẻ và kiểm tra xem có lệnh nào chưa hoàn tất không trước khi giao dịch lại."
         },
         "events": {
             "aiRequired": "Đang chờ đề xuất AI",
@@ -740,7 +749,10 @@
             "noAllocation": "Không có token được phân bổ cho giao dịch này",
             "noData": "Đang chờ dữ liệu thị trường",
             "noSignal": "Không có tín hiệu giao dịch",
+            "orderExpired": "Lệnh hết hạn trước khi vào khối. Không có giao dịch hoán đổi và không mất phí.",
+            "orderPending": "Đã gửi lệnh. Đang chờ mạng xác nhận hoàn tất.",
             "paused": "Đã tạm dừng giao dịch",
+            "quoteSkipped": "Báo giá chưa đạt mục tiêu. Không có giao dịch hoán đổi và không mất phí.",
             "scheduled": "Mua theo lịch",
             "sessionPaused": "Phiên đã tạm dừng. Tiếp tục với dữ liệu mới và sự đồng ý.",
             "started": "Đã bắt đầu phiên mô phỏng",
@@ -748,7 +760,8 @@
             "threshold": "Đã đạt ngưỡng giá",
             "trade": "Hoán đổi",
             "warmup": "Đang thu thập đủ nến đã đóng",
-            "continued": "Đã tiếp tục phiên"
+            "continued": "Đã tiếp tục phiên",
+            "breakEven": "Giữ vị thế: nếu bán lúc này, số vốn của bot sẽ thấp hơn ngân sách ban đầu."
         },
         "export": "Xuất",
         "externalSigning": "Ví bên ngoài sẽ yêu cầu chữ ký cho mỗi giao dịch.",
@@ -1231,7 +1244,8 @@
                 "stepConfirm": "Đánh dấu vào ô rồi bắt đầu. Bot chỉ có thể hoán đổi trong các giới hạn này.",
                 "stepPassword": "Nhập mật khẩu ví",
                 "stepWallet": "Phê duyệt từng giao dịch hoán đổi trong ví",
-                "title": "Giao dịch thật với bot {symbol}"
+                "title": "Giao dịch thật với bot {symbol}",
+                "untested": "Chưa thử nghiệm trên dữ liệu quá khứ. Bot chỉ dùng giá hiện tại và luôn ở trong các giới hạn này."
             },
             "disclaimer": "Kết quả được mô phỏng trên dữ liệu pool SORA từ {start} đến {end}, theo mức phí hiện tại (phí mạng {fee} XOR, phí pool {swap}%) và trượt giá 0.5%. Kết quả trong quá khứ không đảm bảo lợi nhuận trong tương lai.",
             "drawdown": "Mức giảm lớn nhất",
@@ -1261,7 +1275,8 @@
             "marketStatus": {
                 "deploy": "Sẵn sàng",
                 "thin": "Pool quá nhỏ",
-                "watch": "Chưa có bot"
+                "watch": "Chưa có bot",
+                "live": "Chỉ dùng giá hiện tại"
             },
             "mesh": {
                 "summary": "{robust} đạt · {killed} bị loại",
@@ -1289,6 +1304,13 @@
                 "momentumBelow": "Thay đổi giá {window} giờ thấp hơn {value}%",
                 "sell": "Bán khi"
             },
+            "selection": {
+                "activity": "Ít hơn {min} giao dịch",
+                "consistency": "Có lãi trong chưa đến {min} trên {total} giai đoạn huấn luyện",
+                "explanation": "Mỗi chiến lược bị loại chỉ được tính một lần, tại tiêu chí đầu tiên không đạt khi kiểm tra trên dữ liệu trước đó.",
+                "profit": "Không có lãi sau khi trừ phí",
+                "title": "Lý do chiến lược bị loại"
+            },
             "session": {
                 "label": "Chạy trong",
                 "option": "{count} ngày",
@@ -1304,6 +1326,22 @@
             },
             "signalArchive": "Theo giá đã lưu · {time}",
             "signalLive": "Kiểm tra lúc {time}",
+            "smartSimulation": {
+                "carry": "Duy trì tác động giao dịch",
+                "cash": "Lợi suất trung bình sau phí",
+                "cost": "Phí trung bình",
+                "cycles": "Chu kỳ mua và bán đã hoàn tất",
+                "delay": "Độ trễ thực hiện từ {min} giây đến {max} phút",
+                "failures": "Lượt hoán đổi thất bại vẫn mất phí",
+                "idle": "Phiên không giao dịch",
+                "liquidity": "Mô phỏng thứ nhất đặt lại bể thanh khoản ở mỗi lần quan sát. Mô phỏng thứ hai giữ nguyên tác động của giao dịch cho đến khi lượng dự trữ thay đổi.",
+                "open": "Vị thế chưa bán",
+                "ordinary": "Đặt lại bể thanh khoản",
+                "sample": "{sessions} phiên ví, mỗi phiên kéo dài {days} ngày với số dư ban đầu là {capital} XOR. Số phiên không giao dịch được tính trong {approved} phiên đã được phê duyệt.",
+                "scope": "{scenarios} kịch bản với {starts} ngày bắt đầu khác nhau. Lợi suất không bao gồm DAI chưa bán.",
+                "through": "Dữ liệu đến {date}",
+                "title": "Mô phỏng Smart (phiên bản trước)"
+            },
             "status": {
                 "error": "Không tải được kết quả thử nghiệm.",
                 "fees": "Đang kiểm tra phí mạng hiện tại…",
@@ -1346,9 +1384,20 @@
                 "neutralAbove": "Giá đang ở {value} so với mức trung bình {window} giờ. Bot mua ở mức {threshold} hoặc cao hơn.",
                 "warmup": "Chưa đủ giá gần đây để kiểm tra quy tắc.",
                 "unavailable": "Hiện chưa có giá gần đây."
+            },
+            "live": {
+                "title": "Không có thử nghiệm trên dữ liệu quá khứ",
+                "pool": "Pool hiện có: {xor} XOR và {token} {symbol}",
+                "note": "Pool này quá mới để thử nghiệm trên dữ liệu quá khứ. Bot dùng giá hiện tại: mua {symbol} sau khi giá giảm mạnh và bán khi giá hồi phục.",
+                "dip": "Mua sau khi giá giảm",
+                "costs": "Mỗi lần hoán đổi tốn khoảng {fee} XOR, cộng thêm phí pool {swap}%.",
+                "roundTrip": "Ngưỡng bán đã bù cho cả lượt mua và lượt bán: khoảng {cost}% gồm tác động giá và phí.",
+                "breakEven": "Bot chỉ bán nếu sau khi trừ phí, số vốn còn lại vẫn cao hơn ngân sách ban đầu."
             }
         },
         "studio": {
+            "activeRangeTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm 15% khi biên độ ngày đạt 15%. Bán toàn bộ lô khi lãi ròng đạt ít nhất 5%. Ngừng mua khi số dư XOR cao hơn số dư ban đầu ít nhất 10%. Vị thế đang mở có thể mất giá.",
+            "adaptiveTarget": "Chỉ lợi nhuận đã nhận mới được dùng để tăng quy mô lệnh. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu hạn mức mỗi lệnh không quá 3 XOR và tổng hai khoản phí mạng không quá 12% giá trị lệnh ban đầu, mỗi lần tăng có thể dùng tới 70% lợi nhuận nhưng không vượt quá 45% giá trị lệnh ban đầu. Với tài sản mua bằng lệnh tăng quy mô và được giữ từ 12 đến 24 giờ, bot có thể chấp nhận lãi ròng 1,5% trong trường hợp này, còn các trường hợp khác là 2%. Việc kiểm tra giá có thể chặn lệnh mua. Mức sụt giảm từ đỉnh có thể vượt ước tính.",
             "botName": "{idea} · {symbol}",
             "calculating": "Đang tính…",
             "chart": {
@@ -1371,7 +1420,17 @@
                 "summary": "{buys} lần mua và {sells} lần bán trong cả hai nửa.",
                 "title": "Giá và giao dịch"
             },
+            "costGuard": "Bỏ qua lệnh mua khi chi phí ước tính vượt quá chênh lệch giữa mức mua và mức bán.",
+            "curveTarget": "Lệnh đầu tiên có thể dùng thêm 17,5% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "dynamicMaximum": "Quy mô lệnh tối đa",
+            "dynamicRange": "Lệnh cơ sở {base} XOR · Tối đa {max} XOR",
+            "dynamicRecoveryTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Trong 6 giờ đầu sau khi mua mỗi lô, bot đặt mục tiêu lãi sau phí 25% nếu còn hơn 24 giờ và lãi trước đó dưới 30% giá trị lệnh. Nếu không, lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế.",
+            "dynamicTarget": "Mỗi lần tăng chỉ được dùng lãi ròng từ các giao dịch bán đã hoàn tất và không được vượt quá 50% quy mô ban đầu. Bot không bao giờ dùng DAI chưa bán để tăng lệnh. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu đã giữ tài sản mua bằng lệnh tăng quy mô từ 12 đến 24 giờ, bot có thể chấp nhận mức lãi 2% sau khi trừ phí.",
+            "earlierTests": "Các lần thử trước kéo dài {days} ngày",
+            "edgeTarget": "Lệnh đầu tiên có thể dùng thêm 15% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
             "fairness": "Nửa đầu dùng để tinh chỉnh, nửa sau dùng để kiểm tra. Nếu bạn cứ đổi cài đặt cho đến khi nửa sau trông tốt, phép kiểm tra đó không còn công bằng nữa. Kết quả trong quá khứ không đảm bảo lợi nhuận trong tương lai.",
+            "fixedTerms": "Hãy tạo bot giao dịch thử mới để thay đổi các cài đặt đã xem xét này.",
+            "guardedTarget": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Nếu không thể bán hoặc lệnh bán bị chặn, vị thế được định giá bằng 0. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
             "idea": "Ý tưởng",
             "intro": "Chọn một thị trường và một ý tưởng, rồi tinh chỉnh quy tắc trên dữ liệu pool SORA trong quá khứ. Mọi biểu đồ đều hiển thị cùng một lựa chọn: nhấp vào một cột trong biểu đồ 3D, kéo các đường trên biểu đồ giá, hoặc lọc bớt các đường ở biểu đồ cuối.",
             "labImportInvalid": "Bản nháp Studio chiến lược này không hợp lệ hoặc siêu dữ liệu token không khả dụng. Hãy mở lại bản nháp từ Studio trước khi chạy thử nghiệm.",
@@ -1386,9 +1445,15 @@
                 "title": "Kết quả theo cài đặt"
             },
             "loading": "Đang tải dữ liệu pool trong quá khứ…",
+            "lotCost": "Chờ đến khi số tiền bán ước tính đủ bù chi phí mua lần này và cả hai khoản phí mạng. Khi bán thực tế vẫn có thể lỗ XOR.",
             "market": "Thị trường",
+            "momentumTarget": "Vào ngày ít biến động, giá trị lần mua đầu tính theo đỉnh giá ngày có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5% hoặc hòa vốn khi gần hết phiên. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
             "newIdea": "Mới",
             "openLab": "Mở trong Phòng thử nghiệm chiến lược",
+            "openLot": "Vẫn mở",
+            "orbitRecoveryTarget": "Khi giá giảm, Thông minh có thể mua dù giá trị theo giá đóng cửa gần nhất còn thiếu tới 15% giá trị lệnh để bù chi phí. Với lần mua như vậy vào đầu phiên, mục tiêu lãi ròng có thể là 2% từ lúc đã mua được 1 giờ đến trước khi đủ 18 giờ. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế.",
+            "orbitRisk": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Riêng với lệnh đầu tiên, bot còn có thể dùng 97,5% hoặc 87,5% mức cơ sở. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Nếu không thể bán hoặc lệnh bán bị chặn, vị thế được định giá bằng 0. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
+            "orbitTarget": "Lệnh đầu tiên có thể dùng thêm 15%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
             "outcomes": {
                 "first": "Nửa đầu",
                 "holding": "Thời gian nắm giữ",
@@ -1409,6 +1474,7 @@
                 "amount": "Mỗi lần mua",
                 "average": "Trung bình để bán",
                 "buy": "Mua dưới trung bình",
+                "ceiling": "Mức vượt trung bình tối đa",
                 "choppy": "Tỷ lệ một chiều",
                 "choppyWindow": "Độ giằng co trong",
                 "drop": "Mức giảm",
@@ -1427,14 +1493,33 @@
                 "percentile": "Giờ hiếm nhất",
                 "pull": "Lực kéo",
                 "pullWindow": "Đo lực kéo trong",
+                "rise": "Mức tăng tối thiểu trong 24 giờ",
                 "rsiWindow": "Khoảng đếm biến động",
                 "sell": "Bán trên trung bình",
                 "window": "Trung bình trong"
             },
+            "positionOpen": "Bot vẫn giữ {amount} {symbol}. Kết quả đã tính chi phí bán ước tính.",
+            "positionPartial": "Còn giữ {amount} {symbol}. Chỉ {quoted} {symbol} được tính vào giá trị danh mục.",
+            "positionUnpriced": "Bot vẫn giữ {amount} {symbol}. Bot không thể bán toàn bộ vị thế này trong giới hạn đã đặt nên giá trị của vị thế được tính là 0 XOR trong kết quả.",
+            "quoteTarget": "Tính theo giá trung bình lúc có tín hiệu, lượng tối thiểu nhận được khi mua phải đủ bù giá trị lệnh, cả hai khoản phí mạng và phần dự phòng 10%. Sau khi trừ cả hai khoản phí, số tiền bán được phải cao hơn giá trị lệnh ít nhất 5%. Vị thế có thể vẫn mở và mất giá.",
+            "rangeSwitchTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 15% khi thị trường yếu hoặc biến động mạnh hơn. Bán toàn bộ lô khi lãi ròng đạt ít nhất 10%. Vị thế đang mở có thể mất giá.",
+            "reboundTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế. Lệnh mua mô phỏng dùng tối đa 95% giới hạn tác động giá.",
             "recipes": {
+                "active-range": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây để mua thường xuyên hơn. Chuyển sang dữ liệu 24 giờ qua khi biên độ mở rộng.",
+                    "name": "Vùng giá chủ động"
+                },
+                "base": {
+                    "idea": "Mua một lần sau đợt giảm sâu khi áp lực bán đã yếu đi. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Điều chỉnh sâu"
+                },
                 "breakout": {
                     "idea": "Mua khi giá lập đỉnh mới và bán khi giá lập đáy mới.",
                     "name": "Đỉnh mới"
+                },
+                "daily": {
+                    "idea": "Mua một lần dưới mức trung bình sau khi giá tăng trong 24 giờ. Tìm cơ hội bán khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Phục hồi trong ngày"
                 },
                 "dip": {
                     "idea": "Mua khi giá xuống thấp hơn hẳn mức trung bình gần đây và bán khi giá hồi lại. Các bot dựng sẵn dùng ý tưởng này.",
@@ -1448,17 +1533,45 @@
                     "idea": "Chỉ mua khi giá giảm nếu gần đây giá thường bị kéo về mức trung bình sau mỗi lần biến động.",
                     "name": "Thị trường hay bật lại"
                 },
+                "exhaustion": {
+                    "idea": "Mua một lần khi giá token thấp hơn nhiều so với mức trung bình và gần đây chủ yếu giảm. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Chiết khấu do quá bán"
+                },
+                "momentum-range": {
+                    "idea": "Sau một nhịp tăng ngắn, lần mua đầu phiên có thể dùng đỉnh giá ngày nếu giá dưới 110% mức giá đầu kỳ quan sát và biên độ ngày dưới 40%.",
+                    "name": "Biên độ theo đà"
+                },
+                "momentum-swing": {
+                    "idea": "Mức tăng ít nhất 3% trong ba ngày có thể cho phép mua lần đầu. Khi biên độ rộng hơn, giá phải gần đỉnh của hai ngày qua. Sau khi lãi lớn, bot có thể mua lại với mức dự phòng thấp hơn vào cuối phiên.",
+                    "name": "Dao động theo đà"
+                },
                 "oversold": {
                     "idea": "Mua khi gần như mọi biến động giá gần đây đều là giảm, rồi bán khi giá quay lại trên mức trung bình.",
                     "name": "Bật lại sau chuỗi giảm"
+                },
+                "patient": {
+                    "idea": "Mua một lần thấp hơn nhiều so với mức trung bình khi mức giảm vượt mức tăng trong 48 giờ. Tìm cơ hội bán khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Kiên nhẫn chờ giá giảm"
                 },
                 "peak": {
                     "idea": "Mua khi giá thấp hơn nhiều so với đỉnh gần đây và bán khi giá hồi về mức trung bình.",
                     "name": "Xa dưới đỉnh"
                 },
+                "quiet-range": {
+                    "idea": "Tìm cơ hội mua chiết khấu khi giá giữ trong biên độ hẹp suốt hai ngày. Chỉ mua lần đầu khi còn hơn 24 giờ. Sau khi lãi lớn, bot giữ mức dự phòng cao hơn.",
+                    "name": "Biên độ hẹp"
+                },
+                "quiet-swing": {
+                    "idea": "Giao dịch cả khi thị trường ít biến động. Có thể mua muộn hơn và chấp nhận mức chiết khấu nhỏ hơn sau khi lãi lớn.",
+                    "name": "Dao động nhẹ"
+                },
                 "range": {
                     "idea": "Chỉ mua khi giá giảm trong lúc giá dao động lên xuống thay vì đi theo một hướng.",
                     "name": "Nhịp giảm khi giá giằng co"
+                },
+                "range-switch": {
+                    "idea": "Khi biên độ hẹp, mua lúc giá giảm xuống dưới mức trung bình. Khi giá biến động mạnh, dùng trung vị hoặc tứ phân vị trên của giá trong 24 giờ qua.",
+                    "name": "Chuyển vùng giá"
                 },
                 "rare-drop": {
                     "idea": "Chỉ mua khi mức giảm của giờ này thuộc nhóm lớn nhất trong các giờ gần đây và giá thấp hơn hẳn mức trung bình.",
@@ -1468,20 +1581,87 @@
                     "idea": "Mua khi giá giảm, rồi bán khi giá hồi lại hoặc ngay khi giá tăng vọt.",
                     "name": "Hồi phục nhanh"
                 },
+                "rebound-range": {
+                    "idea": "Vào ngày ít biến động, kiểm tra xem giá đã phục hồi trong hai ngày qua chưa trước khi dùng đỉnh giá ngày. Chỉ cho phép đặt giá bổ sung cho lần mua đầu khi còn hơn 72 giờ.",
+                    "name": "Biên độ hồi giá"
+                },
+                "rebound-swing": {
+                    "idea": "Cho phép đặt giá bổ sung cho lần mua đầu cho đến khi còn 48 giờ. Sau khi lãi lớn, bot có thể mua lại với mức dự phòng thấp hơn vào cuối phiên.",
+                    "name": "Dao động hồi giá"
+                },
+                "rebound-target": {
+                    "idea": "Mua dưới mức trung bình. Kiểm tra khả năng bán sau khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Mục tiêu hồi giá"
+                },
+                "recovery-range": {
+                    "idea": "Tìm dấu hiệu phục hồi sau khi giá ổn định. Khi còn ít thời gian, bot bỏ qua một số cơ hội mua với chiết khấu lớn. Sau khi lãi lớn, bot giữ mức dự phòng cao hơn.",
+                    "name": "Biên độ phục hồi"
+                },
+                "recovery-swing": {
+                    "idea": "Tìm dấu hiệu phục hồi sau khi giá ổn định. Sau khi lãi lớn, bot có thể mua lại với mức chiết khấu thấp hơn.",
+                    "name": "Dao động phục hồi"
+                },
+                "reserve-range": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20%, biến động giá hai chiều có thể giảm mức dự phòng cho lần mua đầu xuống 2%.",
+                    "name": "Biên độ có dự phòng"
+                },
+                "reserve-swing": {
+                    "idea": "Áp dụng quy tắc của “Biên độ có dự phòng”. Khi biên độ ngày lớn hơn 20% nhưng nhỏ hơn 50%, một đỉnh giá gần đây có thể cho phép mua lần đầu với mức dự phòng 8%.",
+                    "name": "Dao động có dự phòng"
+                },
+                "session-pulse": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20%, lần mua đầu cần khoản dự phòng 2% sau khi trừ phí. Các lần mua sau cần 5%.",
+                    "name": "Nhịp phiên"
+                },
+                "session-swing": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20% hoặc giá lập đỉnh mới trong biên độ rộng hơn, mỗi lần mua cần thêm 5% sau khi trừ phí.",
+                    "name": "Dao động trong phiên"
+                },
+                "smart": {
+                    "idea": "Kết hợp “Biên độ phục hồi” và “Dao động phục hồi” trong một bot mô phỏng. Đầu phiên, “Biên độ hẹp” và “Biên độ theo đà” cũng có thể kích hoạt lệnh mua nếu cả hai cùng báo mua. Cả bốn chiến lược dùng chung số dư và ngân sách phí.",
+                    "name": "Thông minh"
+                },
                 "steady-dip": {
                     "idea": "Giống “Mua khi giá giảm”, nhưng bỏ qua khi giá đã giảm nhiều trong tuần qua.",
                     "name": "Nhịp giảm trong tuần yên ắng"
                 },
+                "super-smart": {
+                    "idea": "Kết hợp bốn chiến lược. Sau khi bán có lãi, bot có thể mua lại với mức chiết khấu thấp hơn. Bot siết chặt điều kiện mua khi gần hết phiên và có thể hạ mục tiêu lợi nhuận cho các lần bán sau xuống 5% khi thị trường đi lên. Vẫn có thể bị lỗ.",
+                    "name": "Siêu thông minh"
+                },
+                "super-smart-flex": {
+                    "idea": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
+                    "name": "Thông minh (phiên bản trước)"
+                },
+                "swing-premium": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua. Khi biên độ đạt 50%, cần mức chiết khấu lớn hơn.",
+                    "name": "Phần bù dao động giá"
+                },
+                "swing-return": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua.",
+                    "name": "Lợi nhuận từ dao động giá"
+                },
                 "trend": {
                     "idea": "Mua khi giá lên trên mức trung bình và bán khi giá quay xuống dưới.",
                     "name": "Theo xu hướng"
+                },
+                "turn": {
+                    "idea": "Chờ giá giảm, đi ngang rồi tăng nhẹ trước khi mua một lần. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Đảo chiều đã xác nhận"
+                },
+                "two-way": {
+                    "idea": "Mua dưới mức trung bình nếu giá đã có cả lúc tăng và lúc giảm trong 24 giờ qua. Mỗi giờ kiểm tra xem có thể bán toàn bộ vị thế hay không.",
+                    "name": "Nhịp giảm sau dao động"
                 }
             },
+            "recoveryTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Trong 6 giờ đầu sau khi mua mỗi lô, bot đặt mục tiêu lãi sau phí 25% nếu còn hơn 24 giờ và lãi trước đó dưới 30% giá trị lệnh. Nếu không, lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế. Lệnh mua mô phỏng dùng tối đa 95% giới hạn tác động giá.",
+            "reserveTarget": "Mục tiêu lợi nhuận sau phí của lô đầu là 10%. Sau 96 giờ, chỉ cần hòa vốn. Các lô sau nhắm tới 12%, giảm còn 5% sau 60 giờ. Điều kiện mua lại nghiêm ngặt hơn trong 96 giờ cuối. Khi còn 36 giờ, chỉ cần hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
             "result": {
                 "first": "Nửa đầu",
                 "second": "Nửa sau",
                 "title": "Chiến lược của bạn"
             },
+            "roundTripCost": "Chi phí ước tính để đổi lại ở cùng mức giá",
             "rule": {
                 "drawdownBelow": "Giá so với đỉnh {window} giờ thấp hơn {value}%",
                 "efficiencyBelow": "Dưới {value}% biến động trong {window} giờ đi theo một hướng",
@@ -1490,12 +1670,59 @@
                 "rsiBelow": "Số lần tăng dưới {value}% tổng số biến động trong {window} giờ",
                 "sellAny": "Bán khi có bất kỳ điều kiện nào đúng"
             },
+            "saleMinimum": "Số tiền bán được tối thiểu",
+            "sessionMinimum": "Số tiền bán được tối thiểu ban đầu",
+            "sessionTarget": "Ngừng mua khi còn 12 giờ. Mục tiêu lợi nhuận sau phí là 12% giá trị lệnh, giảm còn 5% sau khi giữ lô đã mua trong 60 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
+            "shieldTarget": "Mỗi lần tăng chỉ được dùng lãi ròng từ các giao dịch bán đã hoàn tất và không được vượt quá 50% quy mô ban đầu. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Trong 72 giờ cuối, bot kiểm tra kỹ hơn trước khi mua lại. Sau khi giữ tài sản mua bằng lệnh đã tăng quy mô từ 12 đến 24 giờ, bot có thể chấp nhận lãi ròng 1,5% nếu hạn mức mỗi lệnh không quá 3 XOR và tổng hai khoản phí mạng không quá 12% giá trị lệnh ban đầu. Trong các trường hợp khác, bot có thể chấp nhận 2%. Giao dịch có thể thua lỗ.",
+            "skippedQuotes": "Báo giá đã bỏ qua",
+            "smartDepthTarget": "Lần mua đầu cũng có thể dùng 90% mức cơ sở. Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán từ 1/3 đến 2/3 rồi thử bán phần còn lại. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartEighteenSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 60% rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Nếu bán toàn bộ sẽ tác động đến giá hơn 6%, Smart bán trước tối đa 60%. Nếu giảm 5% lượng ước tính có thể bán khiến việc bán 60% không còn khả thi, Smart bán trước tối đa 55%. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Từ đủ 24 giờ đến trước 48 giờ sau khi mua, nếu phí mua không quá 8,25% và lần bán đầu chưa đến một nửa số DAI, Smart có thể chấp nhận lỗ chỉ ở lần bán này. Mức tối đa là khoản nhỏ hơn giữa một lần phí mua và 15% giá vốn phần đã bán. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% cho lần bán cuối chỉ áp dụng từ đủ 72 giờ sau khi mua. Nếu lần bán đầu chiếm ít nhất 50% nhưng dưới 55% lần mua đầu và phí mua vượt 8,25%, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% giá vốn phần đã bán. Áp dụng từ đủ 60 giờ sau khi mua cho lần bán đầu và 168 giờ cho lần bán cuối. Các giới hạn khác vẫn áp dụng. Khi bán sau lần mua tiếp theo, nếu tác động giá là 4–5% sau khi làm tròn lên đến số nguyên điểm cơ bản, Smart có thể giảm mục tiêu lợi nhuận ròng xuống bằng tỷ lệ chưa sử dụng của giới hạn tác động giá 5%. Với tác động giá 4,5%, mục tiêu lợi nhuận ròng là 10%. Các quy tắc tất toán vẫn áp dụng. Trong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartEighteenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/800 số tiền đó. Nếu lệnh lớn nhất có thể vượt giới hạn tác động giá thông thường hoặc mức giảm giá ước tính trong hai giờ đạt ít nhất 16%, Smart điều chỉnh lệnh mua đầu tiên theo bước 1/160. Với mức giảm đó, các lần mua tiếp theo dùng bước 1/80. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 86,67% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 4,78% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó. Nếu còn hơn 36 giờ và tổng hai khoản phí mạng bằng ít nhất 18% giá trị lần mua đầu tiên, Smart có thể đặt mục tiêu lãi ròng 35% trong 9 giờ đầu sau lần mua đó, ngay cả khi giá đang phục hồi ổn định. Trong điều kiện đó, mục tiêu lãi ròng là 3% từ 9 giờ đến dưới 12 giờ sau khi mua, rồi 2% từ 12 giờ đến dưới 18 giờ. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày. Khi giá gần mức thấp nhất trong hai ngày hoặc sau một đợt điều chỉnh, Smart có thể ước tính mức phục hồi dựa trên mức giá cao nhất trong tuần và trong 48 giờ qua, đồng thời giữ giá trị các lệnh mua tiếp theo ở mức cao hơn nếu có lợi nhuận bảo đảm. Nếu còn hơn 7 ngày, tác động giá của lệnh lớn nhất không quá 2,5% và mức giảm giá ước tính trong hai giờ không quá 10%, lợi nhuận đủ bù cả hai khoản phí và ít nhất 20% giá trị lần mua tiếp theo có thể được tính vào cả hai lần kiểm tra khả năng bù chi phí dựa trên tứ phân vị trên. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartEightOpeningTarget": "Lệnh đầu tiên có thể dùng thêm 7,5%, 15%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "smartEightTarget": "Smart có thể giảm lệnh mua đầu tiên xuống dưới mức cơ sở để dành tiền trả phí mạng. Nếu giá phục hồi sau khi giảm, Smart có thể bán lượng đã mua này ở mức hòa vốn sau 6 giờ. Nếu lệnh mua đầu tiên lớn hơn 7,5% so với mức cơ sở, Smart có thể chốt lãi 0,25% sau khi trừ phí. Nếu không thể bán toàn bộ vị thế trong giới hạn tác động đến giá, lần bán một phần đầu tiên từ 1 đến 6 giờ sau lần mua tăng thêm này có thể lỗ tối đa bằng phí của một lần bán và không quá 12,5% giá trị phần đó. Các lệnh sau có thể dùng lợi nhuận còn lại sau khi trừ phí. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh.",
+            "smartElevenRisk": "Smart kiểm tra xem sau một lệnh tương tự nữa, thanh khoản còn lại có đủ để bán hay không. Smart có thể giảm khối lượng mua hoặc bỏ qua lần mua đó. Các nhà giao dịch khác vẫn có thể làm giá thay đổi và bạn có thể mất phí ngay cả khi hoán đổi thất bại. Nếu một giao dịch hoán đổi thất bại đã phát sinh phí và số dư XOR khi không còn vị thế mở thấp hơn số dư ban đầu, Smart sẽ ngừng mua đến hết phiên. Smart vẫn có thể bán DAI.",
+            "smartElevenTarget": "Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 80% giá trị cao nhất của danh mục. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Sau khi giá giảm, Smart có thể bán lượng mua nhỏ hơn ở mức hòa vốn từ giờ thứ 6. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Lệnh mua lại cũng có thể dùng 8/9 hoặc 93,75% số tiền cơ sở. Sau một ngày, Smart có thể bán hòa vốn nếu lợi nhuận trước đó bù được chưa đến 25% giá trị lệnh mua lại này. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh.",
+            "smartFifteenSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 2/3 rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Từ đủ 24 giờ đến trước 48 giờ sau khi mua, nếu phí mua không quá 8% và lần bán đầu chưa đến một nửa số DAI, Smart có thể chấp nhận lỗ chỉ ở lần bán này. Mức tối đa là khoản nhỏ hơn giữa một lần phí mua và 15% giá vốn phần đã bán. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% chỉ áp dụng từ đủ 72 giờ sau khi mua. Trong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartFifteenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/80 số tiền đó. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 86% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 5% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartFourteenSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 2/3 rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% chỉ áp dụng từ đủ 72 giờ sau khi mua. Trong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartFourteenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/80 số tiền đó. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 85,75% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 5% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartLiquidTarget": "Lần mua đầu cũng có thể dùng 90% mức cơ sở. Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 2/3 rồi thử bán phần còn lại. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartNineOpeningTarget": "Lệnh đầu tiên có thể dùng thêm 15%, 16⅔%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "smartNineTarget": "Smart có thể giảm lệnh mua đầu tiên để hạn chế rủi ro. Sau khi giá giảm, Smart có thể bán lượng mua nhỏ hơn ở mức hòa vốn từ giờ thứ 6. Nếu tăng lệnh mua đầu tiên thêm 16⅔%, Smart có thể đặt mục tiêu lãi ròng 0,25%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ sau lệnh mua lớn hơn này 1–6 giờ hoặc sau lệnh mua giảm 3,75% từ 24–36 giờ. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Sau một ngày, lệnh mua lại có thể tính lãi trước đó vào mục tiêu 0,5% và vẫn bù đủ cả hai khoản phí.",
+            "smartNineteenSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 60% rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Nếu bán toàn bộ sẽ tác động đến giá hơn 6%, Smart bán trước tối đa 60%. Nếu giảm 5% lượng ước tính có thể bán khiến việc bán 60% không còn khả thi, Smart bán trước tối đa 55%. Khi bán làm ba phần, nếu bán hết số DAI còn lại sẽ làm giá thay đổi hơn 5% nhưng không quá 8%, ở lần bán thứ hai Smart sẽ cố gắng bán một nửa số dư còn lại sau khi giảm phần đó theo tỷ lệ tác động này, miễn là cả hai phần đều nằm trong giới hạn. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Từ đủ 24 giờ đến trước 48 giờ sau khi mua, nếu phí mua không quá 8,25% và lần bán đầu chưa đến một nửa số DAI, Smart có thể chấp nhận lỗ chỉ ở lần bán này. Mức tối đa là khoản nhỏ hơn giữa một lần phí mua và 15% giá vốn phần đã bán. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% cho lần bán cuối chỉ áp dụng từ đủ 72 giờ sau khi mua. Nếu lần bán đầu chiếm ít nhất 50% nhưng dưới 55% lần mua đầu và phí mua vượt 8,25%, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% giá vốn phần đã bán. Áp dụng từ đủ 60 giờ sau khi mua cho lần bán đầu và 168 giờ cho lần bán cuối. Các giới hạn khác vẫn áp dụng. Khi bán sau lần mua tiếp theo, nếu tác động giá là 4–5% sau khi làm tròn lên đến số nguyên điểm cơ bản, Smart có thể giảm mục tiêu lợi nhuận ròng xuống bằng tỷ lệ chưa sử dụng của giới hạn tác động giá 5%. Với tác động giá 4,5%, mục tiêu lợi nhuận ròng là 10%. Các quy tắc tất toán vẫn áp dụng. Trong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartNineteenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/800 số tiền đó. Nếu lệnh lớn nhất có thể vượt giới hạn tác động giá thông thường hoặc mức giảm giá ước tính trong hai giờ đạt ít nhất 16%, Smart điều chỉnh lệnh mua đầu tiên theo bước 1/160. Với mức giảm đó, các lần mua tiếp theo dùng bước 1/80. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 86,85% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 4,78% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó.\n\nNếu còn hơn 36 giờ và tổng hai khoản phí mạng bằng ít nhất 18% giá trị lần mua đầu tiên, Smart có thể đặt mục tiêu lãi ròng 35% trong 9 giờ đầu sau lần mua đó, ngay cả khi giá đang phục hồi ổn định. Trong điều kiện đó, mục tiêu lãi ròng là 2,5% từ 9 giờ đến dưới 12 giờ sau khi mua, rồi 2% từ 12 giờ đến dưới 18 giờ. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày.\n\nMục tiêu giảm từ 3% xuống 2,5% nếu tổng hai khoản phí mạng đạt 16% giá trị mua. Đối với lần bán đầu tiên, biên độ trong ngày trên 22% cho thấy đà phục hồi không ổn định. Nếu đà phục hồi ổn định và còn hơn 36 giờ, mục tiêu cho lần mua đầu tiên có thể là 10% từ 18 giờ đến dưới 36 giờ sau khi mua. Sau 6 giờ, mục tiêu cho lần mua tiếp theo giảm từ 35% xuống 30% nếu lợi nhuận trang trải ít nhất 25% giá trị lệnh. Nếu lợi nhuận trang trải từ 1/3 đến dưới 1/2 và còn hơn 72 giờ, lần mua tiếp theo trong giai đoạn phục hồi ổn định có thể đặt mục tiêu tối đa 5% từ 60 giờ đến dưới 96 giờ sau khi mua.\n\nKhi giá gần mức thấp nhất trong hai ngày hoặc sau một đợt điều chỉnh, Smart có thể ước tính mức phục hồi dựa trên mức giá cao nhất trong tuần và trong 48 giờ qua, đồng thời giữ giá trị các lệnh mua tiếp theo ở mức cao hơn nếu có lợi nhuận bảo đảm. Nếu còn hơn 7 ngày, tác động giá của lệnh lớn nhất không quá 2,5% và mức giảm giá ước tính trong hai giờ không quá 10%, lợi nhuận đủ bù cả hai khoản phí và ít nhất 20% giá trị lần mua tiếp theo có thể được tính vào cả hai lần kiểm tra khả năng bù chi phí dựa trên tứ phân vị trên.\n\nKhi giá có xu hướng giảm và còn hơn 120 giờ, Smart có thể tính tối đa 1/8 lợi nhuận trước đó cho mỗi tứ phân vị nếu cả hai mức đỉnh duy trì được đều đủ bù chi phí và các tứ phân vị chênh lệch không quá 1%. Tác động của lệnh lớn nhất lên giá không được vượt quá 3,5%, mức giảm trong hai giờ không được vượt quá 17,5% và rủi ro do chậm trễ không được vượt quá 4%. Nếu còn hơn 7 ngày, lợi nhuận trang trải ít nhất 1/3 giá trị lệnh và mức giảm là 10–15%, Smart có thể tính 1/3 lợi nhuận trước đó cho tứ phân vị dưới và hạ mức đỉnh tuần ít nhất bằng một nửa mức giảm.\n\nKhi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartOpeningTarget": "Lệnh đầu tiên có thể dùng thêm 10%, 15%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "smartReboundTarget": "Trong bể có giá biến động mạnh và thanh khoản thấp, Smart có thể giảm số tiền mua thêm xuống còn 97,5% mức cơ sở. Sau khi kiểm tra phí và giá trước đó, Smart có thể mua khi giá giảm và đóng một số vị thế với lãi ròng 0,5%. Không có gì đảm bảo giá sẽ phục hồi.",
+            "smartRisk": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Lần mua đầu cũng có thể dùng 97,5% hoặc 87,5% mức cơ sở. Lần sau có thể dùng 87,5% nếu lãi đã chốt đủ trả tiền mua và cả hai khoản phí. Khi còn 4–5 ngày, một số lệnh mua lại lớn hơn có thể bán với lãi ròng 1% trong 6 giờ đầu. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Chỉ tính phần DAI bán được. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
+            "smartRiskTarget": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán một nửa và thử bán phần còn lại khi một nến giờ sau đó đóng. Mỗi phần áp dụng cùng giới hạn lỗ, tính cả phí mua phân bổ theo tỷ lệ và phí mạng riêng cho mỗi lần bán. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartSevenOpeningTarget": "Lệnh đầu tiên có thể dùng thêm 5%, 15%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "smartSevenTarget": "Nếu lệnh mua đầu tiên lớn hơn 5% so với mức cơ sở, Smart có thể chốt lãi 0,25% sau khi trừ phí. Nếu không thể bán toàn bộ vị thế trong giới hạn tác động đến giá, lần bán một phần đầu tiên trước khi hết hạn có thể lỗ tối đa bằng phí của một lần bán và không quá 12,5% giá trị phần đó. Các lệnh sau có thể dùng lợi nhuận còn lại sau khi trừ phí.",
+            "smartSeventeenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/160 số tiền đó. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 86,5% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 4,8% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó. Nếu còn hơn 36 giờ và tổng hai khoản phí mạng bằng ít nhất 18% giá trị lần mua đầu tiên, Smart có thể đặt mục tiêu lãi ròng 35% trong 9 giờ đầu sau lần mua đó, ngay cả khi giá đang phục hồi ổn định. Trong điều kiện đó, mục tiêu lãi ròng là 3% từ 9 giờ đến dưới 12 giờ sau khi mua, rồi 2% từ 12 giờ đến dưới 18 giờ. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartSixteenSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 2/3 rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Từ đủ 24 giờ đến trước 48 giờ sau khi mua, nếu phí mua không quá 8,25% và lần bán đầu chưa đến một nửa số DAI, Smart có thể chấp nhận lỗ chỉ ở lần bán này. Mức tối đa là khoản nhỏ hơn giữa một lần phí mua và 15% giá vốn phần đã bán. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% cho lần bán cuối chỉ áp dụng từ đủ 72 giờ sau khi mua. Nếu lần bán đầu chiếm ít nhất 50% nhưng dưới 55% lần mua đầu và phí mua vượt 8,25%, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% giá vốn phần đã bán. Áp dụng từ đủ 60 giờ sau khi mua cho lần bán đầu và 168 giờ cho lần bán cuối. Các giới hạn khác vẫn áp dụng. Trong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartSixteenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/80 số tiền đó. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 86,25% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 5% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartTarget": "Với các lần mua tiếp theo, bot “Thông minh” dùng “Dao động phục hồi” nếu tổng hai khoản phí mạng không vượt quá 8% giá trị lệnh. Nếu vượt mức này, bot dùng “Biên độ phục hồi”.",
+            "smartTenLiquidity": "Smart điều chỉnh quy mô lệnh mua đầu tiên để giảm nguy cơ còn dư tài sản chưa bán được. Sau khi bán một phần, Smart có thể bán phần còn lại khi tổng tiền thu được đủ bù giá trị lệnh và mọi khoản phí. Các giới hạn quyết toán trước đó vẫn áp dụng.",
+            "smartTenRisk": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Lần mua đầu cũng có thể dùng 87,5%, 8/9, 90%, 93,75% hoặc 96,25% mức cơ sở. Lần mua sau có thể dùng 97,5%. Lần sau có thể dùng 87,5% nếu lãi đã chốt đủ trả tiền mua và cả hai khoản phí. Khi còn 4–5 ngày, một số lệnh mua lại lớn hơn có thể bán với lãi ròng 1% trong 6 giờ đầu. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Chỉ tính phần DAI bán được. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
+            "smartThirteenSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 2/3 rồi thử bán phần còn lại. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Trong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartThirteenTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/80 số tiền đó. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 85% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 5% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Từ khi đủ 6 giờ đến trước khi đủ 18 giờ sau lần mua đầu tiên, Smart có thể bán với lợi nhuận ròng lên đến 4% nếu tổng hai khoản phí mạng vượt 12% giá trị lệnh mua đó. Các mục tiêu thấp hơn vẫn được áp dụng. Sau khi giá giảm, Smart có thể bán lượng mua nhỏ hơn ở mức hòa vốn từ giờ thứ 6. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Sau một ngày, Smart có thể bán hòa vốn nếu lợi nhuận trước đó bù được chưa đến 25% giá trị lệnh mua lại này. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh.",
+            "smartTimingTarget": "Sau khi giá giảm, Smart có thể dùng giá trong giờ trước để cân nhắc mua thêm. Smart vẫn kiểm tra thanh khoản, chi phí và rủi ro hiện tại. Giá có thể tiếp tục giảm. Với một số lần mua thêm, Smart có thể chốt lãi ròng 9% sau 12 giờ hoặc 2,5% sau 18 giờ.",
+            "smartTwelveRisk": "Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Chỉ tính phần DAI bán được. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng. Không có gì đảm bảo giá sẽ phục hồi.",
+            "smartTwelveSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 2/3 rồi thử bán phần còn lại. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartTwelveTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/80 số tiền đó. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 15% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 82,5% giá trị cao nhất của danh mục. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Từ khi đủ 6 giờ đến trước khi đủ 18 giờ sau lần mua đầu tiên, Smart có thể bán với lợi nhuận ròng lên đến 4% nếu tổng hai khoản phí mạng vượt 12% giá trị lệnh mua đó. Các mục tiêu thấp hơn vẫn được áp dụng. Sau khi giá giảm, Smart có thể bán lượng mua nhỏ hơn ở mức hòa vốn từ giờ thứ 6. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Sau một ngày, Smart có thể bán hòa vốn nếu lợi nhuận trước đó bù được chưa đến 25% giá trị lệnh mua lại này. Khi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh.",
+            "smartTwentyOneTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/1600 số tiền đó. Nếu lệnh lớn nhất có thể vượt giới hạn tác động giá thông thường hoặc mức giảm giá ước tính trong hai giờ đạt ít nhất 16%, Smart điều chỉnh lệnh mua đầu tiên theo bước 1/160. Với mức giảm đó, các lần mua tiếp theo dùng bước 1/80. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 87,2% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 4,78% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó.\n\nNếu còn hơn 36 giờ và tổng hai khoản phí mạng bằng ít nhất 18% giá trị lần mua đầu tiên, Smart có thể đặt mục tiêu lãi ròng 35% trong 9 giờ đầu sau lần mua đó, ngay cả khi giá đang phục hồi ổn định. Trong điều kiện đó, mục tiêu lãi ròng là 2,5% từ 9 giờ đến dưới 12 giờ sau khi mua, rồi 2% từ 12 giờ đến dưới 18 giờ. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày.\n\nMục tiêu giảm từ 3% xuống 2,5% nếu tổng hai khoản phí mạng đạt 16% giá trị mua. Đối với lần bán đầu tiên, biên độ trong ngày trên 22% cho thấy đà phục hồi không ổn định. Nếu đà phục hồi ổn định và còn hơn 36 giờ, mục tiêu cho lần mua đầu tiên có thể là 10% từ 18 giờ đến dưới 36 giờ sau khi mua. Sau 6 giờ, mục tiêu cho lần mua tiếp theo giảm từ 35% xuống 30% nếu lợi nhuận trang trải ít nhất 25% giá trị lệnh. Nếu lợi nhuận trang trải từ 1/3 đến dưới 1/2 và còn hơn 72 giờ, lần mua tiếp theo trong giai đoạn phục hồi ổn định có thể đặt mục tiêu tối đa 5% từ 60 giờ đến dưới 96 giờ sau khi mua.\n\nNếu bán hết trong lần bán đầu tiên từ 6 giờ đến dưới 18 giờ sau khi mua, Smart đặt mục tiêu lợi nhuận ròng gấp 3 lần tổng phí nếu còn ít nhất 72 giờ, phí đạt 18% giá trị mua và đỉnh giá trong 24 giờ bằng ít nhất 1,5 lần giá thấp nhất. Mục tiêu bổ sung này không áp dụng nếu tổng phí vượt 19%. Khi giá phục hồi ổn định, lần bán đầu tiên bán hết từ 36 giờ đến dưới 96 giờ sau khi mua có mục tiêu lợi nhuận ròng 10% nếu còn ít nhất 96 giờ.\n\nNếu bán hết trong lần bán đầu tiên từ 6 giờ đến dưới 24 giờ sau khi mua, còn ít nhất 240 giờ, đà phục hồi không ổn định và phí chiếm từ 16% đến 18% (bao gồm cả hai mức) giá trị mua, Smart có thể đặt mục tiêu lợi nhuận ròng gấp đôi tổng hai khoản phí. Đỉnh giá trong 48 giờ phải bằng ít nhất 1,5 lần giá thấp nhất và hơn 1,05 lần giá đóng cửa. Với lần mua tiếp theo khi giá phục hồi ổn định, từ 12 giờ đến dưới 24 giờ sau khi mua, nếu còn hơn 72 giờ, lợi nhuận trang trải từ 1/3 đến dưới 1/2 giá trị mua và phí chiếm ít nhất 1/6 giá trị mua, Smart có thể đặt mục tiêu lợi nhuận ròng 5% rồi giảm mục tiêu theo tác động lên giá.\n\nKhi giá gần mức thấp nhất trong hai ngày hoặc sau một đợt điều chỉnh, Smart có thể ước tính mức phục hồi dựa trên mức giá cao nhất trong tuần và trong 48 giờ qua, đồng thời giữ giá trị các lệnh mua tiếp theo ở mức cao hơn nếu có lợi nhuận bảo đảm. Nếu còn hơn 7 ngày, tác động giá của lệnh lớn nhất không quá 2,5% và mức giảm giá ước tính trong hai giờ không quá 10%, lợi nhuận đủ bù cả hai khoản phí và ít nhất 20% giá trị lần mua tiếp theo có thể được tính vào cả hai lần kiểm tra khả năng bù chi phí dựa trên tứ phân vị trên.\n\nKhi giá có xu hướng giảm và còn hơn 120 giờ, Smart có thể tính tối đa 1/8 lợi nhuận trước đó cho mỗi tứ phân vị nếu cả hai mức đỉnh duy trì được đều đủ bù chi phí và các tứ phân vị chênh lệch không quá 1%. Tác động của lệnh lớn nhất lên giá không được vượt quá 3,5%, mức giảm trong hai giờ không được vượt quá 17,5% và rủi ro do chậm trễ không được vượt quá 4%. Nếu còn hơn 7 ngày, lợi nhuận trang trải ít nhất 1/3 giá trị lệnh và mức giảm là 10–15%, Smart có thể tính 1/3 lợi nhuận trước đó cho tứ phân vị dưới và hạ mức đỉnh tuần ít nhất bằng một nửa mức giảm.\n\nKhi giá trong xu hướng giảm chạm đáy hai ngày và còn hơn 96 giờ, lần mua tiếp theo có thể tận dụng lợi nhuận trước đó nếu đủ bù mức giảm dự kiến. Smart chọn giá trị nhỏ hơn giữa lợi nhuận và tổng hai khoản phí rồi tính tối đa 1/4 giá trị đó cho tứ phân vị dưới và 1/8 cho mức thấp hơn trong hai đỉnh giá duy trì được. Đỉnh giá tuần phải đủ bù chi phí sau khi trừ một nửa mức giảm. Tác động của lệnh lớn nhất, mức giảm và rủi ro do chậm trễ lần lượt không được vượt quá 4,5%, 15% và 3%. Quy tắc đáy hai ngày này cũng có thể áp dụng khi còn hơn 72 giờ nếu lợi nhuận trang trải ít nhất 25% giá trị lệnh và rủi ro do chậm trễ không quá 2%.\n\nKhi giá có xu hướng giảm và gần đây có biến động, nếu còn hơn 120 giờ, lần mua tiếp theo có thể sử dụng giá trị nhỏ hơn giữa lợi nhuận trước đó và tổng phí. Tại đáy 48 giờ, lợi nhuận phải đủ bù mức giảm dự kiến và một nửa phí. Nếu tác động của lệnh lớn nhất, mức giảm và rủi ro do chậm trễ lần lượt không vượt quá 4%, 5% và 1,5%, khoản này có thể bù chi phí tại mức thấp hơn trong hai đỉnh giá duy trì được. Đỉnh giá tuần, cả hai tứ phân vị và mức cao hơn trong hai đỉnh giá duy trì được phải đủ bù chi phí sau khi trừ toàn bộ mức giảm.\n\nVới các giới hạn 3,5%, 17,5% và 4%, có thể tính tối đa 1/8 khoản này tại mức thấp hơn trong hai đỉnh giá duy trì được nếu hai tứ phân vị chênh lệch không quá 1% và lợi nhuận đủ bù gấp đôi rủi ro do chậm trễ nhưng thấp hơn 1/4 giá trị lệnh. Đỉnh giá tuần vẫn phải qua kiểm tra sức chịu đựng.\n\nKhi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartTwentySales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 60% rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Nếu bán toàn bộ sẽ tác động đến giá hơn 6%, Smart bán trước tối đa 60%. Nếu giảm 5% lượng ước tính có thể bán khiến việc bán 60% không còn khả thi, Smart bán trước tối đa 55%. Khi bán làm ba phần, nếu bán hết số DAI còn lại sẽ làm giá thay đổi hơn 5% nhưng không quá 8%, trong lần bán tiếp theo Smart sẽ cố gắng bán phần bằng (1 − i)/(2 + i) số dư còn lại, trong đó i là mức tác động lên giá dưới dạng số thập phân. Cả hai phần đều phải nằm trong giới hạn. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí.\n\nTrước khi đủ 24 giờ, nếu lần bán đầu tiên bán ít hơn một nửa số DAI, Smart có thể yêu cầu lợi nhuận ròng lên đến 2,5% nhưng không vượt mục tiêu thông thường. Nếu phí mua cao hơn 8,25% nhưng không quá 8,5%, khoản lỗ trong lần bán đó có thể bằng tối đa một lần phí mua nếu giá vốn của phần bán ra đủ bù 5 lần phí mua. Giới hạn lỗ tính theo tỷ lệ giá vốn đó tăng từ 5% sau 24 giờ lên 14% sau 32 giờ, giữ nguyên đến mốc 40 giờ rồi giảm xuống 5% sau 48 giờ.\n\nTừ đủ 24 giờ đến trước 48 giờ sau khi mua, nếu phí mua không quá 8,25% và lần bán đầu chưa đến một nửa số DAI, Smart có thể chấp nhận lỗ chỉ ở lần bán này. Mức tối đa là khoản nhỏ hơn giữa một lần phí mua và 15% giá vốn phần đã bán. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% cho lần bán cuối chỉ áp dụng từ đủ 72 giờ sau khi mua. Nếu lần bán đầu chiếm ít nhất 50% nhưng dưới 55% lần mua đầu và phí mua vượt 8,25%, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% giá vốn phần đã bán. Áp dụng từ đủ 60 giờ sau khi mua cho lần bán đầu và 168 giờ cho lần bán cuối. Các giới hạn khác vẫn áp dụng.\n\nKhi bán sau lần mua tiếp theo, nếu tác động giá là 4–5% sau khi làm tròn lên đến số nguyên điểm cơ bản, Smart có thể giảm mục tiêu lợi nhuận ròng xuống bằng tỷ lệ chưa sử dụng của giới hạn tác động giá 5%. Với tác động giá 4,5%, mục tiêu lợi nhuận ròng là 10%. Các quy tắc tất toán vẫn áp dụng.\n\nTrong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartTwentyTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/800 số tiền đó. Nếu lệnh lớn nhất có thể vượt giới hạn tác động giá thông thường hoặc mức giảm giá ước tính trong hai giờ đạt ít nhất 16%, Smart điều chỉnh lệnh mua đầu tiên theo bước 1/160. Với mức giảm đó, các lần mua tiếp theo dùng bước 1/80. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 87,1% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 4,78% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó.\n\nNếu còn hơn 36 giờ và tổng hai khoản phí mạng bằng ít nhất 18% giá trị lần mua đầu tiên, Smart có thể đặt mục tiêu lãi ròng 35% trong 9 giờ đầu sau lần mua đó, ngay cả khi giá đang phục hồi ổn định. Trong điều kiện đó, mục tiêu lãi ròng là 2,5% từ 9 giờ đến dưới 12 giờ sau khi mua, rồi 2% từ 12 giờ đến dưới 18 giờ. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày.\n\nMục tiêu giảm từ 3% xuống 2,5% nếu tổng hai khoản phí mạng đạt 16% giá trị mua. Đối với lần bán đầu tiên, biên độ trong ngày trên 22% cho thấy đà phục hồi không ổn định. Nếu đà phục hồi ổn định và còn hơn 36 giờ, mục tiêu cho lần mua đầu tiên có thể là 10% từ 18 giờ đến dưới 36 giờ sau khi mua. Sau 6 giờ, mục tiêu cho lần mua tiếp theo giảm từ 35% xuống 30% nếu lợi nhuận trang trải ít nhất 25% giá trị lệnh. Nếu lợi nhuận trang trải từ 1/3 đến dưới 1/2 và còn hơn 72 giờ, lần mua tiếp theo trong giai đoạn phục hồi ổn định có thể đặt mục tiêu tối đa 5% từ 60 giờ đến dưới 96 giờ sau khi mua.\n\nNếu bán hết trong lần bán đầu tiên từ 6 giờ đến dưới 24 giờ sau khi mua, còn ít nhất 240 giờ, đà phục hồi không ổn định và phí chiếm từ 16% đến 18% (bao gồm cả hai mức) giá trị mua, Smart có thể đặt mục tiêu lợi nhuận ròng gấp đôi tổng hai khoản phí. Đỉnh giá trong 48 giờ phải bằng ít nhất 1,5 lần giá thấp nhất và hơn 1,05 lần giá đóng cửa. Với lần mua tiếp theo khi giá phục hồi ổn định, từ 12 giờ đến dưới 24 giờ sau khi mua, nếu còn hơn 72 giờ, lợi nhuận trang trải từ 1/3 đến dưới 1/2 giá trị mua và phí chiếm ít nhất 1/6 giá trị mua, Smart có thể đặt mục tiêu lợi nhuận ròng 5% rồi giảm mục tiêu theo tác động lên giá.\n\nKhi giá gần mức thấp nhất trong hai ngày hoặc sau một đợt điều chỉnh, Smart có thể ước tính mức phục hồi dựa trên mức giá cao nhất trong tuần và trong 48 giờ qua, đồng thời giữ giá trị các lệnh mua tiếp theo ở mức cao hơn nếu có lợi nhuận bảo đảm. Nếu còn hơn 7 ngày, tác động giá của lệnh lớn nhất không quá 2,5% và mức giảm giá ước tính trong hai giờ không quá 10%, lợi nhuận đủ bù cả hai khoản phí và ít nhất 20% giá trị lần mua tiếp theo có thể được tính vào cả hai lần kiểm tra khả năng bù chi phí dựa trên tứ phân vị trên.\n\nKhi giá có xu hướng giảm và còn hơn 120 giờ, Smart có thể tính tối đa 1/8 lợi nhuận trước đó cho mỗi tứ phân vị nếu cả hai mức đỉnh duy trì được đều đủ bù chi phí và các tứ phân vị chênh lệch không quá 1%. Tác động của lệnh lớn nhất lên giá không được vượt quá 3,5%, mức giảm trong hai giờ không được vượt quá 17,5% và rủi ro do chậm trễ không được vượt quá 4%. Nếu còn hơn 7 ngày, lợi nhuận trang trải ít nhất 1/3 giá trị lệnh và mức giảm là 10–15%, Smart có thể tính 1/3 lợi nhuận trước đó cho tứ phân vị dưới và hạ mức đỉnh tuần ít nhất bằng một nửa mức giảm.\n\nKhi giá trong xu hướng giảm chạm đáy hai ngày và còn hơn 96 giờ, lần mua tiếp theo có thể tận dụng lợi nhuận trước đó nếu đủ bù mức giảm dự kiến. Smart chọn giá trị nhỏ hơn giữa lợi nhuận và tổng hai khoản phí rồi tính tối đa 1/4 giá trị đó cho tứ phân vị dưới và 1/8 cho mức thấp hơn trong hai đỉnh giá duy trì được. Đỉnh giá tuần phải đủ bù chi phí sau khi trừ một nửa mức giảm. Tác động của lệnh lớn nhất, mức giảm và rủi ro do chậm trễ lần lượt không được vượt quá 4,5%, 15% và 3%.\n\nKhi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "smartTwentyTwoSales": "Chỉ lệnh bán mới có thể vượt giới hạn tác động giá thông thường, tối đa 5%. Nếu bán hết lượng mua lần đầu sẽ vượt 5%, Smart có thể bán tối đa 60% rồi thử bán phần còn lại. Nếu bán toàn bộ làm giá biến động trên 5% nhưng không quá 6%, Smart đặt mục tiêu bán 55% trước. Nếu bán toàn bộ sẽ tác động đến giá hơn 6%, Smart bán trước tối đa 60%. Nếu giảm 5% lượng ước tính có thể bán khiến việc bán 60% không còn khả thi, Smart bán trước tối đa 55%. Khi bán làm ba phần, nếu bán hết số DAI còn lại sẽ làm giá thay đổi hơn 5% nhưng không quá 8%, trong lần bán tiếp theo Smart sẽ cố gắng bán phần bằng (1 − i)/(2 + i) số dư còn lại, trong đó i là mức tác động lên giá dưới dạng số thập phân. Cả hai phần đều phải nằm trong giới hạn. Các giới hạn lỗ vẫn áp dụng. Nếu lần đầu bán chưa tới một nửa, phần còn lại có thể chia đôi. Tối đa ba lần bán, mỗi lần cần một nến giờ khác đóng, báo giá mới và phí mạng. Tiền đã thu được tính vào mục tiêu. Khi bán từng phần, Smart có thể đặt mục tiêu hòa vốn cho phần đã bán đến thời điểm đó, kể cả phí.\n\nTrước khi đủ 24 giờ, nếu lần bán đầu tiên bán ít hơn một nửa số DAI, Smart có thể yêu cầu lợi nhuận ròng lên đến 2,5% nhưng không vượt mục tiêu thông thường. Nếu phí mua cao hơn 8,25% nhưng không quá 8,5%, khoản lỗ trong lần bán đó có thể bằng tối đa một lần phí mua nếu giá vốn của phần bán ra đủ bù 5 lần phí mua. Giới hạn lỗ tính theo tỷ lệ giá vốn đó tăng từ 5% sau 24 giờ lên 14% sau 32 giờ, giữ nguyên đến mốc 40 giờ rồi giảm xuống 5% sau 48 giờ.\n\nTừ đủ 24 giờ đến trước 48 giờ sau khi mua, nếu phí mua không quá 8,25% và lần bán đầu chưa đến một nửa số DAI, Smart có thể chấp nhận lỗ chỉ ở lần bán này. Mức tối đa là khoản nhỏ hơn giữa một lần phí mua và 15% giá vốn phần đã bán. Từ 48 giờ sau khi mua và chỉ khi phần đầu tiên nhỏ hơn một nửa lượng DAI ban đầu, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% ở lần bán đầu, 10% ở lần bán giữa và 15% ở lần bán cuối. Tỷ lệ tính trên giá vốn của toàn bộ DAI đã bán đến lúc đó. Mục tiêu 15% cho lần bán cuối chỉ áp dụng từ đủ 72 giờ sau khi mua. Nếu lần bán đầu chiếm ít nhất 50% nhưng dưới 55% lần mua đầu và phí mua vượt 8,25%, Smart có thể chấp nhận lỗ lũy kế gồm cả phí tối đa 5% giá vốn phần đã bán. Áp dụng từ đủ 60 giờ sau khi mua cho lần bán đầu và 168 giờ cho lần bán cuối. Các giới hạn khác vẫn áp dụng.\n\nKhi bán sau lần mua tiếp theo, nếu tác động giá là 4–5% sau khi làm tròn lên đến số nguyên điểm cơ bản, Smart có thể giới hạn lợi nhuận ròng yêu cầu ở mức 20% nhân với lập phương của tỷ lệ chưa sử dụng trong khoảng đó. Với tác động giá 4,5%, mục tiêu lợi nhuận ròng là 2,5%. Các quy tắc tất toán vẫn áp dụng.\n\nTrong 6 giờ cuối, quy tắc quyết toán có thể thay thế các mục tiêu này và cho phép lỗ tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Mỗi lần bán vẫn phải đủ trả phí và thu về ít nhất 75% giá mua phần đó. Một phần DAI có thể không bán được. Sau khi bán từng phần hoặc vượt giới hạn thường, bot ngừng mua đến hết phiên.",
+            "smartTwentyTwoTarget": "Smart mua từ 50% đến 100% số tiền cơ sở, mỗi bước điều chỉnh bằng 1/25600 số tiền đó. Nếu lệnh lớn nhất có thể vượt giới hạn tác động giá thông thường hoặc mức giảm giá ước tính trong hai giờ đạt ít nhất 16%, Smart điều chỉnh lệnh mua đầu tiên theo bước 1/160. Với mức giảm đó, các lần mua tiếp theo dùng bước 1/80. Với mức cơ sở 2 XOR, Smart mua 1–2 XOR dù hạn mức cần xác nhận là 3 XOR. Tổng hai khoản phí mạng không được vượt quá 20% giá trị lệnh mua. Sau khi mua và trả phí, số XOR còn lại phải tương đương ít nhất 87,2% giá trị cao nhất của danh mục. Lần mua đầu cần còn hơn 24 giờ, các lần sau cần hơn 12 giờ. Mức lỗ ước tính khi giá biến động mạnh trong hai giờ không được vượt quá 4,78% giá trị đỉnh của danh mục. Một kiểm tra riêng với ngưỡng 8% tính đến giao dịch của người khác. Điều kiện này được kiểm tra trước khi mua. Khoản lỗ có thể lớn hơn. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, Smart có thể đặt mục tiêu lãi ròng 35% trong 6 giờ đầu sau mỗi lần mua, kể cả mua lại. Thời gian này tăng lên 9 giờ nếu còn tối đa 10 ngày. Nếu giá chưa phục hồi ổn định và còn hơn 36 giờ, mục tiêu 35% kéo dài tối đa 12 giờ cho lần mua lại và tối đa 24 giờ cho lần mua đầu nếu còn dưới 10 ngày và tổng hai phí mạng dưới 18% giá trị lần mua đó.\n\nỞ lần mua đầu tiên, Smart tăng dự trữ tiền mặt thêm gấp đôi phần rủi ro chậm trễ ước tính vượt quá 2,5%, tối đa bằng 5% giá trị lệnh. Khi rủi ro chậm trễ là 3,5%, Smart giữ thêm 2% giá trị lệnh bằng XOR.\n\nNếu còn hơn 36 giờ và tổng hai khoản phí mạng bằng ít nhất 18% giá trị lần mua đầu tiên, Smart có thể đặt mục tiêu lãi ròng 35% trong 9 giờ đầu sau lần mua đó, ngay cả khi giá đang phục hồi ổn định. Trong điều kiện đó, mục tiêu lãi ròng là 2,5% từ 9 giờ đến dưới 12 giờ sau khi mua, rồi 2% từ 12 giờ đến dưới 18 giờ. Ngoài trường hợp đó, từ đủ 6 giờ đến dưới 18 giờ sau lần mua đầu, mục tiêu lãi ròng có thể là 3%. Nếu tác động giá khiến việc bán toàn bộ không thực hiện được, lần bán một phần đầu tiên có thể chịu lỗ 24–36 giờ sau lệnh mua đầu tiên giảm 3,75%. Mức lỗ không vượt quá phí của một lần bán và không quá 12,5% giá trị phần đã bán. Từ đủ 36 giờ đến dưới 60 giờ sau lần mua đầu, nếu còn hơn một tuần và giá phục hồi ổn định, Smart có thể đặt mục tiêu lãi ròng 10%. Nếu lợi nhuận trước đó bù được dưới 25% lần mua lại và còn hơn 72 giờ, Smart có thể đặt mục tiêu lãi ròng 5% từ đủ 24 giờ đến dưới 48 giờ sau lần mua đó. Nếu không, Smart có thể nhắm đến hòa vốn cho lần mua này từ sau 24 giờ. Nếu lợi nhuận đã chốt bù được dưới 10% lần mua lại và còn hơn 36 giờ, Smart có thể đổi sang mục tiêu lãi ròng 4% từ đủ 24 giờ đến trước 48 giờ sau lần mua đó. Từ 60 giờ sau mỗi lần mua lại, Smart có thể đặt mục tiêu hòa vốn sau phí bất kể lợi nhuận trước đó. Trong ngày cuối, trước 6 giờ cuối cùng, nếu lợi nhuận bù được dưới 25% lần mua lại thì có thể đặt mục tiêu hòa vốn từ giờ thứ 12. Sau khi giá giảm mạnh, Smart có thể điều chỉnh điều kiện mua hoặc giữ mức mua lại cao hơn trong giới hạn chi phí và rủi ro. Smart cũng có thể điều chỉnh khi phí cao và tìm cơ hội phục hồi gần mức thấp nhất trong hai ngày.\n\nMục tiêu giảm từ 3% xuống 2,5% nếu tổng hai khoản phí mạng đạt 16% giá trị mua. Đối với lần bán đầu tiên, biên độ trong ngày trên 22% cho thấy đà phục hồi không ổn định. Nếu đà phục hồi ổn định và còn hơn 36 giờ, mục tiêu cho lần mua đầu tiên có thể là 10% từ 18 giờ đến dưới 36 giờ sau khi mua. Sau 6 giờ, mục tiêu cho lần mua tiếp theo giảm từ 35% xuống 30% nếu lợi nhuận trang trải ít nhất 25% giá trị lệnh. Nếu lợi nhuận trang trải từ 1/3 đến dưới 1/2 và còn hơn 72 giờ, lần mua tiếp theo trong giai đoạn phục hồi ổn định có thể đặt mục tiêu tối đa 5% từ 60 giờ đến dưới 96 giờ sau khi mua.\n\nNếu bán hết trong lần bán đầu tiên từ 6 giờ đến dưới 18 giờ sau khi mua, Smart đặt mục tiêu lợi nhuận ròng gấp 3 lần tổng phí nếu còn ít nhất 72 giờ, phí đạt 18% giá trị mua và đỉnh giá trong 24 giờ bằng ít nhất 1,5 lần giá thấp nhất. Mục tiêu bổ sung này không áp dụng nếu tổng phí vượt 19%. Khi giá phục hồi ổn định, lần bán đầu tiên bán hết từ 36 giờ đến dưới 96 giờ sau khi mua có mục tiêu lợi nhuận ròng 10% nếu còn ít nhất 96 giờ.\n\nNếu bán hết trong lần bán đầu tiên từ 6 giờ đến dưới 24 giờ sau khi mua, còn ít nhất 240 giờ, đà phục hồi không ổn định và phí chiếm từ 16% đến 18% (bao gồm cả hai mức) giá trị mua, Smart có thể đặt mục tiêu lợi nhuận ròng gấp đôi tổng hai khoản phí. Đỉnh giá trong 48 giờ phải bằng ít nhất 1,5 lần giá thấp nhất và hơn 1,05 lần giá đóng cửa. Với lần mua tiếp theo khi giá phục hồi ổn định, từ 12 giờ đến dưới 24 giờ sau khi mua, nếu còn hơn 72 giờ, lợi nhuận trang trải từ 1/3 đến dưới 1/2 giá trị mua và phí chiếm ít nhất 1/6 giá trị mua, Smart có thể đặt mục tiêu lợi nhuận ròng 5% rồi giảm mục tiêu theo tác động lên giá.\n\nKhi giá gần mức thấp nhất trong hai ngày hoặc sau một đợt điều chỉnh, Smart có thể ước tính mức phục hồi dựa trên mức giá cao nhất trong tuần và trong 48 giờ qua, đồng thời giữ giá trị các lệnh mua tiếp theo ở mức cao hơn nếu có lợi nhuận bảo đảm. Nếu còn hơn 7 ngày, tác động giá của lệnh lớn nhất không quá 2,5% và mức giảm giá ước tính trong hai giờ không quá 10%, lợi nhuận đủ bù cả hai khoản phí và ít nhất 20% giá trị lần mua tiếp theo có thể được tính vào cả hai lần kiểm tra khả năng bù chi phí dựa trên tứ phân vị trên.\n\nKhi giá có xu hướng giảm và còn hơn 120 giờ, Smart có thể tính tối đa 1/8 lợi nhuận trước đó cho mỗi tứ phân vị nếu cả hai mức đỉnh duy trì được đều đủ bù chi phí và các tứ phân vị chênh lệch không quá 1%. Tác động của lệnh lớn nhất lên giá không được vượt quá 3,5%, mức giảm trong hai giờ không được vượt quá 17,5% và rủi ro do chậm trễ không được vượt quá 4%. Nếu còn hơn 7 ngày, lợi nhuận trang trải ít nhất 1/3 giá trị lệnh và mức giảm là 10–15%, Smart có thể tính 1/3 lợi nhuận trước đó cho tứ phân vị dưới và hạ mức đỉnh tuần ít nhất bằng một nửa mức giảm.\n\nKhi giá trong xu hướng giảm chạm đáy hai ngày và còn hơn 96 giờ, lần mua tiếp theo có thể tận dụng lợi nhuận trước đó nếu đủ bù mức giảm dự kiến. Smart chọn giá trị nhỏ hơn giữa lợi nhuận và tổng hai khoản phí rồi tính tối đa 1/4 giá trị đó cho tứ phân vị dưới và 1/8 cho mức thấp hơn trong hai đỉnh giá duy trì được. Đỉnh giá tuần phải đủ bù chi phí sau khi trừ một nửa mức giảm. Tác động của lệnh lớn nhất, mức giảm và rủi ro do chậm trễ lần lượt không được vượt quá 4,5%, 15% và 3%. Quy tắc đáy hai ngày này cũng có thể áp dụng khi còn hơn 72 giờ nếu lợi nhuận trang trải ít nhất 25% giá trị lệnh và rủi ro do chậm trễ không quá 2%.\n\nKhi giá có xu hướng giảm và gần đây có biến động, nếu còn hơn 120 giờ, lần mua tiếp theo có thể sử dụng giá trị nhỏ hơn giữa lợi nhuận trước đó và tổng phí. Tại đáy 48 giờ, lợi nhuận phải đủ bù mức giảm dự kiến và một nửa phí. Nếu tác động của lệnh lớn nhất, mức giảm và rủi ro do chậm trễ lần lượt không vượt quá 4%, 5% và 1,5%, khoản này có thể bù chi phí tại mức thấp hơn trong hai đỉnh giá duy trì được. Đỉnh giá tuần, cả hai tứ phân vị và mức cao hơn trong hai đỉnh giá duy trì được phải đủ bù chi phí sau khi trừ toàn bộ mức giảm.\n\nVới các giới hạn 3,5%, 17,5% và 4%, có thể tính tối đa 1/8 khoản này tại mức thấp hơn trong hai đỉnh giá duy trì được nếu hai tứ phân vị chênh lệch không quá 1% và lợi nhuận đủ bù gấp đôi rủi ro do chậm trễ nhưng thấp hơn 1/4 giá trị lệnh. Đỉnh giá tuần vẫn phải qua kiểm tra sức chịu đựng.\n\nKhi còn hơn 96 giờ, xu hướng trong khoảng ±5% và hai tứ phân vị chênh lệch không quá 1%, nếu lợi nhuận đủ bù 2/3 lần mua tiếp theo cộng với toàn bộ mức giảm ước tính, có thể dùng tối đa 1/3 lợi nhuận đó để bù chi phí tại tứ phân vị thấp hơn và đỉnh duy trì thấp hơn. Đỉnh tuần phải tự đủ bù chi phí. Giới hạn tác động giá, mức giảm và rủi ro chậm trễ lần lượt là 4%, 10% và 1,5%.\n\nKhi còn hơn 60 giờ và giá ở mức thấp nhất hai ngày trong xu hướng giảm, lợi nhuận phải đủ bù rủi ro chậm trễ và đạt ít nhất 1/4 tổng phí. Không tính lợi nhuận, đỉnh tuần phải đủ bù chi phí sau khi trừ toàn bộ mức giảm ước tính, còn cả hai tứ phân vị và cả hai đỉnh duy trì phải đủ bù chi phí sau khi trừ một nửa mức giảm. Các giới hạn là 4,5%, 20% và 4%.\n\nKhi quyết toán, mức lỗ có thể lên tới 25% giá trị lệnh. Trong 6 giờ cuối, giới hạn lỗ cho lần mua tiếp theo là 20% nếu lợi nhuận ròng trước đó đủ bù ít nhất 20% giá trị lần mua đó. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
             "steps": {
                 "check": "Kiểm tra trên nửa sau",
                 "paper": "Thử giao dịch mô phỏng",
                 "pick": "Chọn thị trường và ý tưởng",
                 "tune": "Tinh chỉnh trên nửa đầu"
             },
+            "superSmartTarget": "Bot kiểm tra thêm lần mua đầu nếu tổng phí mạng vượt 12% giá trị lệnh và các lần mua sau nếu lãi ròng tích lũy dưới 25% giá trị lệnh. Khi đánh giá mức chiết khấu, bot “Thông minh” chỉ tính một lần cho mỗi chuỗi giá đóng cửa liên tiếp giống nhau. Nhờ đó, bot có thể mua sớm hơn hoặc chặn việc mua lại cuối phiên khi thị trường giảm. Bot cũng kiểm tra các mức giá giữ được qua hai lần đóng cửa theo giờ liên tiếp. Nếu giá giảm từ 30% trở lên trong 48 giờ, bot sẽ siết chặt điều kiện mua.",
+            "swingPremiumTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 20%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 8%. Trong khi chờ mức giá này, vị thế có thể vẫn mở và chịu lỗ.",
+            "swingReturnTarget": "Chỉ mua khi lượng nhận được theo báo giá, tính theo giá tham chiếu, đủ bù giá trị lệnh và cả hai khoản phí. Thường cần thêm 15%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 2%. Vị thế có thể vẫn mở và mất giá.",
             "title": "Tự tạo bot của bạn",
             "units": {
                 "hours": "{value} giờ",
@@ -1503,7 +1730,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Số dư XOR trước khi bán {symbol}"
         },
         "receiveToken": "Token giao dịch",
         "research": {
@@ -1650,7 +1878,8 @@
             "validationNote": "Mỗi lần kiểm tra diễn ra sau giai đoạn huấn luyện, cách một nến và bắt đầu với vốn mới. Việc tìm tham số chỉ xem dữ liệu huấn luyện. Liên tục chỉnh quy tắc sau khi xem kết quả có thể gây quá khớp với tập kiểm tra; hãy dành một giai đoạn mới để đánh giá cuối cùng.",
             "validationTitle": "Xác thực chéo",
             "validationWalkForward": "Cuốn chiếu",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Giá hiện tại · chưa thử nghiệm"
         },
         "resume": "Tiếp tục",
         "reusableCapital": "Vốn giao dịch có thể tái sử dụng",
@@ -1854,6 +2083,48 @@
         "slippage": "Trượt giá",
         "slowWindow": "Cửa sổ chậm",
         "spendToken": "Token ban đầu",
+        "smartLaunch": {
+            "depthRisk": "Smart có thể bán lượng mua lần đầu trong tối đa ba đợt. Mỗi đợt tốn một khoản phí mạng.",
+            "impact": "Giới hạn thường {normal}% · Bán {sale}%",
+            "intro": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
+            "risk": "Gần cuối phiên, Thông minh có thể bán lỗ tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "splitRisk": "Smart có thể bán lượng mua lần đầu thành hai đợt và trả thêm một khoản phí mạng.",
+            "start": "Bắt đầu giao dịch tự động"
+        },
+        "smartPair": {
+            "activeBuys": "Thông minh chủ động kiểm tra mỗi giờ và chỉ giữ một vị thế. Bot ước tính số tiền thu về nếu giá trở lại mức trung bình 48 giờ. Nếu mức trung bình 24 giờ bằng hoặc cao hơn mức trung bình 48 giờ và giá đóng cửa gần nhất bằng ít nhất 95% mức thấp nhất trong 45 giờ ngay trước 3 giờ gần nhất, bot có thể dùng tứ phân vị trên của 48 giá đóng cửa gần nhất nếu giá trị này cao hơn mức trung bình. Khi đó, bot áp dụng giới hạn giá trị lệnh chặt hơn. Tiền bán dự kiến phải bù đủ chi phí và thêm 3%. Mỗi lệnh từ 1 đến 8 XOR. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "activeIntro": "Thông minh mua {symbol} khi giá giảm và chờ giá phục hồi. Giao dịch nhiều hơn có thể làm tăng phí, khoản lỗ và số token chưa bán được.",
+            "activeName": "Thông minh chủ động",
+            "activeSells": "Thông minh chủ động bán toàn bộ vị thế khi giá đạt hoặc vượt ngưỡng bán. Ngưỡng này là trung điểm giữa mức trung bình 48 giờ và tứ phân vị trên của cùng kỳ, được giới hạn ở mức cao hơn trung bình 0–5%. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Bot chờ nếu tác động đến giá vượt quá 14%.",
+            "buys": "Thông minh kiểm tra mỗi giờ một lần và mỗi lúc chỉ giữ một vị thế. Bot chỉ mua khi việc giá trở lại mức trung bình 48 giờ sẽ bù được giá trị lệnh, mọi khoản phí và thêm 3%. Mỗi lệnh từ 1 đến 8 XOR, tùy mức giảm và quy mô pool. Bot ngừng mua 2 ngày trước khi kết thúc. Giá hiếm khi giảm mạnh nên phiên có thể kết thúc mà không có giao dịch nào.",
+            "checkedBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể bỏ qua lệnh mua nếu giá thay đổi trước khi nhận được báo giá. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "checkedSells": "Thông minh bán toàn bộ vị thế khi giá đạt hoặc vượt ngưỡng bán được đặt cao hơn mức trung bình 48 giờ 0–5%. Sau khi giá tăng mạnh, lập đỉnh mới trong thị trường biến động mạnh hoặc giảm lần đầu ở gần đỉnh, bot có thể chờ và bỏ lỡ cơ hội bán. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%.",
+            "slowName": "Thông minh · khớp lệnh chậm",
+            "slowIntro": "Thông minh đổi XOR lấy {symbol} theo quy tắc mua chặt chẽ hơn khi lệnh khớp chậm. Bot có thể bỏ qua giao dịch hoặc còn token chưa bán.",
+            "flexBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể bỏ qua lệnh mua nếu giá thay đổi trước khi nhận được báo giá. Nếu báo giá đến muộn, bot cần tín hiệu mạnh hơn và nhiều thời gian hơn để bán. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc. Thông minh cũng có thể mua khi giá bật lại hoặc chạm đáy mới và chi nhiều hơn khi giá tăng trong biên độ hẹp.",
+            "flexSells": "Thông minh bán toàn bộ vị thế. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%. Bot có thể chờ giá cao hơn và bỏ lỡ cơ hội bán. Trong 4 ngày cuối, bot có thể bán dưới mức trung bình 48 giờ nếu đã giữ vị thế ít nhất 4 ngày.",
+            "freshSells": "Thông minh bán toàn bộ vị thế. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%. Bot có thể chờ giá cao hơn và bỏ lỡ cơ hội bán. Nếu lệnh mua khớp chậm, Thông minh cũng kiểm tra báo giá hiện tại trong giờ đó. Bot có thể bán dưới mức trung bình 48 giờ sau khi giá bật tăng mạnh hoặc khi phiên sắp kết thúc. Có thể ký lệnh bán mới trong tối đa 30 giây, ngay cả khi đã sang giờ tiếp theo.",
+            "slowBuys": "Khi lệnh khớp chậm, Thông minh mua ít lần hơn lúc giá giảm. Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot cần tín hiệu mạnh hơn ngay cả khi nhận được báo giá nhanh. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 4 ngày trước khi phiên kết thúc.",
+            "timedBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể bỏ qua lệnh mua nếu giá thay đổi trước khi nhận được báo giá. Nếu báo giá đến muộn, bot cần tín hiệu mạnh hơn và nhiều thời gian hơn để bán. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "dayBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể bỏ qua lệnh mua nếu giá thay đổi trước khi nhận được báo giá. Nếu báo giá đến muộn, bot cần tín hiệu mạnh hơn và nhiều thời gian hơn để bán. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot thường ngừng mua 2 ngày trước khi phiên kết thúc. Sau khi giá giảm mạnh, Thông minh có thể mua lần đầu nếu còn hơn 24 giờ nữa mới kết thúc phiên. Khi đó, thời gian còn lại để bán sẽ ít hơn. Thông minh cũng có thể mua khi giá bật lại hoặc chạm đáy mới và chi nhiều hơn khi giá tăng trong biên độ hẹp. Bot có thể mua sau hai lần giảm giá hoặc khi giá tạm ổn định gần mức thấp. Bot cũng có thể mua khi giá giảm trong giờ.",
+            "dipBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể bỏ qua lệnh mua nếu giá thay đổi trước khi nhận được báo giá. Nếu báo giá đến muộn, bot cần tín hiệu mạnh hơn và nhiều thời gian hơn để bán. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc. Thông minh cũng có thể mua khi giá bật lại hoặc chạm đáy mới và chi nhiều hơn khi giá tăng trong biên độ hẹp. Bot có thể mua sau hai lần giảm giá hoặc khi giá tạm ổn định gần mức thấp. Bot cũng có thể mua khi giá giảm trong giờ.",
+            "watchBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể bỏ qua lệnh mua nếu giá thay đổi trước khi nhận được báo giá. Nếu báo giá đến muộn, bot cần tín hiệu mạnh hơn và nhiều thời gian hơn để bán. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc. Thông minh cũng có thể mua khi giá bật lại hoặc chạm đáy mới và chi nhiều hơn khi giá tăng trong biên độ hẹp. Bot có thể mua sau hai lần giảm giá hoặc khi giá tạm ổn định gần mức thấp.",
+            "watchSells": "Thông minh bán toàn bộ vị thế. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%. Bot có thể chờ giá cao hơn và bỏ lỡ cơ hội bán. Nếu lệnh mua khớp chậm, Thông minh cũng kiểm tra báo giá hiện tại trong giờ đó. Bot có thể bán dưới mức trung bình 48 giờ sau khi giá bật tăng mạnh hoặc khi phiên sắp kết thúc.",
+            "timedSells": "Thông minh bán toàn bộ vị thế khi giá đạt hoặc vượt ngưỡng bán được đặt cao hơn mức trung bình 48 giờ 0–5%. Sau khi giá tăng mạnh, lập đỉnh mới trong thị trường biến động mạnh hoặc giảm lần đầu ở gần đỉnh, bot có thể chờ và bỏ lỡ cơ hội bán. Khi phiên sắp kết thúc, bot có thể bán sớm hơn hoặc chờ nếu giá tiếp tục tăng. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%.",
+            "choose": "Token giao dịch với XOR",
+            "classicName": "Thông minh cổ điển",
+            "intro": "Thông minh dùng XOR mua {symbol} sau khi giá giảm mạnh và bán khi giá trở lại mức trung bình 48 giờ.",
+            "name": "Thông minh",
+            "patientBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua khi giá giảm hơn 2% trong một giờ, khi giá đi ngang sau một đợt giảm mạnh hoặc khi giá không giảm trong 12 giờ sau hai đợt giảm ít nhất 10% mỗi đợt. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "patientSells": "Thông minh bán toàn bộ vị thế khi giá đạt hoặc vượt ngưỡng bán được đặt cao hơn mức trung bình 48 giờ 0–5%. Sau khi giá tăng mạnh hoặc giảm lần đầu ở gần đỉnh, bot có thể chờ và bỏ lỡ cơ hội bán. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%.",
+            "pullbackBuys": "Thông minh chủ động chỉ giữ một vị thế. Mỗi giờ, bot kiểm tra xem giá có giảm hơn 2% so với giá đóng cửa của giờ trước và thấp hơn mức trung bình 48 giờ hay không. Bot không mua khi giá tăng vọt và hạ mức giá phục hồi dự kiến khi thị trường có xu hướng giảm. Sau khi giá giảm ít nhất 10%, bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 15% và áp dụng giới hạn giá trị lệnh chặt hơn. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Mỗi lệnh từ 1 đến 8 XOR. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "recoveryBuys": "Thông minh chủ động chỉ giữ một vị thế. Bot dùng từ 1 đến 8 XOR để mua khi giá giảm hơn 2% trong một giờ và giá đóng cửa của giờ đó thấp hơn mức trung bình 48 giờ. Vào đầu phiên, nếu giá giảm ít nhất 10% từ mức giá sát đỉnh gần nhất, bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "recoverySells": "Thông minh chủ động bán toàn bộ vị thế khi giá đạt hoặc vượt ngưỡng bán được đặt cao hơn mức trung bình 48 giờ 0–5%. Khi giá tăng vọt ít nhất 15% và lập đỉnh mới, bot có thể chờ đến giờ tiếp theo và bỏ lỡ cơ hội bán. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%.",
+            "retestBuys": "Thông minh dùng từ 1 đến 8 XOR cho một vị thế khi giá thấp hơn mức trung bình 48 giờ. Bot có thể mua sau khi giá giảm hơn 2% trong một giờ hoặc khi giá đi ngang suốt một giờ sau đợt giảm ít nhất 10% nhưng dưới 15% trong vòng 3 giờ. Bot có thể dự tính giá sẽ phục hồi lên cao hơn mức trung bình tối đa 30%. Tiền bán dự kiến phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Bot ngừng mua 2 ngày trước khi phiên kết thúc.",
+            "retestSells": "Thông minh bán toàn bộ vị thế khi giá đạt hoặc vượt ngưỡng bán được đặt cao hơn mức trung bình 48 giờ 0–5%. Nếu giá tăng ít nhất 15% trong 1 hoặc 2 giờ, bot có thể chờ và bỏ lỡ cơ hội bán. Tiền bán phải bù đủ giá trị lệnh, các khoản phí và thêm 3%. Phí của các lệnh mua thất bại không được tính. Tác động đến giá không được vượt quá 14%.",
+            "risk": "Không có lệnh cắt lỗ. Nếu giá không hồi phục trước khi phiên kết thúc, bạn vẫn giữ token và có thể mất phần lớn giá trị của nó.",
+            "sells": "Thông minh bán toàn bộ vị thế một lần, khi giá đã trở lại mức trung bình 48 giờ và tiền bán bù được giá trị lệnh, mọi khoản phí và thêm 3%. Lệnh bán làm giá thay đổi hơn 14% phải chờ. Phí của các lệnh mua thất bại không được tính."
+        },
         "start": "Bắt đầu",
         "startFlow": {
             "advanced": "Nâng cao",
@@ -2179,8 +2450,43 @@
     "bridgeText": "Cầu nối",
     "bridgeTransaction": {
         "allowToken": "Cho phép {AppName} được dùng {tokenSymbol} của bạn",
+        "approvalDelay": {
+            "description": "Các validator của cầu nối chờ ít nhất {seconds} giây trước khi ký một giao dịch chuyển ra ngoài.",
+            "title": "Thời gian chờ bảo mật"
+        },
         "approveToken": "Xin lưu ý rằng chỉ cần phê duyệt token một lần. Nếu tiện ích mở rộng của bạn có nhiều yêu cầu phê duyệt token, hãy đảm bảo chỉ xác nhận yêu cầu cuối cùng trong khi từ chối phần còn lại.",
         "blocksLeft": "{count} block còn lại...",
+        "failure": {
+            "balance": "Số dư khả dụng không đủ",
+            "browser": "Trình duyệt này không thể ngăn việc gửi yêu cầu trùng lặp",
+            "canceled": "Đã hủy xác nhận trong ví",
+            "checkBalance": "Kiểm tra số dư token có thể sử dụng và chừa đủ tiền để trả phí mạng.",
+            "checkFee": "Kiểm tra mức phí hiển thị tại đây và đảm bảo ví trả phí có đủ loại token dùng để thanh toán phí.",
+            "checkHistory": "Kiểm tra lịch sử cầu nối và hoạt động của ví. Nếu giao dịch chuyển tiền đang chờ xử lý hoặc đã hoàn tất, đừng gửi lại.",
+            "claim": "Chỉ kiểm tra và xác nhận yêu cầu nhận token trên Ethereum cho lần chuyển này. Đừng gửi lại token.",
+            "confirm": "Chọn “Thử lại”, sau đó kiểm tra và xác nhận yêu cầu trong ví.",
+            "connection": "Kết nối mạng thất bại",
+            "fee": "Không đủ tiền trả phí mạng",
+            "limit": "Đã đạt hạn mức chuyển qua cầu nối",
+            "liquidity": "Cầu nối không đủ thanh khoản",
+            "locked": "Ví đang bị khóa",
+            "mismatch": "Cầu nối không thể xác minh thông tin yêu cầu nhận token",
+            "network": "Ví đang kết nối sai mạng",
+            "pending": "Ví đã có một yêu cầu đang chờ xử lý",
+            "prompt": "Không thể mở cửa sổ ký giao dịch",
+            "reconnect": "Mở khóa ví, kết nối lại tài khoản ban đầu rồi kiểm tra lại thông tin chuyển tiền.",
+            "request": "Yêu cầu chuyển qua cầu nối thất bại",
+            "resolvePending": "Mở ví để hoàn tất hoặc đóng yêu cầu đang chờ xử lý. Kiểm tra hoạt động của ví trước khi thử lại.",
+            "restore": "Kết nối lại rồi kiểm tra lịch sử cầu nối và hoạt động của ví trước khi thử lại.",
+            "reverted": "Mạng đã hoàn tác giao dịch",
+            "source": "Mạng nguồn đã từ chối giao dịch",
+            "support": "Đừng gửi lại token. Liên hệ bộ phận hỗ trợ và cung cấp mã băm của giao dịch hoặc yêu cầu.",
+            "switchNetwork": "Chuyển sang mạng hiển thị cho lần chuyển tiền này rồi kết nối lại ví.",
+            "unknown": "Không có thông tin cụ thể về lỗi",
+            "updateBrowser": "Mở Polkaswap trong trình duyệt đã cập nhật và kiểm tra lịch sử cầu nối trước khi thử lại.",
+            "wait": "Chờ đến khi có hạn mức khả dụng rồi kiểm tra lại hạn mức chuyển qua cầu nối.",
+            "wallet": "Không thể sử dụng tài khoản ký giao dịch"
+        },
         "for": " cho ",
         "networkInfo": {
             "amount": "Số lượng",
@@ -2239,6 +2545,19 @@
         "disclaimer": "Cần có quyền truy cập máy ảnh để chụp tài liệu theo thời gian thực nhằm ngăn chặn gian lận.",
         "title": "Cho phép truy cập máy ảnh trong cài đặt trình duyệt"
     },
+    "burnActivity": {
+        "all": "Tất cả lượt đốt XOR",
+        "campaignHistory": "Lịch sử chiến dịch TONSWAP",
+        "count": "Sự kiện đốt",
+        "coverage": "Khối blockchain đã hoàn thiện {from}–{to}",
+        "loading": "Đang tải bản ghi hủy mã thông báo đã được xác nhận…",
+        "rewardsUnavailable": "Phân bổ và ước tính phần thưởng không có sẵn cho đến khi lịch sử chiến dịch được xác minh.",
+        "scope": "Hoạt động",
+        "title": "Các lượt đốt XOR đã xác nhận",
+        "tonswap": "Trong đó thuộc TONSWAP",
+        "unavailable": "Bản ghi hủy mã thông báo đã được xác nhận không có sẵn.",
+        "xor": "Lượng XOR đã đốt"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Xác nhận quyền truy cập Nexus",
         "copySoraNetworkTxHash": "Sao chép hàm băm tx của Mạng SORA",
@@ -2257,6 +2576,7 @@
             "backupInstruction": "Hãy viết 24 từ tiếng Anh này đúng như hiển thị và theo đúng thứ tự. Giữ chúng riêng tư và ngoại tuyến. Bất kỳ ai có những từ này đều có thể kiểm soát tài khoản.",
             "backupTitle": "Viết lại 24 từ khôi phục",
             "campaignEnded": "Chiến dịch đốt SOLSWAP đã kết thúc. Bạn vẫn có thể sao chép địa chỉ này nhưng không thể dùng nó để đốt tại đây.",
+            "chooseTargetWallet": "Chọn ví",
             "confirmDiscard": "Hủy các từ và địa chỉ",
             "continue": "Tiếp tục",
             "continueToAddress": "Tiếp tục đến địa chỉ",
@@ -2265,6 +2585,7 @@
             "discard": "Hủy tài khoản này",
             "discardTitle": "Hủy tài khoản chưa hoàn tất này?",
             "discardWarning": "Các từ và địa chỉ sẽ bị xóa khỏi trang này. Bạn sẽ không thể khôi phục chúng ở đây sau khi đóng.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Hoàn tất sao lưu",
             "formatWarning": "Easy Wallets hiện chưa thể khôi phục tài khoản SORA Nexus này. Hãy lưu đủ 24 từ theo đúng thứ tự và địa chỉ chính xác. Ví dùng phương pháp khôi phục khác có thể hiển thị một địa chỉ khác. Tài sản gửi đến đây có thể không truy cập được cho đến khi có phương pháp khôi phục tương thích.",
             "generate": "Tạo địa chỉ SORA Nexus trên mạng chính Minamoto",
@@ -2275,7 +2596,11 @@
             "mismatch": "Các từ không khớp. Kiểm tra bản sao lưu giấy của bạn và thử lại.",
             "recoveryWarningTitle": "Trước khi tạo địa chỉ SORA Nexus trên mạng chính Minamoto",
             "showWords": "Xem lại các từ",
+            "soraWallet": "SORA Wallet",
             "step": "Bước {step} trong 3",
+            "targetWalletBackup": "Ví đích: {wallet}",
+            "targetWalletHelp": "Chọn ví mà bạn định khôi phục 24 từ. Polkaswap không thể khôi phục tài khoản SORA Nexus và chưa xác nhận có phiên bản ví đã phát hành nào làm được. Trước khi đốt, hãy khôi phục các từ trong ví đó và kiểm tra rằng ví hiển thị đúng địa chỉ bạn đã lưu. Nếu không, đừng đốt đến địa chỉ đó.",
+            "targetWalletLabel": "Ví đích",
             "title": "Tạo địa chỉ SORA Nexus trên mạng chính Minamoto",
             "useForBurn": "Dùng để đốt SOLSWAP",
             "verifyInstruction": "Nhập ba từ được yêu cầu từ bản sao lưu bạn đã viết. Bước kiểm tra mẫu này không xác minh mọi từ.",
@@ -2287,6 +2612,18 @@
         "nexusRecipientRecoveryCheck": "Tôi đã lưu và kiểm tra địa chỉ Nexus này, đồng thời hiểu rằng mình cần phần mềm tương thích để truy cập địa chỉ đó.",
         "nexusRecipientRecoveryWarning": "Việc đốt XOR không thể đảo ngược. Hãy xác nhận địa chỉ SORA Nexus này khớp chính xác với địa chỉ bạn đã lưu; địa chỉ được ghi trong giao dịch sẽ không thể thay đổi sau đó. Easy Wallets hiện chưa thể khôi phục các địa chỉ được tạo tại đây.",
         "nexusRecipientWarning": "Tài khoản SORA Nexus của bạn được ghi lại công khai trong giao dịch ghi này.",
+        "nexusRecovery": {
+            "addressLabel": "Địa chỉ người nhận SORA Nexus đã lưu",
+            "check": "Kiểm tra địa chỉ",
+            "clear": "Xóa",
+            "failed": "Các từ và địa chỉ đã lưu không khớp, hoặc bản sao lưu không hợp lệ. Hãy kiểm tra cả hai và thử lại.",
+            "intro": "Nhập 24 từ từ công cụ đốt này và địa chỉ người nhận chính xác bạn đã lưu. Việc kiểm tra chạy trên thiết bị của bạn và không tải lên hoặc lưu các từ. Chỉ địa chỉ được kiểm tra; số dư và quyền nhận được xác minh riêng.",
+            "legacy": "Địa chỉ này dùng phương thức cũ của Polkaswap. Polkaswap không thể khôi phục địa chỉ này, và việc nhập 24 từ vào ví theo cách thông thường sẽ tạo tài khoản khác. Hãy giữ các từ và đúng địa chỉ này. Đừng dùng địa chỉ này cho lần đốt mới cho đến khi một ví bạn đã tự kiểm tra mở được nó.",
+            "matched": "Bản sao lưu của bạn khớp với địa chỉ SORA Nexus này.",
+            "phraseLabel": "24 từ khôi phục (một dấu cách giữa các từ)",
+            "standard": "Địa chỉ này dùng phương thức tiêu chuẩn của SORA Nexus Minamoto (BIP39 với SLIP-0010). Polkaswap không thể khôi phục tài khoản và chưa xác nhận có phiên bản ví đã phát hành nào làm được. Hãy khôi phục các từ trong ví của bạn và so sánh toàn bộ địa chỉ trước khi tin dùng.",
+            "title": "Kiểm tra địa chỉ đốt đã lưu"
+        },
         "soraNetworkTxHashLabel": "Băm tx mạng SORA",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "BẠN MUỐN BAO NHIÊU {tokenSymbol}?",
@@ -2396,8 +2733,22 @@
                 "return": "Trở lại chiến dịch TS",
                 "dismiss": "Hướng dẫn loại bỏ",
                 "receiptError": "Không thể tải biên nhận xuống. Hãy thử lại. Bản ghi đốt token của bạn không thay đổi."
+            },
+            "burnMore": "Đốt thêm",
+            "more": "Cách hoạt động",
+            "how": {
+                "enter": "Nhập số XOR bạn muốn đốt và xem ước tính TS.",
+                "burn": "Đốt. Số XOR đó mất vĩnh viễn.",
+                "claim": "Nhận TS trên tonswap.org khi ra mắt bằng chính ví đó."
+            },
+            "steps": {
+                "sent": "Đã gửi",
+                "included": "Trong khối",
+                "final": "Hoàn tất",
+                "reserved": "Đã đặt trước TS"
             }
-        }
+        },
+        "sent": "Đã gửi lệnh đốt. Tổng số của bạn cập nhật khi khối được hoàn tất."
     },
     "buttons": {
         "chooseAToken": "Chọn 1 token",
@@ -2410,6 +2761,108 @@
     "cancelText": "Huỷ bỏ",
     "changeAccountText": "Thay đổi tài khoản",
     "changeNetworkText": "Thay đổi mạng trong ví",
+    "chartStatistics": {
+        "above": "{hits} trên {total} vượt {value}",
+        "analysis": "Phân tích biểu đồ",
+        "anomalies": "Điểm bất thường",
+        "anomalyHint": "Với {count} giá trị trước đó, lấy khoảng tứ phân vị nhân với hệ số đã chọn. Trừ kết quả này khỏi tứ phân vị thứ nhất và cộng vào tứ phân vị thứ ba để xác định hai giới hạn. Các điểm nằm ngoài giới hạn được đánh dấu.",
+        "averageLine": "Trung bình trượt 5 điểm",
+        "beyondLimit": "Vượt giới hạn",
+        "change": "Thay đổi",
+        "closedHint": "Chỉ tính các khoảng thời gian đã kết thúc theo UTC. Khi thiếu dữ liệu, cửa sổ bắt đầu lại.",
+        "days": "{count} ngày",
+        "deviation": "Độ lệch chuẩn",
+        "distribution": "Phân phối",
+        "downShocks": "Cú sốc giảm",
+        "downside": "Tỷ trọng giảm",
+        "downsideHint": "Mỗi hàng cho biết tỷ trọng của các lần giảm trong tổng bình phương của mọi thay đổi. Tỷ trọng không xác định nếu giá trị không đổi trong cả cửa sổ.",
+        "fees": "Phí",
+        "fit": "Hồi quy tuyến tính",
+        "fitHint": "R² là tỷ lệ biến thiên được giải thích bởi đường hồi quy.",
+        "fitted": "Ước tính",
+        "flagged": "Đã đánh dấu",
+        "highShift": "Biến động cao hơn",
+        "horizontal": "Trục ngang",
+        "hours": "{count} giờ",
+        "insufficient": "Không có cửa sổ đầy đủ. Hãy thử cửa sổ ngắn hơn hoặc một chỉ số khác.",
+        "joint": "Cú sốc chung",
+        "jointExpected": "Kỳ vọng",
+        "jointHint": "Mỗi thay đổi được so sánh với RMS trước đó của chính chỉ số ấy. Chỉ tính các khoảng có đủ hai giá trị tham chiếu. Độ lệch dương dùng giá trị của chỉ số thứ hai ở thời điểm muộn hơn.",
+        "jointMissing": "Chọn hai chỉ số có dữ liệu lịch sử trùng nhau về thời gian và cùng độ dài mỗi khoảng.",
+        "lift": "Hệ số nâng",
+        "liftHint": "Hệ số nâng là số cú sốc chung chia cho số kỳ vọng nếu hai chỉ số độc lập. Giá trị trên 1 nghĩa là có nhiều cú sốc chung hơn kỳ vọng.",
+        "limits": "Giới hạn",
+        "linearHint": "Pearson đo mức độ liên hệ tuyến tính trên thang từ −1 đến +1.",
+        "linearScale": "Tuyến tính",
+        "linked": "Liên kết biểu đồ",
+        "linkHint": "So sánh các giá trị trong cùng một giờ hoặc cùng một ngày trên các biểu đồ.",
+        "logScale": "Log",
+        "logScaleHint": "Thang lôgarit thu hẹp các thay đổi lớn và giữ nguyên dấu của chúng. Các giá trị và giới hạn vẫn dùng đơn vị ban đầu.",
+        "longestRuns": "Chuỗi dài nhất",
+        "lowerLimit": "Dưới",
+        "lowShift": "Biến động thấp hơn",
+        "madHint": "Điểm Z hiệu chỉnh so sánh mức hiện tại với {count} giá trị trước đó. Điểm trên +3,5 hoặc dưới −3,5 được đánh dấu. Nếu trung vị của các độ lệch tuyệt đối so với trung vị bằng 0, điểm không xác định.",
+        "mean": "Trung bình",
+        "median": "Trung vị",
+        "modifiedZ": "Điểm Z hiệu chỉnh",
+        "moveHint": "Các đường biểu thị độ lớn biến động theo bội số của RMS trước đó. Vòng tròn rỗng đánh dấu các cú sốc khi RMS trước đó bằng 0.",
+        "moveSize": "Độ lớn biến động",
+        "nextFlag": "Điểm bất thường tiếp theo",
+        "noBaseline": "Thiếu dữ liệu trước đó",
+        "noWindow": "Không có cửa sổ đầy đủ nào có giá trị biến thiên ở cả hai biểu đồ. Hãy thử cửa sổ ngắn hơn hoặc một cặp khác.",
+        "observations": "Số quan sát",
+        "observed": "Quan sát",
+        "offset": "Độ lệch thời gian",
+        "oneDay": "1 ngày",
+        "oneHour": "1 giờ",
+        "otherMoves": "Biến động khác",
+        "outside": "{hits} trên {total} nằm ngoài khoảng {lower} – {upper}",
+        "p90": "Phân vị thứ 90",
+        "paired": "Khoảng thời gian chung",
+        "pairMissing": "Chọn các biểu đồ có cùng khoảng thời gian và ít nhất ba thời điểm đo trùng nhau. Giá trị ở cả hai chuỗi phải thay đổi.",
+        "pairNote": "Chỉ tính những giờ hoặc ngày đã kết thúc theo UTC và có đủ cả hai giá trị. Tương quan không đồng nghĩa với quan hệ nhân quả.",
+        "peak": "Đỉnh",
+        "pearson": "r Pearson",
+        "perDay": "mỗi ngày",
+        "perHour": "mỗi giờ",
+        "phiHint": "φ đo tương quan giữa hai biến biểu thị có xảy ra cú sốc hay không. Quy luật về thời gian không chứng minh quan hệ nhân quả.",
+        "priorRms": "RMS trước đó",
+        "priorSigma": "σ trước đó",
+        "rank": "Thứ hạng",
+        "rankHint": "Spearman so sánh thứ hạng và gán hạng trung bình cho các giá trị bằng nhau.",
+        "rankWindowsHint": "Mỗi hàng xếp hạng độ biến động so với các cửa sổ khác có cùng độ dài trong khoảng này. Các giá trị bằng nhau có cùng thứ hạng.",
+        "recentSigma": "σ gần nhất",
+        "relationships": "Mối liên hệ",
+        "rmse": "Căn bậc hai của sai số bình phương trung bình",
+        "rolling": "Tương quan trượt",
+        "rollingHint": "Mỗi điểm so sánh {count} khoảng thời gian gần nhất, gồm cả khoảng hiện tại. Hệ số tương quan không xác định khi thiếu dữ liệu hoặc khi giá trị không đổi.",
+        "runHint": "Độ dài chuỗi là số lần so sánh liên tiếp được đánh dấu theo cùng một hướng. Tỷ số không xác định nếu σ trước đó bằng 0.",
+        "sameDirection": "Cùng chiều",
+        "sampleNote": "Chỉ tính các quan sát đang hiển thị. Mọi quan sát đều có trọng số bằng nhau, kể cả những quan sát trong khoảng thời gian chưa trọn vẹn.",
+        "scatter": "Biểu đồ phân tán",
+        "shiftHint": "Mỗi đường đo mức độ phân tán của {count} thay đổi liên tiếp. Đường nét đứt sử dụng cửa sổ trước đó. Chuyển dịch bắt đầu khi độ biến động của một cửa sổ vượt quá độ biến động của cửa sổ kia nhân với hệ số đã chọn.",
+        "shifts": "Chuyển dịch",
+        "shockHint": "Dùng {count} thay đổi đầu tiên để tính căn bậc hai của trung bình các bình phương (RMS). Mỗi thay đổi mới, dù tăng hay giảm, được đánh dấu nếu độ lớn vượt quá RMS trước đó nhân với hệ số đã chọn. Sau đó, bình phương của thay đổi này nhận trọng số 1/{count}.",
+        "shocks": "Cú sốc",
+        "shockShare": "Tỷ trọng cú sốc",
+        "shockShareHint": "Các dải cho biết mức đóng góp của từng nhóm vào trung bình có trọng số hiện tại của các bình phương thay đổi. Phép tính bắt đầu lại khi thiếu dữ liệu.",
+        "sigmaRatio": "Tỷ số biến động",
+        "slope": "Độ dốc",
+        "spearman": "ρ Spearman",
+        "strongest": "Độ lệch lớn nhất",
+        "trendHint": "Đường thẳng cho thấy xu hướng tuyến tính trong các khoảng thời gian chung. Độ rộng của dải tô màu ở mỗi bên đường thẳng bằng căn bậc hai của sai số bình phương trung bình.",
+        "trends": "Xu hướng",
+        "upperLimit": "Trên",
+        "upShocks": "Cú sốc tăng",
+        "variation": "Hệ số biến thiên",
+        "vertical": "Trục dọc",
+        "volatility": "Độ biến động",
+        "volatilityHint": "σ đo mức độ phân tán của {count} thay đổi gần nhất. Không thể xác định mức thay đổi theo phần trăm khi giá trị ban đầu bằng 0.",
+        "volatilityRank": "Phân vị độ biến động",
+        "volume": "Khối lượng giao dịch",
+        "window": "Cửa sổ",
+        "zScore": "Điểm Z"
+    },
     "closeText": "Đóng",
     "code": {
         "allowanceError": "Kiểm tra máy ảnh và quyền sử dụng máy ảnh của trình duyệ",
@@ -3142,6 +3595,7 @@
     "networkFeeText": "Phí Mạng",
     "networkFeeTooltipText": "Phí mạng được sử dụng để đảm bảo hệ thống {Sora} phát triển và hoạt động ổn định.",
     "networkStatisticsText": "thống kê mạng",
+    "networkVerifiedDays": "Các ngày đã xác minh trong kho lưu trữ",
     "newAccountsText": "tài khoản mới",
     "nextText": "Kế tiếp",
     "noDataText": "Không có dữ liệu",
@@ -3472,6 +3926,7 @@
         "Explore/Tokens": "Token",
         "ForAgents": "Dành cho đại lý",
         "OrderBook": "Buôn bán",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "Bể bơi",
         "Rewards": "Phần thưởng",
@@ -3489,6 +3944,7 @@
     "pairIsNotCreated": "Cặp token này chưa được tạo",
     "points": {
         "accountsText": "{amount} tài khoản",
+        "activityGuide": "Hoạt động tích điểm",
         "bridgeVolume": "Khối lượng cầu",
         "complete": "Đã hoàn thành | Hoàn thành",
         "currently": "Hiện nay",
@@ -3510,6 +3966,7 @@
             "titleProgress": "Quản trị",
             "titleTask": "Khóa XOR trong Bỏ phiếu Quản trị"
         },
+        "historyRequirement": "Điểm tài khoản và tiến độ yêu cầu lịch sử tài khoản được xác minh.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Trả nợ KUSD trong quá trình thanh lý hoặc đóng vị thế",
             "titleProgress": "Khối lượng Kensetsu",
@@ -3545,6 +4002,7 @@
             "titleProgress": "Sổ lệnh",
             "titleTask": "Tạo lệnh giới hạn"
         },
+        "personalUnavailable": "Điểm và tiến trình của bạn không có sẵn cho đến khi lịch sử tài khoản của bạn có thể được xác minh.",
         "progress": "Tiến triển",
         "referralRewards": {
             "descriptionTask": "Giới thiệu tài khoản thông qua hệ thống giới thiệu",
@@ -3695,7 +4153,11 @@
             "subtitle": "{count} thị trường phù hợp với các bộ lọc hiện tại",
             "title": "Thị trường",
             "trending": "khối lượng",
-            "viewMarket": "Xem thị trường"
+            "viewMarket": "Xem thị trường",
+            "all": "Tất cả thị trường",
+            "onlyOpen": "Đây là thị trường duy nhất đang mở lúc này.",
+            "closesAround": "Đóng vào khoảng {date}",
+            "closed": "Thị trường đã đóng"
         },
         "metrics": {
             "closeBlock": "Đóng khối",
@@ -3736,7 +4198,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Tải PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4206,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Chia sẻ ảnh",
+            "telegram": "Chia sẻ liên kết trên Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Chia sẻ liên kết trên X"
         },
         "sparkline": {
             "ariaLabel": "CÓ {yes} / KHÔNG {no}",
@@ -3755,7 +4218,7 @@
         },
         "status": {
             "active": "Đang hoạt động",
-            "closed": "Closed",
+            "closed": "Đã đóng",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -3817,11 +4280,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Cổ phần của bạn"
+            "yourShares": "Cổ phần của bạn",
+            "pricePerShare": "{price} mỗi cổ phần",
+            "ifRight": "Bạn nhận được nếu {outcome} thắng",
+            "ifRightNote": "Ước tính. Các giao dịch sau sẽ làm thay đổi con số này.",
+            "getKusd": "Nhận {symbol}",
+            "reportInstead": "Đã biết kết quả? Hãy báo cáo"
         },
         "units": {
             "bytes": "byte",
             "shares": "cổ phiếu"
+        },
+        "how": {
+            "choose": "Chọn một câu hỏi về tương lai.",
+            "pick": "Chọn {yes} hoặc {no} và trả bằng {symbol}. Bạn có thể bán lại trước khi thị trường đóng.",
+            "paid": "Nếu bạn đúng, bạn chia {symbol} của thị trường với tất cả những người cũng đúng.",
+            "title": "Cách hoạt động"
+        },
+        "future": {
+            "caption": "Mỗi đường là một tương lai có thể xảy ra. {count} trên 100 kết thúc ở {outcome}.",
+            "unknown": "Chưa có xác suất cho thị trường này.",
+            "pick": "Chọn {outcome}"
+        },
+        "history": {
+            "title": "Xác suất theo thời gian"
         }
     },
     "pool": {
@@ -4118,15 +4600,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Yêu cầu phần thưởng",
-            "confirm": "Xác nhận đặt cược",
-            "more": "Đặt cược nhiều hơn",
-            "remove": "Xóa cổ phần",
-            "withdraw": "Rút tiền"
+            "claim": "Nhận thưởng",
+            "confirm": "Xác nhận staking",
+            "more": "Stake thêm",
+            "remove": "Hủy staking",
+            "withdraw": "Rút"
         },
         "allWithdrawsDialog": {
-            "information": "Khi bạn hủy đặt cược mã thông báo, sẽ có khoảng thời gian hủy đặt cược bắt buộc là 7 ngày. Sau khoảng thời gian này, token của bạn sẽ không được tự động trả về ví của bạn. Bạn phải hoàn tất quy trình bằng cách rút token theo cách thủ công.",
-            "title": "Hoạt động unstake"
+            "information": "Khi hết thời gian chờ sau khi hủy staking, hãy rút {XOR} về ví của bạn.",
+            "title": "Lịch sử hủy staking"
         },
         "claimRewardsDialog": {
             "checkRewards": "Kiểm tra phần thưởng theo thời đại và trình xác nhận",
@@ -4137,30 +4619,34 @@
             "controllerAccount": "Tài khoản điều khiển"
         },
         "info": {
-            "minimumStake": "cổ phần tối thiểu",
+            "minimumStake": "Mức stake tối thiểu",
             "nominators": "Người đề cử",
             "rewarded": "Được khen thưởng",
-            "rewardToken": "Mã thông báo phần thưởng",
+            "rewardToken": "Token phần thưởng",
             "selectedValidators": "Trình xác thực đã chọn",
             "stakingBalance": "Số dư đặt cược",
-            "totalLiquidityStaked": "Tổng thanh khoản đặt cược",
-            "unstaking": "Hủy đặt cược",
-            "unstakingPeriod": "Khoảng thời gian không đặt cược",
-            "validators": "Trình xác nhận"
+            "totalLiquidityStaked": "Tổng thanh khoản đã stake",
+            "unstaking": "Đang hủy staking",
+            "unstakingPeriod": "Thời gian chờ khi hủy staking",
+            "validators": "Trình xác thực"
         },
         "newStake": {
-            "title": "Bắt đầu đặt cược"
+            "title": "Bắt đầu staking"
         },
         "overview": {
-            "description": "Stake {XOR} token trên {Sora} Network với tư cách là người đề cử để xác thực giao dịch và kiếm phần thưởng token {VAL}.",
-            "title": "{Sora} Đặt cược"
+            "description": "Chọn trình xác thực và stake {XOR} để nhận phần thưởng bằng {VAL}.",
+            "disconnected": "Tài khoản chưa kết nối",
+            "empty": "Chưa stake {XOR}",
+            "ready": "Có thể rút",
+            "title": "Staking trên {Sora} v2",
+            "unavailable": "Không thể hiển thị số dư staking"
         },
         "pendingRewardsDialog": {
             "information": "Người xác nhận thanh toán phần thưởng cứ sau 2-5 ngày. Tuy nhiên, bạn có thể tự mình chi trả, đặc biệt nếu phần thưởng sắp hết hạn nhưng bạn sẽ phải trả phí.",
             "noPendingRewards": "Không có phần thưởng đang chờ xử lý",
             "noSelectedRewards": "Chọn phần thưởng",
             "payout": "Thanh toán",
-            "title": "Phần thưởng đang chờ"
+            "title": "Phần thưởng chờ nhận"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4188,7 +4674,7 @@
             "next": "Kế tiếp",
             "recommended": "Trình xác thực được đề xuất",
             "save": "Lưu thay đổi",
-            "select": "Chọn người xác nhận",
+            "select": "Chọn trình xác thực",
             "selected": "{selected} / {total} đã chọn",
             "tooManyValidators": "Đã chọn quá nhiều trình xác thực ( {Max} {max} )"
         },
@@ -4243,14 +4729,14 @@
             "return": "Trở lại",
             "search": "Tìm kiếm...",
             "selectAll": "Chọn tất cả",
-            "staked": "đặt cược",
+            "staked": "Đã stake",
             "stakedTooltip": "Tổng số XOR được đặt cược với trình xác thực này, bao gồm cả cổ phần của chính người xác thực và cổ phần được đề cử"
         },
         "withdraw": {
             "beingWithdrawn": "Bị rút tiền",
             "countdownLeft": "còn",
-            "nextWithdrawal": "Lần rút tiền tiếp theo",
-            "seeAll": "Nhìn thấy tất cả",
+            "nextWithdrawal": "Lần rút tiếp theo",
+            "seeAll": "Xem tất cả",
             "withdrawable": "Có thể rút"
         },
         "withdrawDialog": {
@@ -4263,6 +4749,7 @@
     "swap": {
         "confirmSwap": "Xác nhận hoán đổi",
         "errorFetching": "Lỗi khi tìm nạp dữ liệu",
+        "fiatValueChange": "Thay đổi giá trị theo tiền pháp định",
         "insufficientAmount": "Số lượng {tokenSymbol} không đủ",
         "insufficientLiquidity": "Thanh khoản không đủ",
         "liquidityProviderFee": "Phí cho nhà cung cấp thanh khoản",
@@ -4279,7 +4766,9 @@
     },
     "swapText": "Hoán đổi",
     "tokens": {
-        "assetId": "ID tài sản"
+        "assetId": "ID tài sản",
+        "assetOrder": "Token gốc theo ID tài sản, sau đó là các token khác theo mã token",
+        "rowOrderHint": "Số thứ tự của các hàng thay đổi theo cách sắp xếp hiện tại. Chọn # để hiển thị token gốc theo ID tài sản trước, sau đó là các token khác theo mã token."
     },
     "tooltips": {
         "accounts": "Tài khoản là địa chỉ kỹ thuật số chứa tài sản của người dùng trên mạng. Mỗi tài khoản được liên kết với một địa chỉ công khai duy nhất và một khóa riêng cho phép người dùng truy cập và quản lý tài sản của họ.",
@@ -4292,6 +4781,17 @@
         "tvl": "{TVL} là viết tắt của Tổng giá trị bị khóa. Nó đại diện cho các mã thông báo bị khóa trong các nhóm tính bằng đô la tương đương.",
         "velocity": "Tốc độ mã thông báo là số lần mã thông báo thay đổi tài khoản trung bình trong khoảng thời gian (tháng). Nó cho biết mức độ hoạt động giao dịch và tính thanh khoản.",
         "volume": "Khối lượng đề cập đến tổng số lượng tài sản đã được giao dịch hoặc trao đổi trên mạng trong một khoảng thời gian cụ thể. Khối lượng là một số liệu quan trọng để đo tính thanh khoản và hoạt động tổng thể của mạng."
+    },
+    "tradeChart": {
+        "avgBuy": "Giá mua TB",
+        "avgClose": "Đóng cửa TB",
+        "avgSell": "Giá bán TB",
+        "buy": "Mua",
+        "closeHint": "Trung bình các mức giá đóng cửa đang hiển thị.",
+        "entry": "Giá vào",
+        "mySwaps": "Hoán đổi của tôi",
+        "scope": "Giá vào là giá mua đầu tiên trong 100 lượt hoán đổi gần nhất của bạn được lập chỉ mục cho cặp này. Giá mua và bán trung bình được tính theo trọng số khối lượng.",
+        "sell": "Bán"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4712,9 +5212,11 @@
             "reserved": "ETH được giữ lại để ước tính chi phí mạng",
             "conversionGas": "dự trữ khí chuyển đổi",
             "bridge": "Số tiền bảo thủ DAI cho cây cầu",
+            "bridgeEth": "ETH gửi sang SORA",
             "convert": "ETH có sẵn để chuyển đổi",
             "bridgeFee": "Lệ phí cầu riêng DAI",
             "bridgeGas": "DAI phê duyệt và dự trữ khí cầu",
+            "bridgeEthGas": "Dự trữ gas cho lệnh chuyển qua cầu nối",
             "conversionFee": "Phí nhà cung cấp chuyển đổi",
             "provider": "Phí nhà cung cấp thẻ được bao gồm trong ngân sách USD",
             "nativeSwapFee": "SORA phí hoán đổi được đặt trước từ đầu ra XOR",
@@ -4722,18 +5224,23 @@
             "limits": "Kiểm tra này hết hạn sau 30 giây. Tính khả dụng của thẻ, báo giá cuối cùng của nhà cung cấp và đánh giá ví sau này vẫn được áp dụng. Việc xử lý thẻ có thể tồn tại lâu hơn ước tính này, vì vậy giá và phí sẽ được kiểm tra lại trước mỗi giao dịch; việc giao hàng không được đảm bảo bởi ước tính này.",
             "reserveExplanation": "Dự trữ mạng sử dụng dữ liệu phí hiện tại có biên độ. Chúng đến từ ETH được tài trợ bằng thẻ; ước tính này không yêu cầu số dư ETH hiện có. Dự trữ chưa sử dụng vẫn còn trong ví Ethereum của bạn.",
             "bridgeExplanation": "Chuyển khoản DAI đến thông thường không có phí DAI riêng. Việc phê duyệt và chuyển giao Ethereum được bảo lưu ở trên; thời gian cầu và phí sau này có thể thay đổi.",
+            "bridgeEthExplanation": "Lệnh chuyển ETH sang SORA không có phí cầu nối riêng. Gas Ethereum của lệnh này được dự trữ ở trên; thời gian qua cầu nối có thể thay đổi.",
             "nativeTsFees": "SORA phí hoán đổi và đốt được đặt trước từ đầu ra XOR",
+            "priceImpact": "Tác động giá của giao dịch hoán đổi trên SORA",
             "existing": "Ví hiện tại ETH, được loại trừ khỏi ngân sách này",
             "refresh": "Làm mới kiểm tra chi phí",
             "errors": {
                 "wallet": "Kết nối các tài khoản Ethereum và SORA dự định trên mạng chính, sau đó làm mới bước kiểm tra này.",
                 "budget": "Ngân sách thẻ này không còn đủ ETH sau chi phí chuyển đổi và cầu nối ước tính. Xem lại số tiền trước khi thanh toán.",
+                "budgetEth": "Ngân sách thẻ này không còn đủ ETH sau phí gas cầu nối ước tính. Xem lại số tiền trước khi thanh toán.",
                 "conversion": "Hiện không thể xác minh chuyển đổi ETH thành DAI trong giới hạn tác động giá 5%. Làm mới trước khi thanh toán.",
                 "simulation": "Chúng tôi không thể mô phỏng chuyển đổi này cho tài khoản của bạn. Làm mới trước khi thanh toán; không có giao dịch nào được gửi đi.",
                 "provider": "Nhà cung cấp thẻ không thể báo giá chính xác ngân sách USD này. Làm mới hoặc xem lại số tiền trước khi thanh toán.",
                 "gas": "Chi phí mạng Ethereum hiện tại không có sẵn. Làm mới trước khi thanh toán.",
                 "bridge": "Cầu DAI đến hoặc kiểm tra chi phí hiện tại của nó không khả dụng. Làm mới trước khi thanh toán.",
+                "bridgeEth": "Cầu nối ETH sang SORA hoặc kiểm tra chi phí hiện tại của nó không khả dụng. Làm mới trước khi thanh toán.",
                 "liquidity": "DAI còn lại hiện không thể vượt qua quá trình kiểm tra tính thanh khoản và phí XOR gốc. Xem lại số tiền hoặc làm mới trước khi thanh toán.",
+                "liquidityEth": "Lượng ETH đến SORA hiện không thể vượt qua quá trình kiểm tra tính thanh khoản và phí XOR. Xem lại số tiền hoặc làm mới trước khi thanh toán.",
                 "expired": "Kiểm tra chi phí này đã hết hạn. Làm mới trước khi thanh toán."
             },
             "netXor": "XOR ước tính sau phí",
@@ -4986,7 +5493,7 @@
         "walletsDescription": "XOR của bạn sẽ được giữ trong ví SORA này. Giữ quyền truy cập vào nó và bảo vệ thông tin khôi phục của bạn.",
         "claimWallet": "SORA nhận ví",
         "createClaimWallet": "Tạo hoặc kết nối ví SORA của bạn",
-        "swapDescription": "Số tiền DAI của bạn đã được điền. Xem lại báo giá và phí mạng mới nhất để nhận XOR trong ví SORA của bạn.",
+        "swapDescription": "Số tiền {asset} của bạn đã được điền. Xem lại báo giá và phí mạng mới nhất để nhận XOR trong ví SORA của bạn.",
         "initialEstimate": "Ước tính ban đầu · được làm mới trước khi hoán đổi",
         "receivingNotice": "XOR được gửi tới ví SORA của bạn. Bạn có thể giữ, gửi hoặc sử dụng nó sau khi việc hoán đổi được xác nhận.",
         "receivedTitle": "XOR đã nhận",
@@ -4998,7 +5505,7 @@
         "swapReceived": "Đã xác nhận hoán đổi. XOR đã được nhận bởi ví SORA của bạn.",
         "existingXor": "Xem XOR hiện có trong ví của tôi",
         "routes": {
-            "card": "Thẻ → ETH trên Ethereum → DAI → chuyển tới SORA → XOR trong ví của bạn. Yêu cầu ví Ethereum và SORA. MoonPay kiểm soát tính đủ điều kiện, kiểm tra danh tính, mức phí tối thiểu và phí cuối cùng.",
+            "card": "Thẻ → ETH trên Ethereum → chuyển tới SORA → đổi ETH lấy XOR trong ví của bạn. Bạn chỉ cần một ví SORA: một ví Ethereum tạm thời trên trang này sẽ gửi ETH sang SORA thay cho bạn. MoonPay kiểm soát tính đủ điều kiện, kiểm tra danh tính, số tiền tối thiểu và phí cuối cùng.",
             "ethereum": "ETH hoặc USDT trên mạng chính Ethereum → DAI → chuyển tới SORA → XOR trong ví của bạn. Ethereum hiện tại DAI bỏ qua chuyển đổi. Giữ ETH để trả phí mạng.",
             "ton": "Bản địa TON trước tiên cần hoán đổi TON-to-USDT bên ngoài. USDT trên TON → ETH trên Ethereum thông qua Symbiosis → DAI → chuyển tới SORA → XOR trong ví của bạn. Nhà cung cấp xử lý việc chuyển TON và việc khôi phục nó. Giữ TON và ETH để trả phí mạng.",
             "sora": "DAI trong ví SORA của bạn → đổi sang XOR. Ước tính chiếm phí hoán đổi SORA."
@@ -5014,6 +5521,7 @@
             "xorBudget": "XOR đã có trong ví SORA của bạn",
             "cardEth": "MoonPay hiện ước tính {eth} ETH đã phân phối. Giữ lại một ít ETH để đổ xăng; chi tiêu vào phí sẽ làm giảm số tiền XOR cuối cùng.",
             "method": "Đây là kế hoạch biểu thị, được làm mới sau mỗi 30 giây. Các ước tính bao gồm khoảng đệm chuyển đổi và trượt giá vừa phải. Số tiền, gas và giá của nhà cung cấp có thể thay đổi trước lần đánh giá cuối cùng.",
+            "impact": "Tác động giá {asset} → XOR hiện tại: {impact}%. Giới hạn là {limit}%.",
             "notice": "Tuyến đường này thu được XOR trên mạng chính SORA. Xem lại mọi giao dịch trước khi ký.",
             "reason": {
                 "fees-insufficient": "Số tiền này sẽ không còn XOR có thể chi tiêu sau phí hoán đổi. Hãy thử một số tiền lớn hơn.",
@@ -5025,7 +5533,8 @@
             "allowed": "Ước tính này đáp ứng giới hạn tác động đến giá và để lại XOR có thể chi tiêu sau phí hoán đổi ước tính. Tỷ giá và phí có thể thay đổi.",
             "feeReserve": "Phí hoán đổi ước tính: {fees} XOR. Số tiền có thể chi tiêu thận trọng: {spendable} XOR.",
             "feesUnavailable": "Đang chờ phí hoán đổi hiện tại từ mạng chính SORA.",
-            "feesInsufficient": "Số tiền này sẽ không còn XOR có thể chi tiêu sau phí hoán đổi. Tăng số tiền DAI và kiểm tra lại; nó cũng phải nằm trong giới hạn tác động giá 5%."
+            "feesInsufficient": "Số tiền này sẽ không còn XOR có thể chi tiêu sau phí hoán đổi. Tăng số tiền DAI và kiểm tra lại; nó cũng phải nằm trong giới hạn tác động giá 15%.",
+            "blocked": "Tác động giá vượt quá 15%. Hãy thử số tiền nhỏ hơn hoặc chờ đến khi có thêm thanh khoản."
         },
         "resumeTitle": "Tiếp tục mua XOR",
         "return": "Quay lại mua XOR",
@@ -5060,25 +5569,134 @@
             "useUsdt": "Trả bằng USDT thay thế",
             "next": "Điều gì xảy ra tiếp theo",
             "steps": {
+                "walletsCard": "Kết nối một ví SORA. Bạn có thể tạo một ví ở màn hình tiếp theo. Bạn không cần ví Ethereum.",
                 "walletsEthereum": "Kết nối một ví Ethereum, như MetaMask, và một ví SORA. Bạn có thể tạo ví SORA ở màn hình tiếp theo.",
                 "walletSora": "Kết nối ví SORA của bạn.",
                 "walletsTon": "Kết nối các ví TON, Ethereum và SORA của bạn.",
-                "card": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến ví Ethereum của bạn.",
+                "card": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến một ví tạm thời trên trang này.",
                 "ton": "Chuyển USDT của bạn từ TON sang Ethereum trong ứng dụng của nhà cung cấp.",
                 "convert": "Trong ví Ethereum, phê duyệt việc đổi sang DAI và chuyển sang SORA.",
+                "sendCard": "Trang này gửi ETH sang SORA thay cho bạn.",
                 "transfer": "Trong ví Ethereum, phê duyệt việc chuyển DAI của bạn sang SORA.",
                 "swap": "Trong ví SORA, phê duyệt việc đổi sang XOR. XOR của bạn sẽ về ví đó."
             },
             "stepsNote": "Không có gì được gửi cho đến khi bạn phê duyệt. Chuyển tiền giữa các mạng có thể mất vài phút.",
+            "stepsNoteCard": "Thẻ của bạn không bị trừ tiền cho đến khi bạn thanh toán trong MoonPay. Chuyển tiền giữa các mạng có thể mất vài phút.",
             "otherWays": "Cách thanh toán khác:",
             "inProgress": "Bạn có một giao dịch mua đang thực hiện: {amount}."
         },
         "card": {
-            "description": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến ví Ethereum của bạn, và các bước tiếp theo sẽ chuyển nó thành XOR.",
+            "description": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến địa chỉ Ethereum bên dưới, và các bước tiếp theo sẽ chuyển nó thành XOR.",
             "copy": "Sao chép địa chỉ Ethereum của bạn:",
             "paste": "Mở MoonPay. Khi được hỏi địa chỉ ví, hãy dán địa chỉ này. Không dùng địa chỉ SORA của bạn.",
             "return": "Hoàn tất thanh toán trong MoonPay, rồi quay lại trang này.",
             "open": "Sao chép địa chỉ và mở MoonPay"
+        },
+        "run": {
+            "title": "Giao dịch mua của bạn",
+            "temporaryMode": "Một ví tạm thời trên trang này nhận ETH và ký các bước Ethereum thay cho bạn.",
+            "ownMode": "Ví Ethereum của bạn sẽ yêu cầu bạn xác nhận từng bước Ethereum.",
+            "steps": {
+                "pay": {
+                    "title": "Thanh toán bằng thẻ",
+                    "detail": "Kiểm tra số tiền bên dưới, rồi thanh toán trong MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay gửi ETH",
+                    "detail": "Đang chờ MoonPay. Việc này thường mất vài phút, đôi khi lâu hơn.",
+                    "detailSaved": "Đang chờ MoonPay. Việc này thường mất vài phút, đôi khi lâu hơn. Bạn có thể đóng trang này; giao dịch mua sẽ tiếp tục khi bạn quay lại."
+                },
+                "send": {
+                    "title": "Gửi {asset} sang SORA",
+                    "detail": "Trang này ký lệnh chuyển.",
+                    "detailOwn": "Xác nhận lệnh chuyển trong ví Ethereum của bạn."
+                },
+                "arrive": {
+                    "title": "{asset} về đến SORA",
+                    "detail": "Cầu nối thường cần vài phút."
+                },
+                "swap": {
+                    "title": "Đổi {asset} lấy XOR",
+                    "detail": "Xác nhận việc đổi bên dưới trong ví SORA của bạn."
+                }
+            },
+            "done": "XOR đã có trong ví SORA của bạn.",
+            "failures": {
+                "wallet": "Không thể mở ví mua hàng. Hãy thử lại.",
+                "vault": "Không thể mở ví mua hàng đã lưu trong trình duyệt này. Hãy khôi phục ví bằng cụm từ khôi phục của ví.",
+                "liquidity": "Thị trường XOR trên SORA hiện không nhận được số tiền này. Hãy thử lại sau.",
+                "bridge": "Việc chuyển sang SORA đã dừng lại. Hãy thử lại."
+            },
+            "retry": "Thử lại",
+            "wallet": "Ví mua hàng",
+            "savedFunds": "Một ví tạm thời trước đó vẫn còn {amount}.",
+            "useSaved": "Hoàn tất bằng ví đó",
+            "notSaved": "Trình duyệt này không cho phép trang lưu ví mua hàng. Hãy lưu cụm từ khôi phục của ví trước khi thanh toán.",
+            "walletNote": "Thanh toán bằng thẻ dùng một ví Ethereum tạm thời trên trang này, nên bạn chỉ cần một ví SORA.",
+            "ownWallet": "Dùng ví Ethereum của riêng tôi"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Chưa có ví Ethereum? Hãy dùng ví tạm thời",
+        "offerText": "Ví này được tạo trên trang này và tồn tại cho đến khi bạn đóng thẻ trình duyệt. MoonPay gửi ETH của bạn vào ví này, và bạn phê duyệt từng bước tiếp theo tại đây.",
+        "create": "Tạo ví tạm thời",
+        "restore": "Khôi phục ví tạm thời",
+        "backupTitle": "Lưu cụm từ khôi phục",
+        "backupText": "Ví này chỉ tồn tại trong thẻ trình duyệt này. Nếu thẻ này bị đóng trước khi tiền của bạn đến SORA, 12 từ này là cách duy nhất để lấy lại tiền.",
+        "privateWarning": "Bất kỳ ai có các từ này đều có thể lấy tiền trong ví này. Không chia sẻ chúng với bất kỳ ai.",
+        "phrase": "Cụm từ khôi phục",
+        "address": "Địa chỉ ví",
+        "copyPhrase": "Sao chép cụm từ",
+        "copied": "Đã sao chép",
+        "download": "Tải xuống dưới dạng tệp",
+        "confirmSaved": "Tôi đã lưu cụm từ khôi phục.",
+        "use": "Dùng ví này",
+        "cancel": "Hủy",
+        "restoreTitle": "Khôi phục ví tạm thời",
+        "restoreText": "Nhập cụm từ khôi phục của ví tạm thời bạn đã tạo trên trang này.",
+        "restoreWarning": "Không nhập cụm từ khôi phục từ ví chính của bạn vào đây.",
+        "restoreAction": "Khôi phục ví",
+        "invalidPhrase": "Các từ này không phải là cụm từ khôi phục hợp lệ. Hãy kiểm tra chính tả và thứ tự.",
+        "openTitle": "Ví tạm thời của bạn vẫn đang mở",
+        "useAgain": "Dùng lại",
+        "showPhrase": "Hiện cụm từ khôi phục",
+        "hidePhrase": "Ẩn cụm từ khôi phục",
+        "close": "Đóng ví tạm thời",
+        "closeWarning": "Ví này vẫn còn {amount}. Nếu không có cụm từ khôi phục, số tiền đó sẽ bị mất khi bạn đóng ví.",
+        "closeWarningUnknown": "Không thể kiểm tra số dư. Nếu ví này còn tiền, bạn cần cụm từ khôi phục để lấy lại.",
+        "closeConfirm": "Vẫn đóng",
+        "keepOpen": "Giữ mở",
+        "connectFailed": "Không thể kết nối ví tạm thời. Hãy thử lại.",
+        "active": "Ví tạm thời trên trang này",
+        "keepPageOpen": "Bạn đang dùng ví tạm thời. Hãy giữ trang này mở cho đến khi lệnh chuyển của bạn sang SORA được gửi đi. Nếu trang bị đóng, hãy khôi phục ví bằng cụm từ khôi phục của ví.",
+        "leftover": "Sau khi trả phí mạng, ví thường còn dư một số ETH. Số ETH này vẫn nằm trong ví. Để dùng sau, hãy nhập cụm từ khôi phục vào bất kỳ ứng dụng ví Ethereum nào.",
+        "file": {
+            "title": "Ví Ethereum tạm thời của Polkaswap",
+            "created": "Ngày tạo",
+            "path": "Đường dẫn dẫn xuất",
+            "help": "Để mở ví này sau, hãy nhập cụm từ khôi phục vào một ứng dụng ví Ethereum như MetaMask, hoặc dùng “Khôi phục ví tạm thời” trên trang “Mua XOR” của Polkaswap."
+        },
+        "request": {
+            "title": "Ví tạm thời",
+            "convert": "Đổi {amount} ETH lấy ít nhất {minimum} DAI",
+            "allowBridge": "Cho phép cầu nối SORA chuyển {amount} DAI",
+            "allowBridgeAll": "Cho phép cầu nối SORA chuyển bất kỳ lượng DAI nào từ ví này",
+            "bridge": "Gửi {amount} DAI sang SORA",
+            "bridgeEth": "Gửi {amount} ETH sang SORA",
+            "send": "Gửi {amount} ETH",
+            "contract": "Gọi hợp đồng",
+            "from": "Từ",
+            "to": "Đến",
+            "soraAccount": "Tài khoản SORA",
+            "otherSoraAccount": "Tài khoản SORA này không phải là tài khoản đã kết nối với Polkaswap. Chỉ phê duyệt nếu bạn thực sự muốn gửi đến tài khoản này.",
+            "value": "ETH gửi đi",
+            "fee": "Phí mạng",
+            "feeValue": "khoảng {estimate} ETH, tối đa {max} ETH",
+            "feeIncreased": "Phí mạng đã tăng. Hãy kiểm tra phí mới, rồi phê duyệt lại.",
+            "note": "Không có gì được gửi cho đến khi bạn phê duyệt.",
+            "approve": "Phê duyệt",
+            "reject": "Từ chối",
+            "sending": "Đang gửi…"
         }
     }
 }

@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance } from 'vue';
+import { computed, getCurrentInstance, type ComponentPublicInstance } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useTranslation } from '@/composables/useTranslation';
@@ -8,6 +8,11 @@ import { useWeb3Store } from '@/stores/web3';
 import type { AppEIPProvider } from '@/types/evm/provider';
 import { PredefinedProvider, WalletConnectProvider } from '@/utils/connection/evm/providers';
 import { handleRpcProviderError, installExtensionKey } from '@/utils/ethers-util';
+
+type WalletAlert = (
+  message: string,
+  options: { showCancelButton?: boolean; cancelButtonText?: string; callback?: (action: string) => void }
+) => void;
 
 /**
  * Guards provider-selection arguments so DOM events from template handlers are
@@ -34,12 +39,8 @@ export function useWalletConnect() {
   const { t, te } = useTranslation();
   const instance = getCurrentInstance();
   const router = useRouter();
-  const alert = instance?.proxy?.$alert as
-    | ((
-        message: string,
-        options: { showCancelButton?: boolean; cancelButtonText?: string; callback?: (action: string) => void }
-      ) => void)
-    | undefined;
+  const proxy: (ComponentPublicInstance & { $alert?: WalletAlert }) | null | undefined = instance?.proxy;
+  const alert = proxy?.$alert;
 
   const bridgeStore = useBridgeStore(pinia);
   const web3Store = useWeb3Store(pinia);

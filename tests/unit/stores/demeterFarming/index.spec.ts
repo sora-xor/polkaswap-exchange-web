@@ -1,6 +1,7 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
+import type { DemeterLiquidityParams } from '@/stores/demeterFarming/types';
 import { createPinia, setActivePinia } from 'pinia';
-import { EMPTY, Subject, throwError } from 'rxjs';
+import { EMPTY, Observable, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const shared = vi.hoisted(() => {
@@ -10,109 +11,79 @@ const shared = vi.hoisted(() => {
       A: { address: 'A' },
       B: { address: 'B' },
       R: { address: 'R' },
-    } as Record<string, Record<string, unknown>>,
+    },
   };
   const poolsUnsubscribe = vi.fn();
   const tokensUnsubscribe = vi.fn();
   const accountPoolsUnsubscribe = vi.fn();
-  const getPoolsObservable = vi.fn(async () => ({
-    subscribe: (callback: (value: unknown[]) => void) => {
-      callback([{ baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: true }]);
-      return { unsubscribe: poolsUnsubscribe };
-    },
-  }));
-  const getTokenInfosObservable = vi.fn(async () => ({
-    subscribe: (callback: (value: unknown[]) => void) => {
-      callback([{ assetId: 'R' }]);
-      return { unsubscribe: tokensUnsubscribe };
-    },
-  }));
-  const getAccountPoolsObservable = vi.fn(() => ({
-    subscribe: (callback: (value: unknown[]) => void) => {
-      callback([
-        { baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: true, pooledTokens: FPNumber.fromNatural(5) },
-      ]);
-      return { unsubscribe: accountPoolsUnsubscribe };
-    },
-  }));
-  const depositLiquidity = vi.fn(async () => undefined);
-  const stake = vi.fn(async () => undefined);
-  const withdrawLiquidity = vi.fn(async () => undefined);
-  const unstake = vi.fn(async () => undefined);
-  const getRewards = vi.fn(async () => undefined);
-  const waitForAccountPair = vi.fn(async () => undefined);
-
+  /** Emit an initial SDK snapshot and keep the source live until the store releases it. */
+  const snapshot = (rows: unknown[], teardown: () => void) =>
+    new Observable<unknown[]>((subscriber) => {
+      subscriber.next(rows);
+      return teardown;
+    });
+  type LoadList = () => Promise<Observable<unknown[]> | null>;
+  const getPoolsObservable = vi.fn<LoadList>(async () =>
+    snapshot([{ baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: true }], poolsUnsubscribe)
+  );
+  const getTokenInfosObservable = vi.fn<LoadList>(async () => snapshot([{ assetId: 'R' }], tokensUnsubscribe));
+  const getAccountPoolsObservable = vi.fn(() =>
+    snapshot(
+      [{ baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: true, pooledTokens: FPNumber.fromNatural(5) }],
+      accountPoolsUnsubscribe
+    )
+  );
   return {
     walletStore,
     poolsUnsubscribe,
     tokensUnsubscribe,
     accountPoolsUnsubscribe,
-    getPoolsObservable,
-    getTokenInfosObservable,
-    getAccountPoolsObservable,
-    depositLiquidity,
-    stake,
-    withdrawLiquidity,
-    unstake,
-    getRewards,
-    waitForAccountPair,
-  };
-});
-
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => shared.walletStore,
-}));
-
-vi.mock('@/utils', async () => {
-  const actual = await vi.importActual<typeof import('@/utils')>('@/utils');
-  return {
-    ...actual,
-    waitForAccountPair: shared.waitForAccountPair,
-  };
-});
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    api: {
-      demeterFarming: {
-        getPoolsObservable: shared.getPoolsObservable,
-        getTokenInfosObservable: shared.getTokenInfosObservable,
-        getAccountPoolsObservable: shared.getAccountPoolsObservable,
-        depositLiquidity: shared.depositLiquidity,
-        stake: shared.stake,
-        withdrawLiquidity: shared.withdrawLiquidity,
-        unstake: shared.unstake,
-        getRewards: shared.getRewards,
-      },
+    waitForAccountPair: vi.fn<() => Promise<void>>(async () => undefined),
+    sdk: {
+      getPoolsObservable,
+      getTokenInfosObservable,
+      getAccountPoolsObservable,
+      depositLiquidity: vi.fn(),
+      stake: vi.fn(),
+      withdrawLiquidity: vi.fn(),
+      unstake: vi.fn(),
+      getRewards: vi.fn(),
     },
-  });
+  };
+});
+
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => shared.walletStore }));
+vi.mock('@/utils', () => ({ waitForAccountPair: shared.waitForAccountPair }));
+vi.mock('@/lib/soraneo-wallet/src/api', async () => {
+  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
+  return { api: { ...createWalletMock().api, demeterFarming: shared.sdk } };
 });
 
 import { useDemeterFarmingStore } from '@/stores/demeterFarming';
+
+/** Keep pool and account assets distinct so SDK argument order is observable. */
+function liquidityParams(isFarm: boolean): DemeterLiquidityParams {
+  const position = { baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm, rewards: FPNumber.fromNatural(2) };
+  return {
+    accountPool: { ...position, pooledTokens: FPNumber.fromNatural(5) },
+    pool: {
+      ...position,
+      isCore: true,
+      isRemoved: false,
+      multiplier: 1,
+      depositFee: 0,
+      totalTokensInPool: FPNumber.fromNatural(10),
+      rewardsToBeDistributed: FPNumber.ZERO,
+    },
+    value: FPNumber.fromNatural('1.123456789012345678'),
+  };
+}
 
 describe('demeter farming store', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     shared.walletStore.isLoggedIn = true;
-    shared.walletStore.assetsDataTable = {
-      A: { address: 'A' },
-      B: { address: 'B' },
-      R: { address: 'R' },
-    };
-    shared.poolsUnsubscribe.mockReset();
-    shared.tokensUnsubscribe.mockReset();
-    shared.accountPoolsUnsubscribe.mockReset();
-    shared.getPoolsObservable.mockClear();
-    shared.getTokenInfosObservable.mockClear();
-    shared.getAccountPoolsObservable.mockClear();
-    shared.depositLiquidity.mockReset();
-    shared.stake.mockReset();
-    shared.withdrawLiquidity.mockReset();
-    shared.unstake.mockReset();
-    shared.getRewards.mockReset();
-    shared.waitForAccountPair.mockReset();
-    shared.waitForAccountPair.mockResolvedValue(undefined);
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
@@ -132,6 +103,7 @@ describe('demeter farming store', () => {
       { baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: true, pooledTokens: FPNumber.fromNatural(5) },
     ]);
     expect(store.getLockedAmount('A', 'B', true).toNumber()).toBe(5);
+    for (const rows of [store.pools, store.tokens, store.accountPools]) expect(Object.isFrozen(rows)).toBe(true);
     expect(shared.waitForAccountPair).toHaveBeenCalledTimes(1);
   });
 
@@ -154,12 +126,8 @@ describe('demeter farming store', () => {
   it('settles source errors and empty completion without waiting for the timeout', async () => {
     const store = useDemeterFarmingStore();
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    shared.getPoolsObservable.mockResolvedValueOnce(
-      throwError(() => new Error('pools failed')) as unknown as Awaited<ReturnType<typeof shared.getPoolsObservable>>
-    );
-    shared.getTokenInfosObservable.mockResolvedValueOnce(
-      EMPTY as unknown as Awaited<ReturnType<typeof shared.getTokenInfosObservable>>
-    );
+    shared.sdk.getPoolsObservable.mockResolvedValueOnce(throwError(() => new Error('pools failed')));
+    shared.sdk.getTokenInfosObservable.mockResolvedValueOnce(EMPTY);
 
     try {
       await Promise.all([store.subscribeOnPools(), store.subscribeOnTokens()]);
@@ -179,9 +147,7 @@ describe('demeter farming store', () => {
     const store = useDemeterFarmingStore();
     const silentUpdates = new Subject<unknown[]>();
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    shared.getPoolsObservable.mockResolvedValueOnce(
-      silentUpdates as unknown as Awaited<ReturnType<typeof shared.getPoolsObservable>>
-    );
+    shared.sdk.getPoolsObservable.mockResolvedValueOnce(silentUpdates);
 
     try {
       const pending = store.subscribeOnPools();
@@ -206,9 +172,7 @@ describe('demeter farming store', () => {
     const store = useDemeterFarmingStore();
     const firstUpdates = new Subject<unknown[]>();
     const secondUpdates = new Subject<unknown[]>();
-    shared.getPoolsObservable
-      .mockResolvedValueOnce(firstUpdates as unknown as Awaited<ReturnType<typeof shared.getPoolsObservable>>)
-      .mockResolvedValueOnce(secondUpdates as unknown as Awaited<ReturnType<typeof shared.getPoolsObservable>>);
+    shared.sdk.getPoolsObservable.mockResolvedValueOnce(firstUpdates).mockResolvedValueOnce(secondUpdates);
 
     const firstRequest = store.subscribeOnPools();
     await vi.waitFor(() => expect(firstUpdates.observed).toBe(true));
@@ -229,40 +193,82 @@ describe('demeter farming store', () => {
     await store.unsubscribeUpdates();
   });
 
+  it('drops a late token snapshot after teardown', async () => {
+    const store = useDemeterFarmingStore();
+    const updates = new Subject<unknown[]>();
+    shared.sdk.getTokenInfosObservable.mockResolvedValueOnce(updates);
+    const pending = store.subscribeOnTokens();
+    await vi.waitFor(() => expect(updates.observed).toBe(true));
+
+    await store.unsubscribeUpdates();
+    updates.next([{ assetId: 'stale' }]);
+    await pending;
+
+    expect(updates.observed).toBe(false);
+    expect(store.tokensUpdates).toBeNull();
+    expect(store.tokens).toEqual([]);
+  });
+
+  it('skips account subscriptions when teardown happens while waiting for a pair', async () => {
+    const store = useDemeterFarmingStore();
+    const pair = Promise.withResolvers<void>();
+    shared.waitForAccountPair.mockReturnValueOnce(pair.promise);
+    const pending = store.subscribeOnAccountPools();
+    expect(shared.waitForAccountPair).toHaveBeenCalledOnce();
+
+    await store.unsubscribeUpdates();
+    pair.resolve();
+    await pending;
+
+    expect(shared.sdk.getAccountPoolsObservable).not.toHaveBeenCalled();
+    expect(store.accountPoolsUpdates).toBeNull();
+    expect(store.accountPools).toEqual([]);
+  });
+
+  it('clears account pools synchronously on logout without interrupting public subscriptions', async () => {
+    const store = useDemeterFarmingStore();
+    await Promise.all([store.subscribeOnAccountPools(), store.subscribeOnTokens()]);
+    shared.walletStore.isLoggedIn = false;
+    const pending = store.subscribeOnAccountPools();
+    expect(store.accountPoolsUpdates).toBeNull();
+    expect(store.accountPools).toEqual([]);
+    expect(shared.accountPoolsUnsubscribe).toHaveBeenCalledOnce();
+    expect(shared.waitForAccountPair).toHaveBeenCalledOnce();
+    expect(store.tokens).toEqual([{ assetId: 'R' }]);
+    expect(shared.tokensUnsubscribe).not.toHaveBeenCalled();
+    await pending;
+
+    shared.sdk.getTokenInfosObservable.mockResolvedValueOnce(null);
+    await store.subscribeOnTokens();
+    expect(shared.tokensUnsubscribe).toHaveBeenCalledOnce();
+    expect(store.tokensUpdates).toBeNull();
+    expect(store.tokens).toEqual([]);
+  });
+
   it('routes deposit/withdraw/claimRewards through wallet api', async () => {
     const store = useDemeterFarmingStore();
-    const params = {
-      pool: { baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: true },
-      value: FPNumber.fromNatural(1),
-    } as any;
-    const pool = {
-      baseAsset: 'A',
-      poolAsset: 'B',
-      rewardAsset: 'R',
-      isFarm: true,
-      rewards: FPNumber.fromNatural(2),
-    } as any;
+    const params = liquidityParams(true);
+    const amount = '1.123456789012345678';
+    const { A, B, R } = shared.walletStore.assetsDataTable;
 
     await store.deposit(params);
     await store.withdraw(params);
-    await store.claimRewards(pool);
+    await store.claimRewards(params.accountPool);
 
-    expect(shared.depositLiquidity).toHaveBeenCalledWith('1', { address: 'B' }, { address: 'R' }, { address: 'A' });
-    expect(shared.withdrawLiquidity).toHaveBeenCalledWith('1', { address: 'B' }, { address: 'R' }, { address: 'A' });
-    expect(shared.getRewards).toHaveBeenCalledWith(true, { address: 'B' }, { address: 'R' }, { address: 'A' }, '2');
+    expect(shared.sdk.depositLiquidity).toHaveBeenCalledWith(amount, B, R, A);
+    expect(shared.sdk.withdrawLiquidity).toHaveBeenCalledWith(amount, B, R, A);
+    expect(shared.sdk.getRewards).toHaveBeenCalledWith(true, B, R, A, '2');
   });
 
   it('uses stake and unstake for non-farm pools', async () => {
     const store = useDemeterFarmingStore();
-    const params = {
-      pool: { baseAsset: 'A', poolAsset: 'B', rewardAsset: 'R', isFarm: false },
-      value: FPNumber.fromNatural(3),
-    } as any;
+    const params = liquidityParams(false);
+    const { B, R } = shared.walletStore.assetsDataTable;
 
     await store.deposit(params);
     await store.withdraw(params);
 
-    expect(shared.stake).toHaveBeenCalledWith({ address: 'B' }, { address: 'R' }, '3');
-    expect(shared.unstake).toHaveBeenCalledWith({ address: 'B' }, { address: 'R' }, '3');
+    expect(shared.sdk.stake).toHaveBeenCalledWith(B, R, '1.123456789012345678');
+    expect(shared.sdk.unstake).toHaveBeenCalledWith(B, R, '1.123456789012345678');
   });
 });

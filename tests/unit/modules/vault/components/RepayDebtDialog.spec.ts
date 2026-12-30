@@ -1,252 +1,77 @@
-import { FPNumber } from '@sora-substrate/sdk';
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { h } from 'vue';
+import { describe, expect, it } from 'vitest';
 
-const repayVaultDebtMock = vi.hoisted(() => vi.fn());
-const withNotificationsMock = vi.hoisted(() =>
-  vi.fn(async (handler: () => Promise<void> | void) => {
-    await handler();
-    return { submitted: true };
-  })
-);
-const showAppAlertMock = vi.hoisted(() => vi.fn());
-
-const storeState = vi.hoisted(() => ({
-  networkFees: {
-    CreateVault: '0',
-    RepayVaultDebt: '0',
-  },
-  xor: {
-    balance: { transferable: '0' },
-    symbol: 'XOR',
-  },
-  shouldBalanceBeHidden: false,
-}));
-
-const TokenInputStub = vi.hoisted(() => ({
-  name: 'TokenInputStub',
-  props: ['modelValue'],
-  emits: ['update:modelValue', 'max', 'slide'],
-  setup(_, { expose }) {
-    expose({ focus: vi.fn() });
-    return () => h('div', { class: 'token-input-stub' });
-  },
-}));
-
-const ValueStatusStub = vi.hoisted(() => ({
-  name: 'ValueStatusStub',
-  setup(_, { slots }) {
-    return () => h('div', { class: 'value-status-stub' }, slots.default?.());
-  },
-}));
-
-const PrevNextInfoLineStub = vi.hoisted(() => ({
-  name: 'PrevNextInfoLineStub',
-  setup(_, { slots }) {
-    return () => h('div', { class: 'prev-next-info-line-stub' }, slots.default?.());
-  },
-}));
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      DialogBase: {
-        name: 'DialogBaseStub',
-        props: ['visible', 'title', 'tooltip'],
-        emits: ['update:visible'],
-        template: '<div class="dialog"><slot /></div>',
-      },
-      InfoLine: {
-        name: 'InfoLineStub',
-        template: '<div class="info-line"></div>',
-      },
-      ValueStatusWrapper: ValueStatusStub,
-    },
-    api: {
-      kensetsu: {
-        repayVaultDebt: (...args: unknown[]) => repayVaultDebtMock(...args),
-      },
-    },
-  });
-});
-
-vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
-  __esModule: true,
-  default: TokenInputStub,
-}));
-
-vi.mock('@/components/shared/ValueStatusWrapper.vue', () => ({
-  __esModule: true,
-  default: ValueStatusStub,
-}));
-
-vi.mock('@/modules/vault/components/PrevNextInfoLine.vue', () => ({
-  __esModule: true,
-  default: PrevNextInfoLineStub,
-}));
-
-vi.mock('@/stores/wallet', () => ({
-  __esModule: true,
-  useWalletStore: () => ({
-    get networkFees() {
-      return storeState.networkFees;
-    },
-    get shouldBalanceBeHidden() {
-      return storeState.shouldBalanceBeHidden;
-    },
-  }),
-}));
-
-vi.mock('@/stores/assets', () => ({
-  __esModule: true,
-  useAssetsStore: () => ({
-    get xor() {
-      return storeState.xor;
-    },
-  }),
-}));
-
-vi.mock('@/utils', () => ({
-  __esModule: true,
-  asZeroValue: (value: unknown) => !Number.isFinite(+value) || +value === 0,
-  getAssetBalance: (asset: any) => asset?.balance?.transferable ?? '0',
-  hasInsufficientBalance: (asset: any, amount: string | number) => {
-    if (!asset) return true;
-    const decimals = asset.decimals ?? 18;
-    const desired = new FPNumber(amount || 0, decimals);
-    const balance = FPNumber.fromCodecValue(asset.balance?.transferable ?? '0', decimals);
-    return balance.lt(desired);
-  },
-}));
-
-vi.mock('@/composables/useTranslation', () => ({
-  __esModule: true,
-  useTranslation: () => ({
-    t: (key: string, params?: Record<string, unknown>) => (params ? `${key}:${JSON.stringify(params)}` : key),
-  }),
-}));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  __esModule: true,
-  useFormattedAmount: () => ({
-    Zero: FPNumber.ZERO,
-    Hundred: FPNumber.HUNDRED,
-    getFPNumber: (value: string | number, decimals?: number) => new FPNumber(value, decimals),
-    getFPNumberFromCodec: (value: string | number, decimals?: number) =>
-      FPNumber.fromCodecValue(String(value), decimals),
-    formatCodecNumber: (value: string) => `formatted-${value}`,
-    getFiatAmountByCodecString: () => 'fiat-fee',
-  }),
-}));
-
-vi.mock('@/composables/useTransaction', () => ({
-  __esModule: true,
-  useTransaction: () => ({
-    loading: { value: false },
-    withNotifications: withNotificationsMock,
-  }),
-}));
-
-vi.mock('@/composables/useNotification', () => ({
-  __esModule: true,
-  useNotification: () => ({
-    showAppAlert: showAppAlertMock,
-  }),
-}));
-
+import { kensetsu, networkFees, showAppAlert, withNotifications, xor } from './vaultDialog';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
 import RepayDebtDialog from '@/modules/vault/components/RepayDebtDialog.vue';
 
-const baseVault = () => ({
-  debt: FPNumber.fromNatural(10),
-});
-
-const debtAsset = () => ({
+const vault = { debt: FPNumber.fromNatural('10') };
+const debtAsset = {
   symbol: 'USDT',
   decimals: 18,
-  balance: { transferable: FPNumber.fromNatural(50).codec },
-});
+  balance: { transferable: FPNumber.fromNatural('50').toCodecString() },
+};
 
-const mountComponent = (overrides: Record<string, unknown> = {}) =>
-  mount(RepayDebtDialog, {
+/** Enter the amount after the dialog has cleared the previous draft on open. */
+async function mountDialog(amount: string) {
+  const wrapper = mount(RepayDebtDialog, {
+    shallow: true,
     props: {
       visible: true,
-      vault: baseVault(),
-      debtAsset: debtAsset(),
-      prevLtv: FPNumber.fromNatural(50),
-      maxSafeDebt: FPNumber.fromNatural(15),
+      vault,
+      debtAsset,
+      prevLtv: FPNumber.fromNatural('50'),
+      maxSafeDebt: FPNumber.fromNatural('15'),
       maxLtv: 150,
-      ...overrides,
-    },
-    global: {
-      stubs: {
-        's-button': {
-          name: 'SButtonStub',
-          emits: ['click'],
-          template: '<button class="action" @click="$emit(\'click\')"><slot /></button>',
-        },
-      },
     },
   });
+  await flushPromises();
+  wrapper.vm.repayDebtValue = amount;
+  return wrapper;
+}
 
 describe('RepayDebtDialog.vue', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    storeState.networkFees.CreateVault = FPNumber.fromNatural(500).codec;
-    storeState.networkFees.RepayVaultDebt = FPNumber.fromNatural(0.01).codec;
-    storeState.xor.balance.transferable = FPNumber.fromNatural(100).codec;
+  it('blocks an unaffordable repayment fee even when creating a vault would be affordable', async () => {
+    networkFees[Operation.CreateVault] = FPNumber.fromNatural('0.01').toCodecString();
+    networkFees[Operation.RepayVaultDebt] = FPNumber.fromNatural('500').toCodecString();
+    xor.balance.transferable = FPNumber.ONE.toCodecString();
+
+    const { vm } = await mountDialog('1');
+    expect(vm.disabled).toBe(true);
+    expect(vm.errorMessage).toBe('insufficientBalanceText:XOR');
+    await vm.handleRepayDebt();
+
+    expect(showAppAlert).toHaveBeenCalledExactlyOnceWith('insufficientBalanceText:XOR', 'errorText');
+    expect(kensetsu.repayVaultDebt).not.toHaveBeenCalled();
   });
 
-  it('displays alert when XOR balance is insufficient for fees', async () => {
-    storeState.networkFees.CreateVault = FPNumber.fromNatural(0.01).codec;
-    storeState.networkFees.RepayVaultDebt = FPNumber.fromNatural(500).codec;
-    storeState.xor.balance.transferable = FPNumber.fromNatural(1).codec;
+  it.each(['20', '10.000000000000000001'])('alerts when %s exceeds the outstanding debt', async (amount) => {
+    const { vm } = await mountDialog(amount);
+    await vm.handleRepayDebt();
 
-    const wrapper = mountComponent();
-    await flushPromises();
-
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
-    exposed.repayDebtValue.value = '1';
-    await wrapper.vm.$nextTick();
-    expect(exposed.disabled.value).toBe(true);
-    expect(String(exposed.errorMessage.value)).toContain('insufficientBalanceText');
-
-    await exposed.handleRepayDebt();
-    await flushPromises();
-
-    expect(showAppAlertMock).toHaveBeenCalledTimes(1);
-    expect(repayVaultDebtMock).not.toHaveBeenCalled();
+    expect(showAppAlert).toHaveBeenCalledExactlyOnceWith('kensetsu.error.repayMoreThanDebt', 'errorText');
+    expect(kensetsu.repayVaultDebt).not.toHaveBeenCalled();
   });
 
-  it('alerts when attempting to repay more than outstanding debt', async () => {
-    const wrapper = mountComponent();
-    await flushPromises();
+  it.each(['5', '9.999999999999999999', '10'])('submits the exact repayment amount %s', async (amount) => {
+    const wrapper = await mountDialog(amount);
+    await wrapper.vm.handleRepayDebt();
 
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
-    exposed.repayDebtValue.value = '20';
-    await exposed.handleRepayDebt();
-    await flushPromises();
-
-    expect(showAppAlertMock).toHaveBeenCalledWith('kensetsu.error.repayMoreThanDebt', 'errorText');
-    expect(repayVaultDebtMock).not.toHaveBeenCalled();
+    expect(withNotifications).toHaveBeenCalledOnce();
+    expect(kensetsu.repayVaultDebt).toHaveBeenCalledExactlyOnceWith(vault, amount, debtAsset);
+    expect(wrapper.emitted('confirm')).toEqual([[]]);
+    expect(wrapper.emitted('update:visible')).toEqual([[false]]);
   });
 
-  it('submits repay transaction when inputs are valid', async () => {
-    const wrapper = mountComponent();
-    await flushPromises();
+  it('keeps the draft open when the wallet declines submission', async () => {
+    withNotifications.mockResolvedValueOnce({ submitted: false });
+    const wrapper = await mountDialog('5');
+    await wrapper.vm.handleRepayDebt();
 
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
-    exposed.repayDebtValue.value = '5';
-    await exposed.handleRepayDebt();
-    await flushPromises();
-
-    expect(withNotificationsMock).toHaveBeenCalledTimes(1);
-    expect(repayVaultDebtMock).toHaveBeenCalledWith(expect.any(Object), '5', expect.any(Object));
-    expect(wrapper.emitted('confirm')).toBeTruthy();
-    expect(wrapper.emitted('update:visible')?.pop()?.[0]).toBe(false);
+    expect(withNotifications).toHaveBeenCalledOnce();
+    expect(kensetsu.repayVaultDebt).not.toHaveBeenCalled();
+    expect(wrapper.vm.repayDebtValue).toBe('5');
+    expect(wrapper.emitted('confirm')).toBeUndefined();
+    expect(wrapper.emitted('update:visible')).toBeUndefined();
   });
 });

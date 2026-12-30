@@ -104,12 +104,11 @@ vi.mock('@/lang', () => ({
   },
 }));
 
-vi.mock('@/router', () => ({
+vi.mock('@/app/router', () => ({
   __esModule: true,
   default: {
     push: (...args: unknown[]) => routerPushMock(...args),
   },
-  lazyComponent: () => ({ template: '<div class="router-lazy-component-stub"><slot /></div>' }),
 }));
 
 const mountComponent = (
@@ -151,9 +150,7 @@ describe('ValidatorsAttentionDialog.vue', () => {
   it('passes the modal styling hook to DialogBase', () => {
     const wrapper = mountComponent();
 
-    expect(wrapper.findComponent({ name: 'DialogBaseStub' }).props('customClass')).toBe(
-      'validators-attention-dialog'
-    );
+    expect(wrapper.findComponent({ name: 'DialogBaseStub' }).props('customClass')).toBe('validators-attention-dialog');
   });
 
   it('renders object-based translation payloads in numeric order', () => {

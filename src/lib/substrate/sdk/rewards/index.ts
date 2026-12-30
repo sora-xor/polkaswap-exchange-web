@@ -1,6 +1,6 @@
 import { assert } from '@polkadot/util';
 import { map, combineLatest } from 'rxjs';
-import { FPNumber, CodecString } from '@sora-substrate/math';
+import { FPNumber, CodecString } from '@/lib/substrate/math';
 import type { Observable, Codec, AnyFunction } from '@polkadot/types/types';
 import type { Vec, u128 } from '@polkadot/types-codec';
 import type { ITuple } from '@polkadot/types-codec/types';
@@ -333,25 +333,26 @@ export class RewardsModule<T> {
     };
   }
 
-  /**
-   * Get network fee for claim rewards operation
-   */
-  public async getNetworkFee(rewards: Array<RewardInfo>, signature = ''): Promise<CodecString> {
+  /** Quote the selected claim. A static zero can be an initialization placeholder. */
+  public async getNetworkFee(rewards: Array<RewardInfo | RewardsInfo>, signature = ''): Promise<CodecString> {
     const { tx, type } = this.calcTxParams(rewards, signature);
-
+    let fee: CodecString | undefined;
     switch (type) {
       case this.root.api.tx.pswapDistribution.claimIncentive:
-        return this.root.NetworkFee[Operation.ClaimLiquidityProvisionRewards];
+        fee = this.root.NetworkFee[Operation.ClaimLiquidityProvisionRewards];
+        break;
       case this.root.api.tx.vestedRewards.claimRewards:
-        return this.root.NetworkFee[Operation.ClaimVestedRewards];
+        fee = this.root.NetworkFee[Operation.ClaimVestedRewards];
+        break;
       case this.root.api.tx.vestedRewards.claimCrowdloanRewards:
-        return this.root.NetworkFee[Operation.ClaimCrowdloanRewards];
+        fee = this.root.NetworkFee[Operation.ClaimCrowdloanRewards];
+        break;
       case this.root.api.tx.rewards.claim:
-        return this.root.NetworkFee[Operation.ClaimExternalRewards];
-      default: {
-        return await this.root.getTransactionFee(tx);
-      }
+        fee = this.root.NetworkFee[Operation.ClaimExternalRewards];
+        break;
     }
+    if (fee && /^[1-9]\d*$/.test(fee)) return fee;
+    return this.root.getTransactionFee(tx, { strict: true });
   }
 
   /**

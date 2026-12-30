@@ -18,10 +18,17 @@ This page lists common issues encountered while working with the Soramitsu UI mo
 
 ## Cypress tests fail locally
 
+Run `yarn test:ui:cy` from the UI workspace using the repository's Node 26 runtime.
+The full component run starts a fresh Cypress process for each file in sorted order.
+It allows five minutes for the browser to connect, keeps assertion timeouts unchanged
+and disables test retries. A failed launch or test stops the run. The last
+`[cypress]` line identifies the affected file. An explicit `--spec` filter goes
+directly to Cypress. To use an existing binary cache, set `CYPRESS_CACHE_FOLDER`.
+
 - Ensure Storybook or dev server is not already using the port Cypress expects.
 - Run in headed mode (`yarn --cwd packages/ui cy`) to observe interactions.
 - If tests hang on mount, clear Vite caches: `rm -rf packages/ui/node_modules/.vite`.
-- If the binary crashes with `SIGABRT` or verification errors, install the system packages listed in the [Cypress system requirements](https://docs.cypress.io/guides/getting-started/installing-cypress#System-requirements) (GTK, libxcb, NSS, and associated fonts on Linux; Xcode Command Line Tools on macOS). Re-run `yarn --cwd packages/ui cy:ci:component --verify` after installing.
+- If the binary crashes with `SIGABRT` or verification errors, install the system packages listed in the [Cypress system requirements](https://docs.cypress.io/guides/getting-started/installing-cypress#System-requirements) (GTK, libxcb, NSS, and associated fonts on Linux; Xcode Command Line Tools on macOS). Check the binary with `yarn --cwd packages/ui node scripts/run-cypress.cjs verify` after installing.
 
 ## Vitest cannot find Vue types
 

@@ -1,0 +1,24 @@
+# Smart XOR/DAI confirmation before an opening bid
+
+SORA v2 · December 19, 2026 · Development protocol
+
+Freeze one candidate before scoring. The two previously studied development panels stop at December 16, 06:00 UTC. Do not access the holdout or metadata. Prior failures motivated this study, including the [size interval audit](../smart-margin/README.md). Reusing these panels makes the results exploratory. No parameter search, score-driven changes, policy replacement, live trades or publication.
+
+## Decision and clock
+
+Keep [Margin](../smart-margin/protocol.md) as the primary comparison and Latency as the second. Keep the original approval, dynamic size grid, economic floor, reserve, price impact, fixed fees, whole-lot exit comparisons, repeats, retries, sales and signed slippage. Only change the timing and qualification of ordinary opening bids. An unsigned idea costs nothing. Rejection creates no order, pending state or receipt. Require a fresh signal, repricing, time, position and liquidity checks at the next opportunity.
+
+Use the [prior receipt clock](../smart-latency/protocol.md). Only known purchase observations, including failures, on the same market, launch phase and policy path can affect the quote. Never supply the execution scenario or later prices to the decision. Reset capital per launch. The simulator reports a receipt one hour after inclusion. Unknown speed retains the one-hour risk estimate. The immediate and one-hour scenarios model execution speed, which the market observations do not measure.
+
+1. Keep the previous discretionary price test. For a standard offer with an observed weighted mean lag of at most five minutes and no observed failures, allow full quote surplus over target to offset estimated surprise during the fast portion of the hour. Use the existing five-minute recovery boundary. Exclude the prior mass from the observed mean. Retain it for the surprise calculation. No surplus enters cash.
+2. If no existing offer qualifies economically at that size, a fresh alternative below target must still meet the recovery floor. Require two consecutive moves within signed slippage at a full-hour horizon. Reprice the guaranteed lot on the last 502 hourly pairs at half depth. Require the sale minimum after the existing delay stress to cover both costs and a further sale failure, with inclusion covering the unstressed minimum. Require sale impact to fit both books and two qualifying pairs at least 24 hours apart. Keep the surprise test.
+3. Test timing **after** final size selection. A fast standard bid above or at the ordinary target may proceed. Otherwise, let d denote effective delay, e elapsed time between readings, A the previous same-size minimum, and B the current minimum. A quiet quote satisfies d |B − A| ≤ 0.005 e min(A,B). All below-target offers must be quiet with the previous move also confirmed. A quiet standard bid can proceed.
+4. For a sharp standard bid, reprice the same principal on 503 completed hourly books. For each triple compare the first move with the observed move. Require the same direction and a relative change per hour at least as large, by integer cross multiplication. Count C if the third quote still covers the second, S otherwise. With H one hour, proceed only when H C > d (S + 1). The additional adverse observation penalizes sparse support. This comparison is a heuristic. Adjacent triples can share observations. A refusal ends the tick, without trying a different size to bypass timing.
+
+## Evaluation
+
+Retain 3,064 paired v22 controls, Arrival, ten stresses, 91 sale depths, 20 intrahour cases and the prior clock, lifecycle, slippage and transition checks. Use 10 XOR per launch, a 2 XOR fee budget, 87.2% reserve protection, 50 bp signed slippage and principal fill haircut and at most 5% sale impact. Separate spendable cash from conservative marks and count refusals as cash. Report the last complete development grant separately.
+
+Require the frozen Tempo criteria against both references on 14 disjoint and 177 overlapping starts separately. For one-hour delays at both full and half sale depth require more fills and cash and marked XOR, fewer idle approvals, paid failures and failed first bids, lower worst drawdown, and no additional fee-only or unsold starts. Immediate fills, cash, idle and failures cannot worsen. No promotion on partial results.
+
+Keep 11 forward folds with 502 hours of price history and at least 24 hours of embargo, 10,000 within-panel paired bootstrap resamples at block lengths one through four, and joint sign flips across 26 recorded policies, ten scenarios and four metrics. Policy receipt histories can carry earlier state. Compare constant and alternating speeds in both orders with isolated histories. Distinguish delayed successful replacements from inactivity. Check the contribution of repeated opening quote hours together. All diagnostics are for attribution only.

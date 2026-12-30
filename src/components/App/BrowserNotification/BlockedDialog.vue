@@ -1,53 +1,18 @@
 <template>
-  <dialog-base class="browser-notification" :title="t('browserNotificationDialog.title')" v-model:visible="isVisible">
-    <div class="browser-notification-dialog">
-      <p class="browser-notification-dialog__info">
-        {{ t('browserNotificationDialog.notificationBlocked') }}
-      </p>
-      <s-button
-        type="primary"
-        class="s-typography-button--large browser-notification-dialog__btn"
-        :loading="loading"
-        @click="agree"
-      >
-        {{ t('browserNotificationDialog.agree') }}
-      </s-button>
-    </div>
-  </dialog-base>
+  <acknowledgement-dialog
+    v-model:visible="visible"
+    :title="t('browserNotificationDialog.title')"
+    :message="t('browserNotificationDialog.notificationBlocked')"
+    :action-label="t('browserNotificationDialog.agree')"
+    @close="emit('close')"
+  />
 </template>
 
-<script lang="ts" setup>
-import { ref } from 'vue';
-
+<script setup lang="ts">
+import AcknowledgementDialog from '@/components/App/BrowserNotification/AcknowledgementDialog.vue';
 import { useTranslation } from '@/composables/useTranslation';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 
-defineOptions({
-  components: {
-    DialogBase: WalletComponentDialogBase,
-  },
-});
-
-const emit = defineEmits<{
-  (e: 'close'): void;
-}>();
-
-const isVisible = defineModel<boolean>('visible', { default: false });
+const visible = defineModel<boolean>('visible', { default: false });
+const emit = defineEmits<{ close: [] }>();
 const { t } = useTranslation();
-const loading = ref(false);
-
-const closeDialog = (): void => {
-  emit('close');
-  isVisible.value = false;
-};
-
-function agree(): void {
-  closeDialog();
-}
 </script>
-
-<style lang="scss" scoped>
-.browser-notification-dialog {
-  @include browser-notification-dialog;
-}
-</style>

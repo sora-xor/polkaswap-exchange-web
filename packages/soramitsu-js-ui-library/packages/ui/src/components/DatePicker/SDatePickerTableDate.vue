@@ -301,7 +301,11 @@ const handleClick = (ev: any) => {
     @focus="handleMouseMove"
     @keydown="handleClick"
   >
-    <div v-for="(day, key) in weeks" :key="key" class="date-table__title">
+    <div
+      v-for="(day, key) in weeks"
+      :key="key"
+      class="date-table__title"
+    >
       {{ day }}
     </div>
     <div
@@ -312,7 +316,11 @@ const handleClick = (ev: any) => {
       :index="idx"
     >
       <span class="date-table__cell-text">{{ cell.text }}</span>
-      <span v-if="state.time" v-show="cell.time" class="absolute date-time">{{ cell.time }}</span>
+      <span
+        v-if="state.time"
+        v-show="cell.time"
+        class="absolute date-time"
+      >{{ cell.time }}</span>
     </div>
   </div>
 </template>

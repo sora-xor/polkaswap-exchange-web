@@ -13,6 +13,7 @@ vi.mock('@/stores/wallet', () => ({
 }));
 
 import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import infoLineSource from '@/lib/soraneo-wallet/src/components/InfoLine.vue?raw';
 
 const FormattedAmountStub = defineComponent({
   name: 'FormattedAmountStub',
@@ -26,6 +27,13 @@ const FormattedAmountStub = defineComponent({
 });
 
 describe('InfoLine', () => {
+  it('keeps the gap between the label and its info icon in both writing directions', () => {
+    const labelStyles = infoLineSource.match(/&-label\s*\{[^}]*\}/)?.[0];
+
+    expect(labelStyles).toContain('margin-inline-end: var(--s-basic-spacing);');
+    expect(labelStyles).toContain('text-align: start;');
+  });
+
   it('treats numeric values as displayable strings', () => {
     const wrapper = mount(InfoLine, {
       props: {

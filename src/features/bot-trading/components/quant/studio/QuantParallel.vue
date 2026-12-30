@@ -1,5 +1,5 @@
 <template>
-  <figure ref="root" class="parallel" :class="{ 'is-busy': busy }" data-testid="studio-parallel">
+  <figure class="parallel" :class="{ 'is-busy': busy }" data-testid="studio-parallel">
     <div class="parallel-scroller">
       <div
         ref="stage"
@@ -70,6 +70,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue';
 import { cssColor, divergingColor, niceScale, readProbe, type DivergingPalette, type Rgb } from './studio-colors';
+import { beginCanvasFrame, useStudioCanvas } from './useStudioCanvas';
 import type { ParallelAxis } from './studio-types';
 
 defineOptions({ name: 'QuantParallel' });
@@ -106,9 +107,6 @@ const emit = defineEmits<{
 }>();
 
 const uid = useId();
-const root = ref<HTMLElement | null>(null);
-const stage = ref<HTMLElement | null>(null);
-const canvas = ref<HTMLCanvasElement | null>(null);
 const probeUp = ref<HTMLElement | null>(null);
 const probeDown = ref<HTMLElement | null>(null);
 const probeZero = ref<HTMLElement | null>(null);
@@ -132,13 +130,8 @@ let palette: { ramp: DivergingPalette; muted: Rgb; accent: Rgb } = {
 let layer: HTMLCanvasElement | null = null;
 let layerDirty = true;
 let revealStart = 0;
-let frame = 0;
 let brushing: { key: string; axis: number; from: number; id: number; moved: boolean } | null = null;
 let pressed: { x: number; y: number; id: number } | null = null;
-let resize: ResizeObserver | null = null;
-let theme: MutationObserver | null = null;
-let motion: MediaQueryList | null = null;
-let reduced = false;
 
 const stride = computed(() => props.columns.length);
 const columnOf = computed(() => props.axes.map((axis) => props.columns.indexOf(axis.key)));
@@ -255,13 +248,9 @@ function strokeRow(context: CanvasRenderingContext2D, row: number): void {
 /** Redraw every line into the offscreen layer; during the reveal only rows whose rank has arrived. */
 function paintLayer(progress: number): void {
   if (!layer) layer = document.createElement('canvas');
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
-  layer.width = Math.round(width.value * ratio);
-  layer.height = Math.round(height.value * ratio);
-  const context = layer.getContext('2d');
-  if (!context || !props.data) return;
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width.value, height.value);
+  const frame = beginCanvasFrame(layer, width.value, height.value);
+  if (!frame || !props.data) return;
+  const { context } = frame;
   context.lineJoin = 'round';
   const keep = passing.value;
   const cutoff = progress * 997;
@@ -286,24 +275,16 @@ function paintLayer(progress: number): void {
 }
 
 function draw(time: number): boolean {
-  const element = canvas.value;
-  const context = element?.getContext('2d');
-  if (!element || !context) return false;
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
-  if (element.width !== Math.round(width.value * ratio) || element.height !== Math.round(height.value * ratio)) {
-    element.width = Math.round(width.value * ratio);
-    element.height = Math.round(height.value * ratio);
-    layerDirty = true;
-  }
+  const frame = beginCanvasFrame(canvas.value, width.value, height.value);
+  if (!frame) return false;
+  const { context } = frame;
   let progress = 1;
-  if (revealStart && !reduced) {
+  if (revealStart && !reduced.value) {
     progress = Math.min(1, (time - revealStart) / REVEAL_MS);
     if (progress >= 1) revealStart = 0;
     layerDirty = true;
   }
-  if (layerDirty) paintLayer(progress);
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width.value, height.value);
+  if (layerDirty || frame.resized) paintLayer(progress);
   if (layer) context.drawImage(layer, 0, 0, width.value, height.value);
 
   // Axes and brushes.
@@ -331,7 +312,7 @@ function draw(time: number): boolean {
   });
 
   // The current choice and the hovered line, on top of everything.
-  const pulse = reduced || props.paused ? 0.5 : (Math.sin(time / 420) + 1) / 2;
+  const pulse = reduced.value || props.paused ? 0.5 : (Math.sin(time / 420) + 1) / 2;
   const emphasise = (row: number, lineWidth: number, glow: number) => {
     if (row < 0 || row >= props.rows) return;
     const color = divergingColor(value(row, colorColumn.value), colorScale.value, palette.ramp);
@@ -351,25 +332,13 @@ function draw(time: number): boolean {
   };
   emphasise(props.current, 2.6, pulse);
   if (hoverRow.value !== props.current) emphasise(hoverRow.value, 2.2, 0.6);
-  return !!revealStart || (props.current >= 0 && !reduced && !props.paused);
-}
-
-function loop(time: number): void {
-  frame = 0;
-  if (draw(time) && !props.paused && document.visibilityState === 'visible') frame = requestAnimationFrame(loop);
-}
-function schedule(): void {
-  if (!frame && typeof requestAnimationFrame !== 'undefined') frame = requestAnimationFrame(loop);
+  return !props.paused && (!!revealStart || props.current >= 0);
 }
 
 /* ---------------------------------------------------------------------------------------------
  * Interaction
  * ------------------------------------------------------------------------------------------- */
 
-function localPoint(event: PointerEvent) {
-  const rect = stage.value?.getBoundingClientRect();
-  return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
-}
 function axisNear(x: number): number {
   for (let index = 0; index < props.axes.length; index++) if (Math.abs(axisX(index) - x) <= 14) return index;
   return -1;
@@ -484,35 +453,19 @@ function readColors(): void {
   };
   layerDirty = true;
 }
-function size(): void {
-  width.value = stage.value?.clientWidth ?? 0;
-  height.value = stage.value?.clientHeight ?? 320;
-  layerDirty = true;
-  schedule();
-}
-const onMotion = (event: MediaQueryListEvent) => {
-  reduced = event.matches;
-  schedule();
-};
-const onVisibility = () => schedule();
+
+const { stage, canvas, reduced, schedule, localPoint } = useStudioCanvas({
+  draw,
+  readColors,
+  resize(element) {
+    width.value = element.clientWidth;
+    height.value = element.clientHeight;
+    layerDirty = true;
+  },
+});
 
 onMounted(() => {
-  motion = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
-  reduced = motion?.matches ?? false;
-  motion?.addEventListener?.('change', onMotion);
-  readColors();
-  size();
   revealStart = performance.now();
-  if (typeof ResizeObserver !== 'undefined' && stage.value) {
-    resize = new ResizeObserver(size);
-    resize.observe(stage.value);
-  }
-  theme = new MutationObserver(() => {
-    readColors();
-    schedule();
-  });
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'design-system-theme'] });
-  document.addEventListener('visibilitychange', onVisibility);
 });
 
 // New data streams in; brushes on axes that no longer exist are dropped.
@@ -522,8 +475,7 @@ watch(
     const names = String(keys).split(',');
     for (const key of [...brushes.keys()]) if (!names.includes(key)) brushes.delete(key);
     if (hoverRow.value >= props.rows) hoverRow.value = -1;
-    if (!previous || previous[1] !== keys) revealStart = performance.now();
-    else if (!revealStart) revealStart = performance.now();
+    if (!revealStart || previous?.[1] !== keys) revealStart = performance.now();
     layerDirty = true;
     schedule();
   }
@@ -536,13 +488,7 @@ watch(
 defineExpose({ clear });
 
 onBeforeUnmount(() => {
-  if (frame) cancelAnimationFrame(frame);
-  frame = 0;
   layer = null;
-  resize?.disconnect();
-  theme?.disconnect();
-  motion?.removeEventListener?.('change', onMotion);
-  document.removeEventListener('visibilitychange', onVisibility);
 });
 </script>
 

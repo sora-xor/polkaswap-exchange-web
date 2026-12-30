@@ -1,0 +1,7846 @@
+[
+  {
+    "arm": "recheck",
+    "scenario": "delay",
+    "decisions": {},
+    "idle": [
+      {
+        "startMs": 1774141200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1779411600000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779498000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779584400000,
+        "vetoes": 0,
+        "watches": 5,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1780794000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780880400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780966800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781053200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781139600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781226000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781312400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781398800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781485200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781571600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781658000000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781744400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781830800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1783126800000,
+        "vetoes": 0,
+        "watches": 26,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783213200000,
+        "vetoes": 0,
+        "watches": 17,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783299600000,
+        "vetoes": 0,
+        "watches": 6,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1785027600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1785114000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785200400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785286800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785373200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785459600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785546000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785632400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785718800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785805200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785891600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785978000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786064400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786150800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786237200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786323600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786410000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786496400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786582800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786669200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786755600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786842000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786928400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787014800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787101200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787187600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787274000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787360400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787446800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787533200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787619600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787706000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787792400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787878800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787965200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788051600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788138000000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788224400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788310800000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      }
+    ],
+    "byAction": {
+      "retain": {
+        "orders": 41,
+        "stale": 2,
+        "settled": 39,
+        "settledHours": 10,
+        "profitable": 38,
+        "open": 1,
+        "cashXor": "3.782297679831043518",
+        "perStart": {
+          "estimated": 0.7354794424374435,
+          "observed": 0.9743589743589743,
+          "brier": 0.16059946677643042
+        },
+        "perHour": {
+          "estimated": 0.7351117370560629,
+          "observed": 0.9,
+          "brier": 0.09400876385012527
+        }
+      },
+      "veto": {
+        "orders": 17,
+        "stale": 0,
+        "settled": 17,
+        "settledHours": 5,
+        "profitable": 4,
+        "open": 13,
+        "cashXor": "-16.069502936634943998",
+        "perStart": {
+          "estimated": 0.23432917832829178,
+          "observed": 0.23529411764705882,
+          "brier": 0.09502543018893601
+        },
+        "perHour": {
+          "estimated": 0.43844462126749334,
+          "observed": 0.4,
+          "brier": 0.30081270832314033
+        }
+      }
+    },
+    "all": {
+      "orders": 58,
+      "stale": 2,
+      "settled": 56,
+      "settledHours": 12,
+      "profitable": 42,
+      "open": 14,
+      "cashXor": "-12.28720525680390048",
+      "perStart": {
+        "estimated": 0.5833445408328796,
+        "observed": 0.75,
+        "brier": 0.1406930628123696
+      },
+      "perHour": {
+        "estimated": 0.6891947890002008,
+        "observed": 0.75,
+        "brier": 0.16627378033813592
+      }
+    },
+    "primary": {
+      "orders": 5,
+      "stale": 0,
+      "settled": 5,
+      "settledHours": 5,
+      "profitable": 4,
+      "open": 1,
+      "cashXor": "-0.666756093474161795",
+      "perStart": {
+        "estimated": 0.5261991869918698,
+        "observed": 0.8,
+        "brier": 0.19237507642606916
+      },
+      "perHour": {
+        "estimated": 0.5261991869918698,
+        "observed": 0.8,
+        "brier": 0.19237507642606916
+      }
+    },
+    "recent": {
+      "orders": 44,
+      "stale": 2,
+      "settled": 42,
+      "settledHours": 10,
+      "profitable": 36,
+      "open": 6,
+      "cashXor": "-2.959977686952932118",
+      "perStart": {
+        "estimated": 0.6497300207294214,
+        "observed": 0.8571428571428571,
+        "brier": 0.18442857936565474
+      },
+      "perHour": {
+        "estimated": 0.6410942076723142,
+        "observed": 0.7,
+        "brier": 0.1969023177213407
+      }
+    },
+    "withoutRecent": {
+      "orders": 14,
+      "stale": 0,
+      "settled": 14,
+      "settledHours": 3,
+      "profitable": 6,
+      "open": 8,
+      "cashXor": "-9.327227569850968362",
+      "perStart": {
+        "estimated": 0.3841881011432542,
+        "observed": 0.42857142857142855,
+        "brier": 0.009486513152514234
+      },
+      "perHour": {
+        "estimated": 0.6252422277337039,
+        "observed": 0.6666666666666666,
+        "brier": 0.008854078942346617
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779670800000,
+        "phase": 6,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 384,
+        "sold": 184,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779757200000,
+        "phase": 5,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 360,
+        "sold": 162,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779843600000,
+        "phase": 4,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 336,
+        "sold": 142,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 312,
+        "sold": 118,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 288,
+        "sold": 94,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 264,
+        "sold": 70,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 240,
+        "sold": 49,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 216,
+        "sold": 36,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 192,
+        "sold": 31,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 168,
+        "sold": 21,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780534800000,
+        "phase": 10,
+        "at": 1780545600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.132000088634489419",
+        "paths": 170,
+        "sold": 132,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780621200000,
+        "phase": 9,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.20210147566455694",
+        "paths": 193,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780707600000,
+        "phase": 8,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.20210147566455694",
+        "paths": 169,
+        "sold": 148,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1781917200000,
+        "phase": 8,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 475,
+        "sold": 65,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782003600000,
+        "phase": 7,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 451,
+        "sold": 50,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782090000000,
+        "phase": 6,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 381,
+        "sold": 7,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782176400000,
+        "phase": 5,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 357,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782262800000,
+        "phase": 4,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 333,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782349200000,
+        "phase": 3,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 309,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782435600000,
+        "phase": 2,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 285,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782522000000,
+        "phase": 1,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 261,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782608400000,
+        "phase": 0,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 237,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782694800000,
+        "phase": 13,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 213,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782781200000,
+        "phase": 12,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 189,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782867600000,
+        "phase": 11,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 211,
+        "sold": 0,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782954000000,
+        "phase": 10,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 187,
+        "sold": 0,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783040400000,
+        "phase": 9,
+        "at": 1783044000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.379963100179414652",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783386000000,
+        "phase": 5,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 311,
+        "sold": 221,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783472400000,
+        "phase": 4,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 287,
+        "sold": 233,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783558800000,
+        "phase": 3,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 263,
+        "sold": 233,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783645200000,
+        "phase": 2,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 239,
+        "sold": 233,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783731600000,
+        "phase": 1,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 215,
+        "sold": 214,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 413,
+        "sold": 413,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 389,
+        "sold": 389,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 365,
+        "sold": 365,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 341,
+        "sold": 341,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 317,
+        "sold": 317,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 293,
+        "sold": 293,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 269,
+        "sold": 269,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 245,
+        "sold": 245,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 221,
+        "sold": 221,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 197,
+        "sold": 197,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 173,
+        "sold": 173,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1784772000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.046216307124814858",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784854800000,
+        "phase": 2,
+        "at": 1784919600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784941200000,
+        "phase": 1,
+        "at": 1784952000000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 170,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788397200000,
+        "phase": 3,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 400,
+        "sold": 131,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 376,
+        "sold": 136,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 352,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 328,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1795590000000,
+        "phase": 7,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 329,
+        "sold": 328,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795676400000,
+        "phase": 6,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 305,
+        "sold": 305,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795762800000,
+        "phase": 5,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 281,
+        "sold": 281,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795849200000,
+        "phase": 4,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 257,
+        "sold": 257,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795935600000,
+        "phase": 3,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 233,
+        "sold": 233,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796022000000,
+        "phase": 2,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 209,
+        "sold": 209,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796108400000,
+        "phase": 1,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796194800000,
+        "phase": 0,
+        "at": 1796194800000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 167,
+        "sold": 167,
+        "recent": false,
+        "recentRetry": false
+      }
+    ]
+  },
+  {
+    "arm": "recheck",
+    "scenario": "delayHalf",
+    "decisions": {},
+    "idle": [
+      {
+        "startMs": 1774141200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1779411600000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779498000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779584400000,
+        "vetoes": 0,
+        "watches": 5,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1780794000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780880400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780966800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781053200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781139600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781226000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781312400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781398800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781485200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781571600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781658000000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781744400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781830800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1783126800000,
+        "vetoes": 0,
+        "watches": 26,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783213200000,
+        "vetoes": 0,
+        "watches": 17,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783299600000,
+        "vetoes": 0,
+        "watches": 6,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1785027600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1785114000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785200400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785286800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785373200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785459600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785546000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785632400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785718800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785805200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785891600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785978000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786064400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786150800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786237200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786323600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786410000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786496400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786582800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786669200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786755600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786842000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786928400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787014800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787101200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787187600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787274000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787360400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787446800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787533200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787619600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787706000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787792400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787878800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787965200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788051600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788138000000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788224400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788310800000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      }
+    ],
+    "byAction": {
+      "retain": {
+        "orders": 41,
+        "stale": 2,
+        "settled": 39,
+        "settledHours": 10,
+        "profitable": 29,
+        "open": 6,
+        "cashXor": "-2.343893831686075224",
+        "perStart": {
+          "estimated": 0.8442658256794322,
+          "observed": 0.7435897435897436,
+          "brier": 0.2192283178051359
+        },
+        "perHour": {
+          "estimated": 0.7352755221565578,
+          "observed": 0.7354545454545455,
+          "brier": 0.1391849521226653
+        }
+      },
+      "veto": {
+        "orders": 17,
+        "stale": 0,
+        "settled": 17,
+        "settledHours": 5,
+        "profitable": 1,
+        "open": 14,
+        "cashXor": "-17.796458818137149971",
+        "perStart": {
+          "estimated": 0.1088027998852769,
+          "observed": 0.058823529411764705,
+          "brier": 0.06250120184648764
+        },
+        "perHour": {
+          "estimated": 0.1632866555233045,
+          "observed": 0.2,
+          "brier": 0.1312432620004062
+        }
+      }
+    },
+    "all": {
+      "orders": 58,
+      "stale": 2,
+      "settled": 56,
+      "settledHours": 12,
+      "profitable": 30,
+      "open": 20,
+      "cashXor": "-20.140352649823225195",
+      "perStart": {
+        "estimated": 0.621000264277635,
+        "observed": 0.5357142857142857,
+        "brier": 0.17165044331768908
+      },
+      "perHour": {
+        "estimated": 0.6105482019204547,
+        "observed": 0.6128787878787879,
+        "brier": 0.11486116405557519
+      }
+    },
+    "primary": {
+      "orders": 5,
+      "stale": 0,
+      "settled": 5,
+      "settledHours": 5,
+      "profitable": 3,
+      "open": 1,
+      "cashXor": "-0.588012315954021306",
+      "perStart": {
+        "estimated": 0.6436991869918699,
+        "observed": 0.6,
+        "brier": 0.2743854930927358
+      },
+      "perHour": {
+        "estimated": 0.6436991869918699,
+        "observed": 0.6,
+        "brier": 0.2743854930927358
+      }
+    },
+    "recent": {
+      "orders": 43,
+      "stale": 2,
+      "settled": 41,
+      "settledHours": 10,
+      "profitable": 29,
+      "open": 8,
+      "cashXor": "-5.197589271159486751",
+      "perStart": {
+        "estimated": 0.7643258750045031,
+        "observed": 0.7073170731707317,
+        "brier": 0.20712693289059458
+      },
+      "perHour": {
+        "estimated": 0.5859891343056162,
+        "observed": 0.6354545454545455,
+        "brier": 0.11552044018091526
+      }
+    },
+    "withoutRecent": {
+      "orders": 15,
+      "stale": 0,
+      "settled": 15,
+      "settledHours": 4,
+      "profitable": 1,
+      "open": 12,
+      "cashXor": "-14.942763378663738444",
+      "perStart": {
+        "estimated": 0.2292435949575292,
+        "observed": 0.06666666666666667,
+        "brier": 0.07468137181841424
+      },
+      "perHour": {
+        "estimated": 0.39003795937604163,
+        "observed": 0.25,
+        "brier": 0.05765003163389378
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779670800000,
+        "phase": 6,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.65010306294853663",
+        "paths": 384,
+        "sold": 258,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779757200000,
+        "phase": 5,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 360,
+        "sold": 260,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779843600000,
+        "phase": 4,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 336,
+        "sold": 264,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 312,
+        "sold": 253,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 288,
+        "sold": 229,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 264,
+        "sold": 205,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 240,
+        "sold": 190,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 216,
+        "sold": 177,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 192,
+        "sold": 177,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780534800000,
+        "phase": 10,
+        "at": 1780545600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.107851902387733046",
+        "paths": 170,
+        "sold": 107,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780621200000,
+        "phase": 9,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.172481029950822073",
+        "paths": 193,
+        "sold": 191,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780707600000,
+        "phase": 8,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.172481029950822073",
+        "paths": 169,
+        "sold": 167,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1781917200000,
+        "phase": 8,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 475,
+        "sold": 43,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782003600000,
+        "phase": 7,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 451,
+        "sold": 50,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782090000000,
+        "phase": 6,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 381,
+        "sold": 7,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782176400000,
+        "phase": 5,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 357,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782262800000,
+        "phase": 4,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 333,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782349200000,
+        "phase": 3,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 309,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782435600000,
+        "phase": 2,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 285,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782522000000,
+        "phase": 1,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 261,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782608400000,
+        "phase": 0,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 237,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782694800000,
+        "phase": 13,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 213,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782781200000,
+        "phase": 12,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 189,
+        "sold": 0,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782867600000,
+        "phase": 11,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 211,
+        "sold": 0,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1782954000000,
+        "phase": 10,
+        "at": 1783026000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 187,
+        "sold": 0,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783040400000,
+        "phase": 9,
+        "at": 1783044000000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.379963100179414652",
+        "paths": 168,
+        "sold": 0,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783386000000,
+        "phase": 5,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.261490079790380229",
+        "paths": 311,
+        "sold": 126,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783472400000,
+        "phase": 4,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.25823601906109227",
+        "paths": 287,
+        "sold": 126,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783558800000,
+        "phase": 3,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "veto",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 263,
+        "sold": 126,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783645200000,
+        "phase": 2,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 239,
+        "sold": 126,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783731600000,
+        "phase": 1,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 215,
+        "sold": 107,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.203233906290970412",
+        "paths": 413,
+        "sold": 413,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.168115299245316583",
+        "paths": 389,
+        "sold": 389,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.206532500839993411",
+        "paths": 365,
+        "sold": 365,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.575082450358829304",
+        "paths": 341,
+        "sold": 341,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.176797880306327476",
+        "paths": 317,
+        "sold": 317,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.575082450358829304",
+        "paths": 293,
+        "sold": 293,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 269,
+        "sold": 269,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 245,
+        "sold": 245,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 221,
+        "sold": 221,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 197,
+        "sold": 197,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 173,
+        "sold": 173,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1784772000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.018434615729335839",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784854800000,
+        "phase": 2,
+        "at": 1784919600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784941200000,
+        "phase": 1,
+        "at": 1784952000000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 170,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788397200000,
+        "phase": 3,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "veto",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 400,
+        "sold": 130,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 376,
+        "sold": 135,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 352,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 328,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1795590000000,
+        "phase": 7,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 329,
+        "sold": 328,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795676400000,
+        "phase": 6,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 305,
+        "sold": 305,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795762800000,
+        "phase": 5,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 281,
+        "sold": 281,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795849200000,
+        "phase": 4,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 257,
+        "sold": 257,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795935600000,
+        "phase": 3,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 233,
+        "sold": 233,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796022000000,
+        "phase": 2,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 209,
+        "sold": 209,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796108400000,
+        "phase": 1,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796194800000,
+        "phase": 0,
+        "at": 1796194800000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 167,
+        "sold": 167,
+        "recent": false,
+        "recentRetry": false
+      }
+    ]
+  },
+  {
+    "arm": "screen",
+    "scenario": "delay",
+    "decisions": {
+      "observe": 393,
+      "retain": 41,
+      "veto": 231
+    },
+    "idle": [
+      {
+        "startMs": 1774141200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1779411600000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779498000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779584400000,
+        "vetoes": 0,
+        "watches": 5,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1780794000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780880400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780966800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781053200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781139600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781226000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781312400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781398800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781485200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781571600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781658000000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781744400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781830800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781917200000,
+        "vetoes": 1,
+        "watches": 4,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782003600000,
+        "vetoes": 5,
+        "watches": 9,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782176400000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782262800000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782349200000,
+        "vetoes": 12,
+        "watches": 14,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782435600000,
+        "vetoes": 17,
+        "watches": 20,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782522000000,
+        "vetoes": 17,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782608400000,
+        "vetoes": 17,
+        "watches": 22,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782694800000,
+        "vetoes": 18,
+        "watches": 23,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782781200000,
+        "vetoes": 18,
+        "watches": 25,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782867600000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782954000000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783040400000,
+        "vetoes": 14,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783126800000,
+        "vetoes": 10,
+        "watches": 17,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783213200000,
+        "vetoes": 5,
+        "watches": 12,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783299600000,
+        "vetoes": 0,
+        "watches": 6,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783386000000,
+        "vetoes": 12,
+        "watches": 3,
+        "vetoOutcome": "possible",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783472400000,
+        "vetoes": 11,
+        "watches": 2,
+        "vetoOutcome": "possible",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783558800000,
+        "vetoes": 11,
+        "watches": 0,
+        "vetoOutcome": "possible",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785027600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1785114000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785200400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785286800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785373200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785459600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785546000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785632400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785718800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785805200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785891600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785978000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786064400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786150800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786237200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786323600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786410000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786496400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786582800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786669200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786755600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786842000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786928400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787014800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787101200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787187600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787274000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787360400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787446800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787533200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787619600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787706000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787792400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787878800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787965200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788051600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788138000000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788224400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788310800000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788397200000,
+        "vetoes": 1,
+        "watches": 5,
+        "vetoOutcome": "possible",
+        "watchOutcome": "possible"
+      }
+    ],
+    "byAction": {
+      "retain": {
+        "orders": 41,
+        "stale": 2,
+        "settled": 39,
+        "settledHours": 10,
+        "profitable": 38,
+        "open": 1,
+        "cashXor": "3.782297679831043518",
+        "perStart": {
+          "estimated": 0.7354794424374435,
+          "observed": 0.9743589743589743,
+          "brier": 0.16059946677643042
+        },
+        "perHour": {
+          "estimated": 0.7351117370560629,
+          "observed": 0.9,
+          "brier": 0.09400876385012527
+        }
+      }
+    },
+    "all": {
+      "orders": 41,
+      "stale": 2,
+      "settled": 39,
+      "settledHours": 10,
+      "profitable": 38,
+      "open": 1,
+      "cashXor": "3.782297679831043518",
+      "perStart": {
+        "estimated": 0.7354794424374435,
+        "observed": 0.9743589743589743,
+        "brier": 0.16059946677643042
+      },
+      "perHour": {
+        "estimated": 0.7351117370560629,
+        "observed": 0.9,
+        "brier": 0.09400876385012527
+      }
+    },
+    "primary": {
+      "orders": 4,
+      "stale": 0,
+      "settled": 4,
+      "settledHours": 4,
+      "profitable": 4,
+      "open": 0,
+      "cashXor": "0.558285131705252857",
+      "perStart": {
+        "estimated": 0.6577489837398374,
+        "observed": 1,
+        "brier": 0.24046884553258646
+      },
+      "perHour": {
+        "estimated": 0.6577489837398374,
+        "observed": 1,
+        "brier": 0.24046884553258646
+      }
+    },
+    "recent": {
+      "orders": 38,
+      "stale": 2,
+      "settled": 36,
+      "settledHours": 8,
+      "profitable": 35,
+      "open": 1,
+      "cashXor": "3.313124531744379915",
+      "perStart": {
+        "estimated": 0.714262611676707,
+        "observed": 0.9722222222222222,
+        "brier": 0.17396464805272982
+      },
+      "perHour": {
+        "estimated": 0.6707494066514011,
+        "observed": 0.875,
+        "brier": 0.11747021266374949
+      }
+    },
+    "withoutRecent": {
+      "orders": 3,
+      "stale": 0,
+      "settled": 3,
+      "settledHours": 2,
+      "profitable": 3,
+      "open": 0,
+      "cashXor": "0.469173148086663603",
+      "perStart": {
+        "estimated": 0.9900814115662807,
+        "observed": 1,
+        "brier": 0.0002172914608379251
+      },
+      "perHour": {
+        "estimated": 0.9925610586747106,
+        "observed": 1,
+        "brier": 0.00016296859562844383
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779670800000,
+        "phase": 6,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 384,
+        "sold": 184,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779757200000,
+        "phase": 5,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 360,
+        "sold": 162,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779843600000,
+        "phase": 4,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 336,
+        "sold": 142,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 312,
+        "sold": 118,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 288,
+        "sold": 94,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 264,
+        "sold": 70,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 240,
+        "sold": 49,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 216,
+        "sold": 36,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 192,
+        "sold": 31,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 168,
+        "sold": 21,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780534800000,
+        "phase": 10,
+        "at": 1780545600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.132000088634489419",
+        "paths": 170,
+        "sold": 132,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780621200000,
+        "phase": 9,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.20210147566455694",
+        "paths": 193,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780707600000,
+        "phase": 8,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.20210147566455694",
+        "paths": 169,
+        "sold": 148,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1782090000000,
+        "phase": 6,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 381,
+        "sold": 7,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783645200000,
+        "phase": 2,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 239,
+        "sold": 233,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783731600000,
+        "phase": 1,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 215,
+        "sold": 214,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 413,
+        "sold": 413,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 389,
+        "sold": 389,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 365,
+        "sold": 365,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 341,
+        "sold": 341,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 317,
+        "sold": 317,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 293,
+        "sold": 293,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 269,
+        "sold": 269,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 245,
+        "sold": 245,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 221,
+        "sold": 221,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 197,
+        "sold": 197,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 173,
+        "sold": 173,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1784772000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.046216307124814858",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784854800000,
+        "phase": 2,
+        "at": 1784919600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784941200000,
+        "phase": 1,
+        "at": 1784952000000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 170,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 376,
+        "sold": 136,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 352,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 328,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1795590000000,
+        "phase": 7,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 329,
+        "sold": 328,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795676400000,
+        "phase": 6,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 305,
+        "sold": 305,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795762800000,
+        "phase": 5,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 281,
+        "sold": 281,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795849200000,
+        "phase": 4,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 257,
+        "sold": 257,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795935600000,
+        "phase": 3,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 233,
+        "sold": 233,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796022000000,
+        "phase": 2,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 209,
+        "sold": 209,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796108400000,
+        "phase": 1,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796194800000,
+        "phase": 0,
+        "at": 1796194800000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.466553759088206769",
+        "paths": 167,
+        "sold": 167,
+        "recent": false,
+        "recentRetry": false
+      }
+    ]
+  },
+  {
+    "arm": "screen",
+    "scenario": "delayHalf",
+    "decisions": {
+      "observe": 393,
+      "retain": 41,
+      "veto": 231
+    },
+    "idle": [
+      {
+        "startMs": 1774141200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1779411600000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779498000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779584400000,
+        "vetoes": 0,
+        "watches": 5,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1780794000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780880400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780966800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781053200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781139600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781226000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781312400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781398800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781485200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781571600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781658000000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781744400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781830800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781917200000,
+        "vetoes": 1,
+        "watches": 4,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782003600000,
+        "vetoes": 5,
+        "watches": 9,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782176400000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782262800000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782349200000,
+        "vetoes": 12,
+        "watches": 14,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782435600000,
+        "vetoes": 17,
+        "watches": 20,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782522000000,
+        "vetoes": 17,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782608400000,
+        "vetoes": 17,
+        "watches": 22,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782694800000,
+        "vetoes": 18,
+        "watches": 23,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782781200000,
+        "vetoes": 18,
+        "watches": 25,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782867600000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782954000000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783040400000,
+        "vetoes": 14,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783126800000,
+        "vetoes": 10,
+        "watches": 17,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783213200000,
+        "vetoes": 5,
+        "watches": 12,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783299600000,
+        "vetoes": 0,
+        "watches": 6,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783386000000,
+        "vetoes": 12,
+        "watches": 3,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783472400000,
+        "vetoes": 11,
+        "watches": 2,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783558800000,
+        "vetoes": 11,
+        "watches": 0,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785027600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1785114000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785200400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785286800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785373200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785459600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785546000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785632400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785718800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785805200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785891600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785978000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786064400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786150800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786237200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786323600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786410000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786496400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786582800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786669200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786755600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786842000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786928400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787014800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787101200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787187600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787274000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787360400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787446800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787533200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787619600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787706000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787792400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787878800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787965200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788051600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788138000000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788224400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788310800000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788397200000,
+        "vetoes": 1,
+        "watches": 5,
+        "vetoOutcome": "possible",
+        "watchOutcome": "possible"
+      }
+    ],
+    "byAction": {
+      "retain": {
+        "orders": 41,
+        "stale": 2,
+        "settled": 39,
+        "settledHours": 10,
+        "profitable": 29,
+        "open": 6,
+        "cashXor": "-2.343893831686075224",
+        "perStart": {
+          "estimated": 0.8442658256794322,
+          "observed": 0.7435897435897436,
+          "brier": 0.2192283178051359
+        },
+        "perHour": {
+          "estimated": 0.7352755221565578,
+          "observed": 0.7354545454545455,
+          "brier": 0.1391849521226653
+        }
+      }
+    },
+    "all": {
+      "orders": 41,
+      "stale": 2,
+      "settled": 39,
+      "settledHours": 10,
+      "profitable": 29,
+      "open": 6,
+      "cashXor": "-2.343893831686075224",
+      "perStart": {
+        "estimated": 0.8442658256794322,
+        "observed": 0.7435897435897436,
+        "brier": 0.2192283178051359
+      },
+      "perHour": {
+        "estimated": 0.7352755221565578,
+        "observed": 0.7354545454545455,
+        "brier": 0.1391849521226653
+      }
+    },
+    "primary": {
+      "orders": 4,
+      "stale": 0,
+      "settled": 4,
+      "settledHours": 4,
+      "profitable": 3,
+      "open": 0,
+      "cashXor": "0.637028909225393346",
+      "perStart": {
+        "estimated": 0.8046239837398373,
+        "observed": 0.75,
+        "brier": 0.34298186636591976
+      },
+      "perHour": {
+        "estimated": 0.8046239837398373,
+        "observed": 0.75,
+        "brier": 0.34298186636591976
+      }
+    },
+    "recent": {
+      "orders": 38,
+      "stale": 2,
+      "settled": 36,
+      "settledHours": 8,
+      "profitable": 28,
+      "open": 4,
+      "cashXor": "-0.226170066078248473",
+      "perStart": {
+        "estimated": 0.8583748925048205,
+        "observed": 0.7777777777777778,
+        "brier": 0.2228968960230001
+      },
+      "perHour": {
+        "estimated": 0.7300399607379274,
+        "observed": 0.7943181818181818,
+        "brier": 0.14113018155506304
+      }
+    },
+    "withoutRecent": {
+      "orders": 3,
+      "stale": 0,
+      "settled": 3,
+      "settledHours": 2,
+      "profitable": 1,
+      "open": 2,
+      "cashXor": "-2.117723765607826751",
+      "perStart": {
+        "estimated": 0.6749570237747721,
+        "observed": 0.3333333333333333,
+        "brier": 0.17520537919076565
+      },
+      "perHour": {
+        "estimated": 0.7562177678310791,
+        "observed": 0.5,
+        "brier": 0.13140403439307424
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779670800000,
+        "phase": 6,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.65010306294853663",
+        "paths": 384,
+        "sold": 258,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779757200000,
+        "phase": 5,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 360,
+        "sold": 260,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779843600000,
+        "phase": 4,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 336,
+        "sold": 264,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 312,
+        "sold": 253,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 288,
+        "sold": 229,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 264,
+        "sold": 205,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 240,
+        "sold": 190,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 216,
+        "sold": 177,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 192,
+        "sold": 177,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780534800000,
+        "phase": 10,
+        "at": 1780545600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.107851902387733046",
+        "paths": 170,
+        "sold": 107,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780621200000,
+        "phase": 9,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.172481029950822073",
+        "paths": 193,
+        "sold": 191,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780707600000,
+        "phase": 8,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.172481029950822073",
+        "paths": 169,
+        "sold": 167,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1782090000000,
+        "phase": 6,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 381,
+        "sold": 7,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783645200000,
+        "phase": 2,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 239,
+        "sold": 126,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783731600000,
+        "phase": 1,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 215,
+        "sold": 107,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.203233906290970412",
+        "paths": 413,
+        "sold": 413,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.168115299245316583",
+        "paths": 389,
+        "sold": 389,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.206532500839993411",
+        "paths": 365,
+        "sold": 365,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.575082450358829304",
+        "paths": 341,
+        "sold": 341,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.176797880306327476",
+        "paths": 317,
+        "sold": 317,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.575082450358829304",
+        "paths": 293,
+        "sold": 293,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 269,
+        "sold": 269,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 245,
+        "sold": 245,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 221,
+        "sold": 221,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 197,
+        "sold": 197,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 173,
+        "sold": 173,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1784772000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.018434615729335839",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784854800000,
+        "phase": 2,
+        "at": 1784919600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784941200000,
+        "phase": 1,
+        "at": 1784952000000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 170,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 376,
+        "sold": 135,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 352,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 328,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1795590000000,
+        "phase": 7,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 329,
+        "sold": 328,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795676400000,
+        "phase": 6,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 305,
+        "sold": 305,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795762800000,
+        "phase": 5,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 281,
+        "sold": 281,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795849200000,
+        "phase": 4,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 257,
+        "sold": 257,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795935600000,
+        "phase": 3,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 233,
+        "sold": 233,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796022000000,
+        "phase": 2,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 209,
+        "sold": 209,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796108400000,
+        "phase": 1,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796194800000,
+        "phase": 0,
+        "at": 1796194800000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.442161209571587901",
+        "paths": 167,
+        "sold": 167,
+        "recent": false,
+        "recentRetry": false
+      }
+    ]
+  },
+  {
+    "arm": "unwind",
+    "scenario": "delay",
+    "decisions": {
+      "observe": 393,
+      "retain": 41,
+      "veto": 231
+    },
+    "idle": [
+      {
+        "startMs": 1774141200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1779411600000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779498000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779584400000,
+        "vetoes": 0,
+        "watches": 5,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1780794000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780880400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780966800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781053200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781139600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781226000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781312400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781398800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781485200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781571600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781658000000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781744400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781830800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781917200000,
+        "vetoes": 1,
+        "watches": 4,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782003600000,
+        "vetoes": 5,
+        "watches": 9,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782176400000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782262800000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782349200000,
+        "vetoes": 12,
+        "watches": 14,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782435600000,
+        "vetoes": 17,
+        "watches": 20,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782522000000,
+        "vetoes": 17,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782608400000,
+        "vetoes": 17,
+        "watches": 22,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782694800000,
+        "vetoes": 18,
+        "watches": 23,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782781200000,
+        "vetoes": 18,
+        "watches": 25,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782867600000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782954000000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783040400000,
+        "vetoes": 14,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783126800000,
+        "vetoes": 10,
+        "watches": 17,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783213200000,
+        "vetoes": 5,
+        "watches": 12,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783299600000,
+        "vetoes": 0,
+        "watches": 6,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783386000000,
+        "vetoes": 12,
+        "watches": 3,
+        "vetoOutcome": "possible",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783472400000,
+        "vetoes": 11,
+        "watches": 2,
+        "vetoOutcome": "possible",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783558800000,
+        "vetoes": 11,
+        "watches": 0,
+        "vetoOutcome": "possible",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785027600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1785114000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785200400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785286800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785373200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785459600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785546000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785632400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785718800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785805200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785891600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785978000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786064400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786150800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786237200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786323600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786410000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786496400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786582800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786669200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786755600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786842000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786928400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787014800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787101200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787187600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787274000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787360400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787446800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787533200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787619600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787706000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787792400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787878800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787965200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788051600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788138000000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788224400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788310800000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788397200000,
+        "vetoes": 1,
+        "watches": 5,
+        "vetoOutcome": "possible",
+        "watchOutcome": "possible"
+      }
+    ],
+    "byAction": {
+      "retain": {
+        "orders": 41,
+        "stale": 2,
+        "settled": 39,
+        "settledHours": 10,
+        "profitable": 38,
+        "open": 1,
+        "cashXor": "2.254628450373017232",
+        "perStart": {
+          "estimated": 0.7354794424374435,
+          "observed": 0.9743589743589743,
+          "brier": 0.16059946677643042
+        },
+        "perHour": {
+          "estimated": 0.7351117370560629,
+          "observed": 0.9,
+          "brier": 0.09400876385012527
+        }
+      }
+    },
+    "all": {
+      "orders": 41,
+      "stale": 2,
+      "settled": 39,
+      "settledHours": 10,
+      "profitable": 38,
+      "open": 1,
+      "cashXor": "2.254628450373017232",
+      "perStart": {
+        "estimated": 0.7354794424374435,
+        "observed": 0.9743589743589743,
+        "brier": 0.16059946677643042
+      },
+      "perHour": {
+        "estimated": 0.7351117370560629,
+        "observed": 0.9,
+        "brier": 0.09400876385012527
+      }
+    },
+    "primary": {
+      "orders": 4,
+      "stale": 0,
+      "settled": 4,
+      "settledHours": 4,
+      "profitable": 4,
+      "open": 0,
+      "cashXor": "0.379612780203065251",
+      "perStart": {
+        "estimated": 0.6577489837398374,
+        "observed": 1,
+        "brier": 0.24046884553258646
+      },
+      "perHour": {
+        "estimated": 0.6577489837398374,
+        "observed": 1,
+        "brier": 0.24046884553258646
+      }
+    },
+    "recent": {
+      "orders": 38,
+      "stale": 2,
+      "settled": 36,
+      "settledHours": 8,
+      "profitable": 35,
+      "open": 1,
+      "cashXor": "1.964127653788541235",
+      "perStart": {
+        "estimated": 0.714262611676707,
+        "observed": 0.9722222222222222,
+        "brier": 0.17396464805272982
+      },
+      "perHour": {
+        "estimated": 0.6707494066514011,
+        "observed": 0.875,
+        "brier": 0.11747021266374949
+      }
+    },
+    "withoutRecent": {
+      "orders": 3,
+      "stale": 0,
+      "settled": 3,
+      "settledHours": 2,
+      "profitable": 3,
+      "open": 0,
+      "cashXor": "0.290500796584475997",
+      "perStart": {
+        "estimated": 0.9900814115662807,
+        "observed": 1,
+        "brier": 0.0002172914608379251
+      },
+      "perHour": {
+        "estimated": 0.9925610586747106,
+        "observed": 1,
+        "brier": 0.00016296859562844383
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779670800000,
+        "phase": 6,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 384,
+        "sold": 184,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779757200000,
+        "phase": 5,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 360,
+        "sold": 162,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779843600000,
+        "phase": 4,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 336,
+        "sold": 142,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 312,
+        "sold": 118,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 288,
+        "sold": 94,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 264,
+        "sold": 70,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 240,
+        "sold": 49,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 216,
+        "sold": 36,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 192,
+        "sold": 31,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.062927519792073473",
+        "paths": 168,
+        "sold": 21,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780534800000,
+        "phase": 10,
+        "at": 1780545600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.032094866939549355",
+        "paths": 170,
+        "sold": 132,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780621200000,
+        "phase": 9,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.202908877791764253",
+        "paths": 193,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780707600000,
+        "phase": 8,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.202908877791764253",
+        "paths": 169,
+        "sold": 148,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1782090000000,
+        "phase": 6,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 381,
+        "sold": 7,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783645200000,
+        "phase": 2,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 239,
+        "sold": 233,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783731600000,
+        "phase": 1,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.001309694499228417",
+        "paths": 215,
+        "sold": 214,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 413,
+        "sold": 413,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 389,
+        "sold": 389,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 365,
+        "sold": 365,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 341,
+        "sold": 341,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 317,
+        "sold": 317,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 293,
+        "sold": 293,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 269,
+        "sold": 269,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 245,
+        "sold": 245,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 221,
+        "sold": 221,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 197,
+        "sold": 197,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021778070625211388",
+        "paths": 173,
+        "sold": 173,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1784772000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.046216307124814858",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784854800000,
+        "phase": 2,
+        "at": 1784919600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784941200000,
+        "phase": 1,
+        "at": 1784952000000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 170,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 376,
+        "sold": 136,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 352,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007025782199761227",
+        "paths": 328,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1795590000000,
+        "phase": 7,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 329,
+        "sold": 328,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795676400000,
+        "phase": 6,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 305,
+        "sold": 305,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795762800000,
+        "phase": 5,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 281,
+        "sold": 281,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795849200000,
+        "phase": 4,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 257,
+        "sold": 257,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795935600000,
+        "phase": 3,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 233,
+        "sold": 233,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796022000000,
+        "phase": 2,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 209,
+        "sold": 209,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796108400000,
+        "phase": 1,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796194800000,
+        "phase": 0,
+        "at": 1796194800000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.287881407586019163",
+        "paths": 167,
+        "sold": 167,
+        "recent": false,
+        "recentRetry": false
+      }
+    ]
+  },
+  {
+    "arm": "unwind",
+    "scenario": "delayHalf",
+    "decisions": {
+      "observe": 393,
+      "retain": 41,
+      "veto": 231
+    },
+    "idle": [
+      {
+        "startMs": 1774141200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1779411600000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779498000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1779584400000,
+        "vetoes": 0,
+        "watches": 5,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1780794000000,
+        "vetoes": 0,
+        "watches": 4,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780880400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1780966800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781053200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781139600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781226000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781312400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781398800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781485200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781571600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781658000000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781744400000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781830800000,
+        "vetoes": 0,
+        "watches": 3,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1781917200000,
+        "vetoes": 1,
+        "watches": 4,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782003600000,
+        "vetoes": 5,
+        "watches": 9,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782176400000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782262800000,
+        "vetoes": 15,
+        "watches": 16,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782349200000,
+        "vetoes": 12,
+        "watches": 14,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782435600000,
+        "vetoes": 17,
+        "watches": 20,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782522000000,
+        "vetoes": 17,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782608400000,
+        "vetoes": 17,
+        "watches": 22,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782694800000,
+        "vetoes": 18,
+        "watches": 23,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782781200000,
+        "vetoes": 18,
+        "watches": 25,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782867600000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1782954000000,
+        "vetoes": 16,
+        "watches": 24,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783040400000,
+        "vetoes": 14,
+        "watches": 21,
+        "vetoOutcome": "reversed",
+        "watchOutcome": "reversed"
+      },
+      {
+        "startMs": 1783126800000,
+        "vetoes": 10,
+        "watches": 17,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783213200000,
+        "vetoes": 5,
+        "watches": 12,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783299600000,
+        "vetoes": 0,
+        "watches": 6,
+        "vetoOutcome": "absent",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783386000000,
+        "vetoes": 12,
+        "watches": 3,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783472400000,
+        "vetoes": 11,
+        "watches": 2,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "belowCost"
+      },
+      {
+        "startMs": 1783558800000,
+        "vetoes": 11,
+        "watches": 0,
+        "vetoOutcome": "belowCost",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785027600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "possible"
+      },
+      {
+        "startMs": 1785114000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785200400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785286800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785373200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785459600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785546000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785632400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785718800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1785805200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785891600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1785978000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786064400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786150800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786237200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786323600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786410000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786496400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786582800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786669200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786755600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786842000000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1786928400000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787014800000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787101200000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787187600000,
+        "vetoes": 0,
+        "watches": 0,
+        "vetoOutcome": "absent",
+        "watchOutcome": "absent"
+      },
+      {
+        "startMs": 1787274000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787360400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787446800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787533200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787619600000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787706000000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787792400000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787878800000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1787965200000,
+        "vetoes": 0,
+        "watches": 1,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788051600000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788138000000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788224400000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788310800000,
+        "vetoes": 0,
+        "watches": 2,
+        "vetoOutcome": "absent",
+        "watchOutcome": "stale"
+      },
+      {
+        "startMs": 1788397200000,
+        "vetoes": 1,
+        "watches": 5,
+        "vetoOutcome": "possible",
+        "watchOutcome": "possible"
+      }
+    ],
+    "byAction": {
+      "retain": {
+        "orders": 41,
+        "stale": 2,
+        "settled": 39,
+        "settledHours": 10,
+        "profitable": 29,
+        "open": 6,
+        "cashXor": "-3.871827972030268613",
+        "perStart": {
+          "estimated": 0.8442658256794322,
+          "observed": 0.7435897435897436,
+          "brier": 0.2192283178051359
+        },
+        "perHour": {
+          "estimated": 0.7352755221565578,
+          "observed": 0.7354545454545455,
+          "brier": 0.1391849521226653
+        }
+      }
+    },
+    "all": {
+      "orders": 41,
+      "stale": 2,
+      "settled": 39,
+      "settledHours": 10,
+      "profitable": 29,
+      "open": 6,
+      "cashXor": "-3.871827972030268613",
+      "perStart": {
+        "estimated": 0.8442658256794322,
+        "observed": 0.7435897435897436,
+        "brier": 0.2192283178051359
+      },
+      "perHour": {
+        "estimated": 0.7352755221565578,
+        "observed": 0.7354545454545455,
+        "brier": 0.1391849521226653
+      }
+    },
+    "primary": {
+      "orders": 4,
+      "stale": 0,
+      "settled": 4,
+      "settledHours": 4,
+      "profitable": 3,
+      "open": 0,
+      "cashXor": "0.460700718478497024",
+      "perStart": {
+        "estimated": 0.8046239837398373,
+        "observed": 0.75,
+        "brier": 0.34298186636591976
+      },
+      "perHour": {
+        "estimated": 0.8046239837398373,
+        "observed": 0.75,
+        "brier": 0.34298186636591976
+      }
+    },
+    "recent": {
+      "orders": 38,
+      "stale": 2,
+      "settled": 36,
+      "settledHours": 8,
+      "profitable": 28,
+      "open": 4,
+      "cashXor": "-1.57777601567554554",
+      "perStart": {
+        "estimated": 0.8583748925048205,
+        "observed": 0.7777777777777778,
+        "brier": 0.2228968960230001
+      },
+      "perHour": {
+        "estimated": 0.7300399607379274,
+        "observed": 0.7943181818181818,
+        "brier": 0.14113018155506304
+      }
+    },
+    "withoutRecent": {
+      "orders": 3,
+      "stale": 0,
+      "settled": 3,
+      "settledHours": 2,
+      "profitable": 1,
+      "open": 2,
+      "cashXor": "-2.294051956354723073",
+      "perStart": {
+        "estimated": 0.6749570237747721,
+        "observed": 0.3333333333333333,
+        "brier": 0.17520537919076565
+      },
+      "perHour": {
+        "estimated": 0.7562177678310791,
+        "observed": 0.5,
+        "brier": 0.13140403439307424
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779670800000,
+        "phase": 6,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.65010306294853663",
+        "paths": 384,
+        "sold": 258,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779757200000,
+        "phase": 5,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 360,
+        "sold": 260,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779843600000,
+        "phase": 4,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 336,
+        "sold": 264,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 312,
+        "sold": 253,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 288,
+        "sold": 229,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 264,
+        "sold": 205,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 240,
+        "sold": 190,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 216,
+        "sold": 177,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 192,
+        "sold": 177,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780452000000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.314434035308355527",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1780534800000,
+        "phase": 10,
+        "at": 1780545600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.007941945206273557",
+        "paths": 170,
+        "sold": 107,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780621200000,
+        "phase": 9,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.163781701357040411",
+        "paths": 193,
+        "sold": 191,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1780707600000,
+        "phase": 8,
+        "at": 1780714800000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.163781701357040411",
+        "paths": 169,
+        "sold": 167,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1782090000000,
+        "phase": 6,
+        "at": 1782860400000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.225041225179414652",
+        "paths": 381,
+        "sold": 7,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783645200000,
+        "phase": 2,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 239,
+        "sold": 126,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783731600000,
+        "phase": 1,
+        "at": 1783904400000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.279942487589707326",
+        "paths": 215,
+        "sold": 107,
+        "recent": false,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.203233906290970412",
+        "paths": 413,
+        "sold": 413,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.168115299245316583",
+        "paths": 389,
+        "sold": 389,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.206532500839993411",
+        "paths": 365,
+        "sold": 365,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.575082450358829304",
+        "paths": 341,
+        "sold": 341,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": false,
+        "cashXor": "-0.176797880306327476",
+        "paths": 317,
+        "sold": 317,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": true,
+        "stale": false,
+        "cashXor": "-1.575082450358829304",
+        "paths": 293,
+        "sold": 293,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 269,
+        "sold": 269,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 245,
+        "sold": 245,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 221,
+        "sold": 221,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 197,
+        "sold": 197,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784703600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.021314771985018976",
+        "paths": 173,
+        "sold": 173,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1784772000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.018434615729335839",
+        "paths": 168,
+        "sold": 168,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784854800000,
+        "phase": 2,
+        "at": 1784919600000,
+        "state": "continuation",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1784941200000,
+        "phase": 1,
+        "at": 1784952000000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": false,
+        "open": false,
+        "stale": true,
+        "cashXor": "-0.100020612589707326",
+        "paths": 170,
+        "sold": 170,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 376,
+        "sold": 135,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 352,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789236000000,
+        "state": "pause",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.08366757063642033",
+        "paths": 328,
+        "sold": 140,
+        "recent": true,
+        "recentRetry": true
+      },
+      {
+        "startMs": 1795590000000,
+        "phase": 7,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 329,
+        "sold": 328,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795676400000,
+        "phase": 6,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 305,
+        "sold": 305,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795762800000,
+        "phase": 5,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 281,
+        "sold": 281,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795849200000,
+        "phase": 4,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 257,
+        "sold": 257,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1795935600000,
+        "phase": 3,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 233,
+        "sold": 233,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796022000000,
+        "phase": 2,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 209,
+        "sold": 209,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796108400000,
+        "phase": 1,
+        "at": 1796173200000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 185,
+        "sold": 185,
+        "recent": true,
+        "recentRetry": false
+      },
+      {
+        "startMs": 1796194800000,
+        "phase": 0,
+        "at": 1796194800000,
+        "state": "quiet",
+        "decision": "retain",
+        "profit": true,
+        "open": false,
+        "stale": false,
+        "cashXor": "0.265833018824691579",
+        "paths": 167,
+        "sold": 167,
+        "recent": false,
+        "recentRetry": false
+      }
+    ]
+  }
+]

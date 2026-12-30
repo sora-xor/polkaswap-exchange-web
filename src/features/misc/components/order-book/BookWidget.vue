@@ -17,7 +17,7 @@
       >
         {{ selectedStep }}
         <template slot="menu">
-          <s-dropdown-item v-for="value in steps" :key="value" @click="handleSelectStep(value)">{{
+          <s-dropdown-item v-for="value in steps" :key="value" @click="selectedStep = value">{{
             value
           }}</s-dropdown-item>
         </template>
@@ -29,7 +29,7 @@
       <div>{{ t('orderBook.amount') }}</div>
       <div>{{ t('orderBook.total') }}</div>
     </div>
-    <div v-if="asksFormatted.length" class="stock-book-sell" :class="{ unclickable: isMarketOrder }">
+    <div v-if="sellOrders.length" class="stock-book-sell" :class="{ unclickable: isMarketOrder }">
       <div class="margin" :style="sellMarginStyle"></div>
       <div
         v-for="order in sellOrders"
@@ -40,7 +40,7 @@
         <span class="order-info total" :title="order.total">{{ order.total }}</span>
         <span class="order-info amount" :title="order.amount">{{ order.amount }}</span>
         <span class="order-info price" :title="order.price">{{ order.price }}</span>
-        <div class="bar" :style="barStyle(order.filled)"></div>
+        <div class="bar" :style="{ width: (order.filled ?? 0) + '%' }"></div>
       </div>
     </div>
     <div v-else class="stock-book-sell--no-asks">{{ t('orderBook.book.noAsks') }}</div>
@@ -51,12 +51,12 @@
         <span class="last-traded-price" :title="fiatValue">{{ fiatValue }}</span>
       </div>
     </div>
-    <div v-if="bidsFormatted.length" class="stock-book-buy" :class="{ unclickable: isMarketOrder }">
+    <div v-if="buyOrders.length" class="stock-book-buy" :class="{ unclickable: isMarketOrder }">
       <div v-for="order in buyOrders" :key="order.price" class="row" @click="fillPrice(order.price, PriceVariant.Buy)">
         <span class="order-info total" :title="order.total">{{ order.total }}</span>
         <span class="order-info amount" :title="order.amount">{{ order.amount }}</span>
         <span class="order-info price" :title="order.price">{{ order.price }}</span>
-        <div class="bar" :style="barStyle(order.filled)"></div>
+        <div class="bar" :style="{ width: (order.filled ?? 0) + '%' }"></div>
       </div>
     </div>
     <div v-else class="stock-book-buy--no-bids">{{ t('orderBook.book.noBids') }}</div>
@@ -65,38 +65,27 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue';
-import { PriceVariant as LiquidityPriceVariant } from '@sora-substrate/liquidity-proxy';
+
 import BaseWidget from '@/components/shared/Widget/Base.vue';
-
-import { useOrderBook } from '@/composables/useOrderBook';
 import { useLoading } from '@/composables/useLoading';
-import { usePiniaTelemetry } from '@/composables/usePiniaTelemetry';
+import { useOrderBookDepth } from '@/composables/useOrderBook';
 import { useTranslation } from '@/composables/useTranslation';
-import { useOrderBookStore } from '@/stores/orderBook';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
 
-defineOptions({
-  inheritAttrs: false,
-});
+import { useOrderBookWidget } from './useOrderBookWidget';
+
+defineOptions({ inheritAttrs: false });
 
 const { t } = useTranslation();
 const { loading, withLoading, withParentLoading } = useLoading();
-
+useOrderBookWidget('book');
 const {
-  orderBookId,
-  baseAsset,
-  quoteAsset,
-  asksFormatted,
-  bidsFormatted,
   sellOrders,
   buyOrders,
   sellMarginStyle,
-  barStyle,
-  showAggregationOptions,
   isMarketOrder,
   steps,
   selectedStep,
-  setSelectedStep,
-  lastDealTrendsUp,
   trendIcon,
   trendClass,
   lastPriceFormatted,
@@ -104,30 +93,17 @@ const {
   fillPrice,
   watchOrderBookSubscription,
   unsubscribeFromOrderBook,
-  PriceVariant: orderBookPriceVariant,
-} = useOrderBook({ maxRows: 11 });
-const orderBookStore = useOrderBookStore();
+} = useOrderBookDepth();
 
-usePiniaTelemetry('order-book', [{ store: orderBookStore, storeId: 'orderBook' }], {
-  metadata: () => ({
-    widget: 'book',
-    orderBookId: orderBookId.value || null,
-    baseAsset: baseAsset.value?.symbol ?? null,
-    quoteAsset: quoteAsset.value?.symbol ?? null,
-  }),
+const stopSubscription = watchOrderBookSubscription({
+  withLoading: withLoading<void>,
+  withParentLoading: withParentLoading<void>,
 });
-
-const handleSelectStep = (value: string) => setSelectedStep(value);
-
-const stopSubscription = watchOrderBookSubscription({ withLoading, withParentLoading });
 
 onBeforeUnmount(() => {
-  stopSubscription?.();
+  stopSubscription();
   unsubscribeFromOrderBook();
 });
-
-// expose enum for template usage
-const PriceVariant = orderBookPriceVariant ?? LiquidityPriceVariant;
 </script>
 
 <style lang="scss">

@@ -1,30 +1,26 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 
 import { formatAmountWithSuffix, formatDecimalPlaces, sortPools } from '@/utils';
 
 import type { PoolData } from '@/indexer/queries/pool/pools';
-import type { AmountWithSuffix } from '@/types/formats';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 
 export type PoolTokenRow = {
   asset: RegisteredAccountAsset;
   balance: string;
 };
 
+/** Keep sort keys and source values together until the visible page is known. */
 export type PoolExploreTableItem = {
   name: string;
   baseAsset: RegisteredAccountAsset;
   targetAsset: RegisteredAccountAsset;
-  priceUSD: number;
-  priceUSDFormatted: string;
+  priceUSD: number | null;
   apy: number;
-  apyFormatted: string;
-  tvl: number;
-  tvlFormatted: AmountWithSuffix;
-  isAccountItem: boolean;
-  poolTokens: PoolTokenRow[];
-  accountTokens: PoolTokenRow[];
+  tvl: number | null;
+  pool: PoolData;
+  accountPool?: AccountLiquidity;
 };
 
 type BuildPoolTableItemsOptions = {
@@ -33,84 +29,82 @@ type BuildPoolTableItemsOptions = {
   getAsset: (address?: string) => Nullable<RegisteredAccountAsset>;
 };
 
-const formatAccountToken = (value?: string): string => {
-  return formatDecimalPlaces(FPNumber.fromCodecValue(value ?? 0));
-};
+/** Pool reserves and account balances both use the underlying token's precision. */
+const formatToken = (asset: RegisteredAccountAsset, value?: string): PoolTokenRow => ({
+  asset,
+  balance: formatDecimalPlaces(FPNumber.fromCodecValue(value ?? 0, asset.decimals)),
+});
 
-const findAccountPool = (
-  accountLiquidity: readonly AccountLiquidity[],
-  baseAssetId: string,
-  targetAssetId: string
-): Nullable<AccountLiquidity> => {
-  return (
-    accountLiquidity.find(
-      (liquidity) => liquidity.firstAddress === baseAssetId && liquidity.secondAddress === targetAssetId
-    ) ?? null
-  );
-};
+/** Format only paginated rows. Use the original fixed-point values for display. */
+export function formatPoolTableItem(item: PoolExploreTableItem, rank: number) {
+  const { baseAsset, targetAsset, pool, accountPool } = item;
 
-/**
- * Normalises indexer pool entries into rows consumed by the Pools explore table.
- */
+  return {
+    rank,
+    baseAsset,
+    targetAsset,
+    priceUSDFormatted: pool.priceUSD?.toLocaleString(FPNumber.DEFAULT_PRECISION) ?? null,
+    apyFormatted: formatDecimalPlaces(pool.apy, true),
+    tvlFormatted: pool.tvlUSD ? formatAmountWithSuffix(pool.tvlUSD) : null,
+    poolTokens: [formatToken(baseAsset, pool.baseAssetReserves), formatToken(targetAsset, pool.targetAssetReserves)],
+    accountTokens: [
+      formatToken(baseAsset, accountPool?.firstBalance),
+      formatToken(targetAsset, accountPool?.secondBalance),
+    ],
+  };
+}
+
+/** Index ordered pairs once per snapshot, keeping the first match as Array.find did. */
+function indexLiquidity(accountLiquidity: readonly AccountLiquidity[]) {
+  const index = new Map<string, Map<string, AccountLiquidity>>();
+  for (const liquidity of accountLiquidity) {
+    const { firstAddress, secondAddress } = liquidity;
+    let targets = index.get(firstAddress);
+    if (!targets) {
+      targets = new Map();
+      index.set(firstAddress, targets);
+    }
+    if (!targets.has(secondAddress)) targets.set(secondAddress, liquidity);
+  }
+  return index;
+}
+
+/** Join account positions to the current pool list before filtering and sorting. */
 export function buildPoolTableItems({
   pools,
   accountLiquidity,
   getAsset,
 }: BuildPoolTableItemsOptions): PoolExploreTableItem[] {
-  const items = pools.reduce<PoolExploreTableItem[]>((buffer, pool) => {
-    const baseAsset = getAsset(pool.baseAssetId);
-    const targetAsset = getAsset(pool.targetAssetId);
+  if (!pools.length) return [];
 
-    if (!baseAsset || !targetAsset) return buffer;
+  const positions = indexLiquidity(accountLiquidity);
+  const assets = new Map<string, Nullable<RegisteredAccountAsset>>();
 
-    const name = `${baseAsset.symbol}-${targetAsset.symbol}`;
-    const baseAssetReserves = FPNumber.fromCodecValue(pool.baseAssetReserves ?? 0, baseAsset.decimals);
-    const targetAssetReserves = FPNumber.fromCodecValue(pool.targetAssetReserves ?? 0, targetAsset.decimals);
-    const tvlUSD = targetAssetReserves.mul(pool.priceUSD).mul(FPNumber.TWO);
+  /** Resolve common base assets only once per build, including absent metadata. */
+  const resolveAsset = (address: string) => {
+    if (!assets.has(address)) assets.set(address, getAsset(address));
+    return assets.get(address);
+  };
 
-    const accountPool = findAccountPool(accountLiquidity, baseAsset.address, targetAsset.address);
+  const items: PoolExploreTableItem[] = [];
+  for (const pool of pools) {
+    const baseAsset = resolveAsset(pool.baseAssetId);
+    const targetAsset = resolveAsset(pool.targetAssetId);
+    if (!baseAsset || !targetAsset) continue;
 
-    const poolTokens: PoolTokenRow[] = [
-      {
-        asset: baseAsset,
-        balance: formatDecimalPlaces(baseAssetReserves),
-      },
-      {
-        asset: targetAsset,
-        balance: formatDecimalPlaces(targetAssetReserves),
-      },
-    ];
-
-    const accountTokens: PoolTokenRow[] = [
-      {
-        asset: baseAsset,
-        balance: formatAccountToken(accountPool?.firstBalance),
-      },
-      {
-        asset: targetAsset,
-        balance: formatAccountToken(accountPool?.secondBalance),
-      },
-    ];
-
-    buffer.push({
-      name,
+    items.push({
+      name: `${baseAsset.symbol}-${targetAsset.symbol}`,
       baseAsset,
       targetAsset,
-      priceUSD: pool.priceUSD.toNumber(),
-      priceUSDFormatted: pool.priceUSD.toLocaleString(),
+      priceUSD: pool.priceUSD?.toNumber(FPNumber.DEFAULT_PRECISION) ?? null,
       apy: pool.apy.toNumber(),
-      apyFormatted: formatDecimalPlaces(pool.apy, true),
-      tvl: tvlUSD.toNumber(),
-      tvlFormatted: formatAmountWithSuffix(tvlUSD),
-      isAccountItem: Boolean(accountPool),
-      poolTokens,
-      accountTokens,
+      tvl: pool.tvlUSD?.toNumber(pool.tvlUSD.precision) ?? null,
+      pool,
+      accountPool: positions.get(baseAsset.address)?.get(targetAsset.address),
     });
+  }
 
-    return buffer;
-  }, []);
-
-  return [...items].sort((a, b) =>
+  return items.sort((a, b) =>
     sortPools(
       { baseAsset: a.baseAsset, poolAsset: a.targetAsset },
       { baseAsset: b.baseAsset, poolAsset: b.targetAsset }

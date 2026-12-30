@@ -1,0 +1,119 @@
+{
+  "previousBlock": "0x280c850bd721cfe8e8108d43761d34fc835b73029ea61169a7e0847ca7cd9e54",
+  "sourceSHA256": "b257d3cd3f74c076a9892334cb890f5ee4c1c8613abb5d7596a7be2f94817094",
+  "verifiedAt": "2026-12-16T06:24:52.244Z",
+  "finalizedHeight": 28742430,
+  "close": {
+    "timestamp": 1797400800000,
+    "blockHeight": 28742242,
+    "blockHash": "0x42ae9bd68a157c2304cf3a9e60a74ce2c06d4deb99a9a8d121c8836e9d0d2900",
+    "nextBlockHash": "0x581113398db5b77dd971993e09d37179528ce5edd4b358c0dd36b32eefc07d80",
+    "blockTime": 1797400794001,
+    "nextBlockTime": 1797400800001,
+    "pair": [
+      "112894965211292884797",
+      "461854467297318934980"
+    ]
+  },
+  "fees": {
+    "networkFeeXor": "0.100020612589707326",
+    "networkFeeCodec": "100020612589707326",
+    "swapFeePercent": "0.600000000000000000",
+    "priceImpactPercent": "2.573419138620474275",
+    "sellNetworkFeeXor": "0.100020612589707326",
+    "sellNetworkFeeCodec": "100020612589707326",
+    "sellSwapFeePercent": "0.600000000000000018",
+    "sellPriceImpactPercent": "2.508855764223562085",
+    "queriedAt": 1797402315765,
+    "finalizedAt": 1797402294018,
+    "expiresAt": 1797402615765,
+    "blockNumber": 28742433,
+    "blockHash": "0x4fd2ea655687a2db78d756d5d560f4e1c3bcadd51244df792970dbf5c67d991d",
+    "genesisHash": "0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6856d38ad5",
+    "endpoint": "wss://ws.mof.sora.org",
+    "denominator": "100000000000000000000000000000000000000",
+    "amountIn": "3",
+    "amountOut": "11.885451254002845013",
+    "sellAmountIn": "11.885451254002845013",
+    "sellAmountOut": "2.815377611168376511",
+    "assetInAddress": "0x0200000000000000000000000000000000000000000000000000000000000000",
+    "assetOutAddress": "0x0200060000000000000000000000000000000000000000000000000000000000",
+    "dexId": 0,
+    "route": [
+      "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "0x0200060000000000000000000000000000000000000000000000000000000000"
+    ],
+    "routeFees": [
+      {
+        "assetAddress": "0x0200000000000000000000000000000000000000000000000000000000000000",
+        "amountCodec": "18000000000000000",
+        "amount": "0.018",
+        "decimals": 18
+      }
+    ],
+    "sellDexId": 0,
+    "sellRoute": [
+      "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "0x0200000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "sellRouteFees": [
+      {
+        "assetAddress": "0x0200000000000000000000000000000000000000000000000000000000000000",
+        "amountCodec": "16994231053330241",
+        "amount": "0.016994231053330241",
+        "decimals": 18
+      }
+    ]
+  },
+  "quarter": {
+    "previousBlock": "0x280c850bd721cfe8e8108d43761d34fc835b73029ea61169a7e0847ca7cd9e54",
+    "genesisHash": "0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6856d38ad5",
+    "denominator": "100000000000000000000000000000000000000",
+    "startAt": 1797398100000,
+    "endAt": 1797400800000,
+    "stepMs": 900000,
+    "lastBlock": "0x42ae9bd68a157c2304cf3a9e60a74ce2c06d4deb99a9a8d121c8836e9d0d2900",
+    "runs": [
+      [
+        4,
+        "112894965211292884797",
+        "461854467297318934980"
+      ]
+    ],
+    "pairsSHA256": "cdfe956c97ffe8121ef3cbdea4e164e0ca94c399bc9a61e6991481c5899e0d20",
+    "blocks": [
+      {
+        "timestamp": 1797398100000,
+        "blockHeight": 28741875,
+        "blockHash": "0xb684a67bc28cddb6545a2ee01d89742a9ced70c3b9911147abeab2b560dc3f8d",
+        "nextBlockHash": "0x66f7f3392c663fd69cb20b2bf918163eac48fb7e384441f9d046c28604a92d82",
+        "blockTime": 1797398094037,
+        "nextBlockTime": 1797398106000
+      },
+      {
+        "timestamp": 1797399000000,
+        "blockHeight": 28741991,
+        "blockHash": "0x4b8b2faa62f70fbdb7788368452e934a9f80135ee55ceaaa9eb4f391ec9ee3d1",
+        "nextBlockHash": "0x33f8ea07126d543aae3c62479b11dae1f70dec7535daea702e6bed2ccd524ff4",
+        "blockTime": 1797398994000,
+        "nextBlockTime": 1797399000000
+      },
+      {
+        "timestamp": 1797399900000,
+        "blockHeight": 28742115,
+        "blockHash": "0x52733ec9f39b94a76b0f927e45d3f3db6df16020e79c62c3c35df4805ee5919f",
+        "nextBlockHash": "0x37e33859919fc914d4d7a1979cd9b3e31009cc7fd771a46885cfc78347495f8b",
+        "blockTime": 1797399894000,
+        "nextBlockTime": 1797399900001
+      },
+      {
+        "timestamp": 1797400800000,
+        "blockHeight": 28742242,
+        "blockHash": "0x42ae9bd68a157c2304cf3a9e60a74ce2c06d4deb99a9a8d121c8836e9d0d2900",
+        "nextBlockHash": "0x581113398db5b77dd971993e09d37179528ce5edd4b358c0dd36b32eefc07d80",
+        "blockTime": 1797400794001,
+        "nextBlockTime": 1797400800001
+      }
+    ]
+  }
+}

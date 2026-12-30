@@ -1,0 +1,8 @@
+
+import { score, line, header, write, type V } from './pairs-tmp-lab';
+const VAR: [string, V][] = [12, 24, 36, 48, 60, 72, 96, 168].map((w) => [`avg${w}`, { window: w }]);
+console.log(header);
+const sum: Record<string, number[]> = {};
+for (const n of ['DAI', 'KUSD', 'VAL', 'ETH', 'PSWAP']) for (const [l, v] of VAR) { const q = score(n, v); (sum[l] ??= []).push(q.day); console.log(line(n, l, q)); }
+console.log('mean over DAI KUSD VAL ETH (daily starts)'); for (const [l, x] of Object.entries(sum)) console.log(l.padEnd(8), (x.slice(0, 4).reduce((a, b) => a + b, 0) / 4).toFixed(3), 'all five', (x.reduce((a, b) => a + b, 0) / 5).toFixed(3));
+console.log('blocks needed', write());

@@ -1,0 +1,92 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -29,7 +29,9 @@
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+ import { selectMargin } from '@/../scripts/bots/smart-margin-rule';
+-import { waitOpening, waitTiming } from '@/../scripts/bots/smart-wait-rule';
++import { waitOpening } from '@/../scripts/bots/smart-wait-rule';
++import { recheckEntry, type EntryMode, type Watch } from '@/../scripts/bots/smart-recheck-rule';
++import { probeBid } from '@/../scripts/bots/smart-bid-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+ import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+@@ -217,6 +219,9 @@
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
+   patience?: boolean;
++  entryMode?: EntryMode;
++  /** Offline paired forks only. Override the first eligible decision and resume the normal policy. */
++  firstTiming?: 'now' | 'hour';
+   bidObservations?: readonly BidObservation[];
+   observePatience?: (event: TempoEvent) => void;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+@@ -1823,6 +1828,8 @@
+   let preferred: bigint | undefined;
+   const patience = enabled && scenario?.patience;
+   let option: FailedOpening | undefined;
++  let watch: Watch | undefined;
++  let firstTiming = scenario?.firstTiming;
+   let previousOffer: SaleOffer | undefined;
+   let purchaseDelay = 0;
+   let lastReceipt = 0;
+@@ -2304,16 +2311,17 @@
+           const cap = clockRisk ? riskCap(normalCap, amount, fee, terms.costs.sellFee, clockRisk) : normalCap;
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap);
+           const ceiling = checked;
+-          const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint) => {
++          const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint, probe = false) => {
+             const smart = priced.smart;
+             if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint' || !clockRisk) return;
+-            return waitOpening({
++            return (probe ? probeBid : waitOpening)({
+               at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap: sizeLimit,
+               costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+             }, xs, trailing, clockRisk);
+           };
+           let opening: ReturnType<typeof waitOpening>;
+           let reference: ReturnType<typeof waitOpening>;
++          let fallback: ReturnType<typeof waitOpening>;
+           if (explore && clockRisk && cap < normalCap) {
+             const uncut = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, normalCap);
+             for (const q of uncut) {
+@@ -2337,7 +2345,10 @@
+                 if (!exitSupport(q, priced.out, terms.costs, xs, trailing, option.fee, false, saleLimitBps)) continue;
+               } else {
+                 const offer = qualify(q, priced, cap);
+-                if (!offer) continue;
++                if (!offer) {
++                  if (explore) fallback ??= qualify(q, priced, cap, true);
++                  continue;
++                }
+                 if (!offer.admitted) {
+                   opening ??= offer;
+                   continue;
+@@ -2359,9 +2370,24 @@
+               opening = Object.assign({}, choice.offer, { margin: choice.margin });
+             }
+           }
+-          if (explore && checked && opening?.admitted) {
+-            opening = waitTiming(opening, xs, trailing, terms);
+-            if (!opening.admitted) checked = undefined;
++          if (explore && !opening) opening = fallback;
++          if (explore && opening && clockRisk) {
++            const choice = recheckEntry(firstTiming ?? scenario?.entryMode ?? 'recheck',
++              watch, opening, xs, trailing, terms, clockRisk);
++            if (choice.opening.timing.action !== 'pass') firstTiming = undefined;
++            watch = choice.watch;
++            opening = choice.opening;
++            checked = undefined;
++            if (opening.admitted) {
++              amount = BigInt(opening.input);
++              checked = checkBuy(amount);
++              if (!checked || checked.out !== BigInt(opening.minimum)) throw new Error('Recheck quote changed');
++            }
++          } else if (patience && !option && !trades) {
++            // A competing prequote or a changed fee cannot act as an independent confirmation.
++            watch = undefined;
++            checked = undefined;
++            if (opening) opening = { ...opening, admitted: false };
+           }
+           if (opening) scenario?.observePatience?.(opening);
+           if (patience && checked && (option || trades) && history?.lastMs) {

@@ -351,8 +351,8 @@ describe('PolkamarktModule', () => {
       })
     ).resolves.toEqual({ conditionFee: '123', marketFee: '123', totalFee: '246' });
     expect(root.api.tx.polkamarkt.createMarket).toHaveBeenCalledWith(9, 10_000);
-    expect(root.getTransactionFee).toHaveBeenCalledWith(conditionTx);
-    expect(root.getTransactionFee).toHaveBeenCalledWith(marketTx);
+    expect(root.getTransactionFee).toHaveBeenCalledWith(conditionTx, { strict: true });
+    expect(root.getTransactionFee).toHaveBeenCalledWith(marketTx, { strict: true });
     expect(root.getTransactionFee).not.toHaveBeenCalledWith(batchTx);
     expect(root.api.tx.utility.batchAll).not.toHaveBeenCalled();
 
@@ -389,6 +389,63 @@ describe('PolkamarktModule', () => {
     );
   });
 
+  it.each(['condition', 'market'])('rejects a partial estimate when the %s fee read fails', async (leg) => {
+    const { root, module, conditionTx, marketTx } = createRoot();
+    const failingTx = leg === 'condition' ? conditionTx : marketTx;
+    root.getTransactionFee.mockImplementation(async (tx: unknown, options?: { strict?: boolean }) => {
+      if (tx !== failingTx) return '123';
+      if (options?.strict) throw new Error('Fee unavailable');
+      return '0';
+    });
+    await expect(
+      module.estimateMarketCreationFee({
+        question: 'Will both market creation fees be available?',
+        oracle: 'SORA governance',
+        resolutionSource: 'Root',
+        closeBlock: 10_000,
+      })
+    ).rejects.toThrow('Fee unavailable');
+  });
+
+  it('rejects an unencodable close block before estimating or paying for a condition', async () => {
+    const { root, module } = createRoot();
+    const params = {
+      question: 'Will the market close by the last possible block?',
+      oracle: 'SORA governance',
+      resolutionSource: 'Root',
+      closeBlock: 4_294_967_296,
+    };
+    await expect(module.estimateMarketCreationFee(params)).rejects.toThrow('Close block');
+    await expect(module.createMarket(params)).rejects.toThrow('Close block');
+    expect(root.getTransactionFee).not.toHaveBeenCalled();
+    expect(root.submitExtrinsic).not.toHaveBeenCalled();
+    await expect(module.createMarket({ ...params, closeBlock: 4_294_967_295 })).resolves.toMatchObject({
+      marketId: 51,
+    });
+    expect(root.api.tx.polkamarkt.createMarket).toHaveBeenCalledWith(9, 4_294_967_295);
+  });
+
+  it.each(['invalid', 'usurped'])('stops polling immediately when the condition transaction is %s', async (status) => {
+    vi.useFakeTimers();
+    try {
+      const { root, module } = createRoot();
+      root.getHistory.mockReturnValue({ status, errorMessage: 'Condition failed' });
+      const pending = module.createMarket({
+        question: 'Will the condition transaction be finalized?',
+        oracle: 'SORA governance',
+        resolutionSource: 'Root',
+        closeBlock: 10_000,
+      });
+      const result = pending.catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(30_001);
+      expect(await result).toEqual(new Error('Condition failed'));
+      expect(root.getHistory).toHaveBeenCalledTimes(1);
+      expect(root.submitExtrinsic).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('only requires next condition id for fee estimation', async () => {
     const { root, module } = createRoot();
     root.api.query.polkamarkt.nextConditionId.mockResolvedValueOnce(null);
@@ -417,6 +474,26 @@ describe('PolkamarktModule', () => {
     ).resolves.toEqual({ conditionId: 9, marketId: 51 });
     expect(root.api.query.polkamarkt.nextConditionId).not.toHaveBeenCalled();
   });
+
+  it.each(['account', 'chain'] as const)(
+    'does not submit a finalized condition to a different %s for market creation',
+    async (change) => {
+      const { root, module } = createRoot();
+      const pending = module.createMarket({
+        question: 'Will the market be created by the originating account?',
+        oracle: 'SORA governance',
+        resolutionSource: 'Root',
+        category: 'Crypto',
+        closeBlock: 10_000,
+      });
+      expect(root.submitExtrinsic).toHaveBeenCalledTimes(1);
+      if (change === 'account') root.account = { pair: { address: 'cnOther' } };
+      if (change === 'chain') root.api = { ...root.api };
+      await expect(pending).rejects.toThrow();
+      expect(root.submitExtrinsic).toHaveBeenCalledTimes(1);
+      expect(root.api.tx.polkamarkt.createMarket).not.toHaveBeenCalled();
+    }
+  );
 
   it('fails condition creation when the finalized extrinsic has no condition-created event', async () => {
     const { root, module } = createRoot();

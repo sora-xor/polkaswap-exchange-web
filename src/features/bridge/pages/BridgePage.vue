@@ -9,7 +9,7 @@
         size="big"
         primary
       >
-        <generic-page-header class="header--bridge" :title="bridgeTitle" :tooltip="t('bridge.info')">
+        <generic-page-header class="header--bridge" :title="t('hashiBridgeText')" :tooltip="t('bridge.info')">
           <div class="bridge-header-buttons">
             <s-button
               v-if="isLoggedIn"
@@ -21,103 +21,64 @@
               tooltip-placement="bottom-end"
               @click="handleViewTransactionsHistory"
             >
-              <span v-if="hasWaitingForActionTx" class="history-button-icon"></span>
+              <span v-if="bridgeStore.hasWaitingForActionTx" class="history-button-icon"></span>
             </s-button>
 
             <bridge-network-selector></bridge-network-selector>
           </div>
         </generic-page-header>
 
-        <token-input
-          id="bridgeFrom"
-          data-test-name="bridgeFrom"
-          with-address
-          :balance="firstBalance ? firstBalance.toCodecString() : null"
-          :decimals="amountDecimals"
-          :disabled="!(areAccountsConnected && isAssetSelected)"
-          :external="!isSoraToEvm"
-          :without-fiat="!isSoraToEvm && isDenominatedAsset"
-          :is-max-available="isMaxAvailable"
-          :is-select-available="isAssetSelectionAvailable"
-          :loading="isConfirmTxLoading"
-          :model-value="amountSend"
-          :title="t('transfers.from')"
-          :token="asset"
-          @update:model-value="setSendedAmount"
-          @focus="setFocusedField(FocusedField.Sended)"
-          @max="handleMaxValue"
-          @select="openSelectAssetDialog"
-        >
-          <template #title-append>
-            <span class="input-title--network">{{ formatSelectedNetwork(isSoraToEvm) }}</span>
-            <i :class="`network-icon network-icon--${getNetworkIcon(isSoraToEvm ? 0 : networkSelected)}`"></i>
-            <bridge-node-icon
-              v-if="isSubBridge && !isSoraToEvm"
-              :connection="subConnection"
-              @click="handleChangeSubNode"
-            ></bridge-node-icon>
-          </template>
+        <template v-for="side in sides" :key="side.id">
+          <direction-switch
+            v-if="!side.sending"
+            class="s-button--switch"
+            :disabled="isConfirmTxLoading"
+            :aria-label="t('ux.swap.reverseTokens')"
+            @click="bridgeStore.switchDirection()"
+          />
 
-          <bridge-account-panel
-            data-test-name="connectPolkadot"
-            :address="sender"
-            :name="senderName"
-            :network-name="formatSelectedNetwork(isSoraToEvm)"
-            :tooltip="getCopyTooltip(isSoraToEvm)"
-            :icon="getProviderIcon(isSoraToEvm)"
-            @connect="connectWallet(isSoraToEvm)"
-            @disconnect="disconnectWallet(isSoraToEvm)"
-          ></bridge-account-panel>
-        </token-input>
+          <token-input
+            :id="side.id"
+            :data-test-name="side.id"
+            with-address
+            :balance="side.balance"
+            :decimals="amountDecimals"
+            :disabled="!areAccountsConnected || !asset"
+            :external="!side.internal"
+            :without-fiat="!side.internal && isDenominatedAsset"
+            :is-max-available="side.sending && isMaxAvailable"
+            :is-select-available="side.sending && isAssetSelectionAvailable"
+            :loading="isConfirmTxLoading"
+            :model-value="side.amount"
+            :title="side.sending ? t('transfers.from') : t('transfers.to')"
+            :token="asset"
+            @update:model-value="side.setAmount"
+            @focus="bridgeStore.setFocusedField(side.field)"
+            @max="side.sending && handleMaxValue()"
+            @select="showSelectTokenDialog = true"
+          >
+            <template #title-append>
+              <span class="input-title--network">{{ side.networkName }}</span>
+              <i :key="side.network" :class="`network-icon network-icon--${getNetworkIcon(side.network)}`"></i>
+              <bridge-node-icon
+                v-if="bridgeStore.isSubBridge && !side.internal"
+                :connection="subConnection"
+                @click="handleChangeSubNode"
+              />
+            </template>
 
-        <s-button
-          class="s-button--switch"
-          data-test-name="switchToken"
-          type="action"
-          icon="arrows-swap-90-24"
-          :disabled="isConfirmTxLoading"
-          :aria-label="t('ux.swap.reverseTokens')"
-          @click="switchDirection"
-        ></s-button>
-
-        <token-input
-          id="bridgeTo"
-          data-test-name="bridgeTo"
-          with-address
-          :balance="secondBalance ? secondBalance.toCodecString() : null"
-          :decimals="amountDecimals"
-          :disabled="!(areAccountsConnected && isAssetSelected)"
-          :external="isSoraToEvm"
-          :without-fiat="isSoraToEvm && isDenominatedAsset"
-          :loading="isConfirmTxLoading"
-          :model-value="amountReceived"
-          :title="t('transfers.to')"
-          :token="asset"
-          @update:model-value="setReceivedAmount"
-          @focus="setFocusedField(FocusedField.Received)"
-          @select="openSelectAssetDialog"
-        >
-          <template #title-append>
-            <span class="input-title--network">{{ formatSelectedNetwork(!isSoraToEvm) }}</span>
-            <i :class="`network-icon network-icon--${getNetworkIcon(!isSoraToEvm ? 0 : networkSelected)}`"></i>
-            <bridge-node-icon
-              v-if="isSubBridge && isSoraToEvm"
-              :connection="subConnection"
-              @click="handleChangeSubNode"
-            ></bridge-node-icon>
-          </template>
-
-          <bridge-account-panel
-            data-test-name="useMetamaskProvider"
-            :address="recipient"
-            :name="recipientName"
-            :network-name="formatSelectedNetwork(!isSoraToEvm)"
-            :tooltip="getCopyTooltip(!isSoraToEvm)"
-            :icon="getProviderIcon(!isSoraToEvm)"
-            @connect="connectWallet(!isSoraToEvm)"
-            @disconnect="disconnectWallet(!isSoraToEvm)"
-          ></bridge-account-panel>
-        </token-input>
+            <bridge-account-panel
+              :data-test-name="side.sending ? 'connectPolkadot' : 'useMetamaskProvider'"
+              :address="side.address"
+              :name="side.name"
+              :network-name="side.networkName"
+              :tooltip="side.tooltip"
+              :icon="side.icon"
+              @connect="side.connect()"
+              @disconnect="side.disconnect()"
+            />
+          </token-input>
+        </template>
 
         <template v-if="guidedLiquidity.guided.value">
           <tonswap-liquidity-check
@@ -138,25 +99,48 @@
           </p>
         </template>
 
+        <div
+          v-if="
+            areAccountsConnected &&
+            isValidNetwork &&
+            bridgeStore.isRegisteredAsset &&
+            !isZeroAmountSend &&
+            (invalidPrecision || (feeUnavailable && !isZeroAmountReceived))
+          "
+          class="bridge-fee-warning"
+          role="status"
+        >
+          <span v-if="invalidPrecision">{{ t('getTs.preview.reason.invalid-amount') }}</span>
+          <span v-else-if="estimatingFee">{{ t('communityStore.widget.estimating') }}</span>
+          <template v-else>
+            <span>{{
+              t('provider.messages.notAvailable', { name: [networkName, t('networkFeeText')].join(' ') })
+            }}</span>
+            <s-button type="text" data-test-name="retryFee" @click="bridgeStore.updateExternalNetworkFee()">
+              {{ t('retryText') }}
+            </s-button>
+          </template>
+        </div>
+
         <s-button
           v-if="areAccountsConnected"
           class="el-button--next s-typography-button--large"
           data-test-name="nextButton"
           type="primary"
-          :disabled="nextButtonDisabled"
-          :loading="areAccountsConnected && isValidNetwork && isConfirmTxLoading"
+          :disabled="nextAction === BridgeNextAction.Ignore"
+          :loading="isValidNetwork && isConfirmTxLoading"
           @click="handleNextButtonClick"
         >
           <template v-if="!isValidNetwork">
             {{ t('changeNetworkText') }}
           </template>
-          <template v-else-if="!isAssetSelected">
+          <template v-else-if="!asset">
             {{ t('buttons.chooseAToken') }}
           </template>
-          <template v-else-if="!isRegisteredAsset">
+          <template v-else-if="!bridgeStore.isRegisteredAsset">
             {{ t('bridge.notRegisteredAsset', { assetSymbol }) }}
           </template>
-          <template v-else-if="isZeroAmountSend">
+          <template v-else-if="isZeroAmountSend || invalidPrecision">
             {{ t('buttons.enterAmount') }}
           </template>
           <template v-else-if="isZeroAmountReceived">
@@ -192,7 +176,7 @@
           ></bridge-limit-card>
 
           <bridge-transaction-details
-            v-if="!isZeroAmountReceived && isRegisteredAsset"
+            v-if="!feeUnavailable && !isZeroAmountReceived && bridgeStore.isRegisteredAsset"
             class="info-line-container"
             :asset="asset"
             :native-token="nativeToken"
@@ -223,8 +207,8 @@
       v-if="subConnection"
       :connection="subConnection"
       :network="selectedNetworkName"
-      :visibility="selectSubNodeDialogVisibility"
-      :set-visibility="setSelectSubNodeDialogVisibility"
+      :visibility="web3Store.selectSubNodeDialogVisibility"
+      :set-visibility="web3Store.setSelectSubNodeDialogVisibility"
     ></select-node-dialog>
     <confirm-bridge-transaction-dialog
       v-model:visible="confirmDialogVisible"
@@ -232,38 +216,38 @@
       :asset="asset"
       :amount-send="amountSend"
       :amount-received="amountReceived"
-      :network="networkSelected"
-      :network-type="networkType"
+      :network="web3Store.networkSelected"
+      :network-type="web3Store.networkType"
       :native-token="nativeToken"
       :external-transfer-fee="formattedExternalTransferFee"
       :external-network-fee="formattedExternalNetworkFee"
       :sora-network-fee="formattedSoraNetworkFee"
-      @confirm="confirmTransaction"
+      @confirm="confirmDialogVisible && confirmTransaction()"
     ></confirm-bridge-transaction-dialog>
     <network-fee-warning-dialog
-      v-model:visible="showWarningFeeDialog"
+      v-model:visible="soraWarning.showWarningFeeDialog.value"
       :fee="formatStringValue(formattedSoraNetworkFee)"
-      @confirm="confirmNetworkFeeWariningDialog"
+      @confirm="soraWarning.confirmNetworkFeeWariningDialog"
     ></network-fee-warning-dialog>
     <network-fee-warning-dialog
-      v-model:visible="showWarningExternalFeeDialog"
+      v-model:visible="externalWarning.showWarningFeeDialog.value"
       :fee="formatStringValue(formattedExternalNetworkFee)"
       :symbol="nativeTokenSymbol"
       :payoff="false"
-      @confirm="confirmExternalNetworkFeeWarningDialog"
+      @confirm="externalWarning.confirmNetworkFeeWariningDialog"
     ></network-fee-warning-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { KnownSymbols as KnownSymbolsEnum } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { KnownSymbols } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { PageNames, SoraNetwork } from '@/consts';
-import { BridgeFocusedField as FocusedFieldEnum } from '@/stores/bridge/types';
+import { BridgeFocusedField as FocusedField } from '@/stores/bridge/types';
 import { useTranslation } from '@/composables/useTranslation';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useBridgeCore } from '@/composables/useBridgeCore';
@@ -277,19 +261,19 @@ import { useTokenSelect } from '@/composables/useTokenSelect';
 import { useLoading } from '@/composables/useLoading';
 import { useAssetsStore } from '@/stores/assets';
 import { useBridgeStore } from '@/stores/bridge';
+import { getBridgeAmountDecimals, hasBridgeAmountPrecision } from '@/stores/bridge/amounts';
 import { useWeb3Store } from '@/stores/web3';
 import { useWalletStore } from '@/stores/wallet';
 import { useSettingsStore } from '@/stores/settings';
 import { parseTonswapBridgeFundingQuery } from '@/features/misc/composables/useTonswapBridgeFunding';
 import { useTonswapBridgeLiquidity } from '@/features/misc/composables/useTonswapBridgeLiquidity';
 import TonswapLiquidityCheck from '@/features/misc/components/burn/TonswapLiquidityCheck.vue';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import { getTonswapBridgeFundingPayload } from '@/features/misc/lib/tonswapBridgeLiquidity';
 import { getTsFundingQuery, parseGetTsFundingPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
 import {
   asZeroValue,
-  delay,
   getAssetBalance,
   getMaxBalance,
   hasInsufficientBalance,
@@ -298,9 +282,7 @@ import {
   isXorAccountAsset,
 } from '@/utils';
 import { isDenominatedAsset as isDenominatedAssetUtil } from '@/utils/bridge/common/utils';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { NodesConnection } from '@/utils/connection';
-import type { Nullable } from '@/types/common';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import AppBrowserMstBridgeWarning from '@/components/App/BrowserNotification/MstBridgeWarning.vue';
 import BridgeAccountPanel from '@/features/bridge/components/AccountPanel.vue';
 import BridgeLimitCard from '@/features/bridge/components/LimitCard.vue';
@@ -309,15 +291,12 @@ import BridgeNodeIcon from '@/features/bridge/components/NodeIcon.vue';
 import BridgeSelectAsset from '@/features/bridge/components/SelectAsset.vue';
 import BridgeSelectSubAccount from '@/features/bridge/components/SelectSubAccount.vue';
 import BridgeTransactionDetails from '@/features/bridge/components/TransactionDetails.vue';
-import {
-  BridgeNextAction,
-  isBridgeNextButtonDisabled,
-  resolveBridgeNextAction,
-} from '@/features/bridge/pages/bridgePage.actions';
+import { BridgeNextAction, resolveBridgeNextAction } from '@/features/bridge/pages/bridgePage.actions';
 import ConfirmBridgeTransactionDialog from '@/components/shared/Dialog/ConfirmBridgeTransaction.vue';
 import GenericPageHeader from '@/components/shared/GenericPageHeader.vue';
 import NetworkFeeWarningDialog from '@/components/shared/Dialog/NetworkFeeWarning.vue';
 import SelectNodeDialog from '@/components/App/Settings/Node/SelectNodeDialog.vue';
+import DirectionSwitch from '@/components/shared/Input/DirectionSwitch.vue';
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
 
 defineOptions({
@@ -326,15 +305,11 @@ defineOptions({
 });
 const props = defineProps<{ fundingPreparationBlocked?: boolean }>();
 
-const KnownSymbols = KnownSymbolsEnum;
-const FocusedField = FocusedFieldEnum;
-
 const route = useRoute();
 const router = useRouter();
 
 const { t } = useTranslation();
-const { formatStringValue, getStringFromCodec, getFPNumber, getFPNumberFromCodec } = useFormattedAmount();
-const bridgeTitle = computed(() => t('hashiBridgeText'));
+const { formatStringValue, getStringFromCodec, getFPNumber } = useFormattedAmount();
 
 const {
   asset,
@@ -347,29 +322,19 @@ const {
   externalNetworkFee,
   externalNativeBalance,
   assetExternalMinBalance,
-  incomingMinLimit,
-  outgoingMinLimit,
-  outgoingMaxLimit,
   soraNetworkFee,
   externalTransferFee,
   nativeTokenSymbol,
   nativeTokenDecimals,
   isNativeTokenSelected,
-  isSidechainAsset,
   getTransferMaxAmount,
   getTransferMinAmount,
   isGreaterThanTransferMaxAmount: isGreaterThanTransferMaxAmountFn,
   isLowerThanTransferMinAmount: isLowerThanTransferMinAmountFn,
   handleViewTransactionsHistory,
-  navigateToBridge,
 } = useBridgeCore();
 
-const {
-  formatSelectedNetwork,
-  formatNetworkShortName,
-  getNetworkIcon,
-  selectedNetworkName: selectedNetworkNameComputed,
-} = useNetworkFormatter();
+const { formatSelectedNetwork, formatNetworkShortName, getNetworkIcon, selectedNetworkName } = useNetworkFormatter();
 
 const {
   evmProvider,
@@ -386,14 +351,8 @@ const { connectSoraWallet, disconnectSoraWallet, isLoggedIn } = useInternalConne
 
 const { allowFeePopup, accountAssetsAddressTable, isXorSufficientForNextTx } = useNetworkFeeWarning();
 
-const {
-  showWarningFeeDialog,
-  isWarningFeeDialogConfirmed,
-  openWarningFeeDialog,
-  confirmNetworkFeeWariningDialog,
-  waitOnFeeWarningConfirmation,
-} = useNetworkFeeDialog();
-
+const soraWarning = useNetworkFeeDialog();
+const externalWarning = useNetworkFeeDialog();
 const { confirmDialogVisible, confirmOrExecute } = useConfirmDialog();
 
 const { isSelectAssetLoading, withSelectAssetLoading } = useTokenSelect();
@@ -406,51 +365,22 @@ const web3Store = useWeb3Store();
 
 const showSelectTokenDialog = ref(false);
 const showMSTWarning = ref(false);
-const showWarningExternalFeeDialog = ref(false);
-const isWarningExternalFeeDialogConfirmed = ref(false);
-
-const isSubBridge = computed(() => bridgeStore.isSubBridge);
-const isSubAccountType = computed(() => bridgeStore.isSubAccountType);
-const networkSelected = computed(() => web3Store.networkSelected);
-const networkType = computed(() => web3Store.networkType);
-const selectSubNodeDialogVisibility = computed(() => web3Store.selectSubNodeDialogVisibility);
-const senderName = computed(() => bridgeStore.senderName);
-const recipientName = computed(() => bridgeStore.recipientName);
-const isRegisteredAsset = computed(() => bridgeStore.isRegisteredAsset);
-const autoselectedAssetAddress = computed(() => bridgeStore.autoselectedAssetAddress);
-const isAssetSelectionAvailable = computed(() => !autoselectedAssetAddress.value);
-const hasWaitingForActionTx = computed(() => bridgeStore.hasWaitingForActionTx);
-const balancesFetching = computed(() => bridgeStore.flags.balancesFetching);
-const feesAndLockedFundsFetching = computed(() => bridgeStore.flags.feesAndLockedFundsFetching);
-const registeredAssetsFetching = computed(() => assetsStore.registeredAssetsFetching);
 const amountSend = computed(() => bridgeStore.form.amountSend);
 const amountReceived = computed(() => bridgeStore.form.amountReceived);
-const isMST = computed(() => walletStore.isMstAccount);
-const operation = computed(() => bridgeStore.operation);
-const selectedNetworkName = computed(() => selectedNetworkNameComputed.value);
-const accountAssetsAddressTableMap = computed(() => accountAssetsAddressTable.value ?? ({} as Record<string, unknown>));
-const subNetworkConnectionState = computed(() => bridgeStore.subNetworkConnectionState);
+// A rejected Wallet shortcut must still allow manual selection on a single-token network.
+const isAssetSelectionAvailable = computed(() => !bridgeStore.autoselectedAssetAddress || !asset.value);
 
-const subConnection = computed<Nullable<NodesConnection>>(() => {
-  if (!isSubBridge.value) return null;
-  if (networkSelected.value !== subNetworkConnectionState.value.network) return null;
-
-  return subNetworkConnectionState.value.connection;
+/** Ignore a connection snapshot that still belongs to the previous network. */
+const subNetwork = computed(() => {
+  if (!bridgeStore.isSubBridge) return null;
+  const state = bridgeStore.subNetworkConnectionState;
+  return state.network === web3Store.networkSelected ? state : null;
 });
-
-const isExternalNetworkLoading = computed(() => {
-  if (!isSubBridge.value) return Boolean(evmProviderLoading.value);
-
-  return (
-    networkSelected.value === subNetworkConnectionState.value.network && subNetworkConnectionState.value.connecting
-  );
-});
-
-const isSubBridgeReady = computed(
-  () =>
-    !isSubBridge.value ||
-    (networkSelected.value === subNetworkConnectionState.value.network && subNetworkConnectionState.value.ready)
+const subConnection = computed(() => subNetwork.value?.connection);
+const isExternalNetworkLoading = computed(() =>
+  bridgeStore.isSubBridge ? !!subNetwork.value?.connecting : !!evmProviderLoading.value
 );
+const isSubBridgeReady = computed(() => !bridgeStore.isSubBridge || !!subNetwork.value?.ready);
 
 const areAccountsConnected = computed(() => Boolean(sender.value && recipient.value));
 const settingsStore = useSettingsStore();
@@ -460,8 +390,8 @@ const guidedLiquidity = useTonswapBridgeLiquidity(() => ({
   amount: amountSend.value,
   assetAddress: asset.value?.address ?? '',
   incoming: !isSoraToEvm.value,
-  ethereum: networkType.value === BridgeNetworkType.Eth,
-  network: networkSelected.value,
+  ethereum: web3Store.networkType === BridgeNetworkType.Eth,
+  network: web3Store.networkSelected,
   networkValid: isValidNetwork.value,
   connected: settingsStore.nodeIsConnected && areAccountsConnected.value,
   mainnet: settingsStore.soraNetwork === SoraNetwork.Prod,
@@ -474,29 +404,65 @@ const isDenominatedAsset = computed(() => isDenominatedAssetUtil(asset.value?.ad
 
 const networkName = computed(() => formatNetworkShortName(false));
 
-const amountDecimals = computed(() => {
-  const internal = asset.value?.decimals ?? FPNumber.DEFAULT_PRECISION;
-  const external = asset.value?.externalDecimals ?? FPNumber.DEFAULT_PRECISION;
+const amountDecimals = computed(() => getBridgeAmountDecimals(asset.value));
+const invalidPrecision = computed(
+  () =>
+    !hasBridgeAmountPrecision(amountSend.value, amountDecimals.value) ||
+    !hasBridgeAmountPrecision(amountReceived.value, amountDecimals.value)
+);
+const feeUnavailable = computed(() => !bridgeStore.isSubBridge && !bridgeStore.isExternalNetworkFeeReady);
+const feeDebouncing = ref(false);
+const estimatingFee = computed(
+  () => feeUnavailable.value && (feeDebouncing.value || bridgeStore.flags.externalNetworkFeeFetching)
+);
 
-  return Math.min(internal, external);
+/** Reprice a draft after typing stops, independently of balance and block notifications. */
+watch(
+  () => bridgeStore.externalNetworkFeeKey,
+  (key, previous, onCleanup) => {
+    feeDebouncing.value = false;
+    if (!key) {
+      if (previous && !bridgeStore.isSubBridge) void bridgeStore.updateExternalNetworkFee();
+      return;
+    }
+    feeDebouncing.value = true;
+    const timer = setTimeout(() => {
+      feeDebouncing.value = false;
+      void bridgeStore.updateExternalNetworkFee();
+    }, 250);
+    onCleanup(() => clearTimeout(timer));
+  },
+  { immediate: true }
+);
+
+/** Bind each input to the wallet, network and codec balance on its side of the transfer. */
+const sides = computed(() => {
+  const sub = bridgeStore.isSubAccountType;
+  return [true, false].map((sending) => {
+    const internal = sending === isSoraToEvm.value;
+    const address = sending ? sender.value : recipient.value;
+    return {
+      sending,
+      internal,
+      address,
+      id: sending ? 'bridgeFrom' : 'bridgeTo',
+      field: sending ? FocusedField.Sended : FocusedField.Received,
+      name: sending ? bridgeStore.senderName : bridgeStore.recipientName,
+      network: internal ? 0 : web3Store.networkSelected,
+      networkName: formatSelectedNetwork(internal),
+      tooltip: formatNetworkShortName(internal) + ' ' + t('addressText'),
+      icon: !internal && !bridgeStore.isSubBridge && evmProvider.value ? getEvmProviderIcon(evmProvider.value) : '',
+      balance:
+        address && asset.value && (internal || bridgeStore.isRegisteredAsset)
+          ? getAssetBalance(asset.value, { internal })
+          : null,
+      amount: sending ? amountSend.value : amountReceived.value,
+      setAmount: sending ? bridgeStore.setSendedAmount : bridgeStore.setReceivedAmount,
+      connect: internal ? connectSoraWallet : sub ? connectSubWallet : connectEvmWallet,
+      disconnect: internal ? disconnectSoraWallet : sub ? disconnectSubWallet : disconnectEvmWallet,
+    };
+  });
 });
-
-const getBalance = (fromSora = true): Nullable<FPNumber> => {
-  if (!(asset.value && (isRegisteredAsset.value || fromSora))) {
-    return null;
-  }
-
-  const balance = getAssetBalance(asset.value, { internal: fromSora });
-  if (!balance) {
-    return null;
-  }
-
-  const decimals = fromSora ? asset.value.decimals : asset.value.externalDecimals;
-  return getFPNumberFromCodec(balance, decimals);
-};
-
-const firstBalance = computed(() => (sender.value ? getBalance(isSoraToEvm.value) : null));
-const secondBalance = computed(() => (recipient.value ? getBalance(!isSoraToEvm.value) : null));
 
 const isZeroAmountSend = computed(() => asZeroValue(amountSend.value));
 const isZeroAmountReceived = computed(() => asZeroValue(amountReceived.value));
@@ -505,9 +471,9 @@ const transferMaxAmount = computed(() => getTransferMaxAmount(isSoraToEvm.value)
 const transferMinAmount = computed(() => getTransferMinAmount(isSoraToEvm.value));
 
 const transferableAmount = computed(() => {
-  if (!(asset.value && isRegisteredAsset.value && areAccountsConnected.value)) return FPNumber.ZERO;
+  if (!(asset.value && bridgeStore.isRegisteredAsset && areAccountsConnected.value)) return FPNumber.ZERO;
 
-  const fee = isSoraToEvm.value ? soraNetworkFee.value : externalNetworkFee.value;
+  const fee = isSoraToEvm.value ? soraNetworkFee.value : feeUnavailable.value ? '0' : externalNetworkFee.value;
 
   const minBalance = FPNumber.fromCodecValue(assetExternalMinBalance.value, asset.value.externalDecimals);
   const maxBalance = getMaxBalance(asset.value, fee, {
@@ -528,20 +494,22 @@ const maxValue = computed(() => {
   return amount.dp(amountDecimals.value).toString();
 });
 
-const isMaxAvailable = computed(() => !asZeroValue(maxValue.value) && maxValue.value !== amountSend.value);
+const isMaxAvailable = computed(
+  () => !walletStore.shouldBalanceBeHidden && !asZeroValue(maxValue.value) && maxValue.value !== amountSend.value
+);
 
 const isGreaterThanMaxAmount = computed(() =>
-  isGreaterThanTransferMaxAmountFn(amountSend.value, asset.value, isSoraToEvm.value, isRegisteredAsset.value)
+  isGreaterThanTransferMaxAmountFn(amountSend.value, asset.value, isSoraToEvm.value, bridgeStore.isRegisteredAsset)
 );
 
 const isLowerThanMinAmount = computed(() =>
-  isLowerThanTransferMinAmountFn(amountSend.value, asset.value, isSoraToEvm.value, isRegisteredAsset.value)
+  isLowerThanTransferMinAmountFn(amountSend.value, asset.value, isSoraToEvm.value, bridgeStore.isRegisteredAsset)
 );
 
 const isInsufficientBalance = computed(() => {
-  if (!(asset.value && isRegisteredAsset.value && sender.value)) return false;
+  if (!(asset.value && bridgeStore.isRegisteredAsset && sender.value)) return false;
 
-  return FPNumber.gt(FPNumber.fromNatural(amountSend.value || '0'), FPNumber.fromNatural(maxValue.value || '0'));
+  return FPNumber.gt(FPNumber.fromNatural(amountSend.value || '0'), transferableAmount.value.dp(amountDecimals.value));
 });
 
 const isInsufficientXorForFee = computed(() => {
@@ -551,8 +519,8 @@ const isInsufficientXorForFee = computed(() => {
   return hasInsufficientXorForFee(xorAsset, soraNetworkFee.value);
 });
 
-const isInsufficientNativeTokenForFee = computed(() =>
-  hasInsufficientNativeTokenForFee(externalNativeBalance.value, externalNetworkFee.value)
+const isInsufficientNativeTokenForFee = computed(
+  () => !feeUnavailable.value && hasInsufficientNativeTokenForFee(externalNativeBalance.value, externalNetworkFee.value)
 );
 
 const formattedSoraNetworkFee = computed(() => getStringFromCodec(soraNetworkFee.value));
@@ -566,7 +534,7 @@ const formattedExternalMinBalance = computed(() =>
   getStringFromCodec(assetExternalMinBalance.value, asset.value?.externalDecimals)
 );
 
-const isAssetSelected = computed(() => Boolean(asset.value));
+const assetSymbol = computed(() => asset.value?.symbol ?? '');
 
 const limitCardAmount = computed(() => {
   const limit = isGreaterThanMaxAmount.value ? transferMaxAmount.value : transferMinAmount.value;
@@ -578,7 +546,7 @@ const isXorSufficientForNextOperation = computed(() => {
   if (!asset.value) return false;
 
   return isXorSufficientForNextTx({
-    type: operation.value,
+    type: bridgeStore.operation,
     isXor: isXorAccountAsset(asset.value),
     amount: getFPNumber(amountSend.value || '0'),
   });
@@ -602,12 +570,14 @@ const isNativeTokenSufficientForNextOperation = computed(() => {
 
 const isTxConfirmDisabled = computed(
   () =>
-    !isAssetSelected.value ||
-    !isRegisteredAsset.value ||
+    !asset.value ||
+    !bridgeStore.isRegisteredAsset ||
     !areAccountsConnected.value ||
     !isValidNetwork.value ||
     isZeroAmountSend.value ||
     isZeroAmountReceived.value ||
+    invalidPrecision.value ||
+    feeUnavailable.value ||
     isInsufficientXorForFee.value ||
     isInsufficientNativeTokenForFee.value ||
     isInsufficientBalance.value ||
@@ -619,131 +589,43 @@ const isConfirmTxLoading = computed(
   () =>
     isExternalNetworkLoading.value ||
     isSelectAssetLoading.value ||
-    balancesFetching.value ||
-    feesAndLockedFundsFetching.value ||
-    registeredAssetsFetching.value
+    bridgeStore.flags.balancesFetching ||
+    bridgeStore.flags.feesAndLockedFundsFetching ||
+    assetsStore.registeredAssetsFetching
 );
 
-const nextButtonDisabled = computed(
-  () =>
-    !isSubBridgeReady.value ||
-    isBridgeNextButtonDisabled({
-      areAccountsConnected: areAccountsConnected.value,
-      isValidNetwork: isValidNetwork.value,
-      isAssetSelected: isAssetSelected.value,
-      isAssetSelectionAvailable: isAssetSelectionAvailable.value,
-      isTxConfirmDisabled: isTxConfirmDisabled.value,
-      fundingPreparationBlocked: fundingBlocked.value,
-    })
+const nextAction = computed(() =>
+  resolveBridgeNextAction({
+    areAccountsConnected: areAccountsConnected.value,
+    isSubBridgeReady: isSubBridgeReady.value,
+    isValidNetwork: isValidNetwork.value,
+    isAssetSelected: !!asset.value,
+    isAssetSelectionAvailable: isAssetSelectionAvailable.value,
+    isTxConfirmDisabled: isTxConfirmDisabled.value,
+    fundingPreparationBlocked: fundingBlocked.value,
+  })
 );
-
-const setFocusedField = (field: FocusedFieldEnum) => {
-  bridgeStore.setFocusedField(field);
-};
-
-const setSelectSubNodeDialogVisibility = (flag: boolean) => {
-  web3Store.setSelectSubNodeDialogVisibility(flag);
-};
-
-const setSendedAmount = async (value?: string) => {
-  await bridgeStore.setSendedAmount(value);
-};
-
-const setReceivedAmount = async (value?: string) => {
-  await bridgeStore.setReceivedAmount(value);
-};
-
-const switchDirection = async () => {
-  await bridgeStore.switchDirection();
-};
-
-const setAssetAddressAction = (value?: string) => bridgeStore.setAssetAddress(value);
-const generateHistoryItemAction = (history?: unknown) => bridgeStore.generateHistoryItem(history);
-const addAssetToAccountAssets = (address?: string) => walletStore.addAsset(address);
-const updateBridgeHistoryAction = () => bridgeStore.updateBridgeHistory();
-const setHistoryId = (id?: string) => bridgeStore.setHistoryId(id);
-const setSoraToEvmDirection = (value: boolean) => bridgeStore.updateForm({ isSoraToEvm: value });
-
-const getCopyTooltip = (isSoraNetwork = false) => `${formatNetworkShortName(isSoraNetwork)} ${t('addressText')}`;
-
-const getProviderIcon = (isSoraNetwork = false): string => {
-  if (isSubBridge.value || isSoraNetwork) return '';
-
-  return evmProvider.value ? getEvmProviderIcon(evmProvider.value) : '';
-};
 
 const handleMaxValue = async () => {
-  if (!maxValue.value) return;
-  await setSendedAmount(maxValue.value);
+  if (!isMaxAvailable.value) return;
+  await bridgeStore.setSendedAmount(maxValue.value);
 };
 
 const handleChangeSubNode = () => {
-  setSelectSubNodeDialogVisibility(true);
+  web3Store.setSelectSubNodeDialogVisibility(true);
   void web3Store.connectSelectedSubNetwork().catch((error) => {
     console.warn('[Bridge] Failed to recover the selected Substrate network', error);
   });
 };
 
-const openSelectAssetDialog = () => {
-  showSelectTokenDialog.value = true;
-};
+const updateAssetAddress = (address: string) => withSelectAssetLoading(() => bridgeStore.setAssetAddress(address));
 
-const updateAssetAddress = async (address: string) => {
-  await withSelectAssetLoading(() => setAssetAddressAction(address));
-};
-
-const selectAsset = async (selectedAsset?: RegisteredAccountAsset) => {
-  if (!selectedAsset) return;
-  await updateAssetAddress(selectedAsset.address);
-};
-
-const connectExternalWallet = async () => {
-  if (isSubAccountType.value) {
-    connectSubWallet();
-    return;
-  }
-
-  await connectEvmWallet();
-};
-
-const disconnectExternalWallet = () => {
-  if (isSubAccountType.value) {
-    disconnectSubWallet();
-  } else {
-    disconnectEvmWallet();
-  }
-};
-
-const connectWallet = async (soraToEvm: boolean) => {
-  if (soraToEvm) {
-    connectSoraWallet();
-  } else {
-    await connectExternalWallet();
-  }
-};
-
-const disconnectWallet = (soraToEvm: boolean) => {
-  if (soraToEvm) {
-    disconnectSoraWallet();
-  } else {
-    disconnectExternalWallet();
-  }
-};
-
-const confirmExternalNetworkFeeWarningDialog = () => {
-  isWarningExternalFeeDialogConfirmed.value = true;
-  showWarningExternalFeeDialog.value = false;
-};
-
-const waitOnExternalFeeWarningConfirmation = async (): Promise<void> => {
-  if (!showWarningExternalFeeDialog.value) return;
-
-  await delay(500);
-  return await waitOnExternalFeeWarningConfirmation();
+const selectAsset = (selectedAsset?: RegisteredAccountAsset) => {
+  if (selectedAsset) return updateAssetAddress(selectedAsset.address);
 };
 
 const confirmTransaction = async () => {
-  if (props.fundingPreparationBlocked || !guidedLiquidity.isAllowed()) return;
+  if (nextAction.value !== BridgeNextAction.Confirm || !guidedLiquidity.isAllowed()) return;
   const fundingPurpose = guidedLiquidity.guided.value ? guidedLiquidity.purpose.value : null;
   const fundingContext = guidedLiquidity.contextKey.value;
   const fundingAmount = amountSend.value;
@@ -755,18 +637,18 @@ const confirmTransaction = async () => {
       network: networkName.value,
     });
 
-    const tx = (await generateHistoryItemAction(
+    const tx = (await bridgeStore.generateHistoryItem(
       fundingPurpose ? { payload: getTonswapBridgeFundingPayload(fundingPurpose) } : undefined
     )) as EthHistory;
     const { assetAddress, id } = tx;
 
-    if (assetAddress && !accountAssetsAddressTableMap.value[assetAddress]) {
-      await addAssetToAccountAssets(assetAddress);
+    if (assetAddress && !accountAssetsAddressTable.value?.[assetAddress]) {
+      await walletStore.addAsset(assetAddress);
     }
 
     if (fundingPurpose && (fundingContext !== guidedLiquidity.contextKey.value || !guidedLiquidity.isAllowed())) return;
     if (id) {
-      setHistoryId(id);
+      bridgeStore.setHistoryId(id);
       if (fundingPurpose) {
         const purchase = useGetTsPlan(fundingPurpose);
         purchase.updatePlan({ daiAmount: fundingAmount });
@@ -784,53 +666,62 @@ const confirmTransaction = async () => {
   }
 };
 
-const handleConfirmButtonClick = async () => {
-  if (isMST.value) {
+/** A confirmation covers only the draft and fees the user reviewed. */
+const reviewKey = computed(() =>
+  JSON.stringify([
+    bridgeStore.externalNetworkFeeKey,
+    isSoraToEvm.value,
+    web3Store.networkType,
+    amountSend.value,
+    amountReceived.value,
+    externalNetworkFee.value,
+    externalTransferFee.value,
+    soraNetworkFee.value,
+    asset.value?.address,
+    web3Store.networkSelected,
+    sender.value,
+    recipient.value,
+  ])
+);
+
+const feeReviews = [
+  { dialog: soraWarning, sufficient: isXorSufficientForNextOperation },
+  { dialog: externalWarning, sufficient: isNativeTokenSufficientForNextOperation },
+];
+
+/** The two fee warnings are sequential. A changed draft cancels the pending review. */
+async function handleNextButtonClick() {
+  switch (nextAction.value) {
+    case BridgeNextAction.Ignore:
+      return;
+    case BridgeNextAction.ChangeNetwork:
+      return changeEvmNetworkProvided();
+    case BridgeNextAction.SelectAsset:
+      showSelectTokenDialog.value = true;
+      return;
+  }
+  if (walletStore.isMstAccount) {
     showMSTWarning.value = true;
     return;
   }
 
-  if (allowFeePopup.value && !isXorSufficientForNextOperation.value) {
-    openWarningFeeDialog();
-    await waitOnFeeWarningConfirmation();
-    if (!isWarningFeeDialogConfirmed.value) return;
-    isWarningFeeDialogConfirmed.value = false;
+  if (confirmDialogVisible.value || feeReviews.some(({ dialog }) => dialog.showWarningFeeDialog.value)) return;
+  const reviewed = reviewKey.value;
+  for (const { dialog, sufficient } of feeReviews) {
+    if (!allowFeePopup.value || sufficient.value) continue;
+    if (!(await dialog.requestConfirmation())) return;
+    if (reviewed !== reviewKey.value || nextAction.value !== BridgeNextAction.Confirm) return;
   }
-
-  if (allowFeePopup.value && !isNativeTokenSufficientForNextOperation.value) {
-    showWarningExternalFeeDialog.value = true;
-    await waitOnExternalFeeWarningConfirmation();
-    if (!isWarningExternalFeeDialogConfirmed.value) return;
-    isWarningExternalFeeDialogConfirmed.value = false;
-  }
-
   await confirmOrExecute(confirmTransaction);
-};
+}
 
-const handleNextButtonClick = () => {
-  const action = resolveBridgeNextAction({
-    areAccountsConnected: areAccountsConnected.value,
-    isValidNetwork: isValidNetwork.value,
-    isAssetSelected: isAssetSelected.value,
-    isAssetSelectionAvailable: isAssetSelectionAvailable.value,
-    isTxConfirmDisabled: isTxConfirmDisabled.value,
-    fundingPreparationBlocked: fundingBlocked.value,
+/** Ethereum sync can span many pages. Keep the form and history shortcut available while the store tracks it. */
+const refreshBridgeHistory = () => {
+  if (web3Store.networkType !== BridgeNetworkType.Eth) return withLoading(() => bridgeStore.updateBridgeHistory());
+
+  return bridgeStore.updateBridgeHistory().catch(() => {
+    console.warn('[Bridge] Unable to refresh Ethereum history');
   });
-
-  switch (action) {
-    case BridgeNextAction.ChangeNetwork:
-      changeEvmNetworkProvided();
-      return;
-    case BridgeNextAction.SelectAsset:
-      openSelectAssetDialog();
-      return;
-    case BridgeNextAction.Confirm:
-      void handleConfirmButtonClick();
-      return;
-    case BridgeNextAction.Ignore:
-    default:
-      return;
-  }
 };
 
 const autoupdateRouteParams = async () => {
@@ -846,47 +737,52 @@ const autoupdateRouteParams = async () => {
 
   await withLoading(async () => {
     if (typeof amountParam === 'string' && amountParam.length) {
-      await setSendedAmount(amountParam);
+      await bridgeStore.setSendedAmount(amountParam);
     }
 
     if (incomingParam === true || incomingParam === 'true' || incomingParam === '1') {
-      setSoraToEvmDirection(false);
+      bridgeStore.updateForm({ isSoraToEvm: false });
     }
 
     if (typeof addressParam === 'string' && addressParam.length) {
       await updateAssetAddress(addressParam);
     }
-
-    if (isLoggedIn.value) {
-      await updateBridgeHistoryAction();
-    }
   });
+
+  if (isLoggedIn.value) await refreshBridgeHistory();
 };
 
-watch(fundingBlocked, (blocked) => {
-  if (blocked) confirmDialogVisible.value = false;
+watch([nextAction, reviewKey], () => {
+  confirmDialogVisible.value = false;
+  for (const { dialog } of feeReviews) dialog.closeWarningFeeDialog();
 });
 
-watch(
-  () => [route.params.address, route.params.amount, route.params.isIncoming],
-  () => {
-    void autoupdateRouteParams();
-  },
-  { immediate: true }
-);
+watch([() => route.params.address, () => route.params.amount, () => route.params.isIncoming], autoupdateRouteParams, {
+  immediate: true,
+});
 
-watch(
-  () => isLoggedIn.value,
-  (loggedIn, previous) => {
-    if (loggedIn && !previous) {
-      void withLoading(updateBridgeHistoryAction);
-    }
-  }
-);
+watch(isLoggedIn, (loggedIn) => {
+  if (loggedIn) return refreshBridgeHistory();
+});
 </script>
 
 <style lang="scss">
 .bridge {
+  &-fee-warning {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+
+    button {
+      flex-shrink: 0;
+    }
+  }
+
   &-content > .el-card__body {
     display: flex;
     flex-direction: column;
@@ -945,11 +841,28 @@ watch(
 
   &-content {
     @include bridge-content;
-    @include vertical-divider('s-button--switch', $inner-spacing-medium);
     @include vertical-divider('s-divider-tertiary');
     @include buttons;
     @include full-width-button('el-button--next');
     padding: $inner-spacing-big $inner-spacing-big 32px;
+
+    @include mobile(true) {
+      padding-inline: $inner-spacing-medium;
+
+      :deep(.header--bridge) {
+        align-items: center;
+        gap: $inner-spacing-mini;
+
+        .page-header-title {
+          font-size: 20px;
+          line-height: 1.3;
+        }
+
+        .page-header-tooltip {
+          line-height: inherit;
+        }
+      }
+    }
 
     :deep(.el-card__body) {
       padding: 0 !important;
@@ -977,6 +890,10 @@ watch(
     .network-icon {
       width: calc(var(--s-size-small) / 2);
       height: calc(var(--s-size-small) / 2);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: network-arrive 400ms cubic-bezier(0.2, 1.55, 0.5, 1);
+      }
     }
 
     :deep(.token-input.is-disabled),
@@ -1029,6 +946,13 @@ watch(
 
   &-limit-card {
     margin-top: $inner-spacing-medium;
+  }
+}
+
+@keyframes network-arrive {
+  from {
+    scale: 0.65;
+    translate: 0 5px;
   }
 }
 

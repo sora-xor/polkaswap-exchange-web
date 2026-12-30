@@ -1,11 +1,11 @@
 import { ref } from 'vue'
-import { Status } from '@/types'
+import type { Status } from '@/types'
 import { SAlert } from '@/lib'
 
 it('Different statuses', () => {
   cy.mount({
     components: { SAlert },
-    data: () => ({ items: Object.values(Status) }),
+    data: () => ({ items: ['info', 'success', 'warning', 'error'] satisfies Status[] }),
     template: `
       <div class="p-4 grid gap-4">
         <SAlert

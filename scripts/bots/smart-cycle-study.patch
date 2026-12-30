@@ -1,0 +1,62 @@
+--- a/smart-dual-margin-study.ts
++++ b/smart-dual-margin-study.ts
+@@ -11,5 +11,6 @@
+ import { cohortPanels } from './smart-cohort-panels';
+ import { phaseReplay } from './smart-cohort-phase';
+-import { dualForecast, NETWORK, SELL_RATE } from './smart-dual-margin-model';
++import { cycleForecast as dualForecast, cycleAction } from './smart-cycle-model';
++import { NETWORK, SELL_RATE } from './smart-dual-margin-model';
+ import { firstControls, type firstTrial, withFirstLedger } from './smart-first-group-study';
+ import type { nextOpening } from './smart-next-rule';
+@@ -74,9 +75,8 @@
+ }
+ 
+-/** Expand only before the first group signature. In the strict arm the same
+- * test also applies to every original bid, including repeats and retries. */
+-export function allowBid(arm: Arm, source: Source, enter: boolean) {
+-  if (source === 'extra') return arm !== 'shadow' && enter;
+-  return arm !== 'screen' || enter;
++// Only the external cycle driver invokes this private copy.
++export function allowBid(arm: Arm, source: Source, forecast: ReturnType<typeof dualForecast>) {
++  assert(arm !== 'expand');
++  return cycleAction(arm, source, forecast);
+ }
+ 
+@@ -149,5 +149,5 @@
+       };
+       decisions.push(row);
+-      if (!allowBid(arm, source, forecast.enter)) return false;
++      if (!allowBid(arm, source, forecast)) return false;
+       candidate = row;
+       return true;
+@@ -270,5 +270,5 @@
+   ) => void;
+   verify(trial);
+-  assert(decisions.every((d) => d.signed === allowBid(arm, d.source, d.forecast.enter)));
++  assert(decisions.every((d) => d.signed === allowBid(arm, d.source, d.forecast)));
+   return { trial, decisions };
+ }
+--- a/smart-dual-margin-audit.ts
++++ b/smart-dual-margin-audit.ts
+@@ -4,5 +4,6 @@
+ import type { cohortPanels } from './smart-cohort-panels';
+ import { priceCohortOrder } from './smart-cohort-book';
+-import { dualForecast, NETWORK, SELL_RATE } from './smart-dual-margin-model';
++import { cycleForecast as dualForecast } from './smart-cycle-model';
++import { NETWORK, SELL_RATE } from './smart-dual-margin-model';
+ import { allowBid, type dualTrial } from './smart-dual-margin-study';
+ import { auditQueue } from './smart-queue-audit';
+@@ -15,5 +16,5 @@
+ type Grant = ReturnType<typeof cohortPanels>['grants'][number];
+ type Receipt = Result['trial']['replay']['outcomes'][number]['traces'][number];
+-type Arm = 'screen' | 'expand';
++type Arm = 'screen' | 'shadow';
+ 
+ /** Each buy's gross input is on the pinned sizing grid. Do not credit
+@@ -179,5 +180,5 @@
+         }
+         assert.deepEqual(d.forecast, predicted);
+-        assert.equal(d.signed, allowBid(arm, kind, predicted.enter));
++        assert.equal(d.signed, allowBid(arm, kind, predicted));
+         const order = buys.find((o) => o.wallet === wallet && o.quotedAt === at);
+         assert.equal(d.signed, !!order);

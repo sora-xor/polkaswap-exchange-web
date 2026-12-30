@@ -1,0 +1,139 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -26,8 +26,9 @@
+ import { openingSize } from '@/../scripts/bots/smart-opening-size';
+ import { timingSizes } from '@/../scripts/bots/smart-timing-capacity';
+ import {
+-  bidCap, acceptsBid, recoveryOption, saleHurdle, trailingBid, type FailedOpening, type SaleOffer, type PatienceEvent,
++  bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
++import { exitSupport, profitableHurdle, type ResilienceEvent } from '@/../scripts/bots/smart-resilience-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+@@ -211,7 +212,7 @@
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
+   patience?: boolean;
+-  observePatience?: (event: PatienceEvent) => void;
++  observePatience?: (event: ResilienceEvent) => void;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+   observeOpportunity?: (event: ContinuationEvent) => void;
+@@ -2167,6 +2168,7 @@
+       ) {
+         const remainingMs = expiresAt - timestamp;
+         // Evaluate the original approved quote first and apply all its checks to each smaller lot.
++        const explore = patience && !trades && !before && !option && fee === exact.feeCodec;
+         const checkBuy = (amount: bigint) => {
+           const net = keep(amount, exact.swap);
+           const quoted = (net * poolT) / (poolX + net);
+@@ -2259,7 +2261,7 @@
+                   impactBps(net, poolX + net)
+                 ))) ||
+             (largerOpening && net * 40n > poolX + net) ||
+-            out < minimum ||
++            (out < minimum && !(explore && smart && 'floor' in smart && typeof smart.floor === 'bigint' && out >= smart.floor)) ||
+             (isRecoveryPolicy(policy) &&
+               (!pending.reference ||
+                 !acceptsRecoveryBid(
+@@ -2277,10 +2279,10 @@
+             quotePhase(policy, remainingMs, trades === 0) !== 'regular'
+           )
+             return;
+-          return { net, out, received, smart };
++          return { net, out, received, smart, minimum };
+         };
+         let checked = checkBuy(amount);
+-        if (enabled && checked && checked.out > 0n && pending.reference?.regime && pending.reference.budget) {
++        if (enabled && (explore || (checked && checked.out > 0n)) && pending.reference?.regime && pending.reference.budget) {
+           const { regime, budget: guard } = pending.reference;
+           const terms = {
+             x: poolX, t: poolT, available: budget - fees, ceiling: amount, maximum, lotCap,
+@@ -2292,12 +2294,26 @@
+           const trailing = market.tokenReserves.slice(i - 502, i + 1);
+           const xs = market.xorReserves.slice(i - 502, i + 1);
+           const cap = bidCap(terms, xs, trailing, option);
+-          const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap)
+-            .filter(q => q === amount || (!before && q < amount && (checkBuy(q)?.out ?? 0n) > 0n));
+-          const selected = sizes.find(q => q <= cap) ?? 0n;
+-          if (selected !== amount) {
+-            amount = selected;
+-            checked = amount ? checkBuy(amount) : undefined;
++          const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap);
++          const ceiling = checked;
++          checked = undefined;
++          for (const q of sizes) {
++            if (q > cap || q > amount || (before && q !== amount)) continue;
++            const priced = q === amount ? ceiling : checkBuy(q);
++            if (!priced || priced.out <= 0n) continue;
++            if (patience && !trades) {
++              // Each promise must be supported independently. Never sign the historical quote.
++              const support = exitSupport(q, priced.out, terms.costs, xs, trailing, option?.fee ?? 0n,
++                priced.out < priced.minimum, saleLimitBps);
++              if (!support) continue;
++              if (!option) scenario?.observePatience?.({
++                at: quoteTime, action: 'opening', admitted: true, lagMs: 0, input: String(q), fee: String(fee),
++                minimum: String(priced.out), target: String(priced.minimum), limit: String(cap), ...support,
++              });
++            }
++            amount = q;
++            checked = priced;
++            break;
+           }
+           if (patience && checked && (option || trades) && history?.lastMs) {
+             const prior = trailingBid(amount, xs[501], trailing[501], terms.costs);
+@@ -2352,7 +2368,7 @@
+                 timestamp: openedAt,
+                 ...(result && { decisionAt: result.decisionAt, quotedAt: result.quotedAt }),
+                 side: 'buy',
+-                ...(smart ? { smartBid: out >= smart.recovery ? smart.primary : 'confirmed' } : {}),
++                ...(smart && out >= checked.minimum ? { smartBid: out >= smart.recovery ? smart.primary : 'confirmed' } : {}),
+                 input: natural(amount, xorDecimals),
+                 output: natural(credited, market.asset.decimals),
+                 fee: natural(fee, xorDecimals),
+@@ -2451,8 +2467,8 @@
+         let hurdle = originalTarget;
+         if (patience && purchaseDelay && !blocked && !protectedExit && lot === tokens && lot > 0n && out > 0n) {
+           const current = { at: quoteTime, held: lot, minimum: out, cost: costBasis + failedSinceSale, fee };
+-          hurdle = saleHurdle(originalTarget, current, previousOffer, purchaseDelay, lastReceipt,
+-            capacityRate(exact.slippage));
++          hurdle = profitableHurdle(originalTarget, current, previousOffer, purchaseDelay, lastReceipt,
++            capacityRate(exact.slippage), state);
+           if (out < originalTarget && out > current.cost + fee) scenario?.observePatience?.({
+             at: quoteTime, action: 'advance', admitted: out >= hurdle, lagMs: purchaseDelay,
+             input: String(lot), fee: String(fee), minimum: String(out), target: String(originalTarget),
+--- a/resilient-order.ts
++++ b/resilient-order.ts
+@@ -408,7 +408,7 @@
+     if (repeat < minimum) minimum = repeat;
+     if (repeat < floor) floor = repeat;
+   }
+-  return { minimum: minimum > floor ? minimum : floor, recovery: recovery > floor ? recovery : floor };
++  return { floor, minimum: minimum > floor ? minimum : floor, recovery: recovery > floor ? recovery : floor };
+ }
+ 
+ /**
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -10,7 +10,7 @@
+ import early from '@/../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
+ import middle from '@/../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
+-import type { PatienceEvent } from '@/../scripts/bots/smart-patience-rule';
++import type { ResilienceEvent } from '@/../scripts/bots/smart-resilience-rule';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
+ import { inventoryMetrics } from '@/../scripts/bots/smart-recovery-inventory';
+@@ -131,9 +131,9 @@
+             const at = firstSale.get(arm);
+             if (at !== undefined) production.byClose = new Map([[at, { failed: true }]]);
+           }
+-          const decisions: PatienceEvent[] = [];
++          const decisions: ResilienceEvent[] = [];
+           const options = {
+-            ...(opportunity && trace && { observePatience: (e: PatienceEvent) => decisions.push(e) }),
++            ...(opportunity && trace && { observePatience: (e: ResilienceEvent) => decisions.push(e) }),
+             production,
+             exitDepthPercent: BigInt(depth),
+             impactLimit: BigInt(check.impactLimit),

@@ -1,0 +1,1303 @@
+{
+ "test": "b",
+ "run": 6,
+ "instance": 3,
+ "endpoint": "ws://127.0.0.1:20244",
+ "node": "SORA 4.8.15-20815e43b-aarch64-apple-darwin",
+ "chain": "SORA-local Testnet",
+ "genesis": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+ "runtime": {
+  "name": "sora-substrate",
+  "version": 142,
+  "transactionVersion": 134
+ },
+ "startedAt": "2026-12-23T10:07:00.409Z",
+ "finishedAt": "2026-12-23T10:13:25.838Z",
+ "completed": true,
+ "failure": null,
+ "summary": {
+  "as expected": 11,
+  "deviates": 0,
+  "not arranged": 0
+ },
+ "falsified": false,
+ "falsificationChecks": [
+  {
+   "what": "In 4b the corrected order is refused for the old order's sake",
+   "expected": "[]",
+   "observed": "[]",
+   "ok": true
+  },
+  {
+   "what": "S loses DAI or XOR in step 1, 3 or 5",
+   "expected": "[]",
+   "observed": "[]",
+   "ok": true
+  }
+ ],
+ "notes": [
+  "Ready at block 17: multiplier 142856875128153322858, pool 128785148514143899489 XOR and 579923833657260544978 DAI in base units."
+ ],
+ "steps": [
+  {
+   "order": {
+    "hex": "0x39038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f60011c27684c98b833d41aec475acc9441c4fdcdca38d9450d84263134611134c01aaaba148c43fa870ba7a351c8142cf12da0ec1521908ad93a8b99bd60458fdf880000001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0x6dbc4d1ba0f3eb6b7f2cbbb89cbe3d8debdcf7fe115f35efa943d36f8d1842c7",
+    "bytes": 208,
+    "nonce": 0,
+    "tip": "0",
+    "era": null,
+    "birthHash": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597"
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 19,
+     "at": "2026-12-23T10:08:31.557Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 19,
+     "at": "2026-12-23T10:08:31.557Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x36e52eb109a33c9f5a474034362d82a120108f10a14d85c189004577fd9883d0",
+     "best": 20,
+     "at": "2026-12-23T10:08:36.021Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x36e52eb109a33c9f5a474034362d82a120108f10a14d85c189004577fd9883d0",
+     "best": 22,
+     "at": "2026-12-23T10:08:49.010Z"
+    }
+   ],
+   "inclusion": {
+    "block": 20,
+    "hash": "0x36e52eb109a33c9f5a474034362d82a120108f10a14d85c189004577fd9883d0",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "100020612589707326"
+    ],
+    "feePaid": {
+     "fee": "100020612589707326",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "500000000000000000",
+      "amountOut": "2229404048743249529",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3165953654",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Endowed",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Endowed",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 208,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 19,
+     "hash": "0xf1271e22869ab0c50ed080d5e46cd17eb04bafbef93870644d18e84031fbf2b0",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 20,
+     "hash": "0x36e52eb109a33c9f5a474034362d82a120108f10a14d85c189004577fd9883d0",
+     "xor": "9399979387410292674",
+     "dai": "2229404048743249529",
+     "nonce": 1
+    },
+    "balanceFee": "100020612589707326"
+   },
+   "id": "calibration",
+   "title": "One ordinary purchase without an expiry",
+   "expected": "208 bytes cost exactly 100020612589707326 base units",
+   "observed": "208 bytes, fee 100020612589707326, filled by XYKPool and MulticollateralBondingCurvePool",
+   "checks": [
+    {
+     "what": "encoded bytes",
+     "expected": "208",
+     "observed": "208",
+     "ok": true
+    },
+    {
+     "what": "swap succeeded",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    },
+    {
+     "what": "fee from the balance",
+     "expected": "100020612589707326",
+     "observed": "100020612589707326",
+     "ok": true
+    },
+    {
+     "what": "fee from the event",
+     "expected": "[\"100020612589707326\"]",
+     "observed": "[\"100020612589707326\"]",
+     "ok": true
+    },
+    {
+     "what": "fee computed from the multiplier in force",
+     "expected": "100020612589707326",
+     "observed": "100020612589707326",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a11760144ac9a2e83409d32cd4f126bd75715d844e05d5a4fff462057fa2438ea886e333be01446a6a856abdd3ac7ed80320acfc172ebc5b446a4ada782094d7a9f6c8d450100001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a0000000000000000a1de13c088dbdc1f00000000000000000000",
+    "hash": "0xf18f4c586dbc39a104aa59cc9d9e4ac2e727f7118be21007149de7d85246bf5e",
+    "bytes": 209,
+    "nonce": 0,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 20,
+     "birth": 20,
+     "lastBlock": 83
+    },
+    "birthHash": "0x36e52eb109a33c9f5a474034362d82a120108f10a14d85c189004577fd9883d0"
+   },
+   "refusal": {
+    "code": 1010,
+    "message": "1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low",
+    "data": "Inability to pay some fees (e.g. account balance too low)"
+   },
+   "statuses": [],
+   "afterRefusal": {
+    "waitingInPool": false,
+    "sameBytesWatched": {
+     "code": 1013,
+     "message": "1013: Transaction Already Imported: Any { .. }",
+     "data": "Any { .. }"
+    },
+    "sameBytesUnwatched": {
+     "code": 1012,
+     "message": "1012: Transaction is temporarily banned",
+     "data": null
+    }
+   },
+   "accounts": {
+    "before": {
+     "block": 20,
+     "hash": "0x36e52eb109a33c9f5a474034362d82a120108f10a14d85c189004577fd9883d0",
+     "xor": "0",
+     "dai": "100000000000000000000",
+     "nonce": 0
+    },
+    "after": {
+     "block": 24,
+     "hash": "0x89f571f6a0aa69f30ee68d625493794a1823173b72f2dfcdb1f458eba75b02bd",
+     "xor": "0",
+     "dai": "100000000000000000000",
+     "nonce": 0
+    }
+   },
+   "id": "1",
+   "title": "Missed at submission: a minimum 5% above the quote",
+   "expected": "Refused with error 1010 (cannot pay). Nothing charged, nonce unused",
+   "observed": "1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low",
+   "checks": [
+    {
+     "what": "error code",
+     "expected": "1010",
+     "observed": "1010",
+     "ok": true
+    },
+    {
+     "what": "reason",
+     "expected": "cannot pay",
+     "observed": "Inability to pay some fees (e.g. account balance too low)",
+     "ok": true
+    },
+    {
+     "what": "XOR of S before",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "100000000000000000000",
+     "observed": "100000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a1176011af1bc09d1d1a5470b1ff78cef2188083d942f349bcbb9e4ed8bcf95af21a161acd2e5debac72ea542f1a406fd2688d49d154d1014e35b03c7ce41348113b18c850100001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a00000000000000000cb17f1b9403d41c00000000000000000000",
+    "hash": "0x1057e0bb4e40f9219e168f818376d3b9af41a97b76d6dd6a1f8b6e454c2beafc",
+    "bytes": 209,
+    "nonce": 0,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 24,
+     "birth": 24,
+     "lastBlock": 87
+    },
+    "birthHash": "0x89f571f6a0aa69f30ee68d625493794a1823173b72f2dfcdb1f458eba75b02bd"
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 26,
+     "at": "2026-12-23T10:09:14.147Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 26,
+     "at": "2026-12-23T10:09:14.147Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x44ae840b9f5c127c1b226a608398dad5c783d2f1ae0c4adb9b674aa4e3401341",
+     "best": 27,
+     "at": "2026-12-23T10:09:18.024Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x44ae840b9f5c127c1b226a608398dad5c783d2f1ae0c4adb9b674aa4e3401341",
+     "best": 29,
+     "at": "2026-12-23T10:09:32.301Z"
+    }
+   ],
+   "inclusion": {
+    "block": 27,
+    "hash": "0x44ae840b9f5c127c1b226a608398dad5c783d2f1ae0c4adb9b674aa4e3401341",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "100020712589707326"
+    ],
+    "feePaid": {
+     "fee": "100020712589707326",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnX4x1JQdPfSCp1acYDbYvSJSj1317TiXyo1A6QkPVPLR36mc",
+      "assetIn": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "10000000000000000000",
+      "amountOut": "2186620276606355415",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "4229802980",
+    "events": [
+     "tokens.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Endowed",
+     "balances.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnX4x1JQdPfSCp1acYDbYvSJSj1317TiXyo1A6QkPVPLR36mc",
+    "bytes": 209,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 26,
+     "hash": "0x5749d6d6cbd8ffa5e30037753dc6ad47248b9c768cbe88af880968278844626e",
+     "xor": "0",
+     "dai": "100000000000000000000",
+     "nonce": 0
+    },
+    "after": {
+     "block": 27,
+     "hash": "0x44ae840b9f5c127c1b226a608398dad5c783d2f1ae0c4adb9b674aa4e3401341",
+     "xor": "2086599564016648089",
+     "dai": "90000000000000000000",
+     "nonce": 1
+    },
+    "balanceFee": "100020712589707326"
+   },
+   "id": "2",
+   "title": "Corrected: a reachable minimum and the same nonce",
+   "expected": "Included. Fee taken from the XOR received",
+   "observed": "Included in block 27, received 2.186620276606355415 XOR, fee 100020712589707326",
+   "checks": [
+    {
+     "what": "nonce of the missed order",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "swap succeeded",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    },
+    {
+     "what": "fee",
+     "expected": "100020712589707326",
+     "observed": "100020712589707326",
+     "ok": true
+    },
+    {
+     "what": "XOR of S after",
+     "expected": "2086599564016648089",
+     "observed": "2086599564016648089",
+     "ok": true
+    },
+    {
+     "what": "DAI paid",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "race": "met",
+     "sentAt": 33,
+     "peer": null,
+     "sale": null
+    }
+   ],
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a11760162a87c4933e2c8a7b85a46f28f17387dafcce0cbc6fd7507beb6b9b7679c03779a397add17cbbe118bd52bbc1ef5e6321381d3a62f39ca52c501f7309b9e1987e50104001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a0000000000000000931e76e204fb4c1d00000000000000000000",
+    "hash": "0xd9840feb65bf70bfde15c7a15a89ca679d51ee93ffcd99a6e238ab197a937f12",
+    "bytes": 209,
+    "nonce": 1,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 30,
+     "birth": 30,
+     "lastBlock": 93
+    },
+    "birthHash": "0x1771b7b15811f9e5d5299755371253f4c87db5b09df76e73123197db6cf3276f"
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 33,
+     "at": "2026-12-23T10:09:54.137Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 33,
+     "at": "2026-12-23T10:09:54.137Z"
+    },
+    {
+     "status": "invalid",
+     "detail": null,
+     "best": 33,
+     "at": "2026-12-23T10:10:00.010Z"
+    }
+   ],
+   "quotes": {
+    "limit": "2111338323727752851",
+    "parent": "2113451775503256108",
+    "afterBlock": "1547256668479836854"
+   },
+   "peer": {
+    "order": {
+     "hex": "0x3d0384d285b7130676fff64d3283ad3290861fee909bef6ceee7640b4bceaf67046b6501bc160983427eb42c606ff03e2982b03f91a08bfe4c4779d5b63b38505a99e53274718ec0809be53fc745f114a2c1c0b423299c9a88fc6f3ed44b6796925d6783e30000001a00000000000200060000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000010632d5ec76b0500000000000000010000000000000000000000000000000000",
+     "hash": "0x2f60257ccdf794731dc75f4929703b02053bf3a7e7ba6e91ebc2acdfd29435c0",
+     "bytes": 209,
+     "nonce": 0,
+     "tip": "0",
+     "era": {
+      "period": 16,
+      "phase": 14,
+      "birth": 30,
+      "lastBlock": 45
+     },
+     "birthHash": "0x1771b7b15811f9e5d5299755371253f4c87db5b09df76e73123197db6cf3276f"
+    },
+    "statuses": [
+     {
+      "status": "ready",
+      "detail": null,
+      "best": 33,
+      "at": "2026-12-23T10:09:54.137Z"
+     },
+     {
+      "status": "broadcast",
+      "detail": null,
+      "best": 33,
+      "at": "2026-12-23T10:09:54.137Z"
+     },
+     {
+      "status": "inBlock",
+      "detail": "0x09cc477e0b17f28664505fcfdd3dc4df1797c17bb28f5b68524ee398fafd071c",
+      "best": 34,
+      "at": "2026-12-23T10:10:00.018Z"
+     },
+     {
+      "status": "finalized",
+      "detail": "0x09cc477e0b17f28664505fcfdd3dc4df1797c17bb28f5b68524ee398fafd071c",
+      "best": 36,
+      "at": "2026-12-23T10:10:12.697Z"
+     }
+    ],
+    "inclusion": {
+     "block": 34,
+     "hash": "0x09cc477e0b17f28664505fcfdd3dc4df1797c17bb28f5b68524ee398fafd071c",
+     "index": 1,
+     "success": true,
+     "error": null,
+     "feeWithdrawn": [
+      "100020712589707326"
+     ],
+     "feePaid": {
+      "fee": "100020712589707326",
+      "tip": "0"
+     },
+     "exchanges": [
+      {
+       "who": "cnWFKFeGjV1W4CAjzn4s77GBSGo7fz1bVMuL686kkvJV12kx6",
+       "assetIn": "0x0200060000000000000000000000000000000000000000000000000000000000",
+       "assetOut": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "100000000000000000000",
+       "amountOut": "18368599469151229080",
+       "sources": [
+        "XYKPool",
+        "MulticollateralBondingCurvePool"
+       ]
+      }
+     ],
+     "refTime": "4229802980",
+     "events": [
+      "tokens.Transfer",
+      "assets.Transfer",
+      "balances.Transfer",
+      "assets.Transfer",
+      "balances.Transfer",
+      "assets.Transfer",
+      "technical.SwapSuccess",
+      "liquidityProxy.Exchange",
+      "balances.Withdraw",
+      "xorFee.FeeWithdrawn",
+      "balances.Rescinded",
+      "balances.Rescinded",
+      "balances.Rescinded",
+      "transactionPayment.TransactionFeePaid",
+      "system.ExtrinsicSuccess"
+     ],
+     "who": "cnWFKFeGjV1W4CAjzn4s77GBSGo7fz1bVMuL686kkvJV12kx6",
+     "bytes": 209,
+     "multiplier": "142856875128153322858",
+     "before": {
+      "block": 33,
+      "hash": "0xbc544c572178f8a8ace6f85e170eac9e68a4c0123ac365efd94e40975e4f861b",
+      "xor": "100000000000000000000",
+      "dai": "1000000000000000000000",
+      "nonce": 0
+     },
+     "after": {
+      "block": 34,
+      "hash": "0x09cc477e0b17f28664505fcfdd3dc4df1797c17bb28f5b68524ee398fafd071c",
+      "xor": "118268578756561521754",
+      "dai": "900000000000000000000",
+      "nonce": 1
+     },
+     "balanceFee": "100020712589707326"
+    }
+   },
+   "accounts": {
+    "before": {
+     "block": 30,
+     "hash": "0x1771b7b15811f9e5d5299755371253f4c87db5b09df76e73123197db6cf3276f",
+     "xor": "0",
+     "dai": "100000000000000000000",
+     "nonce": 1
+    },
+    "after": {
+     "block": 34,
+     "hash": "0x09cc477e0b17f28664505fcfdd3dc4df1797c17bb28f5b68524ee398fafd071c",
+     "xor": "0",
+     "dai": "100000000000000000000",
+     "nonce": 1
+    }
+   },
+   "id": "3",
+   "title": "Missed while waiting: P moves the price before S in the same block",
+   "expected": "The block author drops the sale as invalid. Nothing charged",
+   "observed": "The sale was waiting when block 34 was made. That block holds P's swap and not the sale. Status events of the sale: ready, broadcast, invalid",
+   "checks": [
+    {
+     "what": "listed as waiting before the block",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    },
+    {
+     "what": "XOR of S before",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "final block of P",
+     "expected": "[34]",
+     "observed": "[34]",
+     "ok": true
+    },
+    {
+     "what": "blocks 34 to 35 that contain the sale",
+     "expected": "[]",
+     "observed": "[]",
+     "ok": true
+    },
+    {
+     "what": "quote before P's block",
+     "expected": "at least S's limit of 2111338323727752851",
+     "observed": "2113451775503256108",
+     "ok": true
+    },
+    {
+     "what": "quote after P's block",
+     "expected": "below S's limit of 2111338323727752851",
+     "observed": "1547256668479836854",
+     "ok": true
+    },
+    {
+     "what": "source of P and of the same sale in 4b",
+     "expected": "[\"XYKPool\",\"MulticollateralBondingCurvePool\"]",
+     "observed": "[\"XYKPool\",\"MulticollateralBondingCurvePool\"]",
+     "ok": true
+    },
+    {
+     "what": "dropped",
+     "expected": "status invalid or dropped",
+     "observed": "invalid",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "100000000000000000000",
+     "observed": "100000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a117601ba3438d2191cd42b4417c09ea56e1b2354b230df1b27e4f9a62b775072d1d0700cceadf8f924947df3cf4bb9d42e488b092ca4b98a898575b82eda33ce1ad989e50104001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a00000000000000001625659c983eaa0e00000000000000000000",
+    "hash": "0x95bc0c7d70993a4e8b40e158eda9ec04018fa3f723e38b322dbd7877f97b2680",
+    "bytes": 209,
+    "nonce": 1,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 30,
+     "birth": 30,
+     "lastBlock": 93
+    },
+    "birthHash": "0x1771b7b15811f9e5d5299755371253f4c87db5b09df76e73123197db6cf3276f"
+   },
+   "refusal": {
+    "code": 1014,
+    "message": "1014: Priority is too low: (0 vs 0): The transaction has too low priority to replace another transaction already in the pool.",
+    "data": "The transaction has too low priority to replace another transaction already in the pool."
+   },
+   "statuses": [],
+   "id": "4a",
+   "title": "Corrected sale while the first one is still in the pool",
+   "expected": "Refused with error 1014 (priority too low)",
+   "observed": "1014: Priority is too low: (0 vs 0): The transaction has too low priority to replace another transaction already in the pool.",
+   "checks": [
+    {
+     "what": "error code",
+     "expected": "1014",
+     "observed": "1014",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a117601ba3438d2191cd42b4417c09ea56e1b2354b230df1b27e4f9a62b775072d1d0700cceadf8f924947df3cf4bb9d42e488b092ca4b98a898575b82eda33ce1ad989e50104001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a00000000000000001625659c983eaa0e00000000000000000000",
+    "hash": "0x95bc0c7d70993a4e8b40e158eda9ec04018fa3f723e38b322dbd7877f97b2680",
+    "bytes": 209,
+    "nonce": 1,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 30,
+     "birth": 30,
+     "lastBlock": 93
+    },
+    "birthHash": "0x1771b7b15811f9e5d5299755371253f4c87db5b09df76e73123197db6cf3276f"
+   },
+   "tries": [
+    {
+     "block": 34,
+     "firstWaiting": false,
+     "refusal": null
+    }
+   ],
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 34,
+     "at": "2026-12-23T10:10:00.181Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 34,
+     "at": "2026-12-23T10:10:00.181Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x6db5f4031c3bc1e414e871ed585a4c65e24f8018e0a633485da9497a8119ab11",
+     "best": 35,
+     "at": "2026-12-23T10:10:06.022Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x6db5f4031c3bc1e414e871ed585a4c65e24f8018e0a633485da9497a8119ab11",
+     "best": 37,
+     "at": "2026-12-23T10:10:19.390Z"
+    }
+   ],
+   "inclusion": {
+    "block": 35,
+    "hash": "0x6db5f4031c3bc1e414e871ed585a4c65e24f8018e0a633485da9497a8119ab11",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "100020712589707326"
+    ],
+    "feePaid": {
+     "fee": "100020712589707326",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnX4x1JQdPfSCp1acYDbYvSJSj1317TiXyo1A6QkPVPLR36mc",
+      "assetIn": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "10000000000000000000",
+      "amountOut": "1547256668479836854",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "4229802980",
+    "events": [
+     "tokens.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Endowed",
+     "balances.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnX4x1JQdPfSCp1acYDbYvSJSj1317TiXyo1A6QkPVPLR36mc",
+    "bytes": 209,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 34,
+     "hash": "0x09cc477e0b17f28664505fcfdd3dc4df1797c17bb28f5b68524ee398fafd071c",
+     "xor": "0",
+     "dai": "100000000000000000000",
+     "nonce": 1
+    },
+    "after": {
+     "block": 35,
+     "hash": "0x6db5f4031c3bc1e414e871ed585a4c65e24f8018e0a633485da9497a8119ab11",
+     "xor": "1447235955890129528",
+     "dai": "90000000000000000000",
+     "nonce": 2
+    },
+    "balanceFee": "100020712589707326"
+   },
+   "id": "4b",
+   "title": "The same corrected sale after the first one was dropped, tried once in every block",
+   "expected": "Accepted: the ban covers one transaction hash only",
+   "observed": "Accepted 0 blocks after P's block, after 0 refusals. Included in block 35",
+   "checks": [
+    {
+     "what": "accepted",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    },
+    {
+     "what": "refused although the first order was gone",
+     "expected": "[]",
+     "observed": "[]",
+     "ok": true
+    },
+    {
+     "what": "included",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "transaction": "0xd9840feb65bf70bfde15c7a15a89ca679d51ee93ffcd99a6e238ab197a937f12",
+   "refusal": {
+    "code": 1012,
+    "message": "1012: Transaction is temporarily banned",
+    "data": null
+   },
+   "statuses": [],
+   "accounts": {
+    "before": {
+     "block": 39,
+     "hash": "0xa71dbb8d80c76c8fa817c91b3830844d22dcdf2bad6b64100391e5e4c404bafc",
+     "xor": "1447235955890129528",
+     "dai": "90000000000000000000",
+     "nonce": 2
+    },
+    "after": {
+     "block": 43,
+     "hash": "0xac25863f468d5271d78cab52ec5ab3c2feb38ad512ecd212dbb72ebb7159b5b1",
+     "xor": "1447235955890129528",
+     "dai": "90000000000000000000",
+     "nonce": 2
+    }
+   },
+   "id": "5",
+   "title": "The identical bytes of the dropped order again",
+   "expected": "Refused as temporarily banned (error 1012)",
+   "observed": "1012: Transaction is temporarily banned",
+   "checks": [
+    {
+     "what": "error code",
+     "expected": "1012",
+     "observed": "1012",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "1447235955890129528",
+     "observed": "1447235955890129528",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "90000000000000000000",
+     "observed": "90000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "2",
+     "observed": "2",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f600168d6da8113ad778f8906704ae68a80da5cce8bc1723affa3e904c82dd24c9a63be341a116c186ba28511909a95103cd67a261d7f8b357fc5052ff537ec9f2a83e50204001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a0000000000000000bffdfbd02db1e81500000000000000000000",
+    "hash": "0x39b8e6a7dc8bf87dea94ad04dbb9cd914d999dc450e3454f2625e832da39555f",
+    "bytes": 209,
+    "nonce": 1,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 46,
+     "birth": 46,
+     "lastBlock": 109
+    },
+    "birthHash": "0x77766a2ea87e68d19d36ff6a32508e3818a609d124b89f9b53b7f3022840aa83"
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 48,
+     "at": "2026-12-23T10:11:25.754Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 48,
+     "at": "2026-12-23T10:11:25.754Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x4c50d8f7b499852f7a81113261b0a44896950bfc49a2b50a10b2112ae364138b",
+     "best": 49,
+     "at": "2026-12-23T10:11:30.047Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x4c50d8f7b499852f7a81113261b0a44896950bfc49a2b50a10b2112ae364138b",
+     "best": 51,
+     "at": "2026-12-23T10:11:43.111Z"
+    }
+   ],
+   "inclusion": {
+    "block": 49,
+    "hash": "0x4c50d8f7b499852f7a81113261b0a44896950bfc49a2b50a10b2112ae364138b",
+    "index": 1,
+    "success": false,
+    "error": "liquidityProxy.SlippageNotTolerated",
+    "feeWithdrawn": [
+     "100020712589707326"
+    ],
+    "feePaid": {
+     "fee": "100020712589707326",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "8403416304",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 209,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 48,
+     "hash": "0x4d674cf0c7c827609cf131ed5f8a07680c85baaabb5bdf617ec8d292788c66cc",
+     "xor": "10000000000000000000",
+     "dai": "10000000000000000000",
+     "nonce": 1
+    },
+    "after": {
+     "block": 49,
+     "hash": "0x4c50d8f7b499852f7a81113261b0a44896950bfc49a2b50a10b2112ae364138b",
+     "xor": "9899979287410292674",
+     "dai": "10000000000000000000",
+     "nonce": 2
+    },
+    "balanceFee": "100020712589707326"
+   },
+   "id": "6",
+   "title": "Control: the missed sale of step 1 from T, who has XOR",
+   "expected": "Included, fails and pays 0.100021 XOR",
+   "observed": "liquidityProxy.SlippageNotTolerated, fee 100020712589707326",
+   "checks": [
+    {
+     "what": "swap failed",
+     "expected": "false",
+     "observed": "false",
+     "ok": true
+    },
+    {
+     "what": "fee",
+     "expected": "100020712589707326",
+     "observed": "100020712589707326",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "2",
+     "observed": "2",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a1176013e4111a86374290aa2674949550d13efebdda53b662e197a01e214ed8ade1b2842bf81036fa9a5346fccd7dbcc37b5aedeb22105eb9815be3a9c060cd8b1f689450308001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a0000000000000000bffdfbd02db1e81500000000000000000000",
+    "hash": "0x225790bce4db0ad4dd26eb92a65f878bb8b19b8cebf9e16df61e8821c15902ef",
+    "bytes": 209,
+    "nonce": 2,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 52,
+     "birth": 52,
+     "lastBlock": 115
+    },
+    "birthHash": "0x2b6055f52261e24c326f4353ddd32ad76b1df5fb35d6c50dd2ad919d4f795547"
+   },
+   "refusal": {
+    "code": 1010,
+    "message": "1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low",
+    "data": "Inability to pay some fees (e.g. account balance too low)"
+   },
+   "statuses": [],
+   "accounts": {
+    "before": {
+     "block": 52,
+     "hash": "0x2b6055f52261e24c326f4353ddd32ad76b1df5fb35d6c50dd2ad919d4f795547",
+     "xor": "100020712589707325",
+     "dai": "90000000000000000000",
+     "nonce": 2
+    },
+    "after": {
+     "block": 54,
+     "hash": "0x926f1bb053ae668bbf02a22771030563db04361e52ac9d4d7e0f3c7e561ccb16",
+     "xor": "100020712589707325",
+     "dai": "90000000000000000000",
+     "nonce": 2
+    }
+   },
+   "id": "7-below",
+   "title": "Edge: the missed sale from S with one base unit less than the fee",
+   "expected": "Free: refused, nothing charged",
+   "observed": "1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low, charged 0",
+   "checks": [
+    {
+     "what": "encoded bytes as in the probe",
+     "expected": "209",
+     "observed": "209",
+     "ok": true
+    },
+    {
+     "what": "XOR of S before",
+     "expected": "100020712589707325",
+     "observed": "100020712589707325",
+     "ok": true
+    },
+    {
+     "what": "error code",
+     "expected": "1010",
+     "observed": "1010",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "100020712589707325",
+     "observed": "100020712589707325",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "90000000000000000000",
+     "observed": "90000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "2",
+     "observed": "2",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a1176010cf93ae029f26082ad79d73892bf9e60d34fd477b2cc5090493b3a10f7ab2d2a46f92237ce1372b46b42ee44b86ee86396d5698e0f63589554abbfab4f9c1f84950308001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a0000000000000000bffdfbd02db1e81500000000000000000000",
+    "hash": "0x238fb10a0cb74e899e07823f48e7170b8c3fdc8800285d67575a4a4b8678feef",
+    "bytes": 209,
+    "nonce": 2,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 57,
+     "birth": 57,
+     "lastBlock": 120
+    },
+    "birthHash": "0xc6dfafc94e89b466d065c0030798397d34cc279fba9454edb855ab4a0004c4d3"
+   },
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 59,
+     "at": "2026-12-23T10:12:31.655Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 59,
+     "at": "2026-12-23T10:12:31.655Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xc18c8464d35061b3bac6e08d520423018c6f9685d6c81c1863c88f1f68dafa20",
+     "best": 60,
+     "at": "2026-12-23T10:12:36.022Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xc18c8464d35061b3bac6e08d520423018c6f9685d6c81c1863c88f1f68dafa20",
+     "best": 62,
+     "at": "2026-12-23T10:12:48.930Z"
+    }
+   ],
+   "position": {
+    "block": 60,
+    "hash": "0xc18c8464d35061b3bac6e08d520423018c6f9685d6c81c1863c88f1f68dafa20",
+    "index": 1
+   },
+   "accounts": {
+    "before": {
+     "block": 57,
+     "hash": "0xc6dfafc94e89b466d065c0030798397d34cc279fba9454edb855ab4a0004c4d3",
+     "xor": "100020712589707326",
+     "dai": "90000000000000000000",
+     "nonce": 2
+    },
+    "after": {
+     "block": 60,
+     "hash": "0xc18c8464d35061b3bac6e08d520423018c6f9685d6c81c1863c88f1f68dafa20",
+     "xor": "0",
+     "dai": "90000000000000000000",
+     "nonce": 3
+    }
+   },
+   "id": "7-exact",
+   "title": "Edge: the missed sale from S with exactly the fee",
+   "expected": "Included, fails and is charged",
+   "observed": "Included in block 60, charged 100020712589707326",
+   "checks": [
+    {
+     "what": "encoded bytes as in the probe",
+     "expected": "209",
+     "observed": "209",
+     "ok": true
+    },
+    {
+     "what": "XOR of S before",
+     "expected": "100020712589707326",
+     "observed": "100020712589707326",
+     "ok": true
+    },
+    {
+     "what": "error code",
+     "expected": "null",
+     "observed": "null",
+     "ok": true
+    },
+    {
+     "what": "XOR of S after",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "90000000000000000000",
+     "observed": "90000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "3",
+     "observed": "3",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "order": {
+    "hex": "0x3d0384f6d9f8456a25ca41798a81e00801df2d197719297faa112aea00fccb286a1176014c88ef3a5beda51f9d2556e7071edece7c3df17035836a2c700cc01f5e82f040c3f739878ff02800eb472e25bf41805e0bfa426592a59467e6272d0dea48478df5030c001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000e8890423c78a0000000000000000bffdfbd02db1e81500000000000000000000",
+    "hash": "0xf9edb5f5e6d4f7f8ccc579e73c6c68146fa17cdef53b3bdc095dca4fc86e6ab6",
+    "bytes": 209,
+    "nonce": 3,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 63,
+     "birth": 63,
+     "lastBlock": 126
+    },
+    "birthHash": "0x7cfdb9353b9cabdefbf3dc7507bf7617a490b3498c26ef18133918c466bfa5ea"
+   },
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 65,
+     "at": "2026-12-23T10:13:06.863Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 65,
+     "at": "2026-12-23T10:13:06.863Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x5493bbfcd5545f9c30d02d2a7f4eecd8d8090e6a93d55b2f5ec26c160fa8d203",
+     "best": 66,
+     "at": "2026-12-23T10:13:12.017Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x5493bbfcd5545f9c30d02d2a7f4eecd8d8090e6a93d55b2f5ec26c160fa8d203",
+     "best": 68,
+     "at": "2026-12-23T10:13:25.659Z"
+    }
+   ],
+   "position": {
+    "block": 66,
+    "hash": "0x5493bbfcd5545f9c30d02d2a7f4eecd8d8090e6a93d55b2f5ec26c160fa8d203",
+    "index": 1
+   },
+   "accounts": {
+    "before": {
+     "block": 63,
+     "hash": "0x7cfdb9353b9cabdefbf3dc7507bf7617a490b3498c26ef18133918c466bfa5ea",
+     "xor": "100020712589707327",
+     "dai": "90000000000000000000",
+     "nonce": 3
+    },
+    "after": {
+     "block": 66,
+     "hash": "0x5493bbfcd5545f9c30d02d2a7f4eecd8d8090e6a93d55b2f5ec26c160fa8d203",
+     "xor": "1",
+     "dai": "90000000000000000000",
+     "nonce": 4
+    }
+   },
+   "id": "7-above",
+   "title": "Edge: the missed sale from S with one unit more than the fee",
+   "expected": "Included, fails and is charged",
+   "observed": "Included in block 66, charged 100020712589707326",
+   "checks": [
+    {
+     "what": "encoded bytes as in the probe",
+     "expected": "209",
+     "observed": "209",
+     "ok": true
+    },
+    {
+     "what": "XOR of S before",
+     "expected": "100020712589707327",
+     "observed": "100020712589707327",
+     "ok": true
+    },
+    {
+     "what": "error code",
+     "expected": "null",
+     "observed": "null",
+     "ok": true
+    },
+    {
+     "what": "XOR of S after",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "90000000000000000000",
+     "observed": "90000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "4",
+     "observed": "4",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  }
+ ]
+}

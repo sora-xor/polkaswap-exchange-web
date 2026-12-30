@@ -4,7 +4,9 @@
       <div class="rewards-container">
         <span class="rewards-title">{{ t('referralProgram.receivedRewards') }}</span>
         <token-logo :token="xor" :size="LogoSize.BIGGER"></token-logo>
+        <p v-if="!referralRewards" role="status">{{ t('footer.statistics.title.unavailable') }}</p>
         <formatted-amount
+          v-else
           class="rewards-value"
           value-can-be-hidden
           :font-size-rate="FontSizeRate.SMALL"
@@ -76,7 +78,11 @@
             </s-button>
           </div>
         </s-collapse-item>
-        <s-collapse-item v-if="invitedUsersCount" class="invited-users-container" name="invitedUsers">
+        <s-collapse-item
+          v-if="invitedUsersCount && referralRewards"
+          class="invited-users-container"
+          name="invitedUsers"
+        >
           <template #title>
             <span class="invited-users-icon"></span>
             <h3 class="invited-users-collapse-title">
@@ -168,23 +174,28 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { api } from '@/lib/soraneo-wallet/src/api';
 import last from 'lodash/fp/last';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { FontSizeRate, FontWeightRate, LogoSize } from '@/lib/soraneo-wallet/src/consts';
-import type { PolkadotJsAccount } from '@/lib/soraneo-wallet/src/types/common';
 import { getFullBaseUrl, getRouterMode } from '@/api';
-import { PageNames, ZeroStringValue } from '@/consts';
 import { useCopyAddress } from '@/composables/useCopyAddress';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useInternalConnect } from '@/composables/useInternalConnect';
-import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
+import { PageNames, ZeroStringValue } from '@/consts';
+import { useRewardAccount } from '@/features/rewards/composables/useRewardAccount';
+import { requireEntitlements } from '@/indexer/queries/capabilities';
 import type { ReferrerRewards } from '@/indexer/queries/referrals';
+import { api } from '@/lib/soraneo-wallet/src/api';
+import WalletAvatar from '@/lib/soraneo-wallet/src/components/Account/WalletAvatar.vue';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import FormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
+import { FontSizeRate, FontWeightRate, LogoSize } from '@/lib/soraneo-wallet/src/consts';
+import { FPNumber, type CodecString } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import {
   clearPendingReferralActionNavigation,
   markPendingReferralActionNavigation,
@@ -192,41 +203,18 @@ import {
 import { useAssetsStore } from '@/stores/assets';
 import { useReferralsStore } from '@/stores/referrals';
 import { useSettingsStore } from '@/stores/settings';
-import { useWalletStore } from '@/stores/wallet';
 import type { Nullable } from '@/types/common';
 import { formatAddress, isAmountValueIntegerOnly } from '@/utils';
 import { escapeHtml, sanitizeHtml } from '@/utils/sanitize';
 import { tmaSdkService } from '@/utils/telegram';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentFormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-import WalletComponentWalletAvatar from '@/lib/soraneo-wallet/src/components/Account/WalletAvatar.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import ReferralBonding from '@/features/referrals/pages/ReferralBondingPage.vue';
-
-defineOptions({
-  name: 'ReferralProgramPage',
-  components: {
-    FormattedAmount: WalletComponentFormattedAmount,
-    FormattedAddress: WalletComponentFormattedAddress,
-    InfoLine: WalletComponentInfoLine,
-    ReferralBonding,
-    WalletAvatar: WalletComponentWalletAvatar,
-    TokenLogo: WalletComponentTokenLogo,
-  },
-});
+defineOptions({ name: 'ReferralProgramPage' });
 
 const { t } = useTranslation();
-const { loading, withApi } = useLoading();
-const { connectSoraWallet, isLoggedIn } = useInternalConnect();
 const router = useRouter();
 const { handleCopyAddress, copyTooltip } = useCopyAddress();
 const referralsStore = useReferralsStore();
 const settingsStore = useSettingsStore();
-const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
 const {
   Zero,
@@ -237,16 +225,20 @@ const {
   getFPNumberFromCodec,
 } = useFormattedAmount();
 
-const referralRewards = computed(() => referralsStore.referralRewards as Nullable<ReferrerRewards>);
+const { loading, isLoggedIn, connectSoraWallet, walletStore, account } = useRewardAccount({
+  load: loadReferrals,
+  reset: resetReferrals,
+});
+const rewardsAvailable = ref(false);
+const referralRewards = computed(() =>
+  rewardsAvailable.value ? (referralsStore.referralRewards as Nullable<ReferrerRewards>) : null
+);
 const invitedUsers = computed(() => referralsStore.invitedUsers as Array<string>);
 const referrer = computed(() => referralsStore.referrer as string);
 const isReferrerApproved = computed(() => Boolean(referralsStore.isReferrerApproved));
 const isTMA = computed(() => Boolean(settingsStore.isTMA));
 const telegramBotUrl = computed(() => settingsStore.telegramBotUrl as Nullable<string>);
 const xor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-const account = computed(() => walletStore.account as Nullable<PolkadotJsAccount>);
-const accountIdentity = computed(() => `${walletStore.accountSource ?? ''}:${account.value?.address ?? ''}`);
-let dataGeneration = 0;
 const networkFees = computed(() => walletStore.networkFees as Nullable<Record<string, CodecString>>);
 
 const referrerLinkOrCode = ref('');
@@ -299,7 +291,7 @@ const bondedContainerClasses = computed(() => {
 
 const invitedUserRewards = computed<Record<string, FPNumber>>(() => referralRewards.value?.invitedUserRewards ?? {});
 
-const formattedRewards = computed(() => referralRewards.value?.rewards.toLocaleString() ?? ZeroStringValue);
+const formattedRewards = computed(() => referralRewards.value?.rewards.toLocaleString() ?? '—');
 
 const formattedRewardsFiatValue = computed(() =>
   referralRewards.value?.rewards ? getFiatAmountByFPNumber(referralRewards.value.rewards) : null
@@ -469,54 +461,36 @@ const handleSetReferrer = () => {
   referralsStore.setStorageReferrer(referrerAddress.value);
 };
 
-const resetSubscriptions = () => {
+/** Cancel both account-specific subscriptions before clearing their store. */
+function resetReferrals() {
   referralsStore.unsubscribeFromInvitedUsers();
   referralsStore.resetReferrerSubscription();
-};
-
-const resetState = () => {
+  rewardsAvailable.value = false;
   referralsStore.reset();
-};
+  currentPage.value = 1;
+}
 
 /** Loads referral data only for the account that started this page refresh. */
-const initData = async () => {
-  const generation = ++dataGeneration;
-  const identity = accountIdentity.value;
-  const isCurrent = () => generation === dataGeneration && identity === accountIdentity.value && isLoggedIn.value;
-  if (!isLoggedIn.value || !account.value?.address) return;
-
-  await referralsStore.getAccountReferralRewards();
+async function loadReferrals(_address: string, isCurrent: () => boolean) {
+  rewardsAvailable.value = false;
+  try {
+    const session = await requireEntitlements();
+    if (!isCurrent()) return;
+    await referralsStore.getAccountReferralRewards(session.indexer);
+    await requireEntitlements(session.indexer);
+    if (isCurrent()) rewardsAvailable.value = true;
+  } catch {
+    /* Keep ordinary referral setup available without reward estimates. */
+  }
   if (!isCurrent()) return;
   await referralsStore.subscribeOnInvitedUsers();
   if (!isCurrent()) return;
   await referralsStore.getReferrer();
   if (!isCurrent()) return;
   await referralsStore.subscribeOnReferrer();
-};
+}
 
-watch(
-  [isLoggedIn, accountIdentity],
-  () => {
-    dataGeneration += 1;
-    resetSubscriptions();
-    resetState();
-    currentPage.value = 1;
-    if (isLoggedIn.value) void withApi(initData);
-  },
-  { flush: 'sync' }
-);
-
-onMounted(() => {
-  void withApi(async () => {
-    await initData();
-  });
-});
-
-onBeforeUnmount(() => {
-  dataGeneration += 1;
-  resetSubscriptions();
-  resetState();
-});
+onBeforeUnmount(resetReferrals);
 </script>
 
 <style lang="scss">

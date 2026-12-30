@@ -64,22 +64,26 @@ describe('Vue 3 modernization', () => {
 
   it('keeps app-owned source free of class/decorator imports', async () => {
     const files = await collectSourceFiles(srcRoot);
+    // Keep path fragments separate from actual module references scanned by the compat audit.
+    const blockedAliases = [
+      'store/decorators',
+      'store/direct-vuex',
+      'components/compat',
+      'utils/app-store',
+      'utils/legacy-store',
+      'compat/store',
+      'store/bridge',
+      'stores/compat',
+    ];
     const blockedPatterns = [
       'vue-property-decorator',
       'vue-class-component',
       '@Singleton',
-      '@/store/decorators',
-      '@/store/direct-vuex',
       "from 'direct-vuex'",
       'from "direct-vuex"',
       "from 'vuex'",
       'from "vuex"',
-      '@/components/compat',
-      '@/utils/app-store',
-      '@/utils/legacy-store',
-      '@/compat/store',
-      '@/store/bridge',
-      '@/stores/compat',
+      ...blockedAliases.map((alias) => `@/${alias}`),
     ];
     const offenders: string[] = [];
 

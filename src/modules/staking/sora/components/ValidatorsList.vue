@@ -48,37 +48,15 @@
           {{ t('soraStaking.validatorsList.name') }}
         </div>
         <div
+          v-for="{ metric, tooltip } in columns"
+          :key="metric"
           v-button
-          :class="['table-header-metric', 'table-header-item', commissionHeaderClass]"
+          :class="['table-header-metric', 'table-header-item', sortClass('table-header', metric)]"
           role="columnheader"
-          @click="setCommissionSort"
+          @click="toggleSort(metric)"
         >
-          <span>{{ t('soraStaking.validatorsList.commission') }}</span>
-          <s-tooltip border-radius="mini" :content="t('soraStaking.validatorsList.commissionTooltip')">
-            <s-icon name="info-16" size="14px"></s-icon>
-          </s-tooltip>
-          <s-icon class="chevron" name="arrows-chevron-top-rounded-24" size="18"></s-icon>
-        </div>
-        <div
-          v-button
-          :class="['table-header-metric', 'table-header-item', returnHeaderClass]"
-          role="columnheader"
-          @click="setReturnSort"
-        >
-          <span>{{ t('soraStaking.validatorsList.return') }}</span>
-          <s-tooltip border-radius="mini" :content="t('comingSoonText')">
-            <s-icon name="info-16" size="14px"></s-icon>
-          </s-tooltip>
-          <s-icon class="chevron" name="arrows-chevron-top-rounded-24" size="18"></s-icon>
-        </div>
-        <div
-          v-button
-          :class="['table-header-metric', 'table-header-item', stakedHeaderClass]"
-          role="columnheader"
-          @click="setStakedSort"
-        >
-          <span>{{ t('soraStaking.validatorsList.staked') }}</span>
-          <s-tooltip border-radius="mini" :content="t('soraStaking.validatorsList.stakedTooltip')">
+          <span>{{ t(`soraStaking.validatorsList.${metric}`) }}</span>
+          <s-tooltip border-radius="mini" :content="t(tooltip)">
             <s-icon name="info-16" size="14px"></s-icon>
           </s-tooltip>
           <s-icon class="chevron" name="arrows-chevron-top-rounded-24" size="18"></s-icon>
@@ -113,14 +91,14 @@
                 <FormattedAddress :value="validator.address" :symbols="16"></FormattedAddress>
               </div>
               <div class="validator-cell validator-commission" role="cell">
-                <span :class="commissionClass">{{ formatCommission(validator.commission) }}%</span>
+                <span :class="sortClass('info', 'commission')">{{ formatCommission(validator.commission) }}%</span>
               </div>
               <div class="validator-cell validator-return" role="cell">
-                <span :class="returnClass">{{ formatReturn(validator.apy) }}%</span>
+                <span :class="sortClass('info', 'return')">{{ formatReturn(validator.apy) }}%</span>
               </div>
               <div class="validator-cell validator-staked" role="cell">
                 <span
-                  :class="stakedClass"
+                  :class="sortClass('info', 'staked')"
                   :title="formatStake(validator.stake?.total, stakingAsset?.decimals, stakingAsset?.symbol, 7)"
                 >
                   {{ formatStake(validator.stake?.total, stakingAsset?.decimals, stakingAsset?.symbol) }}
@@ -147,7 +125,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 
 import ValidatorAvatar from '@/modules/staking/sora/components/ValidatorAvatar.vue';
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
@@ -155,25 +133,18 @@ import { useValidatorsFormatting } from '@/modules/staking/sora/composables/useV
 import { emptyValidatorsFilter, recommendedValidatorsFilter, ValidatorsListMode } from '@/modules/staking/sora/consts';
 
 import type { ValidatorsFilter } from '@/modules/staking/sora/types';
-import type { ValidatorInfoFull } from '@sora-substrate/sdk/build/staking/types';
+import type { ValidatorInfoFull } from '@/lib/substrate/sdk/staking/types';
 import SearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
-import WalletComponentFormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
+import FormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
 
-defineOptions({
-  inheritAttrs: false,
-  components: {
-    FormattedAddress: WalletComponentFormattedAddress,
-  },
-});
+defineOptions({ inheritAttrs: false });
 
-enum Sort {
-  COMMISSION_ASC = 'commission-asc',
-  COMMISSION_DESC = 'commission-desc',
-  RETURN_ASC = 'return-asc',
-  RETURN_DESC = 'return-desc',
-  STAKED_ASC = 'staked-asc',
-  STAKED_DESC = 'staked-desc',
-}
+const columns = [
+  { metric: 'commission', tooltip: 'soraStaking.validatorsList.commissionTooltip' },
+  { metric: 'return', tooltip: 'comingSoonText' },
+  { metric: 'staked', tooltip: 'soraStaking.validatorsList.stakedTooltip' },
+] as const;
+type Metric = (typeof columns)[number]['metric'];
 
 const props = defineProps<{
   mode: ValidatorsListMode;
@@ -198,7 +169,7 @@ const {
 const { formatName, decodeName, formatCommission, formatReturn, formatStake } = useValidatorsFormatting();
 
 const search = ref('');
-const sort = ref<Sort>(Sort.RETURN_DESC);
+const sort = ref<{ metric: Metric; descending: boolean }>({ metric: 'return', descending: true });
 /**
  * Prevents recommended auto-selection from overwriting validator checkmarks after the user changes them.
  */
@@ -206,7 +177,7 @@ const hasUserChangedSelection = ref(false);
 
 const isValidatorModeRecommended = computed(() => props.mode === ValidatorsListMode.RECOMMENDED);
 const canToggleValidatorSelection = computed(
-  () => props.mode === ValidatorsListMode.RECOMMENDED || props.mode === ValidatorsListMode.SELECT
+  () => isValidatorModeRecommended.value || props.mode === ValidatorsListMode.SELECT
 );
 /**
  * Normalizes external selected-validator props so malformed entries cannot break row toggling.
@@ -252,12 +223,19 @@ const nominatedValidatorAddresses = computed(() => {
   return Array.isArray(myValidators) ? myValidators : [];
 });
 
-const calcSortClass = (base: string, value: Sort, asc: Sort, desc: Sort) => ({
-  [base]: true,
-  [`${base}--active`]: value === asc || value === desc,
-  [`${base}--asc`]: value === asc,
-  [`${base}--desc`]: value === desc,
-});
+/** Keep the selected header and its data cells in sync. */
+function sortClass(section: 'table-header' | 'info', metric: Metric) {
+  const base = `${section}-${metric}`;
+  return sort.value.metric === metric
+    ? [base, `${base}--active`, `${base}--${sort.value.descending ? 'desc' : 'asc'}`]
+    : base;
+}
+
+/** A newly selected column starts ascending except for stake, which shows the largest totals first. */
+function toggleSort(metric: Metric) {
+  const descending = metric === sort.value.metric ? !sort.value.descending : metric === 'staked';
+  sort.value = { metric, descending };
+}
 
 /**
  * Treats malformed indexer percentage strings as zero so bad rows cannot poison table sorting.
@@ -274,9 +252,9 @@ const parseSortMetric = (value: string | undefined): number => {
 /**
  * Keeps malformed max-nomination values from selecting an unsafe number of validators.
  */
-const normalizeNominationLimit = (value: number | null, fallback: number): number => {
+const normalizeNominationLimit = (value: number | null | undefined, fallback: number): number => {
   if (value === null) return fallback;
-  if (!Number.isFinite(value)) return 0;
+  if (value === undefined || !Number.isFinite(value)) return 0;
 
   return Math.max(0, Math.floor(value));
 };
@@ -310,43 +288,36 @@ const compareCodecStake = (first: string | undefined, second: string | undefined
 };
 
 const sortedValidators = computed(() => {
-  const list = [...validValidators.value];
-
-  return list.sort((a, b) => {
-    switch (sort.value) {
-      case Sort.COMMISSION_ASC:
-        return parseSortMetric(a.commission) - parseSortMetric(b.commission);
-      case Sort.COMMISSION_DESC:
-        return parseSortMetric(b.commission) - parseSortMetric(a.commission);
-      case Sort.RETURN_ASC:
-        return parseSortMetric(a.apy) - parseSortMetric(b.apy);
-      case Sort.RETURN_DESC:
-        return parseSortMetric(b.apy) - parseSortMetric(a.apy);
-      case Sort.STAKED_ASC:
-        return compareCodecStake(a.stake?.total, b.stake?.total);
-      case Sort.STAKED_DESC:
-        return compareCodecStake(b.stake?.total, a.stake?.total);
-      default:
-        return 0;
-    }
+  const { metric, descending } = sort.value;
+  const direction = descending ? -1 : 1;
+  return [...validValidators.value].sort((a, b) => {
+    if (metric === 'staked') return direction * compareCodecStake(a.stake?.total, b.stake?.total);
+    const key = metric === 'commission' ? 'commission' : 'apy';
+    return direction * (parseSortMetric(a[key]) - parseSortMetric(b[key]));
   });
 });
 
-const applyFilter = (list: ValidatorInfoFull[], filter: ValidatorsFilter, term = '') =>
-  list.filter((validator) => {
-    const identityInfo = validator.identity?.info;
+/** Count identities across the whole list, before search or other filters hide any rows. */
+function applyFilter(list: ValidatorInfoFull[], filter: ValidatorsFilter, term = '') {
+  const searchTerm = term.trim().toLowerCase();
+  const counts = new Map<string | undefined, number>();
+  if (filter.twoValidatorsPerIdentity) {
+    for (const validator of list) {
+      const name = validator.identity?.info?.display;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
 
+  return list.filter((validator) => {
+    const identityInfo = validator.identity?.info;
     if (filter.hasIdentity && (!identityInfo || !Object.keys(identityInfo).length)) return false;
     if (filter.notSlashed && validator.blocked) return false;
-    if (filter.notOversubscribed && validator.isOversubscribed) return false;
-    if (filter.twoValidatorsPerIdentity && validator.isOversubscribed) {
-      const sameIdentity = list.filter((item) => item.identity?.info?.display === identityInfo?.display);
-      if (sameIdentity.length > 2) return false;
-    }
+    if (validator.isOversubscribed && (filter.notOversubscribed || (counts.get(identityInfo?.display) ?? 0) > 2))
+      return false;
 
-    const name = String(decodeName(validator));
-    return name.toLowerCase().includes(term.trim().toLowerCase());
+    return !searchTerm || String(decodeName(validator)).toLowerCase().includes(searchTerm);
   });
+}
 
 const filteredValidators = computed(() => {
   const currentList = sortedValidators.value;
@@ -367,12 +338,6 @@ const filteredValidators = computed(() => {
   }
 });
 
-const selectAllDisabled = computed(
-  () =>
-    !filteredValidators.value.length ||
-    filteredValidators.value.every((validator) => selectedValidatorAddresses.value.has(validator.address))
-);
-
 const deselectAllDisabled = computed(() => selectedValidators.value.length === 0);
 
 const emptyText = computed(() => {
@@ -383,71 +348,26 @@ const emptyText = computed(() => {
   return t('soraStaking.validatorsList.noValidators');
 });
 
-const commissionHeaderClass = computed(() =>
-  calcSortClass('table-header-commission', sort.value, Sort.COMMISSION_ASC, Sort.COMMISSION_DESC)
-);
-const returnHeaderClass = computed(() =>
-  calcSortClass('table-header-return', sort.value, Sort.RETURN_ASC, Sort.RETURN_DESC)
-);
-const stakedHeaderClass = computed(() =>
-  calcSortClass('table-header-staked', sort.value, Sort.STAKED_ASC, Sort.STAKED_DESC)
-);
-const commissionClass = computed(() =>
-  calcSortClass('info-commission', sort.value, Sort.COMMISSION_ASC, Sort.COMMISSION_DESC)
-);
-const returnClass = computed(() => calcSortClass('info-return', sort.value, Sort.RETURN_ASC, Sort.RETURN_DESC));
-const stakedClass = computed(() => calcSortClass('info-staked', sort.value, Sort.STAKED_ASC, Sort.STAKED_DESC));
-
 /**
  * Returns a stable DOM id used to make the full-row selection button accessible by validator name.
  */
 const getValidatorNameId = (validator: ValidatorInfoFull): string => `validator-name-${validator.address}`;
 
-const setCommissionSort = () => {
-  sort.value =
-    sort.value === Sort.COMMISSION_ASC
-      ? Sort.COMMISSION_DESC
-      : sort.value === Sort.COMMISSION_DESC
-        ? Sort.COMMISSION_ASC
-        : Sort.COMMISSION_ASC;
-};
+/** Use the same address set for selection indicators and toggling. */
+const isSelected = (validator: ValidatorInfoFull) => selectedValidatorAddresses.value.has(validator.address);
 
-const setReturnSort = () => {
-  sort.value = sort.value === Sort.RETURN_ASC ? Sort.RETURN_DESC : Sort.RETURN_ASC;
-};
-
-/**
- * Toggles stake sorting with the highest exposure first so the most-backed validators surface immediately.
- */
-const setStakedSort = () => {
-  sort.value =
-    sort.value === Sort.STAKED_DESC
-      ? Sort.STAKED_ASC
-      : sort.value === Sort.STAKED_ASC
-        ? Sort.STAKED_DESC
-        : Sort.STAKED_DESC;
-};
+const selectAllDisabled = computed(() => filteredValidators.value.every(isSelected));
 
 const toggleSelectValidator = (validator: ValidatorInfoFull) => {
   if (!canToggleValidatorSelection.value) return;
 
   hasUserChangedSelection.value = true;
-  const selected = [...selectedValidators.value];
-  const index = selected.findIndex((item) => item.address === validator.address);
-
-  if (index > -1) {
-    emit(
-      'update:selected',
-      selected.filter((item) => item.address !== validator.address)
-    );
-  } else {
-    selected.push(validator);
-    emit('update:selected', selected);
-  }
+  const selected = selectedValidators.value;
+  emit(
+    'update:selected',
+    isSelected(validator) ? selected.filter((item) => item.address !== validator.address) : [...selected, validator]
+  );
 };
-
-const isSelected = (validator: ValidatorInfoFull) =>
-  selectedValidators.value.some((item) => item.address === validator.address);
 
 /**
  * Adds the currently visible validator rows to the selected set without duplicating addresses.
@@ -456,19 +376,7 @@ const selectAllValidators = () => {
   if (!canToggleValidatorSelection.value || !filteredValidators.value.length) return;
 
   hasUserChangedSelection.value = true;
-  const selectedAddresses = new Set<string>();
-  const nextSelection = [...selectedValidators.value, ...filteredValidators.value].reduce<ValidatorInfoFull[]>(
-    (buffer, validator) => {
-      if (selectedAddresses.has(validator.address)) return buffer;
-
-      selectedAddresses.add(validator.address);
-      buffer.push(validator);
-      return buffer;
-    },
-    []
-  );
-
-  emit('update:selected', nextSelection);
+  emit('update:selected', uniqueValidatorsByAddress([...selectedValidators.value, ...filteredValidators.value]));
 };
 
 /**
@@ -515,9 +423,9 @@ watch(
 
 defineExpose({
   toggleSelectValidator,
-  setCommissionSort,
-  setReturnSort,
-  setStakedSort,
+  setCommissionSort: () => toggleSort('commission'),
+  setReturnSort: () => toggleSort('return'),
+  setStakedSort: () => toggleSort('staked'),
   openFilters,
   getValidatorNameId,
   selectAllValidators,
@@ -566,6 +474,7 @@ defineExpose({
 
   &-content {
     display: flex;
+    align-items: center;
     gap: 6px;
     color: var(--s-color-base-content-primary);
 

@@ -23,7 +23,7 @@ export const isLocalhostHostname = (hostname: string): boolean => {
  * Returns a safe external URL for anchor/redirect usage.
  *
  * Accepts:
- * - https URLs
+ * - absolute https URLs without embedded credentials
  * - optionally http URLs for localhost-style hosts
  *
  * Returns an empty string when the input is invalid or unsafe.
@@ -32,7 +32,8 @@ export const toSafeExternalLink = (value: unknown, options: ExternalLinkOptions 
   if (typeof value !== 'string') return '';
 
   const trimmed = value.trim();
-  if (!trimmed) return '';
+  // Require an explicit authority. URL parsers can otherwise repair ambiguous inputs.
+  if (!/^https?:\/\/[^/]/i.test(trimmed) || /[\\\p{Cc}]/u.test(trimmed)) return '';
 
   let parsed: URL;
 
@@ -41,6 +42,8 @@ export const toSafeExternalLink = (value: unknown, options: ExternalLinkOptions 
   } catch {
     return '';
   }
+
+  if (parsed.username || parsed.password) return '';
 
   if (parsed.protocol === 'https:') {
     return trimmed;

@@ -1,7 +1,9 @@
 <template>
   <dialog-base
-    v-model:visible="isVisible"
+    :visible="isVisible"
+    @update:visible="settingsStore.setSelectLanguageDialogVisibility"
     :title="t('selectLanguageDialog.title')"
+    :blur-overlay="false"
     custom-class="select-language-dialog"
   >
     <search-input
@@ -12,16 +14,23 @@
       @clear="handleClearSearch"
     ></search-input>
     <s-scrollbar class="select-language-scrollbar">
-      <s-radio-group v-model="selectedLang" class="select-language-list s-flex">
+      <s-radio-group
+        :model-value="settingsStore.language"
+        class="select-language-list s-flex"
+        @update:model-value="settingsStore.setLanguage"
+      >
         <s-radio
           v-for="lang in filteredEntries"
           :key="lang.key"
           :label="lang.key"
           :value="lang.key"
-          size="medium"
+          size="lg"
           class="select-language-list__item s-flex"
         >
-          <div :ref="(el) => setSelectedEl(el, lang.key === selectedLang)" class="select-language-item s-flex">
+          <div
+            :ref="(el) => setSelectedEl(el, lang.key === settingsStore.language)"
+            class="select-language-item s-flex"
+          >
             <div class="select-language-item__value">
               {{ lang.value }}
             </div>
@@ -36,122 +45,52 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed } from 'vue';
 
-import { useSearchInput } from '@/composables/useSearchInput';
+import { useSettingsSearch } from '@/components/App/Settings/useSettingsSearch';
 import { useTranslation } from '@/composables/useTranslation';
-import { Language, Languages } from '@/consts';
+import { Languages } from '@/consts';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import SearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
 import { useSettingsStore } from '@/stores/settings';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentSearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
-
-defineOptions({
-  name: 'SelectLanguageDialog',
-  components: {
-    DialogBase: WalletComponentDialogBase,
-    SearchInput: WalletComponentSearchInput,
-  },
-});
 
 const { t } = useTranslation();
 const settingsStore = useSettingsStore();
 
-const { search, query, searchQuery, handleClearSearch, focusSearchInput } = useSearchInput();
-const selectedEl = ref<HTMLDivElement | null>(null);
-
-const isVisible = computed({
-  get: () => settingsStore.selectLanguageDialogVisibility,
-  set: (flag: boolean) => {
-    settingsStore.setSelectLanguageDialogVisibility(flag);
-  },
-});
-
-const selectedLang = computed<Language>({
-  get: () => settingsStore.language as Language,
-  set: (value) => {
-    void settingsStore.setLanguage(value);
-  },
-});
+const { isVisible, search, query, handleClearSearch, matchesSearch, setSelectedEl } = useSettingsSearch(
+  () => settingsStore.selectLanguageDialogVisibility,
+  { block: 'nearest' }
+);
 
 const entries = computed(() =>
   Languages.map((language) => {
-    const translationKey = `languages.${language.key}`;
-    const translatedName = t(translationKey);
-
-    return {
-      key: language.key as Language,
-      value: language.value,
-      name: translatedName !== translationKey ? translatedName : language.name,
-    };
+    const key = `languages.${language.key}`;
+    const name = t(key);
+    return { ...language, name: name === key ? language.name : name };
   })
 );
 
-const filteredEntries = computed(() => {
-  if (!searchQuery.value) return entries.value;
-
-  return entries.value.filter((entry) => {
-    const normalizedValue = entry.value.toLowerCase();
-    const normalizedName = entry.name.toLowerCase();
-    const normalizedKey = entry.key.toLowerCase();
-
-    return (
-      normalizedValue.includes(searchQuery.value) ||
-      normalizedName.includes(searchQuery.value) ||
-      normalizedKey.includes(searchQuery.value)
-    );
-  });
-});
-
-function setSelectedEl(element: HTMLDivElement | null, isSelected: boolean): void {
-  if (isSelected) {
-    selectedEl.value = element;
-  } else if (selectedEl.value === element) {
-    selectedEl.value = null;
-  }
-}
-
-watch(
-  isVisible,
-  (visible) => {
-    if (visible) {
-      void focusSearchInput();
-      nextTick(() => selectedEl.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
-    } else {
-      handleClearSearch();
-    }
-  },
-  { immediate: false }
+const filteredEntries = computed(() =>
+  entries.value.filter((entry) => matchesSearch(entry.value, entry.name, entry.key))
 );
 </script>
 
 <style lang="scss" scoped>
-:deep(.dialog-card.select-language-dialog .el-radio) {
-  margin-right: 0;
-}
-
-:deep(.select-language-scrollbar.el-scrollbar) {
-  margin-left: -24px;
-  margin-right: -24px;
-}
-
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__wrap) {
-  margin-bottom: 0 !important;
-  overflow-x: hidden;
-}
-
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__wrap),
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__wrap > .el-scrollbar__view) {
+// Keep the search field stationary when the dialog is shorter than the list.
+:global(.select-language-dialog .dialog-card__content) {
   display: flex;
-  flex: 1;
-  flex-flow: column nowrap;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__bar.is-vertical) {
-  right: 2px;
+.select-language-scrollbar.el-scrollbar {
+  // Shrink the viewport on short screens while the list retains its full height.
+  flex: 0 1 462px;
 }
 
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__bar.is-horizontal) {
-  display: none !important;
+.select-language-scrollbar :deep(.el-scrollbar__wrap) {
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 .select-language__search {
@@ -163,24 +102,37 @@ watch(
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 600px;
-  max-height: 462px;
-  padding: 6px;
+  // Leave room for the overlay scrollbar on the right.
+  padding: 6px 12px 6px 6px;
 }
 
-:deep(.select-language-list__item) {
+.select-language-list__item {
+  --tw-ring-inset: inset;
   align-items: center;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   border-radius: var(--s-border-radius-mini);
   min-height: 56px;
-  padding: 12px 24px;
+  padding: 6px 18px 6px 24px;
+
+  &:focus-visible {
+    outline-offset: -4px !important;
+  }
 }
 
-:deep(.select-language-list__item > .flex) {
+.select-language-list__item > :deep(.flex) {
   width: 100%;
-  align-items: flex-start;
+  min-width: 0;
+  align-items: center;
+}
+
+.select-language-list__item :deep(.s-radio-atom) {
+  flex: none;
+}
+
+.select-language-list__item[aria-checked='false']:not(:hover) :deep(.s-radio-atom) {
+  border-color: var(--s-color-base-content-tertiary);
 }
 
 .select-language-item {
@@ -188,6 +140,7 @@ watch(
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
+  overflow-wrap: anywhere;
 }
 
 .select-language-item__value {

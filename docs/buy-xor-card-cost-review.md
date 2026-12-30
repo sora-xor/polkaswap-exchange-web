@@ -63,8 +63,8 @@ Official references: [Geth read-only simulation](https://geth.ethereum.org/docs/
 Focused commands (relay-aware source):
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit tests/unit/features/misc/getTsCardReadiness.spec.ts tests/unit/components/pages/Burn/GetTsCardReadiness.spec.ts tests/unit/features/misc/tonswapConversion.spec.ts tests/unit/features/misc/getTsPlanQuote.spec.ts
-node .yarn/releases/yarn-4.10.3.cjs exec eslint src/features/misc/lib/getTsCardReadiness.ts src/features/misc/components/burn/GetTsCardReadiness.vue src/features/misc/lib/tonswapConversion.ts tests/unit/features/misc/getTsCardReadiness.spec.ts tests/unit/components/pages/Burn/GetTsCardReadiness.spec.ts tests/unit/features/misc/tonswapConversion.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit tests/unit/features/misc/getTsCardReadiness.spec.ts tests/unit/components/pages/Burn/GetTsCardReadiness.spec.ts tests/unit/features/misc/tonswapConversion.spec.ts tests/unit/features/misc/getTsPlanQuote.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec eslint src/features/misc/lib/getTsCardReadiness.ts src/features/misc/components/burn/GetTsCardReadiness.vue src/features/misc/lib/tonswapConversion.ts tests/unit/features/misc/getTsCardReadiness.spec.ts tests/unit/components/pages/Burn/GetTsCardReadiness.spec.ts tests/unit/features/misc/tonswapConversion.spec.ts
 ```
 
 Result: 4 suites / 70 tests passed; scoped lint clean. `vue-tsc` is not installed. A native `tsc` pass over the new helpers and compiler-sfc-generated component script with the production SDK aliases reported no errors in those files; inherited repository dependency errors prevent a clean overall typecheck. Logs are under `output/tonswap-growth/buy-xor-card-readiness-{tests,lint,types}.log`.

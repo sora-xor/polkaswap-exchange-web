@@ -1,0 +1,16 @@
+10fc1d7be0b82947cb348569fd8255bcb3cb0b5974533ac832adf638e54a5285  docs/reports/smart-idle-timing/README.md
+f45e1446d6a0f52ae503d7b7d3af971fa4e4bc870b10077455f33edc9a72f05b  docs/reports/smart-idle-timing/protocol.md
+21ae1258ccc379a26cb438c9b578f60426dc7ac84378f12fa3727c6600376f6e  docs/reports/smart-idle-timing/protocol.sha256
+5540c7a6e6752eb46418a41dfd89935a71c23b075395cb4255a120422e8ae9cc  docs/reports/smart-idle-timing/replay.ndjson.gz
+0ba3f65e50261bd1bf788a87dd366aa73130d810a40706b9387426a8fca8325f  docs/reports/smart-idle-timing/summary.json
+32f9b42f276747541a5c2d5406caf0ed4ba7ecca51ad2a9adefa861fd4b54dd7  scripts/bots/smart-idle-timing-audit.ts
+a7d069813295c7a01a37204b27e6659d3fe00dc2cf215ab4c1db749ffdac017d  scripts/bots/smart-idle-timing-model.ts
+bdf36dbd262c1734684a9632e41ceaea305c991e25d87b0b6092c8584f8cd7ff  scripts/bots/smart-idle-timing-pairs.ts
+c433c6261602894b265fc7b61ff157eafc9691128565af4f7828b3b2dc04c2d6  scripts/bots/smart-idle-timing-report.ts
+fa4c1615cad2cd70599e8f4b11f4a661174f31c1162b043765798fc7f3db1f82  scripts/bots/smart-idle-timing-study.ts
+bc54ff0f9c0cd6af6f7a4e057d1207ff36e45462698481212d7f218919fddcc3  scripts/bots/smart-idletiming-study.patch
+47c7180b45dcb33d3b95182af9175e9c3c03709039918a437b322128c9dd9ee6  tests/unit/scripts/bots/fixtures/smart-idle-timing-replay.ts
+5ce9c97c24628fa884fa03d77904e31e82ff9f2b06186245aff466450c5592e5  tests/unit/scripts/bots/smart-idle-timing-model.spec.ts
+dfe0984b4f42ff62f9e574f292440a0abd9b7725d75f6b28fb891570728047ab  tests/unit/scripts/bots/smart-idle-timing-pairs.spec.ts
+ab0022b1afbb7803779a98748db37ccaf0da78b2135337b9a80f0abb8ec196c2  tests/unit/scripts/bots/smart-idle-timing-report.spec.ts
+707677265f063d2ddc8743ec2bb87486c8bad313d079ad0e44d51112dc2ffd71  tests/unit/scripts/bots/smart-idle-timing-study.spec.ts

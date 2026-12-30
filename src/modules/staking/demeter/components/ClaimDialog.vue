@@ -51,39 +51,23 @@
 </template>
 
 <script lang="ts" setup>
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, toRefs, type PropType } from 'vue';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
 import { useTranslation } from '@/composables/useTranslation';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import { FontSizeRate } from '@/lib/soraneo-wallet/src/consts';
+
 import { useDemeterPoolCard } from '../composables/useDemeterPoolCard';
 import { useDemeterPoolStatus } from '../composables/useDemeterPoolStatus';
+import { demeterDialogProps } from './dialogProps';
 
-import type { DemeterAsset, DemeterPool, DemeterAccountPool } from '../types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
+import type { DemeterAccountPool } from '@/lib/substrate/sdk/demeterFarming/types';
 import type { Nullable } from '@/types/common';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 
-defineOptions({
-  components: {
-    DialogBase: WalletComponentDialogBase,
-    InfoLine: WalletComponentInfoLine,
-    TokenLogo: WalletComponentTokenLogo,
-    FormattedAmount: WalletComponentFormattedAmount,
-  },
-});
-
-const props = defineProps({
-  parentLoading: { type: Boolean, default: false },
-  liquidity: { type: Object as PropType<Nullable<AccountLiquidity>>, default: null },
-  pool: { type: Object as PropType<Nullable<DemeterPool>>, default: null },
-  accountPool: { type: Object as PropType<Nullable<DemeterAccountPool>>, default: null },
-  poolAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  rewardAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-});
+const props = defineProps(demeterDialogProps);
 
 const emit = defineEmits<{
   (event: 'close'): void;
@@ -91,29 +75,12 @@ const emit = defineEmits<{
 }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
-const { liquidity, pool, accountPool, poolAsset, rewardAsset } = toRefs(props);
-
-const statusApi = useDemeterPoolStatus({
-  liquidity,
-  pool,
-  accountPool,
-  poolAsset,
-  rewardAsset,
-});
-const cardApi = useDemeterPoolCard(statusApi);
-
 const { t } = useTranslation();
-
-const rewardAssetSymbol = computed(() => cardApi.rewardAssetSymbol.value);
-const rewardsFormatted = computed(() => cardApi.rewardsFormatted.value);
-const rewardsFiat = computed(() => cardApi.rewardsFiat.value);
-const networkFee = computed(() => cardApi.networkFee.value);
-const networkFeeFormatted = computed(() => cardApi.networkFeeFormatted.value);
+const statusApi = useDemeterPoolStatus(props);
+const { getFiatAmountByCodecString } = statusApi;
+const { rewardAssetSymbol, rewardsFormatted, rewardsFiat, networkFee, networkFeeFormatted, isInsufficientXorForFee } =
+  useDemeterPoolCard(statusApi);
 const xorSymbol = XOR.symbol;
-const isInsufficientXorForFee = computed(() => cardApi.isInsufficientXorForFee.value);
-const parentLoading = computed(() => props.parentLoading);
-
-const getFiatAmountByCodecString = statusApi.getFiatAmountByCodecString;
 
 const confirm = () => {
   emit('confirm', statusApi.accountPool.value ?? null);

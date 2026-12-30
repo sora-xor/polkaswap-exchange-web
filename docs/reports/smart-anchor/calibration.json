@@ -1,0 +1,338 @@
+[
+  {
+    "scenario": "direct",
+    "allBuyOrders": 12,
+    "allSizesPassed": true,
+    "rejectedByOwnCostCheck": [],
+    "submitted": 8,
+    "skipped": 2,
+    "failed": {
+      "observed": 0,
+      "predictedFraction": 0,
+      "brier": 0
+    },
+    "profitable": {
+      "observed": 8,
+      "predictedFraction": 0.8822916666666667,
+      "brier": 0.043654513888888885
+    },
+    "rows": [
+      {
+        "startMs": 1774141200000,
+        "origins": 12,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 7
+      },
+      {
+        "startMs": 1780189200000,
+        "origins": 11,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 11
+      },
+      {
+        "startMs": 1781398800000,
+        "origins": 13,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 13
+      },
+      {
+        "startMs": 1782608400000,
+        "origins": 10,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 6
+      },
+      {
+        "startMs": 1783818000000,
+        "origins": 18,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 18
+      },
+      {
+        "startMs": 1785027600000,
+        "origins": 16,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 14
+      },
+      {
+        "startMs": 1787446800000,
+        "origins": 19,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 19
+      },
+      {
+        "startMs": 1796194800000,
+        "origins": 7,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 7
+      }
+    ]
+  },
+  {
+    "scenario": "half",
+    "allBuyOrders": 11,
+    "allSizesPassed": true,
+    "rejectedByOwnCostCheck": [],
+    "submitted": 8,
+    "skipped": 2,
+    "failed": {
+      "observed": 0,
+      "predictedFraction": 0,
+      "brier": 0
+    },
+    "profitable": {
+      "observed": 8,
+      "predictedFraction": 0.8510416666666667,
+      "brier": 0.059279513888888885
+    },
+    "rows": [
+      {
+        "startMs": 1774141200000,
+        "origins": 12,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 7
+      },
+      {
+        "startMs": 1780189200000,
+        "origins": 11,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 11
+      },
+      {
+        "startMs": 1781398800000,
+        "origins": 13,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 13
+      },
+      {
+        "startMs": 1782608400000,
+        "origins": 10,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 6
+      },
+      {
+        "startMs": 1783818000000,
+        "origins": 18,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 18
+      },
+      {
+        "startMs": 1785027600000,
+        "origins": 16,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 10
+      },
+      {
+        "startMs": 1787446800000,
+        "origins": 19,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 19
+      },
+      {
+        "startMs": 1796194800000,
+        "origins": 7,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 7
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "allBuyOrders": 9,
+    "allSizesPassed": true,
+    "rejectedByOwnCostCheck": [],
+    "submitted": 8,
+    "skipped": 2,
+    "failed": {
+      "observed": 2,
+      "predictedFraction": 0.17998730983928354,
+      "brier": 0.18624685085688153
+    },
+    "profitable": {
+      "observed": 3,
+      "predictedFraction": 0.587051380636907,
+      "brier": 0.2705925761261559
+    },
+    "rows": [
+      {
+        "startMs": 1774141200000,
+        "origins": 12,
+        "failed": 0,
+        "profitable": 0,
+        "failedPaths": 2,
+        "profitablePaths": 0
+      },
+      {
+        "startMs": 1780189200000,
+        "origins": 11,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 2,
+        "profitablePaths": 9
+      },
+      {
+        "startMs": 1781398800000,
+        "origins": 13,
+        "failed": 1,
+        "profitable": 0,
+        "failedPaths": 5,
+        "profitablePaths": 8
+      },
+      {
+        "startMs": 1782608400000,
+        "origins": 10,
+        "failed": 0,
+        "profitable": 0,
+        "failedPaths": 3,
+        "profitablePaths": 0
+      },
+      {
+        "startMs": 1783818000000,
+        "origins": 18,
+        "failed": 0,
+        "profitable": 0,
+        "failedPaths": 3,
+        "profitablePaths": 15
+      },
+      {
+        "startMs": 1785027600000,
+        "origins": 16,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 3,
+        "profitablePaths": 10
+      },
+      {
+        "startMs": 1787446800000,
+        "origins": 19,
+        "failed": 1,
+        "profitable": 0,
+        "failedPaths": 1,
+        "profitablePaths": 18
+      },
+      {
+        "startMs": 1796194800000,
+        "origins": 7,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 6
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "allBuyOrders": 8,
+    "allSizesPassed": true,
+    "rejectedByOwnCostCheck": [],
+    "submitted": 8,
+    "skipped": 2,
+    "failed": {
+      "observed": 2,
+      "predictedFraction": 0.17998730983928354,
+      "brier": 0.18624685085688153
+    },
+    "profitable": {
+      "observed": 3,
+      "predictedFraction": 0.587051380636907,
+      "brier": 0.2705925761261559
+    },
+    "rows": [
+      {
+        "startMs": 1774141200000,
+        "origins": 12,
+        "failed": 0,
+        "profitable": 0,
+        "failedPaths": 2,
+        "profitablePaths": 0
+      },
+      {
+        "startMs": 1780189200000,
+        "origins": 11,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 2,
+        "profitablePaths": 9
+      },
+      {
+        "startMs": 1781398800000,
+        "origins": 13,
+        "failed": 1,
+        "profitable": 0,
+        "failedPaths": 5,
+        "profitablePaths": 8
+      },
+      {
+        "startMs": 1782608400000,
+        "origins": 10,
+        "failed": 0,
+        "profitable": 0,
+        "failedPaths": 3,
+        "profitablePaths": 0
+      },
+      {
+        "startMs": 1783818000000,
+        "origins": 18,
+        "failed": 0,
+        "profitable": 0,
+        "failedPaths": 3,
+        "profitablePaths": 15
+      },
+      {
+        "startMs": 1785027600000,
+        "origins": 16,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 3,
+        "profitablePaths": 10
+      },
+      {
+        "startMs": 1787446800000,
+        "origins": 19,
+        "failed": 1,
+        "profitable": 0,
+        "failedPaths": 1,
+        "profitablePaths": 18
+      },
+      {
+        "startMs": 1796194800000,
+        "origins": 7,
+        "failed": 0,
+        "profitable": 1,
+        "failedPaths": 0,
+        "profitablePaths": 6
+      }
+    ]
+  }
+]

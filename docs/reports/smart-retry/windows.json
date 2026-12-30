@@ -1,0 +1,6669 @@
+[
+  {
+    "arm": "wait",
+    "scenario": "delay",
+    "daily": false,
+    "totals": {
+      "exposed": 235,
+      "unavailable": 3,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 220,
+      "feeBurden": 11,
+      "stale": 0,
+      "clearing": 1,
+      "taken": 1
+    },
+    "groups": {
+      "advance": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "submit": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 6,
+        "uniqueHours": 6,
+        "clear": 4,
+        "afterFailure": 1
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 29,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 11,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T08:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "wait",
+    "scenario": "delay",
+    "daily": true,
+    "totals": {
+      "exposed": 1696,
+      "unavailable": 22,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 1624,
+      "feeBurden": 46,
+      "stale": 0,
+      "clearing": 4,
+      "taken": 4
+    },
+    "groups": {
+      "advance": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "submit": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 55,
+        "uniqueHours": 12,
+        "clear": 42,
+        "afterFailure": 4
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-04T11:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 62,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 60,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 86,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 84,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "tally": {
+          "exposed": 110,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 108,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 134,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 132,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 158,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 156,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 182,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 180,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 230,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 228,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 254,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 252,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 187,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 172,
+          "feeBurden": 13,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-25T17:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 29,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 11,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T08:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 29,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 11,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T08:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 29,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 11,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T08:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-25T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-26T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-27T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-28T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-29T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-30T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-01T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "wait",
+    "scenario": "delayHalf",
+    "daily": false,
+    "totals": {
+      "exposed": 384,
+      "unavailable": 6,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 295,
+      "feeBurden": 80,
+      "stale": 2,
+      "clearing": 1,
+      "taken": 1
+    },
+    "groups": {
+      "advance": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "submit": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 9,
+        "uniqueHours": 9,
+        "clear": 4,
+        "afterFailure": 4
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 56,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 48,
+          "feeBurden": 5,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "wait",
+    "scenario": "delayHalf",
+    "daily": true,
+    "totals": {
+      "exposed": 4501,
+      "unavailable": 69,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 3248,
+      "feeBurden": 1146,
+      "stale": 21,
+      "clearing": 17,
+      "taken": 16
+    },
+    "groups": {
+      "advance": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "submit": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 93,
+        "uniqueHours": 23,
+        "clear": 36,
+        "afterFailure": 45
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 110,
+          "unavailable": 5,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 41,
+          "feeBurden": 63,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-07T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-07T21:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 3,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "tally": {
+          "exposed": 122,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 43,
+          "feeBurden": 75,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-05T05:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-06-08T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-04T11:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 62,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 60,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 86,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 84,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "tally": {
+          "exposed": 110,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 108,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 134,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 132,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 158,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 156,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 182,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 180,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 230,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 228,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 254,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 252,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-20T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-21T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 56,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 48,
+          "feeBurden": 5,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "tally": {
+          "exposed": 83,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 59,
+          "feeBurden": 21,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-26T23:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "tally": {
+          "exposed": 103,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 71,
+          "feeBurden": 29,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-27T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "tally": {
+          "exposed": 132,
+          "unavailable": 4,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 95,
+          "feeBurden": 32,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-28T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "tally": {
+          "exposed": 151,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 112,
+          "feeBurden": 36,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-29T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "tally": {
+          "exposed": 180,
+          "unavailable": 4,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 135,
+          "feeBurden": 40,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-30T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "tally": {
+          "exposed": 195,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 143,
+          "feeBurden": 48,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "tally": {
+          "exposed": 195,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 143,
+          "feeBurden": 48,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "tally": {
+          "exposed": 195,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 143,
+          "feeBurden": 48,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "tally": {
+          "exposed": 195,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 143,
+          "feeBurden": 48,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 195,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 143,
+          "feeBurden": 48,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T12:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 187,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 181,
+          "feeBurden": 4,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 4,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 1,
+          "stale": 0,
+          "clearing": 2,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-25T18:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T22:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-25T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-26T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-27T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-28T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-29T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-30T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-01T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "retry",
+    "scenario": "delay",
+    "daily": false,
+    "totals": {
+      "exposed": 316,
+      "unavailable": 5,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 282,
+      "feeBurden": 26,
+      "stale": 2,
+      "clearing": 1,
+      "taken": 1
+    },
+    "groups": {
+      "advance": {
+        "count": 2,
+        "uniqueHours": 2,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 2,
+        "uniqueHours": 2,
+        "clear": 1,
+        "afterFailure": 1
+      },
+      "submit": {
+        "count": 2,
+        "uniqueHours": 2,
+        "clear": 2,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 4,
+        "uniqueHours": 4,
+        "clear": 2,
+        "afterFailure": 3
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 79,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 62,
+          "feeBurden": 13,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 31,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 13,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "retry",
+    "scenario": "delay",
+    "daily": true,
+    "totals": {
+      "exposed": 3630,
+      "unavailable": 48,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 2784,
+      "feeBurden": 767,
+      "stale": 22,
+      "clearing": 9,
+      "taken": 9
+    },
+    "groups": {
+      "advance": {
+        "count": 16,
+        "uniqueHours": 3,
+        "clear": 2,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 27,
+        "uniqueHours": 6,
+        "clear": 13,
+        "afterFailure": 11
+      },
+      "submit": {
+        "count": 20,
+        "uniqueHours": 4,
+        "clear": 20,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 41,
+        "uniqueHours": 12,
+        "clear": 18,
+        "afterFailure": 26
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-04T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-04T10:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-04T11:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T08:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T08:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 62,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 60,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 86,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 84,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "tally": {
+          "exposed": 110,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 108,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 134,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 132,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 158,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 156,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 182,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 180,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 230,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 228,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 254,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 252,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-14T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 79,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 62,
+          "feeBurden": 13,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "tally": {
+          "exposed": 106,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 68,
+          "feeBurden": 34,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-26T23:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "tally": {
+          "exposed": 126,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 73,
+          "feeBurden": 49,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-27T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "tally": {
+          "exposed": 155,
+          "unavailable": 4,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 86,
+          "feeBurden": 63,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-28T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "tally": {
+          "exposed": 174,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 102,
+          "feeBurden": 68,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-29T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "tally": {
+          "exposed": 203,
+          "unavailable": 4,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 124,
+          "feeBurden": 73,
+          "stale": 2,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-30T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "tally": {
+          "exposed": 217,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 129,
+          "feeBurden": 83,
+          "stale": 2,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "tally": {
+          "exposed": 217,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 129,
+          "feeBurden": 83,
+          "stale": 2,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "tally": {
+          "exposed": 217,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 129,
+          "feeBurden": 83,
+          "stale": 2,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "tally": {
+          "exposed": 217,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 129,
+          "feeBurden": 83,
+          "stale": 2,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 217,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 129,
+          "feeBurden": 83,
+          "stale": 2,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-22T15:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T14:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 187,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 172,
+          "feeBurden": 13,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-25T17:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 31,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 13,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 31,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 13,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 31,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 16,
+          "feeBurden": 13,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-09-14T13:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-25T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-26T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-27T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-28T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-29T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-30T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-01T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "retry",
+    "scenario": "delayHalf",
+    "daily": false,
+    "totals": {
+      "exposed": 447,
+      "unavailable": 6,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 420,
+      "feeBurden": 20,
+      "stale": 1,
+      "clearing": 0,
+      "taken": 0
+    },
+    "groups": {
+      "advance": {
+        "count": 3,
+        "uniqueHours": 3,
+        "clear": 1,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 3,
+        "uniqueHours": 3,
+        "clear": 2,
+        "afterFailure": 0
+      },
+      "submit": {
+        "count": 1,
+        "uniqueHours": 1,
+        "clear": 1,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 3,
+        "uniqueHours": 3,
+        "clear": 1,
+        "afterFailure": 2
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 79,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 68,
+          "feeBurden": 8,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 162,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 148,
+          "feeBurden": 12,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "arm": "retry",
+    "scenario": "delayHalf",
+    "daily": true,
+    "totals": {
+      "exposed": 3960,
+      "unavailable": 52,
+      "unfunded": 0,
+      "blocked": 0,
+      "belowCost": 3412,
+      "feeBurden": 477,
+      "stale": 11,
+      "clearing": 8,
+      "taken": 7
+    },
+    "groups": {
+      "advance": {
+        "count": 26,
+        "uniqueHours": 4,
+        "clear": 12,
+        "afterFailure": 0
+      },
+      "defer": {
+        "count": 0,
+        "uniqueHours": 0,
+        "clear": 0,
+        "afterFailure": 0
+      },
+      "skip": {
+        "count": 38,
+        "uniqueHours": 9,
+        "clear": 25,
+        "afterFailure": 1
+      },
+      "submit": {
+        "count": 10,
+        "uniqueHours": 3,
+        "clear": 9,
+        "afterFailure": 0
+      },
+      "unchanged": {
+        "count": 36,
+        "uniqueHours": 12,
+        "clear": 13,
+        "afterFailure": 24
+      }
+    },
+    "rows": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-05-31T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-01T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-02T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-03T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-03T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T08:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-03T09:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-04T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-04T10:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-04T11:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T08:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-06-06T06:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T07:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": false
+          },
+          {
+            "at": "2026-06-06T08:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 62,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 60,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 86,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 84,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "tally": {
+          "exposed": 110,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 108,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 134,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 132,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "tally": {
+          "exposed": 158,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 156,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "tally": {
+          "exposed": 182,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 180,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "tally": {
+          "exposed": 206,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 204,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "tally": {
+          "exposed": 230,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 228,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "tally": {
+          "exposed": 254,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 252,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-03T10:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-07T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-20T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-08T01:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-21T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-12T01:00:00.000Z",
+        "tally": {
+          "exposed": 79,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 68,
+          "feeBurden": 8,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-13T01:00:00.000Z",
+        "tally": {
+          "exposed": 106,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 79,
+          "feeBurden": 24,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-26T23:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-14T01:00:00.000Z",
+        "tally": {
+          "exposed": 126,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 91,
+          "feeBurden": 32,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-27T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "tally": {
+          "exposed": 155,
+          "unavailable": 4,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 115,
+          "feeBurden": 35,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-28T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-16T01:00:00.000Z",
+        "tally": {
+          "exposed": 174,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 132,
+          "feeBurden": 39,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-29T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "tally": {
+          "exposed": 203,
+          "unavailable": 4,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 155,
+          "feeBurden": 43,
+          "stale": 1,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-30T19:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-18T01:00:00.000Z",
+        "tally": {
+          "exposed": 218,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 163,
+          "feeBurden": 51,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-19T01:00:00.000Z",
+        "tally": {
+          "exposed": 218,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 163,
+          "feeBurden": 51,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-20T01:00:00.000Z",
+        "tally": {
+          "exposed": 218,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 163,
+          "feeBurden": 51,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-21T01:00:00.000Z",
+        "tally": {
+          "exposed": 218,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 163,
+          "feeBurden": 51,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-22T01:00:00.000Z",
+        "tally": {
+          "exposed": 218,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 163,
+          "feeBurden": 51,
+          "stale": 1,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-22T13:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 2,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-23T01:00:00.000Z",
+        "tally": {
+          "exposed": 187,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 181,
+          "feeBurden": 4,
+          "stale": 0,
+          "clearing": 1,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-23T20:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-31T15:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-07-25T01:00:00.000Z",
+        "tally": {
+          "exposed": 4,
+          "unavailable": 1,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 1,
+          "stale": 0,
+          "clearing": 2,
+          "taken": 1
+        },
+        "actions": [
+          {
+            "at": "2026-07-25T17:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-25T18:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          },
+          {
+            "at": "2026-07-25T21:00:00.000Z",
+            "action": "skip",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": false
+          },
+          {
+            "at": "2026-07-25T22:00:00.000Z",
+            "action": "unchanged",
+            "paidFailures": 1,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-04T01:00:00.000Z",
+        "tally": {
+          "exposed": 114,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 100,
+          "feeBurden": 12,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-05T01:00:00.000Z",
+        "tally": {
+          "exposed": 138,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 124,
+          "feeBurden": 12,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-09-06T01:00:00.000Z",
+        "tally": {
+          "exposed": 162,
+          "unavailable": 2,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 148,
+          "feeBurden": 12,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-09-13T06:00:00.000Z",
+            "action": "advance",
+            "paidFailures": 0,
+            "wouldClear": false,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-25T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-26T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-27T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-28T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-29T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-11-30T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-01T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      },
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "tally": {
+          "exposed": 0,
+          "unavailable": 0,
+          "unfunded": 0,
+          "blocked": 0,
+          "belowCost": 0,
+          "feeBurden": 0,
+          "stale": 0,
+          "clearing": 0,
+          "taken": 0
+        },
+        "actions": [
+          {
+            "at": "2026-12-02T09:00:00.000Z",
+            "action": "submit",
+            "paidFailures": 0,
+            "wouldClear": true,
+            "submitted": true
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,141 +1,119 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPinia, setActivePinia } from 'pinia';
-import { PageNames } from '@/consts';
-
-const routerPushMock = vi.hoisted(() => vi.fn());
-const routerQuery = vi.hoisted(() => ({ value: { query: {} as Record<string, unknown> } }));
-const bridgeStoreMock = vi.hoisted(() => ({
-  updateForm: vi.fn(),
-  setHistoryId: vi.fn(),
-  setAssetAddress: vi.fn(),
-  get historyInternal() {
-    return this.history.internal;
-  },
-  get historyRecord() {
-    return this.history.record;
-  },
-  get historyLoading() {
-    return this.history.loading;
-  },
-  history: {
-    internal: {},
-    record: {},
-    loading: {},
-  },
-  networkHistoryId: 'kusama',
-  historySourceKey: '["kusama","Sub","kusama","sora-account","","sub-account",true]',
-  setHistoryPage: vi.fn(),
-}));
-
-vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: routerPushMock,
-    currentRoute: routerQuery,
-  }),
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({ networkFees: {} }),
-}));
-
-vi.mock('@/stores/bridge', () => ({
-  useBridgeStore: () => bridgeStoreMock,
-}));
-
-vi.mock('@/composables/useLoading', () => ({
-  useLoading: () => ({
-    withLoading: vi.fn((cb) => cb()),
-    parentLoading: vi.fn(),
-  }),
-}));
-
-vi.mock('@/utils/bridge/common/utils', () => ({
-  isOutgoingTransaction: () => true,
-}));
+import { shallowReactive } from 'vue';
 
 import { useBridgeHistory } from '@/composables/useBridgeHistory';
 import useBridgeHistorySource from '@/composables/useBridgeHistory.ts?raw';
+import { PageNames } from '@/consts';
+
+const router = { push: vi.fn(), currentRoute: { value: { query: {} as Record<string, unknown> } } };
+const bridge = shallowReactive({
+  updateForm: vi.fn(),
+  setHistoryId: vi.fn(),
+  setAssetAddress: vi.fn(),
+  setHistoryPage: vi.fn(),
+  updateInternalHistory: vi.fn(),
+  updateExternalHistory: vi.fn(),
+  generateHistoryItem: vi.fn(),
+  historyRecord: {},
+  historyLoading: {} as Record<string, boolean>,
+  networkHistoryId: 'kusama',
+  historySourceKey: 'kusama-source',
+});
+
+vi.mock('vue-router', () => ({ useRouter: () => router }));
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({ networkFees: {} }) }));
+vi.mock('@/stores/bridge', () => ({ useBridgeStore: () => bridge }));
+vi.mock('@/composables/useLoading', () => ({
+  useLoading: () => ({ withLoading: (cb: () => void) => cb() }),
+}));
+vi.mock('@/utils/bridge/common/utils', () => ({ isOutgoingTransaction: () => true }));
 
 describe('useBridgeHistory', () => {
   beforeEach(() => {
-    routerQuery.value.query = {};
-    setActivePinia(createPinia());
+    vi.resetAllMocks();
     window.history.replaceState({}, '', '/bridge/history');
-    routerPushMock.mockClear();
-    bridgeStoreMock.updateForm.mockClear();
-    bridgeStoreMock.setHistoryId.mockClear();
-    bridgeStoreMock.setAssetAddress.mockClear();
-    bridgeStoreMock.setHistoryPage.mockClear();
-    bridgeStoreMock.history.internal = {};
-    bridgeStoreMock.history.record = {};
-    bridgeStoreMock.history.loading = {};
+    router.currentRoute.value.query = {};
+    bridge.historyRecord = {};
+    bridge.historyLoading = {};
+    bridge.networkHistoryId = 'kusama';
   });
 
-  it('reads canonical history and loading flags from the bridge Pinia store', () => {
-    const tx = { id: 'tx-1' } as any;
-
-    bridgeStoreMock.history.internal = { rawStorageKey: tx };
-    bridgeStoreMock.history.record = { 'tx-1': tx };
-    bridgeStoreMock.history.loading = { kusama: true };
-
+  it('reads canonical history and follows the selected network loading flag', () => {
+    const tx = { id: 'tx-1' };
     const { history, historySourceKey, networkHistoryLoading } = useBridgeHistory();
+    bridge.historyRecord = { [tx.id]: tx };
+    bridge.historyLoading = { kusama: true };
 
-    expect(history.value['tx-1']).toStrictEqual(tx);
-    expect(historySourceKey.value).toBe(bridgeStoreMock.historySourceKey);
+    expect(history.value[tx.id]).toStrictEqual(tx);
+    expect(historySourceKey.value).toBe(bridge.historySourceKey);
     expect(networkHistoryLoading.value).toBe(true);
+    bridge.networkHistoryId = 'polkadot';
+    expect(networkHistoryLoading.value).toBe(false);
   });
 
-  it('opens history details through the canonical history id', async () => {
-    const tx = { id: 'tx-canonical', assetAddress: 'asset-1' } as any;
+  it('forwards the requested page, refresh options and generated receipt to the store', async () => {
+    const view = useBridgeHistory();
+    const receipt = { id: 'receipt' };
+    bridge.generateHistoryItem.mockResolvedValue(receipt);
+    view.setHistoryPage(2);
+    await view.updateInternalHistory();
+    await view.updateExternalHistory(true);
+    expect(await view.generateHistoryItem(receipt)).toBe(receipt);
+    expect(bridge.setHistoryPage).toHaveBeenCalledWith(2);
+    expect(bridge.updateInternalHistory).toHaveBeenCalledOnce();
+    expect(bridge.updateExternalHistory).toHaveBeenCalledWith(true);
+    expect(bridge.generateHistoryItem).toHaveBeenCalledWith(receipt);
+  });
 
-    bridgeStoreMock.history.internal = { rawStorageKey: tx };
-    bridgeStoreMock.history.record = { 'tx-canonical': tx };
+  it('opens the canonical transfer while its asset balances refresh', async () => {
+    const tx = { id: 'tx-canonical', assetAddress: 'asset-1' };
+    bridge.historyRecord = { [tx.id]: tx };
+    const balances = Promise.withResolvers<void>();
+    bridge.setAssetAddress.mockReturnValue(balances.promise);
+    await useBridgeHistory().showHistory(tx.id);
+    expect(bridge.updateForm).toHaveBeenCalledWith({ isSoraToEvm: true });
+    expect(bridge.setAssetAddress).toHaveBeenCalledWith('asset-1');
+    expect(bridge.setHistoryId).toHaveBeenCalledWith(tx.id);
+    expect(router.push).toHaveBeenCalledWith({ name: PageNames.BridgeTransaction });
+    balances.resolve();
+  });
 
-    const bridgeHistory = useBridgeHistory();
-
-    await bridgeHistory.showHistory('tx-canonical');
-
-    expect(bridgeStoreMock.updateForm).toHaveBeenCalledWith({ isSoraToEvm: true });
-    expect(bridgeStoreMock.setAssetAddress).toHaveBeenCalledWith('asset-1');
-    expect(bridgeStoreMock.setHistoryId).toHaveBeenCalledWith('tx-canonical');
-    expect(routerPushMock).toHaveBeenCalledWith({ name: PageNames.BridgeTransaction });
+  it('does not select a removed transfer', async () => {
+    await useBridgeHistory().showHistory('missing');
+    expect(bridge.updateForm).not.toHaveBeenCalled();
+    expect(bridge.setHistoryId).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('navigates back to bridge when browser history does not have an in-app back location', () => {
-    const bridgeHistory = useBridgeHistory();
-
-    bridgeHistory.handleBack();
-
-    expect(routerPushMock).toHaveBeenCalledWith({ name: PageNames.Bridge });
+    useBridgeHistory().handleBack();
+    expect(router.push).toHaveBeenCalledWith({ name: PageNames.Bridge });
   });
 
-  it('uses browser history back location when available', () => {
+  it('uses browser history back location when available', async () => {
     window.history.replaceState({ back: '/bridge' }, '', '/bridge/history');
-
-    const bridgeHistory = useBridgeHistory();
-
-    bridgeHistory.handleBack();
-
-    expect(routerPushMock).toHaveBeenCalledWith('/bridge');
+    await useBridgeHistory().showHistory();
+    expect(router.push).toHaveBeenCalledWith('/bridge');
   });
 
-  it('keeps bridge history navigation on vue-router and browser history state instead of the mirrored router store', () => {
+  it('keeps bridge navigation on vue-router and browser history state', () => {
     expect(useBridgeHistorySource).toContain("import { useRouter } from 'vue-router';");
     expect(useBridgeHistorySource).toContain("from '@/features/bridge/services/navigationHistory'");
     expect(useBridgeHistorySource).not.toContain("from '@/router'");
     expect(useBridgeHistorySource).not.toContain("from '@/stores/router'");
   });
-  it('recovers the tagged row purpose and preserves it when returning to bridge review', async () => {
+
+  it('recovers the tagged row purpose and preserves it only when returning to bridge review', async () => {
     const tx = { id: 'generic-row', assetAddress: 'asset-1', payload: { buyXorFunding: 'ethereum-dai-v1' } };
-    bridgeStoreMock.history.record = { [tx.id]: tx };
+    bridge.historyRecord = { [tx.id]: tx };
     const view = useBridgeHistory();
     await view.showHistory(tx.id);
-    expect(routerPushMock).toHaveBeenLastCalledWith({ name: PageNames.BridgeTransaction, query: { buyXor: '1' } });
-    routerQuery.value.query = { buyXor: '1' };
+    expect(router.push).toHaveBeenLastCalledWith({ name: PageNames.BridgeTransaction, query: { buyXor: '1' } });
+    router.currentRoute.value.query = { buyXor: '1' };
     view.handleBack();
-    expect(routerPushMock).toHaveBeenLastCalledWith({ name: PageNames.Bridge, query: { buyXor: '1', asset: 'DAI' } });
-    bridgeStoreMock.history.record = { ordinary: { id: 'ordinary', assetAddress: 'asset-1' } };
-    await useBridgeHistory().showHistory('ordinary');
-    expect(routerPushMock).toHaveBeenLastCalledWith({ name: PageNames.BridgeTransaction });
+    expect(router.push).toHaveBeenLastCalledWith({ name: PageNames.Bridge, query: { buyXor: '1', asset: 'DAI' } });
+    bridge.historyRecord = { ordinary: { id: 'ordinary', assetAddress: 'asset-1' } };
+    await view.showHistory('ordinary');
+    expect(router.push).toHaveBeenLastCalledWith({ name: PageNames.BridgeTransaction });
   });
 });

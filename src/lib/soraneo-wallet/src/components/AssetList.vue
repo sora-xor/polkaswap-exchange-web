@@ -9,6 +9,8 @@
       key-field="address"
       :class="['asset-list-inner', { 'hidden-scrollbar': !gutterOffset }]"
       @scroll="handleScroll"
+      @resize="updateScrollbar"
+      @visible="updateScrollbar"
     >
       <template #before>
         <div v-if="isEmptyList" class="asset-list-empty">
@@ -51,16 +53,15 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onMounted, ref, useAttrs, useSlots, watch } from 'vue';
+import { computed, ref, useAttrs, useSlots, watch } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
-import { delay, getCssVariableValue, getScrollbarWidth } from '@/util';
+import { getCssVariableValue, getScrollbarWidth } from '@/util';
 
 import AssetListItem from './AssetListItem.vue';
 import Scrollbar from './ScrollBar.vue';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { RecycleScroller } from 'vue-virtual-scroller';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
 defineOptions({
   inheritAttrs: false,
@@ -97,7 +98,7 @@ const slots = useSlots();
 
 const { t } = useTranslation();
 
-const wrap = ref<InstanceType<typeof RecycleScroller> | null>(null);
+const wrap = ref<{ $el: HTMLDivElement; ready: boolean } | null>(null);
 const barSize = ref(0);
 const barMove = ref(0);
 const scrollHeight = ref(0);
@@ -138,8 +139,6 @@ const wrapListeners = (asset: Asset): Record<string, (...args: unknown[]) => voi
   }, {});
 };
 
-const getScrollerEl = () => wrap.value?.$el as HTMLDivElement | undefined;
-
 const isEmptyList = computed(() => props.assets.length === 0);
 
 const itemHeightCssVar = computed(() => `--s-asset-item-height${props.withFiat ? '--fiat' : ''}`);
@@ -157,23 +156,27 @@ const style = computed(() => {
   };
 });
 
-const updateScrollbar = () => {
-  const el = getScrollerEl();
+/** Keep a temporarily hidden list from producing an invalid thumb position. */
+const handleScroll = () => {
+  const el = wrap.value?.$el;
   if (!el) return;
 
-  barSize.value = (el.clientHeight * 100) / el.scrollHeight;
-  scrollHeight.value = el.scrollHeight;
+  const { clientHeight, scrollTop } = el;
+  barMove.value = clientHeight ? (scrollTop * 100) / clientHeight : 0;
 };
 
-const handleScroll = () => {
-  const el = getScrollerEl();
-  if (!el) return;
+/** Measure the virtual list once its items have rendered and when it becomes visible. */
+const updateScrollbar = () => {
+  if (!wrap.value?.ready) return;
 
-  barMove.value = (el.scrollTop * 100) / el.clientHeight;
+  const { clientHeight, scrollHeight: contentHeight } = wrap.value.$el;
+  barSize.value = contentHeight ? (clientHeight * 100) / contentHeight : 0;
+  scrollHeight.value = contentHeight;
+  handleScroll();
 };
 
 const scrollTo = (value: number) => {
-  const el = getScrollerEl();
+  const el = wrap.value?.$el;
   if (!el) return;
 
   el.scrollTop = value;
@@ -181,39 +184,8 @@ const scrollTo = (value: number) => {
 
 const isSelected = (asset: Asset) => props.selected.some((selectedAsset) => selectedAsset.address === asset.address);
 
-const waitForAssetsListReady = async (): Promise<void> => {
-  const scroller = wrap.value as (InstanceType<typeof RecycleScroller> & { ready?: boolean }) | null;
-
-  if (scroller?.ready) return;
-
-  await delay();
-  await waitForAssetsListReady();
-};
-
-const rerenderScrollbar = async () => {
-  await nextTick();
-  updateScrollbar();
-  handleScroll();
-};
-
-watch(
-  () => props.size,
-  async () => {
-    await rerenderScrollbar();
-  }
-);
-
-watch(
-  () => props.assets,
-  async () => {
-    await rerenderScrollbar();
-  }
-);
-
-onMounted(async () => {
-  await waitForAssetsListReady();
-  updateScrollbar();
-});
+// RecycleScroller sets its reactive ready flag after mounting. Vue stops this watcher on unmount.
+watch([() => wrap.value?.ready, () => props.size, () => props.assets], updateScrollbar, { flush: 'post' });
 
 defineExpose({
   wrap,

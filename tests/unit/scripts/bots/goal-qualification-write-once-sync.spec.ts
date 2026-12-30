@@ -12,6 +12,7 @@ import {
 import { syntheticQualificationPlan } from '../../features/bot-trading/goal-qualification-fixtures';
 
 const publication = vi.hoisted(() => ({
+  pair: null as null | { directory: string; synced: Set<string>; onSynced: () => void; links: string[] },
   enabled: false,
   directory: '',
   final: '',
@@ -36,6 +37,13 @@ vi.mock('node:fs/promises', async (importOriginal) => {
         get(target, key) {
           if (key === 'sync')
             return async () => {
+              const pair = publication.pair;
+              if (pair && path.startsWith(pair.directory + '/.pending-')) {
+                await target.sync();
+                pair.synced.add(path);
+                if (pair.synced.size === 2) pair.onSynced();
+                return;
+              }
               if (publication.enabled && path === publication.temporary) {
                 publication.trace.push('file-sync');
                 if (publication.failures.includes('file-sync')) throw Error('injected-file-sync');
@@ -60,6 +68,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
       });
     },
     link: async (...args: Parameters<typeof actual.link>) => {
+      const pair = publication.pair;
+      if (pair && String(args[1]).startsWith(pair.directory + '/')) pair.links.push(String(args[1]));
       if (publication.enabled && String(args[1]) === publication.final) {
         publication.trace.push('link');
         if (publication.failures.includes('link')) throw Error('injected-link');
@@ -96,6 +106,7 @@ function traceOwner(path: string, failures: string[] = []) {
 const ownerOptions = (path: string) => ({ directory: path, sourceSha256: 'a'.repeat(64) });
 const publicationOrder = ['temporary-open', 'file-sync', 'link', 'unlink', 'directory-sync'];
 afterEach(async () => {
+  publication.pair = null;
   publication.enabled = false;
   publication.failures = [];
   publication.firstDirectorySyncGate = null;
@@ -185,6 +196,12 @@ describe('write-once qualification journal publication', () => {
       finalExists: false,
     },
     {
+      failures: ['link', 'unlink'],
+      reason: 'injected-unlink',
+      expected: publicationOrder,
+      finalExists: false,
+    },
+    {
       failures: ['link', 'unlink', 'directory-sync'],
       reason: 'injected-unlink',
       expected: publicationOrder,
@@ -207,6 +224,80 @@ describe('write-once qualification journal publication', () => {
       await expect(openGoalQualificationStudyStore(ownerOptions(path))).rejects.toMatchObject({ code: 'EEXIST' });
     }
   });
+
+  it.each(['success', 'directory-sync', 'dispose'])(
+    'syncs both temps but gates the projection on raw directory sync, outcome=%s',
+    async (outcome) => {
+      const failure = outcome !== 'success';
+      const root = await directory();
+      const plan = syntheticQualificationPlan();
+      const store = await openGoalQualificationStudyStore({
+        directory: root,
+        sourceSha256: plan.source.evaluatorSha256,
+      });
+      stores.push(store);
+      await store.register(plan);
+      const candidate = plan.candidates[0];
+      const request: GoalQualificationEvaluationRequest = {
+        planSha256: digest(plan),
+        candidate,
+        candidateSha256: digest(candidate),
+        phase: 'training',
+        partitionIdentitySha256: plan.training.identitySha256,
+        startAtMs: plan.training.startAtMs,
+        endAtMs: plan.training.startAtMs + 86_400_000,
+        episodeIndex: 0,
+      };
+      const folder = join(root, 'studies', digest(plan), 'raw-' + digest(request));
+      const synced = Promise.withResolvers<void>(),
+        entered = Promise.withResolvers<void>(),
+        release = Promise.withResolvers<void>();
+      const links: string[] = [];
+      const pending = store.evaluate(request, undefined, async (_req, sink) => {
+        traceOwner(folder, outcome === 'directory-sync' ? ['directory-sync'] : []);
+        publication.pair = { directory: folder, synced: new Set(), onSynced: synced.resolve, links };
+        publication.onFirstDirectorySync = entered.resolve;
+        publication.firstDirectorySyncGate = release.promise;
+        const raw = { n: 1 },
+          mark = { proof: digest(raw) };
+        const receipts = sink.retainEvidencePair!('state', raw, 'mark', mark);
+        raw.n = 2;
+        mark.proof = 'changed';
+        await receipts;
+        return tinyEvidence(request);
+      });
+      const result = failure
+        ? expect(pending).rejects.toThrow('evaluation-failed-no-retry')
+        : expect(pending).resolves.toEqual(tinyEvidence(request));
+      let disposal: Promise<void> | undefined;
+      try {
+        await Promise.race([Promise.all([entered.promise, synced.promise]), pending]);
+        if (outcome === 'dispose') disposal = store.dispose();
+        expect(links).toEqual([join(folder, 'state.json')]);
+        expect(publication.trace.filter((step) => step === 'directory-sync')).toHaveLength(1);
+        await expect(stat(join(folder, 'mark.json'))).rejects.toMatchObject({ code: 'ENOENT' });
+      } finally {
+        release.resolve();
+        await result;
+        await disposal;
+      }
+      const entries = await readdir(join(root, 'studies', digest(plan)));
+      expect(entries.includes('failed-' + digest(request) + '.json')).toBe(outcome === 'dispose');
+      expect(entries.includes('complete-' + digest(request) + '.json')).toBe(!failure);
+      expect(publication.trace.filter((step) => step === 'directory-sync')).toHaveLength(2);
+      expect((await readdir(folder)).sort()).toEqual(failure ? ['state.json'] : ['mark.json', 'state.json']);
+      expect(links).toEqual(
+        failure ? [join(folder, 'state.json')] : [join(folder, 'state.json'), join(folder, 'mark.json')]
+      );
+      expect(JSON.parse(await readFile(join(folder, 'state.json'), 'utf8')).value).toEqual({ n: 1 });
+      if (!failure) {
+        expect(JSON.parse(await readFile(join(folder, 'mark.json'), 'utf8')).value).toEqual({
+          proof: digest({ n: 1 }),
+        });
+        await expect(store.evaluate(request, undefined, vi.fn())).resolves.toEqual(tinyEvidence(request));
+      }
+    }
+  );
 
   it('keeps completed replay a fresh checked read and refuses changed raw evidence', async () => {
     const path = await directory();

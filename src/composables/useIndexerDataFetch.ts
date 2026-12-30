@@ -1,5 +1,5 @@
 import isEqual from 'lodash/fp/isEqual';
-import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
 
 import { PaginationButton } from '@/consts';
 import { useLoading } from '@/composables/useLoading';
@@ -37,7 +37,7 @@ export function useIndexerDataFetch<T>(options: UseIndexerDataFetchOptions<T>) {
   const fetchAmount = ref(Math.max(options.fetchAmount ?? pageAmount.value, 1));
   const currentPage = ref(1);
   const totalCount = ref(0);
-  const items = ref<readonly T[]>(Object.freeze([]));
+  const items = shallowRef<readonly T[]>(Object.freeze([]));
   const updateInterval = options.updateInterval ?? 24_000;
 
   const safeFetchAmount = computed(() => Math.max(fetchAmount.value, 1));

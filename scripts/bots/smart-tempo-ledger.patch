@@ -1,0 +1,75 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -28,7 +28,7 @@
+ import {
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+-import { openingArrival, type ArrivalEvent, type FirstOffer } from '@/../scripts/bots/smart-arrival-rule';
++import { tempoOpening, type TempoEvent, type TempoOffer, type TempoReceipt } from '@/../scripts/bots/smart-tempo-rule';
+ import { exitSupport, profitableHurdle } from '@/../scripts/bots/smart-resilience-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+@@ -213,7 +213,8 @@
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
+   patience?: boolean;
+-  observePatience?: (event: ArrivalEvent) => void;
++  tempoReceipts?: readonly TempoReceipt[];
++  observePatience?: (event: TempoEvent) => void;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+   observeOpportunity?: (event: ContinuationEvent) => void;
+@@ -2262,7 +2263,7 @@
+                   impactBps(net, poolX + net)
+                 ))) ||
+             (largerOpening && net * 40n > poolX + net) ||
+-            (out < minimum && !explore) ||
++            (out < minimum && !(explore && smart && 'floor' in smart && typeof smart.floor === 'bigint' && out >= smart.floor)) ||
+             (isRecoveryPolicy(policy) &&
+               (!pending.reference ||
+                 !acceptsRecoveryBid(
+@@ -2297,7 +2298,7 @@
+           const cap = bidCap(terms, xs, trailing, option);
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap);
+           const ceiling = checked;
+-          let opening: FirstOffer | undefined;
++          let opening: TempoOffer | undefined;
+           checked = undefined;
+           for (const q of sizes) {
+             if (q > cap || q > amount || (before && q !== amount)) continue;
+@@ -2309,10 +2310,10 @@
+               } else {
+                 const smart = priced.smart;
+                 if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint') continue;
+-                const offer = openingArrival({
++                const offer = tempoOpening({
+                   at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap,
+                   costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+-                }, xs, trailing);
++                }, xs, trailing, scenario?.tempoReceipts);
+                 if (!offer) continue;
+                 if (!offer.admitted) {
+                   opening ??= offer;
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -10,7 +10,7 @@
+ import early from '@/../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
+ import middle from '@/../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
+-import type { ArrivalEvent } from '@/../scripts/bots/smart-arrival-rule';
++import type { TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
+ import { inventoryMetrics } from '@/../scripts/bots/smart-recovery-inventory';
+@@ -131,9 +131,9 @@
+             const at = firstSale.get(arm);
+             if (at !== undefined) production.byClose = new Map([[at, { failed: true }]]);
+           }
+-          const decisions: ArrivalEvent[] = [];
++          const decisions: TempoEvent[] = [];
+           const options = {
+-            ...(opportunity && trace && { observePatience: (e: ArrivalEvent) => decisions.push(e) }),
++            ...(opportunity && trace && { observePatience: (e: TempoEvent) => decisions.push(e) }),
+             production,
+             exitDepthPercent: BigInt(depth),
+             impactLimit: BigInt(check.impactLimit),

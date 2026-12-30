@@ -1,6 +1,6 @@
 import { ValidatorsFilter } from './types';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
 export const ERA_HOURS = 6;
 export const DAY_HOURS = 24;
@@ -10,25 +10,6 @@ export enum SoraStakingPageNames {
   ValidatorsType = 'ValidatorsType',
   SelectValidators = 'SelectValidators',
   DataContainer = 'DataContainer',
-}
-
-export enum SoraStakingComponents {
-  BackButton = 'BackButton',
-  StakingHeader = 'StakingHeader',
-  StatusBadge = 'StatusBadge',
-  ValidatorsList = 'ValidatorsList',
-  SelectValidatorsMode = 'SelectValidatorsMode',
-  ValidatorAvatar = 'ValidatorAvatar',
-  ValidatorsAttentionDialog = 'ValidatorsAttentionDialog',
-  ValidatorsFilterDialog = 'ValidatorsFilterDialog',
-  StakeDialog = 'StakeDialog',
-  ClaimRewardsDialog = 'ClaimRewardsDialog',
-  PendingRewardsDialog = 'PendingRewardsDialog',
-  ValidatorsDialog = 'ValidatorsDialog',
-  ControllerDialog = 'ControllerDialog',
-  WithdrawDialog = 'WithdrawDialog',
-  AllWithdrawsDialog = 'AllWithdrawsDialog',
-  EraCountdown = 'EraCountdown',
 }
 
 export const soraStaking = {

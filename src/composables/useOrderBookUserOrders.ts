@@ -1,17 +1,14 @@
 import { computed } from 'vue';
-import { OrderBookStatus } from '@sora-substrate/liquidity-proxy';
+import { OrderBookStatus } from '@/lib/substrate/liquidity-proxy';
 
 import { useOrderBookStore } from '@/stores/orderBook';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
+import type { OrderBook } from '@/lib/substrate/liquidity-proxy';
+import type { LimitOrder } from '@/lib/substrate/sdk/orderBook/types';
 import type { Nullable } from '@/types/common';
 
-/**
- * Thin wrapper around the transitional Pinia order book store for user-specific order data.
- * Consolidates the remaining legacy store access so components can rely on a stable API.
- */
+/** Read the user's orders and manage their subscriptions in the active order book. */
 export function useOrderBookUserOrders() {
   const orderBookStore = useOrderBookStore();
   const settingsStore = useSettingsStore();
@@ -27,37 +24,17 @@ export function useOrderBookUserOrders() {
     () => !currentOrderBook.value || currentOrderBook.value.status === OrderBookStatus.Stop
   );
 
-  const subscribeToUserLimitOrders = async (): Promise<void> => {
-    await orderBookStore.subscribeToUserLimitOrders();
-  };
-
-  const unsubscribeFromUserLimitOrders = async (): Promise<void> => {
-    await orderBookStore.unsubscribeFromUserLimitOrders();
-  };
-
-  const subscribeOnLimitOrders = async (ids: Array<number | string>): Promise<void> => {
-    await orderBookStore.subscribeOnLimitOrders(ids);
-  };
-
-  const resetPagedUserLimitOrdersSubscription = (): void => {
-    orderBookStore.resetPagedUserLimitOrdersSubscription();
-  };
-
-  const setOrdersToBeCancelled = (orders: LimitOrder[]): void => {
-    orderBookStore.setOrdersToBeCancelled(orders);
-  };
-
   return {
     userLimitOrders,
     ordersToBeCancelled,
     currentOrderBook,
     nodeIsConnected,
     isBookStopped,
-    subscribeToUserLimitOrders,
-    unsubscribeFromUserLimitOrders,
-    subscribeOnLimitOrders,
-    resetPagedUserLimitOrdersSubscription,
-    setOrdersToBeCancelled,
+    subscribeToUserLimitOrders: orderBookStore.subscribeToUserLimitOrders,
+    unsubscribeFromUserLimitOrders: async () => orderBookStore.unsubscribeFromUserLimitOrders(),
+    subscribeOnLimitOrders: orderBookStore.subscribeOnLimitOrders,
+    resetPagedUserLimitOrdersSubscription: orderBookStore.resetPagedUserLimitOrdersSubscription,
+    setOrdersToBeCancelled: orderBookStore.setOrdersToBeCancelled,
   };
 }
 

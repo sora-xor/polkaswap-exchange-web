@@ -1,0 +1,13 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -32,8 +32,8 @@
+ import { waitOpening } from '@/../scripts/bots/smart-wait-rule';
+ import { recheckEntry, type EntryMode, type Watch } from '@/../scripts/bots/smart-recheck-rule';
+ import { probeBid } from '@/../scripts/bots/smart-bid-rule';
+-import { sizeOpening } from '@/../scripts/bots/smart-sizing-rule';
+-import type { SizingMode } from '@/../scripts/bots/smart-sizing-validation';
++import { qualifiedOpening as sizeOpening } from '@/../scripts/bots/smart-qualified-rule';
++import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { screenOpening, partialPlan, type UnwindMode } from '@/../scripts/bots/smart-unwind-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';

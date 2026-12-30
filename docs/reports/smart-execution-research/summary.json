@@ -1,0 +1,1782 @@
+{
+  "digests": {
+    "dual-margin": "6610eb925ec625a499342ed8c5b8e61fdb56b8a0826af3a9c0285afbab720d2f",
+    "second-entry": "7939def5288d556b519a635108a3b3aee2b5594c34c04d05c8dffb2e68b063a5",
+    "wallet-earnings": "1e88fc53b98cd872c240574e12dc8aadeb56f5f50823ae21c4181a2dbf3a8a79"
+  },
+  "opening": {
+    "min": "1.00020612589707326",
+    "max": "1.179979387410292674"
+  },
+  "opportunities": [
+    {
+      "date": "2026-03-22",
+      "idleGroups": 24,
+      "requiredGain": "0.001855607957856661",
+      "optimistic": {
+        "xor": 197,
+        "dual": 190,
+        "retry": 155
+      },
+      "delayed": {
+        "xor": 0,
+        "dual": 0,
+        "retry": 0
+      },
+      "distinctRobustBuyBooks": 0
+    },
+    {
+      "date": "2026-05-31",
+      "idleGroups": 0,
+      "requiredGain": "0.065339719774776698",
+      "optimistic": {
+        "xor": 250,
+        "dual": 223,
+        "retry": 216
+      },
+      "delayed": {
+        "xor": 139,
+        "dual": 137,
+        "retry": 61
+      },
+      "distinctRobustBuyBooks": 46
+    },
+    {
+      "date": "2026-06-14",
+      "idleGroups": 0,
+      "requiredGain": "1.110072547017230019",
+      "optimistic": {
+        "xor": 276,
+        "dual": 1,
+        "retry": 1
+      },
+      "delayed": {
+        "xor": 215,
+        "dual": 1,
+        "retry": 1
+      },
+      "distinctRobustBuyBooks": 1
+    },
+    {
+      "date": "2026-06-28",
+      "idleGroups": 8,
+      "requiredGain": "0.000000000000000001",
+      "optimistic": {
+        "xor": 57,
+        "dual": 57,
+        "retry": 21
+      },
+      "delayed": {
+        "xor": 4,
+        "dual": 4,
+        "retry": 0
+      },
+      "distinctRobustBuyBooks": 0
+    },
+    {
+      "date": "2026-07-12",
+      "idleGroups": 24,
+      "requiredGain": "0.000000000000000001",
+      "optimistic": {
+        "xor": 47,
+        "dual": 47,
+        "retry": 7
+      },
+      "delayed": {
+        "xor": 10,
+        "dual": 10,
+        "retry": 4
+      },
+      "distinctRobustBuyBooks": 2
+    },
+    {
+      "date": "2026-07-26",
+      "idleGroups": 0,
+      "requiredGain": "1.30162484029906609",
+      "optimistic": {
+        "xor": 103,
+        "dual": 0,
+        "retry": 0
+      },
+      "delayed": {
+        "xor": 62,
+        "dual": 0,
+        "retry": 0
+      },
+      "distinctRobustBuyBooks": 0
+    },
+    {
+      "date": "2026-08-09",
+      "idleGroups": 24,
+      "requiredGain": "0.063516058496317597",
+      "optimistic": {
+        "xor": 219,
+        "dual": 4,
+        "retry": 0
+      },
+      "delayed": {
+        "xor": 0,
+        "dual": 0,
+        "retry": 0
+      },
+      "distinctRobustBuyBooks": 0
+    },
+    {
+      "date": "2026-08-23",
+      "idleGroups": 0,
+      "requiredGain": "0.410533389602202539",
+      "optimistic": {
+        "xor": 236,
+        "dual": 1,
+        "retry": 1
+      },
+      "delayed": {
+        "xor": 33,
+        "dual": 1,
+        "retry": 1
+      },
+      "distinctRobustBuyBooks": 1
+    },
+    {
+      "date": "2026-09-06",
+      "idleGroups": 0,
+      "requiredGain": "0.000000000000000001",
+      "optimistic": {
+        "xor": 69,
+        "dual": 69,
+        "retry": 19
+      },
+      "delayed": {
+        "xor": 24,
+        "dual": 24,
+        "retry": 2
+      },
+      "distinctRobustBuyBooks": 2
+    },
+    {
+      "date": "2026-12-02",
+      "idleGroups": 0,
+      "requiredGain": "0.740014802417027485",
+      "optimistic": {
+        "xor": 86,
+        "dual": 0,
+        "retry": 0
+      },
+      "delayed": {
+        "xor": 57,
+        "dual": 0,
+        "retry": 0
+      },
+      "distinctRobustBuyBooks": 0
+    }
+  ],
+  "fee": "0.100020612589707326",
+  "boundary": [
+    {
+      "gross": "1",
+      "charges": 2,
+      "haircut": 25,
+      "dropPercentTruncated": "18.077648117628684191"
+    },
+    {
+      "gross": "1",
+      "charges": 2,
+      "haircut": 50,
+      "dropPercentTruncated": "18.487771888523653058"
+    },
+    {
+      "gross": "1",
+      "charges": 3,
+      "haircut": 25,
+      "dropPercentTruncated": "24.380366636099265796"
+    },
+    {
+      "gross": "1",
+      "charges": 3,
+      "haircut": 50,
+      "dropPercentTruncated": "24.758937422658576888"
+    },
+    {
+      "gross": "1.00020612589707326",
+      "charges": 2,
+      "haircut": 25,
+      "dropPercentTruncated": "18.074833731250000014"
+    },
+    {
+      "gross": "1.00020612589707326",
+      "charges": 2,
+      "haircut": 50,
+      "dropPercentTruncated": "18.484971591666666681"
+    },
+    {
+      "gross": "1.00020612589707326",
+      "charges": 3,
+      "haircut": 25,
+      "dropPercentTruncated": "24.37676959807692309"
+    },
+    {
+      "gross": "1.00020612589707326",
+      "charges": 3,
+      "haircut": 50,
+      "dropPercentTruncated": "24.755358392307692321"
+    },
+    {
+      "gross": "1.179979387410292674",
+      "charges": 2,
+      "haircut": 25,
+      "dropPercentTruncated": "15.94037947661275708"
+    },
+    {
+      "gross": "1.179979387410292674",
+      "charges": 2,
+      "haircut": 50,
+      "dropPercentTruncated": "16.361202948557905871"
+    },
+    {
+      "gross": "1.179979387410292674",
+      "charges": 3,
+      "haircut": 25,
+      "dropPercentTruncated": "21.621096064617474721"
+    },
+    {
+      "gross": "1.179979387410292674",
+      "charges": 3,
+      "haircut": 50,
+      "dropPercentTruncated": "22.013480449366941575"
+    },
+    {
+      "gross": "2",
+      "charges": 2,
+      "haircut": 25,
+      "dropPercentTruncated": "10.62876604552467369"
+    },
+    {
+      "gross": "2",
+      "charges": 2,
+      "haircut": 50,
+      "dropPercentTruncated": "11.076180782000680971"
+    },
+    {
+      "gross": "2",
+      "charges": 3,
+      "haircut": 25,
+      "dropPercentTruncated": "14.515168324471557615"
+    },
+    {
+      "gross": "2",
+      "charges": 3,
+      "haircut": 50,
+      "dropPercentTruncated": "14.943126759691161566"
+    },
+    {
+      "gross": "3",
+      "charges": 2,
+      "haircut": 25,
+      "dropPercentTruncated": "7.835375292402892129"
+    },
+    {
+      "gross": "3",
+      "charges": 2,
+      "haircut": 50,
+      "dropPercentTruncated": "8.296774441227050865"
+    },
+    {
+      "gross": "3",
+      "charges": 3,
+      "haircut": 25,
+      "dropPercentTruncated": "10.62876604552467369"
+    },
+    {
+      "gross": "3",
+      "charges": 3,
+      "haircut": 50,
+      "dropPercentTruncated": "11.076180782000680971"
+    }
+  ],
+  "hourly": {
+    "control": {
+      "resolved": 445,
+      "dual": 192,
+      "passiveUp": 118,
+      "passiveFlatOrDown": 74,
+      "requiresLaterRise": 158,
+      "robust": 61,
+      "robustRequiresLaterRise": 45,
+      "halfFee": 247,
+      "free": 247,
+      "halfFeeWithRetry": 243
+    },
+    "expand": {
+      "resolved": 497,
+      "dual": 224,
+      "passiveUp": 150,
+      "passiveFlatOrDown": 74,
+      "requiresLaterRise": 158,
+      "robust": 61,
+      "robustRequiresLaterRise": 45,
+      "halfFee": 279,
+      "free": 279,
+      "halfFeeWithRetry": 275
+    },
+    "paired": {
+      "total": {
+        "omitted": null,
+        "dual": 32,
+        "cash": "-1.753309770189464787",
+        "failures": 4,
+        "oldDrawdownBps": 791,
+        "drawdownBps": 791
+      },
+      "withoutAdjacent": [
+        {
+          "omitted": {
+            "first": "2026-03-22",
+            "second": "2026-04-05"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-04-05",
+            "second": "2026-04-19"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-04-19",
+            "second": "2026-05-03"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-05-03",
+            "second": "2026-05-17"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-05-17",
+            "second": "2026-05-31"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 568,
+          "drawdownBps": 568
+        },
+        {
+          "omitted": {
+            "first": "2026-05-31",
+            "second": "2026-06-14"
+          },
+          "dual": 32,
+          "cash": "-3.606460687780530194",
+          "failures": 4,
+          "oldDrawdownBps": 568,
+          "drawdownBps": 568
+        },
+        {
+          "omitted": {
+            "first": "2026-06-14",
+            "second": "2026-06-28"
+          },
+          "dual": 24,
+          "cash": "0.979139046687289037",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-06-28",
+            "second": "2026-07-12"
+          },
+          "dual": 0,
+          "cash": "1.710683069916919402",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-07-12",
+            "second": "2026-07-26"
+          },
+          "dual": 8,
+          "cash": "-2.732448816876753824",
+          "failures": 0,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-07-26",
+            "second": "2026-08-09"
+          },
+          "dual": 32,
+          "cash": "-1.610841922515318782",
+          "failures": 0,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-08-09",
+            "second": "2026-08-23"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-08-23",
+            "second": "2026-09-06"
+          },
+          "dual": 32,
+          "cash": "-1.753309770189464787",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        }
+      ]
+    },
+    "first": {
+      "states": 94,
+      "all": {
+        "level": {
+          "count": 528,
+          "dates": 8,
+          "events": 198,
+          "mean": 0.2811890908423811,
+          "brier": 0.2912061925123403,
+          "worstWithoutStart": 0.37845669689077327,
+          "equalDateBrier": 0.27369034657428937,
+          "pass": 110,
+          "winsPassing": 44,
+          "robustPassing": 0
+        },
+        "relative": {
+          "count": 528,
+          "dates": 8,
+          "events": 198,
+          "mean": 0.15200832091906008,
+          "brier": 0.3314447662034349,
+          "worstWithoutStart": 0.44306807602792214,
+          "equalDateBrier": 0.4122964694973362,
+          "pass": 0,
+          "winsPassing": 0,
+          "robustPassing": 0
+        },
+        "robust": 26
+      },
+      "extra": {
+        "level": {
+          "count": 44,
+          "dates": 3,
+          "events": 32,
+          "mean": 0.7532784063134784,
+          "brier": 0.11081999040959943,
+          "worstWithoutStart": 0.22630065326924864,
+          "equalDateBrier": 0.1423401537634892,
+          "pass": 44,
+          "winsPassing": 32,
+          "robustPassing": 0
+        },
+        "relative": {
+          "count": 44,
+          "dates": 3,
+          "events": 32,
+          "mean": 0.12730647867770914,
+          "brier": 0.7508993314415872,
+          "worstWithoutStart": 0.9662750028905077,
+          "equalDateBrier": 0.6805547397132766,
+          "pass": 0,
+          "winsPassing": 0,
+          "robustPassing": 0
+        },
+        "robust": 0
+      },
+      "byDate": [
+        {
+          "date": "2026-05-31",
+          "level": {
+            "count": 80,
+            "dates": 1,
+            "events": 36,
+            "mean": 0.20075475648713054,
+            "brier": 0.2919799914244906,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.2919799914244906,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 80,
+            "dates": 1,
+            "events": 36,
+            "mean": 0.1490681734005844,
+            "brier": 0.3886939152259924,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.3886939152259924,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-06-14",
+          "level": {
+            "count": 54,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.5463867776571364,
+            "brier": 0.2985877048307421,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.2985877048307421,
+            "pass": 54,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 54,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.4221257087706598,
+            "brier": 0.17820132092962576,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.17820132092962576,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-06-28",
+          "level": {
+            "count": 54,
+            "dates": 1,
+            "events": 30,
+            "mean": 0.09996017522899242,
+            "brier": 0.42308145236229416,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.42308145236229416,
+            "pass": 8,
+            "winsPassing": 8,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 54,
+            "dates": 1,
+            "events": 30,
+            "mean": 0.034249934601353685,
+            "brier": 0.5132148853523278,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.5132148853523278,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 16
+        },
+        {
+          "date": "2026-07-12",
+          "level": {
+            "count": 24,
+            "dates": 1,
+            "events": 24,
+            "mean": 0.8792270531400965,
+            "brier": 0.01458610469322504,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.01458610469322504,
+            "pass": 24,
+            "winsPassing": 24,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 24,
+            "dates": 1,
+            "events": 24,
+            "mean": 0,
+            "brier": 1,
+            "worstWithoutStart": null,
+            "equalDateBrier": 1,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-07-26",
+          "level": {
+            "count": 52,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.24605292746469218,
+            "brier": 0.060570194621707735,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.060570194621707735,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 52,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.009240641711229939,
+            "brier": 0.00008713252983778311,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.00008713252983778311,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-08-23",
+          "level": {
+            "count": 24,
+            "dates": 1,
+            "events": 12,
+            "mean": 0.6881959910913141,
+            "brier": 0.285417731062842,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.285417731062842,
+            "pass": 24,
+            "winsPassing": 12,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 24,
+            "dates": 1,
+            "events": 12,
+            "mean": 0,
+            "brier": 0.5,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.5,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-09-06",
+          "level": {
+            "count": 96,
+            "dates": 1,
+            "events": 96,
+            "mean": 0.13099257376780613,
+            "brier": 0.7567614127624934,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.7567614127624934,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 96,
+            "dates": 1,
+            "events": 96,
+            "mean": 0.17490137317704005,
+            "brier": 0.6843918952694351,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.6843918952694351,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 10
+        },
+        {
+          "date": "2026-12-02",
+          "level": {
+            "count": 144,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.23969813623978262,
+            "brier": 0.05853818083651993,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.05853818083651993,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 144,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.18346951136908696,
+            "brier": 0.033782606671470705,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.033782606671470705,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        }
+      ]
+    },
+    "sizes": [
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.07547144978860483",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.09183755832267316",
+        "status": "settled",
+        "resizedCash": "0.168963838248672476",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.056425990224791647",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.085489071801402099",
+        "status": "settled",
+        "resizedCash": "0.104749264030964997",
+        "resizedRobust": true,
+        "count": 6
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.901659046991026953",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.99836402383626656",
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.082731291928359094",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.094257505702591248",
+        "status": "settled",
+        "resizedCash": "0.179291491270901096",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.063560359431860858",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.087867194870425169",
+        "status": "settled",
+        "resizedCash": "0.113565817583185164",
+        "resizedRobust": true,
+        "count": 6
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.912599183714759023",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.000855953958981218",
+        "status": "settled",
+        "resizedCash": "1.010298740791594677",
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.050908917693033223",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.083650047624149291",
+        "status": "settled",
+        "resizedCash": "0.119243658140308872",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.03000484611660106",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.07668202376533857",
+        "status": "settled",
+        "resizedCash": "0.064393428527253472",
+        "resizedRobust": false,
+        "count": 6
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.848487630001764537",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "sale impact",
+        "resizedCash": null,
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.057986315432973889",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.086009180204129513",
+        "status": "settled",
+        "resizedCash": "0.129204700196727181",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.036943286620318942",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.078994837266577864",
+        "status": "settled",
+        "resizedCash": "0.072912056659859217",
+        "resizedRobust": false,
+        "count": 6
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.859035800621491041",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "sale impact",
+        "resizedCash": null,
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.470203872927704573",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.527600666442690518",
+        "resizedRobust": false,
+        "count": 1
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.479011431106070905",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.537212349968070073",
+        "resizedRobust": false,
+        "count": 1
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.431724673983843209",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.481770862603675003",
+        "resizedRobust": false,
+        "count": 1
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.440247857043976841",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.491044540700474125",
+        "resizedRobust": false,
+        "count": 1
+      }
+    ]
+  },
+  "persistent": {
+    "control": {
+      "resolved": 347,
+      "dual": 166,
+      "passiveUp": 92,
+      "passiveFlatOrDown": 74,
+      "requiresLaterRise": 132,
+      "robust": 49,
+      "robustRequiresLaterRise": 33,
+      "halfFee": 237,
+      "free": 237,
+      "halfFeeWithRetry": 225
+    },
+    "expand": {
+      "resolved": 403,
+      "dual": 198,
+      "passiveUp": 124,
+      "passiveFlatOrDown": 74,
+      "requiresLaterRise": 132,
+      "robust": 49,
+      "robustRequiresLaterRise": 33,
+      "halfFee": 269,
+      "free": 269,
+      "halfFeeWithRetry": 257
+    },
+    "paired": {
+      "total": {
+        "omitted": null,
+        "dual": 32,
+        "cash": "2.826667762684987535",
+        "failures": 4,
+        "oldDrawdownBps": 791,
+        "drawdownBps": 791
+      },
+      "withoutAdjacent": [
+        {
+          "omitted": {
+            "first": "2026-03-22",
+            "second": "2026-04-05"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-04-05",
+            "second": "2026-04-19"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-04-19",
+            "second": "2026-05-03"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-05-03",
+            "second": "2026-05-17"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-05-17",
+            "second": "2026-05-31"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 505,
+          "drawdownBps": 505
+        },
+        {
+          "omitted": {
+            "first": "2026-05-31",
+            "second": "2026-06-14"
+          },
+          "dual": 32,
+          "cash": "1.613296436048380083",
+          "failures": 4,
+          "oldDrawdownBps": 487,
+          "drawdownBps": 487
+        },
+        {
+          "omitted": {
+            "first": "2026-06-14",
+            "second": "2026-06-28"
+          },
+          "dual": 24,
+          "cash": "1.07928247015737001",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-06-28",
+            "second": "2026-07-12"
+          },
+          "dual": 0,
+          "cash": "1.17104690243254242",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-07-12",
+            "second": "2026-07-26"
+          },
+          "dual": 8,
+          "cash": "1.747385292527617525",
+          "failures": 0,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-07-26",
+            "second": "2026-08-09"
+          },
+          "dual": 32,
+          "cash": "2.868992186889052567",
+          "failures": 0,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-08-09",
+            "second": "2026-08-23"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        },
+        {
+          "omitted": {
+            "first": "2026-08-23",
+            "second": "2026-09-06"
+          },
+          "dual": 32,
+          "cash": "2.826667762684987535",
+          "failures": 4,
+          "oldDrawdownBps": 791,
+          "drawdownBps": 791
+        }
+      ]
+    },
+    "first": {
+      "states": 75,
+      "all": {
+        "level": {
+          "count": 422,
+          "dates": 8,
+          "events": 172,
+          "mean": 0.31423034360537866,
+          "brier": 0.31976881887231134,
+          "worstWithoutStart": 0.36090321171407463,
+          "equalDateBrier": 0.28703783383808856,
+          "pass": 118,
+          "winsPassing": 44,
+          "robustPassing": 0
+        },
+        "relative": {
+          "count": 422,
+          "dates": 8,
+          "events": 172,
+          "mean": 0.15685253707387772,
+          "brier": 0.37772414974985896,
+          "worstWithoutStart": 0.43490028179671825,
+          "equalDateBrier": 0.42732796376342985,
+          "pass": 0,
+          "winsPassing": 0,
+          "robustPassing": 0
+        },
+        "robust": 16
+      },
+      "extra": {
+        "level": {
+          "count": 44,
+          "dates": 3,
+          "events": 32,
+          "mean": 0.7532784063134784,
+          "brier": 0.11081999040959943,
+          "worstWithoutStart": 0.22630065326924864,
+          "equalDateBrier": 0.1423401537634892,
+          "pass": 44,
+          "winsPassing": 32,
+          "robustPassing": 0
+        },
+        "relative": {
+          "count": 44,
+          "dates": 3,
+          "events": 32,
+          "mean": 0.12730647867770914,
+          "brier": 0.7508993314415872,
+          "worstWithoutStart": 0.9662750028905077,
+          "equalDateBrier": 0.6805547397132766,
+          "pass": 0,
+          "winsPassing": 0,
+          "robustPassing": 0
+        },
+        "robust": 0
+      },
+      "byDate": [
+        {
+          "date": "2026-05-31",
+          "level": {
+            "count": 96,
+            "dates": 1,
+            "events": 36,
+            "mean": 0.21772025885604826,
+            "brier": 0.25857251844639634,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.25857251844639634,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 96,
+            "dates": 1,
+            "events": 36,
+            "mean": 0.17146339290813026,
+            "brier": 0.33730125347902834,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.33730125347902834,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-06-14",
+          "level": {
+            "count": 62,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.5457602185562682,
+            "brier": 0.29790202274756744,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.29790202274756744,
+            "pass": 62,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 62,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.42303246821477325,
+            "brier": 0.178972036667455,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.178972036667455,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-06-28",
+          "level": {
+            "count": 40,
+            "dates": 1,
+            "events": 28,
+            "mean": 0.1349462365591398,
+            "brier": 0.5211599606890971,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.5211599606890971,
+            "pass": 8,
+            "winsPassing": 8,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 40,
+            "dates": 1,
+            "events": 28,
+            "mean": 0.03623126922177465,
+            "brier": 0.6453715806029277,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.6453715806029277,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 16
+        },
+        {
+          "date": "2026-07-12",
+          "level": {
+            "count": 24,
+            "dates": 1,
+            "events": 24,
+            "mean": 0.8792270531400965,
+            "brier": 0.01458610469322504,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.01458610469322504,
+            "pass": 24,
+            "winsPassing": 24,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 24,
+            "dates": 1,
+            "events": 24,
+            "mean": 0,
+            "brier": 1,
+            "worstWithoutStart": null,
+            "equalDateBrier": 1,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-07-26",
+          "level": {
+            "count": 44,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.24497164154918172,
+            "brier": 0.060059724956967674,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.060059724956967674,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 44,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.008011667476908119,
+            "brier": 0.00006418692920222848,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.00006418692920222848,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-08-23",
+          "level": {
+            "count": 24,
+            "dates": 1,
+            "events": 12,
+            "mean": 0.6881959910913141,
+            "brier": 0.285417731062842,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.285417731062842,
+            "pass": 24,
+            "winsPassing": 12,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 24,
+            "dates": 1,
+            "events": 12,
+            "mean": 0,
+            "brier": 0.5,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.5,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-09-06",
+          "level": {
+            "count": 72,
+            "dates": 1,
+            "events": 72,
+            "mean": 0.11374691176630633,
+            "brier": 0.7870132927149391,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.7870132927149391,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 72,
+            "dates": 1,
+            "events": 72,
+            "mean": 0.15105457058586647,
+            "brier": 0.7241531660283482,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.7241531660283482,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        },
+        {
+          "date": "2026-12-02",
+          "level": {
+            "count": 60,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.2647065700257191,
+            "brier": 0.07159131539367361,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.07159131539367361,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "relative": {
+            "count": 60,
+            "dates": 1,
+            "events": 0,
+            "mean": 0.18042631127737516,
+            "brier": 0.032761486400476984,
+            "worstWithoutStart": null,
+            "equalDateBrier": 0.032761486400476984,
+            "pass": 0,
+            "winsPassing": 0,
+            "robustPassing": 0
+          },
+          "robust": 0
+        }
+      ]
+    },
+    "sizes": [
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.07547144978860483",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.09183755832267316",
+        "status": "settled",
+        "resizedCash": "0.168963838248672476",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.056425990224791647",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.085489071801402099",
+        "status": "settled",
+        "resizedCash": "0.104749264030964997",
+        "resizedRobust": true,
+        "count": 6
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.901659046991026953",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.99836402383626656",
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.082731291928359094",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.094257505702591248",
+        "status": "settled",
+        "resizedCash": "0.179291491270901096",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.063560359431860858",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.087867194870425169",
+        "status": "settled",
+        "resizedCash": "0.113565817583185164",
+        "resizedRobust": true,
+        "count": 6
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.912599183714759023",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.000855953958981218",
+        "status": "settled",
+        "resizedCash": "1.010298740791594677",
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.050908917693033223",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.083650047624149291",
+        "status": "settled",
+        "resizedCash": "0.119243658140308872",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.03000484611660106",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.07668202376533857",
+        "status": "settled",
+        "resizedCash": "0.064393428527253472",
+        "resizedRobust": false,
+        "count": 6
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.848487630001764537",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "sale impact",
+        "resizedCash": null,
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-28",
+        "gross": "1.179921875",
+        "liquidityOnlyCap": "1.709183111041386767",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.057986315432973889",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.086009180204129513",
+        "status": "settled",
+        "resizedCash": "0.129204700196727181",
+        "resizedRobust": true,
+        "count": 2
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-07-12",
+        "gross": "1.175",
+        "liquidityOnlyCap": "1.468226819729418772",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.036943286620318942",
+        "originalRobust": false,
+        "feeCeilingWithRetry": "0.078994837266577864",
+        "status": "settled",
+        "resizedCash": "0.072912056659859217",
+        "resizedRobust": false,
+        "count": 6
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.859035800621491041",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "sale impact",
+        "resizedCash": null,
+        "resizedRobust": false,
+        "count": 2
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 50,
+        "cash": "0.470203872927704573",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.527600666442690518",
+        "resizedRobust": false,
+        "count": 1
+      },
+      {
+        "laterRobust": 1,
+        "afterRecordedSale": 1,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 100,
+        "haircut": 25,
+        "cash": "0.479011431106070905",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.537212349968070073",
+        "resizedRobust": false,
+        "count": 1
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 50,
+        "cash": "0.431724673983843209",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.481770862603675003",
+        "resizedRobust": false,
+        "count": 1
+      },
+      {
+        "laterRobust": 0,
+        "afterRecordedSale": 0,
+        "date": "2026-06-14",
+        "gross": "1.1",
+        "liquidityOnlyCap": "1.206241411697048314",
+        "exceedsCashLimit": true,
+        "anyProtectedSizeCouldSurvive": false,
+        "depth": 50,
+        "haircut": 25,
+        "cash": "0.440247857043976841",
+        "originalRobust": false,
+        "feeCeilingWithRetry": null,
+        "status": "settled",
+        "resizedCash": "0.491044540700474125",
+        "resizedRobust": false,
+        "count": 1
+      }
+    ]
+  }
+}

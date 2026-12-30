@@ -1,8 +1,8 @@
 import { assert, stringToU8a, u8aToHex, bnToU8a } from '@polkadot/util';
 import { Subscription, Subject, combineLatest, map } from 'rxjs';
 import { keccak256AsU8a } from '@polkadot/util-crypto';
-import { CodecString, FPNumber, NumberLike } from '@sora-substrate/math';
-import type { BalanceInfo } from '@sora-substrate/types';
+import { CodecString, FPNumber, NumberLike } from '@/lib/substrate/math';
+import type { BalanceInfo } from '@/lib/substrate/types';
 import type { ApiPromise } from '@polkadot/api';
 import type { Observable } from '@polkadot/types/types';
 import type {
@@ -15,6 +15,7 @@ import type { Option, u128 } from '@polkadot/types-codec';
 import { parseStoredJson } from '@/utils/storageParsing';
 
 import { DAY_IN_BLOCKS, KnownAssets, NativeAssets, XOR } from './consts';
+import { isTransferRecipient, transferUnits } from './transfer';
 import { DexId } from '../dex/consts';
 import { PoolTokens } from '../poolXyk/consts';
 import { Messages } from '../logger';
@@ -905,6 +906,26 @@ export class AssetsModule<T> {
     );
   }
 
+  /** Validate once so both direct transfer calls use the same exact units and recipient in history. */
+  private transferDetails(asset: Asset, toAddress: string, amount: NumberLike) {
+    const pair = this.root.account?.pair;
+    assert(pair, Messages.connectWallet);
+    assert(isTransferRecipient(toAddress, pair.address), 'Invalid transfer recipient.');
+    const units = transferUnits(amount, asset.decimals);
+    assert(asset.address && units, 'Invalid transfer amount or precision.');
+    return {
+      pair,
+      units: units.toString(),
+      history: {
+        symbol: asset.symbol,
+        to: this.root.formatAddress(toAddress),
+        amount: `${amount}`,
+        assetAddress: asset.address,
+        decimals: asset.decimals,
+      },
+    };
+  }
+
   /**
    * **DEPRECATED** use `transfer` instead
    *
@@ -921,22 +942,16 @@ export class AssetsModule<T> {
     amount: NumberLike,
     historyId?: string
   ): Promise<T> {
-    assert(this.root.account, Messages.connectWallet);
-    const assetAddress = asset.address;
-    const formattedToAddress = toAddress.startsWith('cn') ? toAddress : this.root.formatAddress(toAddress);
-
+    const { pair, units, history } = this.transferDetails(asset, toAddress, amount);
     const historyItem: History = {
+      ...history,
       ...(historyId ? { id: historyId } : {}),
       type: Operation.Transfer,
-      symbol: asset.symbol,
-      to: formattedToAddress,
-      amount: `${amount}`,
-      assetAddress,
     };
 
     return this.root.submitExtrinsic(
-      this.root.api.tx.assets.transfer(assetAddress, toAddress, new FPNumber(amount, asset.decimals).toCodecString()),
-      this.root.account.pair,
+      this.root.api.tx.assets.transfer(asset.address, toAddress, units),
+      pair,
       historyItem
     );
   }
@@ -947,7 +962,7 @@ export class AssetsModule<T> {
    * @param toAddress Account address
    * @param amount Amount value
    * @param {TransferOptions} options Options object which includes:
-   * @param options.comment Comment field (max length: 128 symbols)
+   * @param options.comment Literal text up to 128 UTF-8 bytes
    * @param options.feeType Use 'xor' for now
    */
   public transfer(
@@ -956,21 +971,18 @@ export class AssetsModule<T> {
     amount: NumberLike,
     options: TransferOptions = { feeType: 'xor' }
   ): Promise<T> {
-    assert(this.root.account, Messages.connectWallet);
-    assert(options.comment?.length ?? 0 <= 128, Messages.commentFieldIsTooLong);
-    const assetAddress = asset.address;
+    const { pair, units, history } = this.transferDetails(asset, toAddress, amount);
     const { comment, feeType, assetFee } = options;
-    const commentStr = comment ?? null;
+    const commentBytes = stringToU8a(comment ?? '');
+    assert(commentBytes.length <= 128, Messages.commentFieldIsTooLong);
+    // Option<Bytes> otherwise interprets hex-looking comments such as "0x1234" as binary data.
+    const commentStr = commentBytes.length ? u8aToHex(commentBytes) : null;
     const assetFeeParam = assetFee ?? 0;
-    const formattedToAddress = toAddress.startsWith('cn') ? toAddress : this.root.formatAddress(toAddress);
     const desiredXorAmount = feeType === 'xor' ? 0 : assetFeeParam; // Set it later to have real XOR less transfers
     const maxAmountIn = feeType === 'xor' ? 0 : assetFeeParam; // Set it later to have real XOR less transfers
 
     const historyItem: HistoryElementTransfer = {
-      symbol: asset.symbol,
-      to: formattedToAddress,
-      amount: `${amount}`,
-      assetAddress,
+      ...history,
       type: Operation.XorlessTransfer,
       comment,
     };
@@ -978,16 +990,16 @@ export class AssetsModule<T> {
     return this.root.submitExtrinsic(
       this.root.api.tx.liquidityProxy.xorlessTransfer(
         DexId.XOR,
-        assetAddress,
+        asset.address,
         toAddress,
-        new FPNumber(amount, asset.decimals).toCodecString(),
+        units,
         desiredXorAmount,
         maxAmountIn,
         [],
         'Disabled',
         commentStr
       ),
-      this.root.account.pair,
+      pair,
       historyItem
     );
   }
@@ -1079,7 +1091,8 @@ export class AssetsModule<T> {
   }
 
   /**
-   * Get vesting schedule for VestedTransfer feature
+   * Build the same exact schedule for a fee estimate and the corresponding vested transfer.
+   * Round each regular unlock down to whole codec units and put any remainder in a final period.
    * @param asset Asset object
    * @param amount Amount value
    * @param startBlockNumber Block number (from the blockchain) when the unlock period starts
@@ -1093,13 +1106,28 @@ export class AssetsModule<T> {
     vestingPercent: number,
     unlockPeriodInDays: UnlockPeriodDays
   ) {
-    const percent = vestingPercent / 100;
+    const units = transferUnits(amount, asset.decimals);
+    assert(asset.address && units, 'Invalid transfer amount or precision.');
+    assert([1, 7, 30, 60, 90].includes(unlockPeriodInDays), 'Invalid vesting period');
+    assert(vestingPercent > 0 && vestingPercent <= 100, 'Invalid vesting percentage');
+    const fraction = FPNumber.fromNatural(vestingPercent).div(FPNumber.HUNDRED);
     const periodInBlocks = unlockPeriodInDays * DAY_IN_BLOCKS;
-    const amountFp = new FPNumber(amount, asset.decimals ?? FPNumber.DEFAULT_PRECISION);
-    const perPeriod = amountFp.mul(percent); // amount * percent
-    const div = amountFp.div(perPeriod);
+    const amountFp = FPNumber.fromCodecValue(units.toString(), asset.decimals);
+    const perPeriod = amountFp.mul(fraction);
+    assert(perPeriod.isFinity() && FPNumber.gt(perPeriod, FPNumber.ZERO), 'Invalid vesting amount per period');
+
     const remainderAmount = amountFp.mod(perPeriod);
-    const periodCount = (remainderAmount.isZero() ? div : div.add(1)).toNumber(0); // if there is a remainder, add 1 period
+    const fullPeriods = amountFp.value.dividedToIntegerBy(perPeriod.value);
+    const periodCount = fullPeriods.plus(remainderAmount.isZero() ? 0 : 1).toNumber();
+    // The runtime computes the final unlock with checked u32 block arithmetic.
+    assert(
+      Number.isInteger(startBlockNumber) &&
+        startBlockNumber >= 0 &&
+        Number.isInteger(periodInBlocks) &&
+        periodInBlocks > 0 &&
+        startBlockNumber + periodInBlocks * periodCount <= 0xffffffff,
+      'Invalid vesting block range'
+    );
 
     return {
       LinearVestingSchedule: {
@@ -1131,11 +1159,14 @@ export class AssetsModule<T> {
     unlockPeriodInDays: UnlockPeriodDays
   ): Promise<T> {
     assert(this.root.account, Messages.connectWallet);
+    // The vesting pallet permits locking the sender's own balance.
+    assert(isTransferRecipient(toAddress), 'Invalid transfer recipient.');
     const assetAddress = asset.address;
     const schedule = this.getVestingSchedule(asset, amount, startBlockNumber, vestingPercent, unlockPeriodInDays);
     const historyItem: VestedTransferHistory = {
       type: Operation.VestedTransfer,
       amount: `${amount}`,
+      decimals: asset.decimals,
       assetAddress,
       symbol: asset.symbol,
       to: toAddress,
@@ -1154,23 +1185,31 @@ export class AssetsModule<T> {
   /**
    * Get vested transfer network fee for the selected account.
    *
-   * The fee is calculated based on the vesting schedule so it cannot be calculated using the static data.
+   * Use the same recipient and start block as the intended transfer. Failed fee reads reject.
    * @param asset Asset object
    * @param amount Amount value
    * @param startBlockNumber Block number (from the blockchain) when the unlock period starts
    * @param vestingPercent Vesting percent value (0-100)
    * @param unlockPeriodInDays Unlock period in days (1, 7, 30, 60, 90)
+   * @param toAddress Optional recipient for callers estimating before they select an account
    */
   public async getVestedTransferFee(
     asset: Asset | AccountAsset,
     amount: NumberLike,
     startBlockNumber: number,
     vestingPercent: number,
-    unlockPeriodInDays: UnlockPeriodDays
+    unlockPeriodInDays: UnlockPeriodDays,
+    toAddress?: string
   ): Promise<FPNumber> {
+    assert(toAddress === undefined || isTransferRecipient(toAddress), 'Invalid transfer recipient.');
     const schedule = this.getVestingSchedule(asset, amount, startBlockNumber, vestingPercent, unlockPeriodInDays);
 
-    const fee = await this.root.getTransactionFee(this.root.api.tx.vestedRewards.vestedTransfer('', schedule));
+    const fee = await this.root.getTransactionFee(
+      this.root.api.tx.vestedRewards.vestedTransfer(toAddress ?? '', schedule),
+      {
+        strict: true,
+      }
+    );
 
     return FPNumber.fromCodecValue(fee);
   }

@@ -1,6 +1,9 @@
 <template>
   <div>
-    <assets-filter class="token-filter-options"></assets-filter>
+    <div class="token-filter-options">
+      <assets-filter />
+      <span v-if="isDefaultSort" class="token-asset-order">{{ t('tokens.assetOrder') }}</span>
+    </div>
     <s-table
       ref="tableRef"
       v-loading="loadingState"
@@ -11,16 +14,22 @@
       class="explore-table"
     >
       <!-- Index -->
-      <s-table-column min-width="290" label="#">
+      <s-table-column min-width="320" label="#" class-name="explore-table__identity">
         <template #header>
           <div class="explore-table-item-index">
-            <span
-              v-button
-              :class="['explore-table-item-index--head', { active: isDefaultSort }]"
-              @click="handleResetSort"
-            >
-              #
-            </span>
+            <s-tooltip :content="t('tokens.rowOrderHint')" placement="top" show-on-focus :disabled="isDefaultSort">
+              <button
+                type="button"
+                class="explore-table-item-index--head"
+                :class="{ active: isDefaultSort }"
+                :aria-label="t('tokens.rowOrderHint')"
+                :aria-pressed="isDefaultSort"
+                @click="handleResetSort"
+              >
+                #
+                <s-icon :name="isDefaultSort ? 'basic-check-mark-24' : 'info-16'" size="14px" aria-hidden="true" />
+              </button>
+            </s-tooltip>
           </div>
           <div class="explore-table-item-logo">
             <s-icon name="various-bone-24" size="14px" class="explore-table-item-logo--head"></s-icon>
@@ -32,13 +41,7 @@
         </template>
         <template v-slot="{ $index, index, row }">
           <span class="explore-table-item-index explore-table-item-index--body">
-            {{
-              (typeof ($index ?? index) === 'number' && Number.isFinite($index ?? index)
-                ? ($index ?? index)
-                : tableItems.indexOf(row)) +
-              startIndex +
-              1
-            }}
+            {{ rowNumber(row, $index ?? index) }}
           </span>
           <token-logo class="explore-table-item-logo" :token-symbol="row.symbol"></token-logo>
           <div class="explore-table-item-info explore-table-item-info--body">
@@ -47,6 +50,7 @@
             <div class="explore-table-item-address">
               <token-address
                 class="explore-table-item-address__value"
+                dir="ltr"
                 :show-name="false"
                 :name="row.name"
                 :symbol="row.symbol"
@@ -56,50 +60,54 @@
           </div>
         </template>
       </s-table-column>
-      <!-- Price -->
-      <s-table-column key="price" min-width="130" header-align="left" align="left">
+      <!-- A fixed column keeps 18-place quotes readable when the table fits the other columns proportionally. -->
+      <s-table-column key="price" width="240" header-align="left" align="left">
         <template #header>
-          <sort-button name="price" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="price" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">Price</span>
           </sort-button>
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.priceFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :value="row.priceFormatted"
             class="explore-table-item-price"
           ></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
 
       <!-- 1D Price Change -->
-      <s-table-column min-width="104" header-align="right" align="right">
+      <s-table-column min-width="96" header-align="right" align="right" class-name="explore-table__change">
         <template #header>
-          <sort-button name="priceChangeDay" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="priceChangeDay" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">1D %</span>
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <price-change :value="row.priceChangeDayFP"></price-change>
+          <price-change v-if="row.priceChangeDayFP != null" :value="row.priceChangeDayFP"></price-change>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- 7D Price Change -->
-      <s-table-column min-width="104" header-align="left" align="left">
+      <s-table-column min-width="96" header-align="left" align="left" class-name="explore-table__change">
         <template #header>
-          <sort-button name="priceChangeWeek" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="priceChangeWeek" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">7D %</span>
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <price-change :value="row.priceChangeWeekFP"></price-change>
+          <price-change v-if="row.priceChangeWeekFP != null" :value="row.priceChangeWeekFP"></price-change>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- 1D Volume -->
-      <s-table-column min-width="104" header-align="right" align="right">
+      <s-table-column min-width="128" header-align="right" align="right">
         <template #header>
-          <sort-button name="volumeDay" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="volumeDay" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">1D Vol.</span>
           </sort-button>
         </template>
@@ -107,6 +115,7 @@
           <formatted-amount
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
+            fiat-default-rounding
             :value="row.volumeDayFormatted.amount"
             class="explore-table-item-price explore-table-item-amount"
           >
@@ -115,9 +124,9 @@
         </template>
       </s-table-column>
       <!-- TVL -->
-      <s-table-column min-width="104" header-align="right" align="right">
+      <s-table-column min-width="120" header-align="right" align="right">
         <template #header>
-          <sort-button name="tvl" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="tvl" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">{{ TranslationConsts.TVL }}</span>
             <s-tooltip border-radius="mini" :content="t('tooltips.tvl')">
               <s-icon name="info-16" size="14px"></s-icon>
@@ -126,19 +135,22 @@
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
+            fiat-default-rounding
             :value="row.tvlFormatted.amount"
             class="explore-table-item-price explore-table-item-amount"
           >
             {{ row.tvlFormatted.suffix }}
           </formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- Velocity -->
-      <s-table-column min-width="88" header-align="right" align="right">
+      <s-table-column min-width="128" header-align="right" align="right">
         <template #header>
-          <sort-button name="velocity" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="velocity" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">VC.</span>
             <s-tooltip border-radius="mini">
               <s-icon name="info-16" size="14px"></s-icon>
@@ -152,21 +164,20 @@
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.velocityFormatted != null"
             :font-weight-rate="FontWeightRate.MEDIUM"
             :value="row.velocityFormatted"
             :integer-only="!row.velocityFormatted.includes(FPNumber.DELIMITERS_CONFIG.decimal)"
             class="explore-table-item-price explore-table-item-amount"
           ></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
     </s-table>
 
     <history-pagination
       class="explore-table-pagination"
-      :current-page="currentPage"
-      :page-amount="pageAmount"
-      :total="total"
-      :last-page="lastPage"
+      v-bind="pagination"
       :loading="loadingState"
       @pagination-click="handlePaginationClick"
     ></history-pagination>
@@ -174,27 +185,22 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
-import { KnownAssets } from '@sora-substrate/sdk/build/assets/consts';
-import { SortDirection } from '@soramitsu-ui/ui/types';
-import { computed, ref, toRef, watch } from 'vue';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { computed, watch } from 'vue';
 
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
-import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useLoading } from '@/composables/useLoading';
-import { createCoalescedAsyncTask } from '@/utils/asyncTask';
 import { useTranslation } from '@/composables/useTranslation';
-import { ZeroStringValue } from '@/consts';
 import { FontWeightRate } from '@/lib/soraneo-wallet/src/consts';
 import { getAssetsSubset } from '@/lib/soraneo-wallet/src/util';
 import { fetchTokensData } from '@/indexer/queries/asset/assets';
-import type { TokenData } from '@/indexer/queries/asset/assets';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import type { AmountWithSuffix } from '@/types/formats';
 import { formatAmountWithSuffix, sortAssets } from '@/utils';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import type { FilterOptions } from '@/lib/soraneo-wallet/src/types/common';
 import WalletComponentAssetsFilter from '@/lib/soraneo-wallet/src/components/shared/AssetsFilter.vue';
 import WalletComponentTokenAddress from '@/lib/soraneo-wallet/src/components/TokenAddress.vue';
@@ -205,8 +211,8 @@ import PriceChange from '@/components/shared/PriceChange.vue';
 import SortButton from '@/components/shared/Button/SortButton.vue';
 
 type TableItem = {
-  price: number;
-  priceFormatted: string;
+  price: number | null;
+  priceFormatted: string | null;
   priceChangeDay?: number;
   priceChangeDayFP?: FPNumber;
   priceChangeWeek?: number;
@@ -215,8 +221,6 @@ type TableItem = {
   volumeDayFormatted?: AmountWithSuffix;
   tvl?: number;
   tvlFormatted?: AmountWithSuffix;
-  // mcap: number;
-  // mcapFormatted: AmountWithSuffix;
   velocity?: number;
   velocityFormatted?: string;
 } & Asset;
@@ -248,19 +252,10 @@ defineOptions({
 });
 
 const { t, TranslationConsts } = useTranslation();
-const { getAssetFiatPrice } = useFormattedAmount();
-const parentLoading = toRef(props, 'parentLoading');
-const { loading, withLoading, withParentLoading } = useLoading({ parentLoading });
 const assetsStore = useAssetsStore();
 const settingsStore = useSettingsStore();
+const { data: tokensData, loadingState } = useExploreMarketData(fetchTokensData, {}, () => props.parentLoading);
 
-const loadingState = computed(() => parentLoading.value || loading.value);
-const tokensData = ref<Record<string, TokenData>>({});
-const indexerEndpoint = computed(() => {
-  const type = settingsStore.indexerType;
-
-  return type ? (settingsStore.indexers?.[type]?.endpoint ?? '') : '';
-});
 const velocityFormatter = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
   minimumFractionDigits: 0,
@@ -269,61 +264,34 @@ const velocityFormatter = new Intl.NumberFormat(undefined, {
 const formatVelocity = (value: FPNumber): string => velocityFormatter.format(Number(value.toFixed(2)));
 
 const getAsset = (addr?: string) => assetsStore.assetDataByAddress(addr) as Nullable<Asset>;
-const whitelistAssets = computed(() => assetsStore.whitelistAssets as Array<Asset>);
-const allowedAssets = computed<Array<Asset>>(() =>
-  whitelistAssets.value.length ? whitelistAssets.value : [...KnownAssets]
-);
-const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
 const currentAssetsFilter = computed(() => settingsStore.assetsFilter as FilterOptions);
 
 const items = computed<TableItem[]>(() => {
-  if (!Object.keys(tokensData.value).length) {
-    return allowedAssets.value.map((asset) => {
-      const price = FPNumber.fromCodecValue(getAssetFiatPrice(asset) ?? ZeroStringValue);
-      const zero = FPNumber.ZERO;
-
-      return {
-        ...asset,
-        price: price.toNumber(),
-        priceFormatted: price.toLocaleString(7),
-        priceChangeDay: zero.toNumber(),
-        priceChangeDayFP: zero,
-        priceChangeWeek: zero.toNumber(),
-        priceChangeWeekFP: zero,
-        volumeDay: zero.toNumber(),
-        volumeDayFormatted: formatAmountWithSuffix(zero),
-        tvl: zero.toNumber(),
-        tvlFormatted: formatAmountWithSuffix(zero),
-        velocity: zero.toNumber(),
-        velocityFormatted: formatVelocity(zero),
-      };
-    });
-  }
-
   return Object.entries(tokensData.value).reduce<TableItem[]>((buffer, [address, tokenData]) => {
     const asset = getAsset(address);
     if (!asset) return buffer;
 
     buffer.push({
       ...asset,
-      price: tokenData.priceUSD.toNumber(),
-      priceFormatted: tokenData.priceUSD.toLocaleString(7),
-      priceChangeDay: tokenData.priceChangeDay.toNumber(),
-      priceChangeDayFP: tokenData.priceChangeDay,
-      priceChangeWeek: tokenData.priceChangeWeek.toNumber(),
-      priceChangeWeekFP: tokenData.priceChangeWeek,
+      price: tokenData.priceUSD?.toNumber(FPNumber.DEFAULT_PRECISION) ?? null,
+      priceFormatted: tokenData.priceUSD?.toLocaleString(FPNumber.DEFAULT_PRECISION) ?? null,
+      priceChangeDay: tokenData.priceUSD ? tokenData.priceChangeDay.toNumber() : undefined,
+      priceChangeDayFP: tokenData.priceUSD ? tokenData.priceChangeDay : undefined,
+      priceChangeWeek: tokenData.priceUSD ? tokenData.priceChangeWeek.toNumber() : undefined,
+      priceChangeWeekFP: tokenData.priceUSD ? tokenData.priceChangeWeek : undefined,
       volumeDay: tokenData.volumeDayUSD.toNumber(),
       volumeDayFormatted: formatAmountWithSuffix(tokenData.volumeDayUSD),
-      tvl: tokenData.tvlUSD.toNumber(),
-      tvlFormatted: formatAmountWithSuffix(tokenData.tvlUSD),
-      velocity: tokenData.velocity.toNumber(),
-      velocityFormatted: formatVelocity(tokenData.velocity),
+      tvl: tokenData.tvlUSD?.toNumber(tokenData.tvlUSD.precision),
+      tvlFormatted: tokenData.tvlUSD ? formatAmountWithSuffix(tokenData.tvlUSD) : undefined,
+      velocity: tokenData.priceUSD ? tokenData.velocity.toNumber() : undefined,
+      velocityFormatted: tokenData.priceUSD ? formatVelocity(tokenData.velocity) : undefined,
     });
 
     return buffer;
   }, []);
 });
 
+/** Selecting # clears the metric sort and reveals this native-first asset order. */
 const prefilteredItems = computed<TableItem[]>(() => {
   return getAssetsSubset(
     [...items.value].sort((a, b) => sortAssets(a, b)),
@@ -338,51 +306,25 @@ const filterItems = (items: readonly TableItem[], search: string): readonly Tabl
 };
 
 const {
-  order,
-  property,
-  currentPage,
-  pageAmount,
-  total,
-  lastPage,
-  startIndex,
   tableItems,
   tableRef,
+  rowNumber,
+  sortState,
   isDefaultSort,
   changeSort,
   handleResetSort,
+  pagination,
+  currentPage,
   handlePaginationClick,
 } = useExploreTable<TableItem>({
   items: prefilteredItems,
   query: () => props.exploreQuery,
   filter: filterItems,
-  defaultOrder: SortDirection.DESC,
   defaultProperty: 'tvl',
 });
 
 watch(currentAssetsFilter, () => {
   currentPage.value = 1;
-});
-
-const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      tokensData.value = Object.freeze(await fetchTokensData(allowedAssets.value));
-    });
-  });
-});
-
-watch(
-  () => whitelistSignature.value,
-  () => {
-    void updateExploreData();
-  },
-  { immediate: true }
-);
-
-watch(indexerEndpoint, (endpoint, previousEndpoint) => {
-  if (!endpoint || endpoint === previousEndpoint) return;
-
-  void updateExploreData();
 });
 </script>
 
@@ -391,14 +333,71 @@ watch(indexerEndpoint, (endpoint, previousEndpoint) => {
 </style>
 
 <style lang="scss" scoped>
-.explore-table__token-name {
-  max-width: 155px;
-  overflow-x: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+// Keep the header and rows anchored to the same edge, even when the table is RTL.
+:deep(.explore-table__identity .s-table__header-cell),
+:deep(.explore-table__identity .s-table-cell-default__content) {
+  display: flex;
+  align-items: center;
+  text-align: start;
+}
+
+.explore-table-item-index,
+.explore-table-item-logo {
+  flex-shrink: 0;
+}
+
+.explore-table-item-logo {
+  display: grid;
+  place-items: center;
+}
+
+.explore-table-item-info--body {
+  flex: 1;
+  min-width: 0;
+}
+
+.explore-table :deep(.explore-table__change .s-table__header-cell),
+.explore-table :deep(.explore-table__change .s-table-cell-default) {
+  padding-inline: $inner-spacing-tiny;
+}
+
+.explore-table :deep(.price-change) {
+  font-size: var(--s-font-size-small);
+}
+
+.explore-table__token-name,
+.explore-table-item-price {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .token-filter-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $inner-spacing-mini $inner-spacing-small;
   margin-bottom: $inner-spacing-mini;
+}
+
+.token-asset-order {
+  color: var(--s-color-base-content-secondary);
+  font-size: var(--s-font-size-mini);
+}
+
+.explore-table-item-index--head {
+  display: inline-flex;
+  align-items: center;
+  gap: $inner-spacing-tiny;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+
+  &:not(.active) {
+    color: inherit;
+  }
 }
 </style>

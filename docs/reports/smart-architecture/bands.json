@@ -1,0 +1,59 @@
+{
+  "fee": 0.10002061258970732,
+  "wallets": [
+    {
+      "wallet": 10,
+      "halfWidth": 0.2943,
+      "priceMultiple": 3.861,
+      "tripRatio": 0.2,
+      "edgeAtCap10": 0.2005,
+      "edgeAtHalf10": 0.04251,
+      "liquidityYield14": 0.1344
+    },
+    {
+      "wallet": 25,
+      "halfWidth": 0.234,
+      "priceMultiple": 2.76,
+      "tripRatio": 0.1265,
+      "edgeAtCap10": 0.08052,
+      "edgeAtHalf10": 0.0185,
+      "liquidityYield14": 0.05638
+    },
+    {
+      "wallet": 50,
+      "halfWidth": 0.1968,
+      "priceMultiple": 2.298,
+      "tripRatio": 0.08945,
+      "edgeAtCap10": 0.04051,
+      "edgeAtHalf10": 0.0105,
+      "liquidityYield14": 0.03038
+    },
+    {
+      "wallet": 100,
+      "halfWidth": 0.1655,
+      "priceMultiple": 1.99,
+      "tripRatio": 0.06325,
+      "edgeAtCap10": 0.0205,
+      "edgeAtHalf10": 0.006501,
+      "liquidityYield14": 0.01738
+    },
+    {
+      "wallet": 500,
+      "halfWidth": 0.1107,
+      "priceMultiple": 1.569,
+      "tripRatio": 0.02829,
+      "edgeAtCap10": 0.004501,
+      "edgeAtHalf10": 0.0033,
+      "liquidityYield14": 0.006975
+    },
+    {
+      "wallet": 1000,
+      "halfWidth": 0.09307,
+      "priceMultiple": 1.457,
+      "tripRatio": 0.02,
+      "edgeAtCap10": 0.0025,
+      "edgeAtHalf10": 0.0029,
+      "liquidityYield14": 0.005675
+    }
+  ]
+}

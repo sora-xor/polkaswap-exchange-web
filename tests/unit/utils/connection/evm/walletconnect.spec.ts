@@ -1,5 +1,7 @@
 import { beforeEach, afterEach, afterAll, describe, expect, it, vi } from 'vitest';
 
+import { WALLET_CONNECT_Z_INDEX } from '@/lib/soraneo-wallet/src/services/walletconnect/config';
+
 const mockAppKit = {
   open: vi.fn(),
   close: vi.fn(),
@@ -187,7 +189,7 @@ describe('walletconnect utils', () => {
         chains: [1],
         qrModalOptions: {
           themeVariables: {
-            '--wcm-z-index': '9999',
+            '--wcm-z-index': String(WALLET_CONNECT_Z_INDEX),
           },
         },
       })

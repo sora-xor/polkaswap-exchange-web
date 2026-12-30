@@ -300,16 +300,7 @@ const files = {
     'AddAsset',
     'AddAssetDetailsCard.vue'
   ),
-  addAssetTokenTab: path.join(
-    repoRoot,
-    'src',
-    'lib',
-    'soraneo-wallet',
-    'src',
-    'components',
-    'AddAsset',
-    'AddAssetTokenTab.vue'
-  ),
+  addAssetTab: path.join(repoRoot, 'src', 'lib', 'soraneo-wallet', 'src', 'components', 'AddAsset', 'AddAssetTab.vue'),
   addressBookInput: path.join(
     repoRoot,
     'src',
@@ -643,7 +634,7 @@ describe('wallet store migration', () => {
       files.confirmDialog,
       files.createNftToken,
       files.addAssetDetailsCard,
-      files.addAssetTokenTab,
+      files.addAssetTab,
       files.addressBookInput,
       files.walletHistory,
       files.walletSend,

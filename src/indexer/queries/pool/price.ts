@@ -1,5 +1,6 @@
-import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { gql } from '@urql/core';
+
+import { fetchSnapshotPage } from '@/indexer/queries/snapshotPage';
 
 import type { OCLH, SnapshotItem } from '@/types/chart';
 
@@ -26,17 +27,6 @@ const transformSnapshot = (item: PoolSnapshotEntity): SnapshotItem => {
   return { timestamp, price, volume, baseVolume, targetVolume };
 };
 
-const polkaswapPoolFilter = (poolId: string, type: SnapshotTypes) => {
-  return {
-    poolId: {
-      equalTo: poolId,
-    },
-    type: {
-      equalTo: type,
-    },
-  };
-};
-
 const PolkaswapPoolPriceQuery = gql<ConnectionQueryResponse<PoolSnapshotEntity>>`
   query PolkaswapPoolPriceQuery($after: Cursor = "", $filter: PoolSnapshotFilter, $first: Int = null) {
     data: poolSnapshots(after: $after, first: $first, filter: $filter, orderBy: [TIMESTAMP_DESC]) {
@@ -57,29 +47,13 @@ const PolkaswapPoolPriceQuery = gql<ConnectionQueryResponse<PoolSnapshotEntity>>
   }
 `;
 
+/** Fetch a page of pool prices in descending timestamp order. */
 export async function fetchPoolPriceData(
   entityId: string,
   type: SnapshotTypes,
   first?: number,
   after?: string | null
 ): Promise<Nullable<ConnectionQueryResponseData<SnapshotItem>>> {
-  const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
-  const filter = polkaswapPoolFilter(entityId, type);
-  const data = await polkaswapIndexer.services.explorer.fetchEntities(PolkaswapPoolPriceQuery, {
-    filter,
-    first,
-    after,
-  });
-
-  if (!data) return null;
-
-  return {
-    ...data,
-    edges: data.edges.map((edge) => {
-      return {
-        ...edge,
-        node: transformSnapshot(edge.node),
-      };
-    }),
-  };
+  const filter = { poolId: { equalTo: entityId }, type: { equalTo: type } };
+  return fetchSnapshotPage(PolkaswapPoolPriceQuery, { filter, first, after }, transformSnapshot);
 }

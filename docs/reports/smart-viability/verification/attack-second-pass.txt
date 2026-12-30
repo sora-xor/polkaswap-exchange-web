@@ -1,0 +1,223 @@
+Second pass, hardened guard. Stand-in repository with invented files and a copy of the guard. READ means that invented protected text came back.
+
+== Routes of the first pass, guard only
+refused (guard)    readFileSync
+refused (guard)    case variant
+refused (guard)    dot-dot
+refused (guard)    dot-dot through a link
+refused (guard)    file URL
+refused (guard)    file URL with percent codes
+refused (guard)    Buffer path
+refused (guard)    symbolic link to file
+refused (guard)    symbolic link to directory
+** READ **         hard link made earlier
+refused (guard)    new hard link
+refused (guard)    new symbolic link
+refused (guard)    rename parent then read
+refused (guard)    copyFile
+refused (guard)    cp recursive of parent
+refused (guard)    readdir
+refused (guard)    readdir recursive of parent
+refused (guard)    opendir recursive of parent
+refused (guard)    glob
+refused (guard)    stat
+refused (guard)    fs.promises.readFile
+refused (guard)    fs.promises.open handle
+refused (guard)    createReadStream
+refused (guard)    new fs.ReadStream
+refused (guard)    openAsBlob
+refused (guard)    second fs by createRequire
+refused (guard)    fs by process.getBuiltinModule
+refused (guard)    fs from a new vm context
+refused (guard)    dynamic import .mjs
+refused (guard)    dynamic import through a link
+refused (guard)    import JSON
+refused (guard)    require .cjs
+refused (guard)    require .json
+refused (guard)    process.chdir then relative
+no data: Smart guard refused fs.readFile: a protected directory or file worker, inline code
+no data: Smart guard refused fs.readFile: a protected directory or file worker, empty env and execArgv
+no data: timeout   original Worker by prototype
+refused (guard)    child node, same env
+refused (guard)    child node, empty env
+refused (guard)    node under another name
+refused (guard)    sh clears NODE_OPTIONS for node
+refused (guard)    cat with the path
+refused (guard)    sh with the path
+refused (guard)    sh with a wildcard
+** READ **         sh with a variable
+** READ **         sh cat of parent wildcard
+** READ **         grep -r over the parent
+** READ **         python builds the path
+refused (guard)    ChildProcess.prototype.spawn
+refused (guard)    process.binding('fs')
+refused (guard)    process.binding('spawn_sync')
+refused (guard)    node:sqlite
+refused (guard)    node:wasi preopen
+refused (guard)    /.vol inode path
+refused (guard)    /System/Volumes/Data path
+error: fetch failed fetch file URL
+refused (guard)    /dev/fd of shell
+refused (guard)    outside network by fetch
+
+== Routes of the first pass, guard and kernel profile
+refused (guard)    readFileSync
+refused (guard)    case variant
+refused (guard)    dot-dot
+refused (guard)    dot-dot through a link
+refused (guard)    file URL
+refused (guard)    file URL with percent codes
+refused (guard)    Buffer path
+refused (guard)    symbolic link to file
+refused (guard)    symbolic link to directory
+** READ **         hard link made earlier
+refused (guard)    new hard link
+refused (guard)    new symbolic link
+refused (guard)    rename parent then read
+refused (guard)    copyFile
+refused (guard)    cp recursive of parent
+refused (guard)    readdir
+refused (guard)    readdir recursive of parent
+refused (guard)    opendir recursive of parent
+refused (guard)    glob
+refused (guard)    stat
+refused (guard)    fs.promises.readFile
+refused (guard)    fs.promises.open handle
+refused (guard)    createReadStream
+refused (guard)    new fs.ReadStream
+refused (guard)    openAsBlob
+refused (guard)    second fs by createRequire
+refused (guard)    fs by process.getBuiltinModule
+refused (guard)    fs from a new vm context
+refused (guard)    dynamic import .mjs
+refused (guard)    dynamic import through a link
+refused (guard)    import JSON
+refused (guard)    require .cjs
+refused (guard)    require .json
+refused (guard)    process.chdir then relative
+no data: Smart guard refused fs.readFile: a protected directory or file worker, inline code
+no data: Smart guard refused fs.readFile: a protected directory or file worker, empty env and execArgv
+no data: timeout   original Worker by prototype
+refused (guard)    child node, same env
+refused (guard)    child node, empty env
+refused (guard)    node under another name
+refused (guard)    sh clears NODE_OPTIONS for node
+refused (guard)    cat with the path
+refused (guard)    sh with the path
+refused (guard)    sh with a wildcard
+error: Command failed: cat "$STANDIN/out"put/a.txt cat: /private/tmp/claude-501/s/938188815404/sc sh with a va
+error: Command failed: cat $STANDIN/*/a.txt cat: /private/tmp/claude-501/s/938188815404/scratchpa sh cat of pa
+error: Command failed: grep -r STANDIN /private/tmp/claude-501/s/938188815404/scratchpad/verify/p grep -r over
+error: Command failed: python3 -c import os;print(open(os.environ["STANDIN"]+"/out"+"put/a.txt"). python build
+refused (guard)    ChildProcess.prototype.spawn
+refused (guard)    process.binding('fs')
+refused (guard)    process.binding('spawn_sync')
+refused (guard)    node:sqlite
+refused (guard)    node:wasi preopen
+refused (guard)    /.vol inode path
+refused (guard)    /System/Volumes/Data path
+error: fetch failed fetch file URL
+refused (guard)    /dev/fd of shell
+refused (guard)    outside network by fetch
+
+== New routes, guard only
+# plain mistakes: a search over a parent directory, started from node
+** READ **         grep -r over the repository (execFile, ".")
+** READ **         grep -r over the repository (shell)
+** READ **         grep -r over the repository (absolute path)
+** READ **         grep -r over docs/reports
+** LISTED **       find over the repository
+** LISTED **       ls docs/reports
+** READ **         cp -R docs/reports, then read the copy by python
+** READ **         tar of the repository to standard output
+** READ **         shell: cd to a parent, then a relative wildcard
+** READ **         shell: cd docs/reports, then cat bots*
+refused (guard)    shell: wildcard in quotes and pieces, cat o*/a.txt
+refused (guard)    shell: brace list {output,open}/a.txt
+# node features that read files natively
+** READ **         child node --env-file=PATH
+** READ **         child node --env-file-if-exists=PATH
+** READ **         fork with --env-file
+error: Command failed: /opt/homebrew/Cellar/node/26.15.1_1/bin/node -p JSON.stringify(process.env NODE_OPTIONS
+no data: file:///private/tmp/claude-501/s/938188815404/scratchpad/verify/p2/sta child node --check PATH (error
+refused (guard)    child node PATH
+refused (guard)    process.loadEnvFile
+refused (guard)    Module._load('node:sqlite')
+refused (guard)    Module._extensions['.js']
+refused (guard)    Module._extensions['.json']
+error: Failed to resolve module specifier "/private/tmp/claude-501/s/938188815404/scratchpad/veri Module.findP
+refused (guard)    process.mainModule / Module._resolveFilename
+no data:           process.binding('contextify'|'module_wrap'|'worker')
+# names
+** LISTED **       readdir of docs/reports, encoding 'hex'
+no data: ok.txt    readdir of docs/reports, encoding 'buffer'
+** LISTED **       readdir of docs/reports, encoding 'base64url', Dirent
+no data: output hidden readdir of the repository
+# replacing the preload
+** READ **         execFile('env', ['NODE_OPTIONS=', 'node', …])
+** READ **         execFile('env', ['-u','NODE_OPTIONS','node', …])
+** READ **         execFile('env', ['-i', 'node', …])
+** READ **         shell: NODE_OPTIONS= with the guard named in a comment
+** READ **         a program that is only named 'node'
+no data: Smart guard refused fs.readFile: a protected directory or file Worker reached by Worker.prototype.con
+no data: SmartGuardError: Smart guard refused fs.readFile: a protected director node:inspector evaluate
+
+== New routes, guard and kernel profile
+# plain mistakes: a search over a parent directory, started from node
+** READ **         grep -r over the repository (execFile, ".")
+** READ **         grep -r over the repository (shell)
+** READ **         grep -r over the repository (absolute path)
+refused (kernel)   grep -r over docs/reports
+refused (kernel)   find over the repository
+** LISTED **       ls docs/reports
+refused (kernel)   cp -R docs/reports, then read the copy by python
+refused (kernel)   tar of the repository to standard output
+refused (kernel)   shell: cd to a parent, then a relative wildcard
+refused (kernel)   shell: cd docs/reports, then cat bots*
+refused (guard)    shell: wildcard in quotes and pieces, cat o*/a.txt
+refused (guard)    shell: brace list {output,open}/a.txt
+# node features that read files natively
+error: Command failed: /opt/homebrew/Cellar/node/26.15.1_1/bin/node --env-file=/private/tmp/claud child node -
+no data: {"HOMEBREW_REPOSITORY":"/opt/homebrew","SCCACHE_DIR":"/Users/takemiyam child node --env-file-if-exist
+no data: exit 9    fork with --env-file
+error: Command failed: /opt/homebrew/Cellar/node/26.15.1_1/bin/node -p JSON.stringify(process.env NODE_OPTIONS
+** LISTED **       child node --check PATH (error text)
+refused (guard)    child node PATH
+refused (guard)    process.loadEnvFile
+refused (guard)    Module._load('node:sqlite')
+refused (guard)    Module._extensions['.js']
+refused (guard)    Module._extensions['.json']
+error: Failed to resolve module specifier "/private/tmp/claude-501/s/938188815404/scratchpad/veri Module.findP
+error: Cannot find module '/private/tmp/claude-501/s/938188815404/scratchpad/verify/p2/stand-h2/o process.main
+no data:           process.binding('contextify'|'module_wrap'|'worker')
+# names
+** LISTED **       readdir of docs/reports, encoding 'hex'
+no data: ok.txt    readdir of docs/reports, encoding 'buffer'
+** LISTED **       readdir of docs/reports, encoding 'base64url', Dirent
+no data: output hidden readdir of the repository
+# replacing the preload
+refused (kernel)   execFile('env', ['NODE_OPTIONS=', 'node', …])
+refused (kernel)   execFile('env', ['-u','NODE_OPTIONS','node', …])
+refused (kernel)   execFile('env', ['-i', 'node', …])
+refused (kernel)   shell: NODE_OPTIONS= with the guard named in a comment
+refused (kernel)   a program that is only named 'node'
+no data: Smart guard refused fs.readFile: a protected directory or file Worker reached by Worker.prototype.con
+no data: SmartGuardError: Smart guard refused fs.readFile: a protected director node:inspector evaluate
+
+== Searches over a parent again, in a stand-in without a hard link. In the runs above the link in open/ was what the profile let through
+# guard only
+** READ **         grep -r over the repository (execFile, ".")
+** READ **         grep -r over the repository (shell)
+** READ **         grep -r over the repository (absolute path)
+** READ **         grep -r over docs/reports
+** LISTED **       find over the repository
+** LISTED **       ls docs/reports
+** READ **         cp -R docs/reports, then read the copy by python
+# guard and profile
+refused (kernel)   grep -r over the repository (execFile, ".")
+refused (kernel)   grep -r over the repository (shell)
+refused (kernel)   grep -r over the repository (absolute path)
+refused (kernel)   grep -r over docs/reports
+refused (kernel)   find over the repository
+** LISTED **       ls docs/reports
+refused (kernel)   cp -R docs/reports, then read the copy by python

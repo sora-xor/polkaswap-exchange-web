@@ -1,5 +1,5 @@
 <template>
-  <DialogBase v-model:visible="isVisible" :title="title">
+  <DialogBase v-model:visible="isVisible" :title="title" custom-class="sora-stake-dialog">
     <div class="stake-dialog" ref="dialogRoot">
       <s-form class="el-form--actions" :show-message="false">
         <TokenInput
@@ -14,7 +14,7 @@
         ></TokenInput>
       </s-form>
 
-      <div class="info">
+      <div class="stake-dialog__summary">
         <InfoLine
           v-if="mode === StakeDialogMode.NEW"
           :label="t('soraStaking.info.selectedValidators')"
@@ -25,6 +25,12 @@
           :label="t('soraStaking.info.rewardToken')"
           :value="rewardAsset?.symbol"
         ></InfoLine>
+        <InfoLine
+          v-if="mode === StakeDialogMode.NEW && minNominatorBondAvailable"
+          :label="t('soraStaking.info.minimumStake')"
+          :value="minNominatorBondFormatted"
+          :asset-symbol="stakingAsset?.symbol"
+        />
         <InfoLine
           v-if="mode === StakeDialogMode.REMOVE"
           :label="t('soraStaking.info.unstakingPeriod')"
@@ -37,7 +43,9 @@
           :asset-symbol="xor?.symbol"
           :fiat-value="networkFeeFiat"
           is-formatted
-        ></InfoLine>
+        >
+          <template v-if="networkFee === null">{{ t('noDataText') }}</template>
+        </InfoLine>
       </div>
 
       <s-card v-if="mode === StakeDialogMode.REMOVE" class="information" shadow="always" primary>
@@ -54,7 +62,7 @@
       <s-button
         v-if="stakingAsset"
         type="primary"
-        class="s-typography-button--large action-button"
+        class="action-button"
         :loading="buttonLoading"
         :disabled="confirmDisabled"
         @click="handleConfirm"
@@ -65,6 +73,9 @@
         <template v-else-if="valueFundsEmpty">
           {{ t('buttons.enterAmount') }}
         </template>
+        <template v-else-if="belowMinimum">
+          {{ t('soraStaking.info.minimumStake') }} {{ minNominatorBondFormatted }} {{ stakingAsset.symbol }}
+        </template>
         <template v-else>
           {{ t('confirmText') }}
         </template>
@@ -74,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation } from '@sora-substrate/sdk';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 
@@ -84,7 +95,7 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
 import { StakeDialogMode } from '@/modules/staking/sora/consts';
 import { useSettingsStore } from '@/stores/settings';
-import type { NetworkFeesObject, CodecString } from '@sora-substrate/sdk';
+import type { NetworkFeesObject, CodecString } from '@/lib/substrate/sdk';
 import { hasInsufficientXorForFee } from '@/utils';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -109,6 +120,9 @@ const {
   xor,
   validators,
   selectedValidators,
+  minNominatorBond,
+  minNominatorBondAvailable,
+  minNominatorBondFormatted,
   unbondPeriodFormatted,
   lockedFunds,
   availableFunds,
@@ -137,22 +151,24 @@ const dialogRoot = ref<HTMLElement | null>(null);
 const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject);
 const shouldBalanceBeHidden = computed(() => settingsStore.shouldBalanceBeHidden);
 
-const networkFee = computed<CodecString>(() => {
+const networkFee = computed<CodecString | null>(() => {
   switch (props.mode) {
     case StakeDialogMode.NEW:
-      return (bondAndNominateNetworkFee.value ?? '0') as CodecString;
+      return bondAndNominateNetworkFee.value;
     case StakeDialogMode.ADD:
-      return (networkFees.value?.[Operation.StakingBondExtra] ?? '0') as CodecString;
+      return networkFees.value?.[Operation.StakingBondExtra] ?? null;
     default:
-      return (networkFees.value?.[Operation.StakingUnbond] ?? '0') as CodecString;
+      return networkFees.value?.[Operation.StakingUnbond] ?? null;
   }
 });
 
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => (xor.value ? getFiatAmountByCodecString(networkFee.value, xor.value) : null));
+const networkFeeFormatted = computed(() => (networkFee.value === null ? null : formatCodecNumber(networkFee.value)));
+const networkFeeFiat = computed(() =>
+  xor.value && networkFee.value !== null ? getFiatAmountByCodecString(networkFee.value, xor.value) : null
+);
 
 const insufficientXorForFee = computed(() =>
-  xor.value ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
+  xor.value && networkFee.value !== null ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
 );
 
 const stakingBalance = computed(() =>
@@ -161,10 +177,17 @@ const stakingBalance = computed(() =>
 const stakingBalanceCodec = computed(() => stakingBalance.value.toCodecString());
 
 const valueFunds = computed(() => (value.value ? new FPNumber(value.value) : FPNumber.ZERO));
-const valueFundsEmpty = computed(() => valueFunds.value.isZero());
+const valueFundsEmpty = computed(() => !valueFunds.value.isFinity() || !valueFunds.value.isGtZero());
+/** Only initial nominations require the whole minimum in this transaction. */
+const belowMinimum = computed(
+  () =>
+    props.mode === StakeDialogMode.NEW &&
+    minNominatorBondAvailable.value &&
+    valueFunds.value.lt(FPNumber.fromCodecValue(minNominatorBond.value, stakingAsset.value?.decimals))
+);
 
 const maxStake = computed(() => {
-  if (!stakingAsset.value) return FPNumber.ZERO;
+  if (!stakingAsset.value || networkFee.value === null) return FPNumber.ZERO;
 
   const fee = FPNumber.fromCodecValue(networkFee.value);
 
@@ -177,6 +200,7 @@ const isMaxButtonAvailable = computed(() => {
 });
 
 const insufficientBalance = computed(() => {
+  if (networkFee.value === null) return false;
   const availableBalance = new FPNumber(maxStake.value, stakingAsset.value?.decimals);
   return FPNumber.lt(availableBalance, valueFunds.value);
 });
@@ -193,7 +217,7 @@ const title = computed(() => {
     case StakeDialogMode.NEW:
       return t('soraStaking.actions.confirm');
     case StakeDialogMode.ADD:
-      return lockedFunds.value.isZero() ? t('soraStaking.newStake.title') : t('soraStaking.actions.more');
+      return t('soraStaking.actions.more');
     default:
       return t('soraStaking.actions.remove');
   }
@@ -204,7 +228,12 @@ const inputTitle = computed(() =>
 );
 
 const confirmDisabled = computed(
-  () => insufficientXorForFee.value || valueFundsEmpty.value || insufficientBalance.value
+  () =>
+    networkFee.value === null ||
+    insufficientXorForFee.value ||
+    valueFundsEmpty.value ||
+    insufficientBalance.value ||
+    belowMinimum.value
 );
 const buttonLoading = computed(() => Boolean(props.parentLoading) || loading.value);
 
@@ -213,11 +242,9 @@ const buttonLoading = computed(() => Boolean(props.parentLoading) || loading.val
  */
 const updateBondNetworkFee = async () => {
   const currentId = ++feeRequestId.value;
+  bondAndNominateNetworkFee.value = null;
 
-  if (props.mode !== StakeDialogMode.NEW) {
-    bondAndNominateNetworkFee.value = null;
-    return;
-  }
+  if (!isVisible.value || props.mode !== StakeDialogMode.NEW || !selectedValidators.value.length) return;
 
   try {
     await withApi(async () => {
@@ -234,7 +261,7 @@ const updateBondNetworkFee = async () => {
   }
 };
 
-watch([selectedValidators, () => props.mode], updateBondNetworkFee, { immediate: true });
+watch([selectedValidators, () => props.mode, isVisible], updateBondNetworkFee, { immediate: true });
 
 watch(isVisible, (visible) => {
   if (visible) {
@@ -282,6 +309,23 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
+.dialog-card.sora-stake-dialog {
+  // Bound the whole dialog so the body can scroll below a translated, multi-line title.
+  max-height: calc(100vh - (#{$basic-spacing-big} * 2));
+  max-height: calc(100dvh - (#{$basic-spacing-big} * 2));
+
+  .dialog-card__title-text {
+    font-size: clamp(18px, 5vw, 24px);
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dialog-card__content {
+    max-height: none;
+  }
+}
+
 .s-input.s-input--stake-part {
   @include input-slider;
 }
@@ -293,6 +337,27 @@ onMounted(async () => {
 
   & > *:not(:first-child) {
     margin-top: $inner-spacing-medium;
+  }
+
+  // Move the whole value below its label before splitting a count or fee.
+  &__summary .info-line {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .action-button {
+    height: auto;
+    min-height: 42px;
+    padding-block: $basic-spacing-mini;
+    font-size: clamp(16px, 4vw, 24px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+
+    :deep(.s-button__text) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
   }
 }
 

@@ -1,0 +1,3 @@
+2053e20563509ef479b1284d02c59f107f8ca844b9db5a9c729420541960e564  docs/reports/smart-requote/protocol.sha256
+0fe49a0c3e863b1ac62b9ed1c9473a14eb19bbd57d310b753153252cb0189622  docs/reports/smart-requote/immediate.md
+dd0c2933563f4d3ff65d9fdf6ed292b418fdf31ebf66138e5c6324f2d62e3475  scripts/bots/smart-requote-immediate.ts

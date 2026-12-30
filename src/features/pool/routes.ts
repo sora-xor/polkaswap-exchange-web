@@ -4,14 +4,21 @@ import { loadAsyncImportWithRetry } from '@/shared/ui/async';
 
 import type { RouteRecordRaw } from 'vue-router';
 
+/** Load the farming and staking subscriptions used by Pool and Explore. */
+export const loadDemeterDataContainer = () =>
+  loadAsyncImportWithRetry(() => import('./pages/DemeterDataContainerPage.vue'));
+
+/** Load the liquidity subscriptions for the pool and Explore tables. */
+export const loadPoolContainer = () => loadAsyncImportWithRetry(() => import('./pages/PoolContainerPage.vue'));
+
 export const poolRoutes: RouteRecordRaw[] = [
   {
     path: '',
-    component: () => loadAsyncImportWithRetry(() => import('./pages/DemeterDataContainerPage.vue')),
+    component: loadDemeterDataContainer,
     children: [
       {
         path: '/pool',
-        component: () => loadAsyncImportWithRetry(() => import('./pages/PoolContainerPage.vue')),
+        component: loadPoolContainer,
         children: [
           {
             path: '',

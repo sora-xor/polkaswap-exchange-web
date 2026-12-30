@@ -102,6 +102,36 @@ recalculate when wallet holdings or liquidity arrive after indexer metadata;
 liquidity subscriptions restart on account changes and stop when leaving the
 points page.
 
+## SORA v2 staking
+
+Open **Staking → XOR** to see the connected account’s position. Refresh reads
+the position again and closes open account dialogs. The staking list only
+describes the reward token and available network rate. The overview shows
+network figures separately under **Network statistics**.
+
+- A confirmed empty position opens validator selection through **Start staking**.
+  A missing position offers **Retry**. The spendable balance is shown before
+  fees when the wallet has supplied it. The entry form checks the network's
+  minimum for a new nomination. A submitted bond stays marked as submitted
+  until the ledger arrives or the user requests a fresh account read.
+- **Stake more** adds to an existing bond, including one that is entirely
+  unstaking. **Remove stake** is available only for positive staked XOR.
+  **Selected validators** opens the validator editor.
+- **Pending rewards** opens the breakdown by era and validator. **Claim rewards**
+  requires a positive VAL amount, even if the original bond is gone.
+- **See all** shows the unstaking schedule. Use **Withdraw** to return mature
+  XOR to the wallet. The countdown is an estimate based on the active era.
+  Withdrawal confirmation requires a fee quote, including for a zero fee.
+  Wallet fee cache version 3 refreshes older schedules that could contain
+  placeholder zeros for withdrawals.
+
+The live ledger uses codec units. In line with the SDK’s redeemable balance,
+unlock entries at or before the current era are withdrawable. Later entries
+are still unstaking. The sum of both groups must match total minus active.
+When only the SDK account snapshot is available, its amounts are already in
+natural units. Subtract the redeemable amount from the unbonded total to avoid
+counting the same funds twice when the current era leads the active era.
+
 ## Preparing Polkamarkt transactions
 
 Wallet preparation can pause a transaction while the user changes the form or

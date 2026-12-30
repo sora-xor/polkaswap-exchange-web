@@ -1,0 +1,6380 @@
+{
+  "summary": [
+    {
+      "scenario": "delay",
+      "daily": false,
+      "first": {
+        "failures": 1,
+        "won": 1,
+        "unclosed": 0,
+        "supported": 1,
+        "hours": 1,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 46.77777777777778,
+            "meanXor": "-0.095665240361058787"
+          },
+          "matched": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 54.44444444444444,
+            "meanXor": "-0.10375267902303714"
+          },
+          "observed": {
+            "probability": 1,
+            "again": 0,
+            "restrictedHours": 28,
+            "meanXor": "0.007025782199761227"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 46.77777777777778,
+            "meanXor": "-0.095665240361058787"
+          },
+          "matched": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 54.44444444444444,
+            "meanXor": "-0.10375267902303714"
+          },
+          "observed": {
+            "probability": 1,
+            "again": 0,
+            "restrictedHours": 28,
+            "meanXor": "0.007025782199761227"
+          }
+        }
+      },
+      "repeated": {
+        "failures": 0,
+        "won": 0,
+        "unclosed": 0,
+        "supported": 0,
+        "hours": 0,
+        "perSale": null,
+        "perHour": null
+      },
+      "all": {
+        "failures": 1,
+        "won": 1,
+        "unclosed": 0,
+        "supported": 1,
+        "hours": 1,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 46.77777777777778,
+            "meanXor": "-0.095665240361058787"
+          },
+          "matched": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 54.44444444444444,
+            "meanXor": "-0.10375267902303714"
+          },
+          "observed": {
+            "probability": 1,
+            "again": 0,
+            "restrictedHours": 28,
+            "meanXor": "0.007025782199761227"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 46.77777777777778,
+            "meanXor": "-0.095665240361058787"
+          },
+          "matched": {
+            "probability": 0.8888888888888888,
+            "brier": 0.01234567901234569,
+            "again": 0.05555555555555555,
+            "restrictedHours": 54.44444444444444,
+            "meanXor": "-0.10375267902303714"
+          },
+          "observed": {
+            "probability": 1,
+            "again": 0,
+            "restrictedHours": 28,
+            "meanXor": "0.007025782199761227"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "delay",
+      "daily": true,
+      "first": {
+        "failures": 5,
+        "won": 4,
+        "unclosed": 1,
+        "supported": 5,
+        "hours": 3,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.6087764282501125,
+            "brier": 0.2018216256901178,
+            "again": 0.14127112653428445,
+            "restrictedHours": 96.76232440074544,
+            "meanXor": "-0.482900885153286669"
+          },
+          "matched": {
+            "probability": 0.5901815143920407,
+            "brier": 0.1606774513883434,
+            "again": 0.27107465633781425,
+            "restrictedHours": 99.9135414293309,
+            "meanXor": "-0.523870966532097179"
+          },
+          "observed": {
+            "probability": 0.8,
+            "again": 0,
+            "restrictedHours": 66,
+            "meanXor": "-0.231549514291063222"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.42937721797370915,
+            "brier": 0.3261635958341257,
+            "again": 0.18918806988982428,
+            "restrictedHours": 133.0234321558883,
+            "meanXor": "-0.731704504797314566"
+          },
+          "matched": {
+            "probability": 0.4211927124207826,
+            "brier": 0.25062321299506496,
+            "again": 0.4055272862290406,
+            "restrictedHours": 133.2776047863767,
+            "meanXor": "-0.7613699490518914"
+          },
+          "observed": {
+            "probability": 0.6666666666666666,
+            "again": 0,
+            "restrictedHours": 91.33333333333333,
+            "meanXor": "-0.390599711951612855"
+          }
+        }
+      },
+      "repeated": {
+        "failures": 0,
+        "won": 0,
+        "unclosed": 0,
+        "supported": 0,
+        "hours": 0,
+        "perSale": null,
+        "perHour": null
+      },
+      "all": {
+        "failures": 5,
+        "won": 4,
+        "unclosed": 1,
+        "supported": 5,
+        "hours": 3,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.6087764282501125,
+            "brier": 0.2018216256901178,
+            "again": 0.14127112653428445,
+            "restrictedHours": 96.76232440074544,
+            "meanXor": "-0.482900885153286669"
+          },
+          "matched": {
+            "probability": 0.5901815143920407,
+            "brier": 0.1606774513883434,
+            "again": 0.27107465633781425,
+            "restrictedHours": 99.9135414293309,
+            "meanXor": "-0.523870966532097179"
+          },
+          "observed": {
+            "probability": 0.8,
+            "again": 0,
+            "restrictedHours": 66,
+            "meanXor": "-0.231549514291063222"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.42937721797370915,
+            "brier": 0.3261635958341257,
+            "again": 0.18918806988982428,
+            "restrictedHours": 133.0234321558883,
+            "meanXor": "-0.731704504797314566"
+          },
+          "matched": {
+            "probability": 0.4211927124207826,
+            "brier": 0.25062321299506496,
+            "again": 0.4055272862290406,
+            "restrictedHours": 133.2776047863767,
+            "meanXor": "-0.7613699490518914"
+          },
+          "observed": {
+            "probability": 0.6666666666666666,
+            "again": 0,
+            "restrictedHours": 91.33333333333333,
+            "meanXor": "-0.390599711951612855"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": false,
+      "first": {
+        "failures": 2,
+        "won": 1,
+        "unclosed": 0,
+        "supported": 2,
+        "hours": 2,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.5,
+            "brier": 0,
+            "again": 0.2692307692307692,
+            "restrictedHours": 55.5,
+            "meanXor": "-0.659362613127191459"
+          },
+          "matched": {
+            "probability": 0.5,
+            "brier": 0,
+            "again": 0.2692307692307692,
+            "restrictedHours": 55.769230769230774,
+            "meanXor": "-0.659340020512970152"
+          },
+          "observed": {
+            "probability": 0.5,
+            "again": 1,
+            "restrictedHours": 88,
+            "meanXor": "0.055600064508692557"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.5,
+            "brier": 0,
+            "again": 0.2692307692307692,
+            "restrictedHours": 55.5,
+            "meanXor": "-0.659362613127191459"
+          },
+          "matched": {
+            "probability": 0.5,
+            "brier": 0,
+            "again": 0.2692307692307692,
+            "restrictedHours": 55.769230769230774,
+            "meanXor": "-0.659340020512970152"
+          },
+          "observed": {
+            "probability": 0.5,
+            "again": 1,
+            "restrictedHours": 88,
+            "meanXor": "0.055600064508692557"
+          }
+        }
+      },
+      "repeated": {
+        "failures": 2,
+        "won": 1,
+        "unclosed": 0,
+        "supported": 2,
+        "hours": 2,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.05714285714285714,
+            "brier": 0.43668934240362817,
+            "again": 0.24761904761904763,
+            "restrictedHours": 130.2047619047619,
+            "meanXor": "-1.392508318819028393"
+          },
+          "matched": {
+            "probability": 0.07142857142857142,
+            "brier": 0.5102040816326531,
+            "again": 0.14761904761904762,
+            "restrictedHours": 128.85714285714286,
+            "meanXor": "-1.367413772916461545"
+          },
+          "observed": {
+            "probability": 0.5,
+            "again": 0,
+            "restrictedHours": 62.5,
+            "meanXor": "0.055600064508692557"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.05714285714285714,
+            "brier": 0.43668934240362817,
+            "again": 0.24761904761904763,
+            "restrictedHours": 130.2047619047619,
+            "meanXor": "-1.392508318819028393"
+          },
+          "matched": {
+            "probability": 0.07142857142857142,
+            "brier": 0.5102040816326531,
+            "again": 0.14761904761904762,
+            "restrictedHours": 128.85714285714286,
+            "meanXor": "-1.367413772916461545"
+          },
+          "observed": {
+            "probability": 0.5,
+            "again": 0,
+            "restrictedHours": 62.5,
+            "meanXor": "0.055600064508692557"
+          }
+        }
+      },
+      "all": {
+        "failures": 4,
+        "won": 2,
+        "unclosed": 0,
+        "supported": 4,
+        "hours": 4,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.2785714285714286,
+            "brier": 0.21834467120181408,
+            "again": 0.2584249084249084,
+            "restrictedHours": 92.85238095238095,
+            "meanXor": "-1.025935465973109926"
+          },
+          "matched": {
+            "probability": 0.2857142857142857,
+            "brier": 0.25510204081632654,
+            "again": 0.20842490842490843,
+            "restrictedHours": 92.31318681318682,
+            "meanXor": "-1.013376896714715849"
+          },
+          "observed": {
+            "probability": 0.5,
+            "again": 0.5,
+            "restrictedHours": 75.25,
+            "meanXor": "0.055600064508692557"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.2785714285714286,
+            "brier": 0.21834467120181408,
+            "again": 0.2584249084249084,
+            "restrictedHours": 92.85238095238095,
+            "meanXor": "-1.025935465973109926"
+          },
+          "matched": {
+            "probability": 0.2857142857142857,
+            "brier": 0.25510204081632654,
+            "again": 0.20842490842490843,
+            "restrictedHours": 92.31318681318682,
+            "meanXor": "-1.013376896714715849"
+          },
+          "observed": {
+            "probability": 0.5,
+            "again": 0.5,
+            "restrictedHours": 75.25,
+            "meanXor": "0.055600064508692557"
+          }
+        }
+      }
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": true,
+      "first": {
+        "failures": 23,
+        "won": 15,
+        "unclosed": 4,
+        "supported": 23,
+        "hours": 4,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.4641131815044859,
+            "brier": 0.2661633091239716,
+            "again": 0.2469349704004435,
+            "restrictedHours": 116.17562074895835,
+            "meanXor": "-0.710053152745836512"
+          },
+          "matched": {
+            "probability": 0.4575569358178054,
+            "brier": 0.2600315488514246,
+            "again": 0.2139807939999756,
+            "restrictedHours": 118.57143291845978,
+            "meanXor": "-0.702948014776173546"
+          },
+          "observed": {
+            "probability": 0.6521739130434783,
+            "again": 0.9130434782608695,
+            "restrictedHours": 132.17391304347825,
+            "meanXor": "-0.166307564439069013"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.44365079365079363,
+            "brier": 0.21629761332142283,
+            "again": 0.2186820205937853,
+            "restrictedHours": 106.98580335922247,
+            "meanXor": "-0.71708884470633704"
+          },
+          "matched": {
+            "probability": 0.41845238095238096,
+            "brier": 0.20256776953205524,
+            "again": 0.2114318136928431,
+            "restrictedHours": 107.8149578566858,
+            "meanXor": "-0.741826605549207873"
+          },
+          "observed": {
+            "probability": 0.5886363636363636,
+            "again": 0.5,
+            "restrictedHours": 111.13181818181818,
+            "meanXor": "-0.358480903434470662"
+          }
+        }
+      },
+      "repeated": {
+        "failures": 25,
+        "won": 14,
+        "unclosed": 7,
+        "supported": 25,
+        "hours": 6,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.07710144465098026,
+            "brier": 0.4636718916170989,
+            "again": 0.2264982478821488,
+            "restrictedHours": 140.42246539477034,
+            "meanXor": "-1.384125735354110618"
+          },
+          "matched": {
+            "probability": 0.08389785738856947,
+            "brier": 0.488445321383386,
+            "again": 0.21650738271016906,
+            "restrictedHours": 136.74937987124676,
+            "meanXor": "-1.377552147514208774"
+          },
+          "observed": {
+            "probability": 0.56,
+            "again": 0.16,
+            "restrictedHours": 94.52,
+            "meanXor": "-0.362753535970529614"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.038098886121331936,
+            "brier": 0.1866452673793337,
+            "again": 0.09103474168876645,
+            "restrictedHours": 57.853791249886456,
+            "meanXor": "-1.494547770420294348"
+          },
+          "matched": {
+            "probability": 0.03235151716188867,
+            "brier": 0.19789294001503877,
+            "again": 0.08469094237089593,
+            "restrictedHours": 56.524275688478475,
+            "meanXor": "-1.505365757545087054"
+          },
+          "observed": {
+            "probability": 0.22575757575757574,
+            "again": 0.21363636363636365,
+            "restrictedHours": 39.087878787878786,
+            "meanXor": "-1.112948005150422617"
+          }
+        }
+      },
+      "all": {
+        "failures": 48,
+        "won": 29,
+        "unclosed": 11,
+        "supported": 48,
+        "hours": 10,
+        "perSale": {
+          "ordinary": {
+            "probability": 0.2625445685599516,
+            "brier": 0.36903236250580873,
+            "again": 0.23629084408883164,
+            "restrictedHours": 128.8041856686521,
+            "meanXor": "-1.061132622854312609"
+          },
+          "matched": {
+            "probability": 0.2629428324692449,
+            "brier": 0.3789970553784879,
+            "again": 0.215296725619868,
+            "restrictedHours": 128.03911362303631,
+            "meanXor": "-1.054304333910566894"
+          },
+          "observed": {
+            "probability": 0.6041666666666666,
+            "again": 0.5208333333333334,
+            "restrictedHours": 112.5625,
+            "meanXor": "-0.268623174611704743"
+          }
+        },
+        "perHour": {
+          "ordinary": {
+            "probability": 0.20031964913311665,
+            "brier": 0.19850620575616937,
+            "again": 0.142093653250774,
+            "restrictedHours": 77.50659609362086,
+            "meanXor": "-1.183564200134711425"
+          },
+          "matched": {
+            "probability": 0.18679186267808562,
+            "brier": 0.19976287182184535,
+            "again": 0.1353872908996748,
+            "restrictedHours": 77.0405485557614,
+            "meanXor": "-1.199950096746735381"
+          },
+          "observed": {
+            "probability": 0.3709090909090909,
+            "again": 0.3281818181818182,
+            "restrictedHours": 67.90545454545455,
+            "meanXor": "-0.811161164464041835"
+          }
+        }
+      }
+    }
+  ],
+  "labels": [
+    {
+      "scenario": "delay",
+      "start": 1782090000000,
+      "phase": 6,
+      "receipt": 1783076400000,
+      "at": 1783080000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 61,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 21,
+          "won": 5,
+          "again": 5,
+          "restrictedHours": 54.23809523809524,
+          "meanXor": "-0.929103265698148429",
+          "futureFailedFeesXor": "0.023814431568977934"
+        },
+        "ordinary": {
+          "paths": 21,
+          "won": 7,
+          "again": 4,
+          "restrictedHours": 53.23809523809524,
+          "meanXor": "-0.804678523999538136",
+          "futureFailedFeesXor": "0.019051545255182347"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": false,
+      "cashXor": "-1.225041225179414652",
+      "restrictedHours": 61
+    },
+    {
+      "scenario": "delay",
+      "start": 1784768400000,
+      "phase": 3,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 315,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 11,
+          "won": 2,
+          "again": 10,
+          "restrictedHours": 295.72727272727275,
+          "meanXor": "-1.187384088705119926",
+          "futureFailedFeesXor": "0.09092782962700666"
+        },
+        "ordinary": {
+          "paths": 13,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 303.46153846153845,
+          "meanXor": "-1.280739534705160739",
+          "futureFailedFeesXor": "0.030775573104525331"
+        }
+      },
+      "close": 1785510000000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.046216307124814858",
+      "restrictedHours": 185
+    },
+    {
+      "scenario": "delay",
+      "start": 1788483600000,
+      "phase": 2,
+      "receipt": 1789290000000,
+      "at": 1789293600000,
+      "miss": 1,
+      "partial": false,
+      "hours": 111,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 20,
+          "won": 16,
+          "again": 2,
+          "restrictedHours": 46,
+          "meanXor": "-0.234693211412722592",
+          "futureFailedFeesXor": "0.010002061258970732"
+        },
+        "ordinary": {
+          "paths": 20,
+          "won": 17,
+          "again": 2,
+          "restrictedHours": 37.65,
+          "meanXor": "-0.145698448420263846",
+          "futureFailedFeesXor": "0.010002061258970732"
+        }
+      },
+      "close": 1789394400000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.007025782199761227",
+      "restrictedHours": 28
+    },
+    {
+      "scenario": "delay",
+      "start": 1788570000000,
+      "phase": 1,
+      "receipt": 1789290000000,
+      "at": 1789293600000,
+      "miss": 1,
+      "partial": false,
+      "hours": 135,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 19,
+          "won": 16,
+          "again": 1,
+          "restrictedHours": 49.1578947368421,
+          "meanXor": "-0.164421587821457809",
+          "futureFailedFeesXor": "0.005264242767879332"
+        },
+        "ordinary": {
+          "paths": 19,
+          "won": 17,
+          "again": 1,
+          "restrictedHours": 42.68421052631579,
+          "meanXor": "-0.087722678280411837",
+          "futureFailedFeesXor": "0.005264242767879332"
+        }
+      },
+      "close": 1789394400000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.007025782199761227",
+      "restrictedHours": 28
+    },
+    {
+      "scenario": "delay",
+      "start": 1788656400000,
+      "phase": 0,
+      "receipt": 1789290000000,
+      "at": 1789293600000,
+      "miss": 1,
+      "partial": false,
+      "hours": 159,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 18,
+          "won": 16,
+          "again": 1,
+          "restrictedHours": 54.44444444444444,
+          "meanXor": "-0.10375267902303714",
+          "futureFailedFeesXor": "0.005556700699428184"
+        },
+        "ordinary": {
+          "paths": 18,
+          "won": 16,
+          "again": 1,
+          "restrictedHours": 46.77777777777778,
+          "meanXor": "-0.095665240361058787",
+          "futureFailedFeesXor": "0.005556700699428184"
+        }
+      },
+      "close": 1789394400000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.007025782199761227",
+      "restrictedHours": 28
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 109,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 18,
+          "won": 15,
+          "again": 5,
+          "restrictedHours": 52.72222222222222,
+          "meanXor": "-0.140067133773781404",
+          "futureFailedFeesXor": "0.038896904895997293"
+        },
+        "ordinary": {
+          "paths": 18,
+          "won": 16,
+          "again": 7,
+          "restrictedHours": 47.22222222222222,
+          "meanXor": "-0.125817971569237105",
+          "futureFailedFeesXor": "0.061123707693710032"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.65010306294853663",
+      "restrictedHours": 109
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 66,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 19,
+          "won": 2,
+          "again": 1,
+          "restrictedHours": 60.68421052631579,
+          "meanXor": "-1.297405907003961187",
+          "futureFailedFeesXor": "0.005264242767879332"
+        },
+        "ordinary": {
+          "paths": 19,
+          "won": 4,
+          "again": 3,
+          "restrictedHours": 56.73684210526316,
+          "meanXor": "-1.142721756413959406",
+          "futureFailedFeesXor": "0.015792728303637998"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.65010306294853663",
+      "restrictedHours": 66
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "receipt": 1780862400000,
+      "at": 1780866000000,
+      "miss": 3,
+      "partial": false,
+      "hours": 4,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 4,
+          "meanXor": "-1.550082450358829304",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 22,
+          "won": 1,
+          "again": 0,
+          "restrictedHours": 3.9545454545454546,
+          "meanXor": "-1.475990577501085308",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.65010306294853663",
+      "restrictedHours": 4
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "receipt": 1780869600000,
+      "at": 1780873200000,
+      "miss": 4,
+      "partial": false,
+      "hours": 2,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 2,
+          "meanXor": "-1.65010306294853663",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 2,
+          "meanXor": "-1.65010306294853663",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": false,
+      "cashXor": "-1.65010306294853663",
+      "restrictedHours": 2
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 133,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 17,
+          "won": 17,
+          "again": 5,
+          "restrictedHours": 53.411764705882355,
+          "meanXor": "0.107265562955170921",
+          "futureFailedFeesXor": "0.041184958125173604"
+        },
+        "ordinary": {
+          "paths": 17,
+          "won": 17,
+          "again": 7,
+          "restrictedHours": 52.1764705882353,
+          "meanXor": "0.055691280483966885",
+          "futureFailedFeesXor": "0.064719219910987093"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 90,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 19,
+          "won": 3,
+          "again": 1,
+          "restrictedHours": 80.89473684210526,
+          "meanXor": "-1.220697780378459207",
+          "futureFailedFeesXor": "0.005264242767879332"
+        },
+        "ordinary": {
+          "paths": 19,
+          "won": 5,
+          "again": 4,
+          "restrictedHours": 74.42105263157895,
+          "meanXor": "-1.07127787255633676",
+          "futureFailedFeesXor": "0.021056971071517331"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 157,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 16,
+          "won": 16,
+          "again": 5,
+          "restrictedHours": 55.5,
+          "meanXor": "0.126469581874460444",
+          "futureFailedFeesXor": "0.043759018007996955"
+        },
+        "ordinary": {
+          "paths": 16,
+          "won": 16,
+          "again": 8,
+          "restrictedHours": 52.125,
+          "meanXor": "0.06554719110125366",
+          "futureFailedFeesXor": "0.081266747729137202"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 114,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 18,
+          "won": 1,
+          "again": 1,
+          "restrictedHours": 111.33333333333333,
+          "meanXor": "-1.374648849252742517",
+          "futureFailedFeesXor": "0.005556700699428184"
+        },
+        "ordinary": {
+          "paths": 18,
+          "won": 3,
+          "again": 5,
+          "restrictedHours": 103.11111111111111,
+          "meanXor": "-1.226177990804997288",
+          "futureFailedFeesXor": "0.027783503497140923"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 181,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 15,
+          "won": 15,
+          "again": 5,
+          "restrictedHours": 54.4,
+          "meanXor": "0.125802601322281192",
+          "futureFailedFeesXor": "0.046676285875196752"
+        },
+        "ordinary": {
+          "paths": 15,
+          "won": 15,
+          "again": 7,
+          "restrictedHours": 49.4,
+          "meanXor": "0.068164724150291391",
+          "futureFailedFeesXor": "0.073348449232452039"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 138,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 17,
+          "won": 1,
+          "again": 2,
+          "restrictedHours": 133.76470588235293,
+          "meanXor": "-1.376096356551173568",
+          "futureFailedFeesXor": "0.011767130892906744"
+        },
+        "ordinary": {
+          "paths": 17,
+          "won": 1,
+          "again": 5,
+          "restrictedHours": 133.76470588235293,
+          "meanXor": "-1.393747052890533684",
+          "futureFailedFeesXor": "0.02941782723226686"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 205,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 15,
+          "won": 15,
+          "again": 5,
+          "restrictedHours": 54.4,
+          "meanXor": "0.125802601322281192",
+          "futureFailedFeesXor": "0.046676285875196752"
+        },
+        "ordinary": {
+          "paths": 15,
+          "won": 15,
+          "again": 7,
+          "restrictedHours": 49.4,
+          "meanXor": "0.068164724150291391",
+          "futureFailedFeesXor": "0.073348449232452039"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 162,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 17,
+          "won": 0,
+          "again": 3,
+          "restrictedHours": 162,
+          "meanXor": "-1.467712534108482094",
+          "futureFailedFeesXor": "0.017650696339360116"
+        },
+        "ordinary": {
+          "paths": 17,
+          "won": 0,
+          "again": 6,
+          "restrictedHours": 162,
+          "meanXor": "-1.48536323044784221",
+          "futureFailedFeesXor": "0.035301392678720232"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 229,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 14,
+          "won": 14,
+          "again": 6,
+          "restrictedHours": 52.57142857142857,
+          "meanXor": "0.091816220466040696",
+          "futureFailedFeesXor": "0.064298965236240423"
+        },
+        "ordinary": {
+          "paths": 14,
+          "won": 14,
+          "again": 7,
+          "restrictedHours": 48.57142857142857,
+          "meanXor": "0.05231222727990444",
+          "futureFailedFeesXor": "0.078587624177627184"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 186,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 16,
+          "won": 0,
+          "again": 3,
+          "restrictedHours": 186,
+          "meanXor": "-1.468815702629692101",
+          "futureFailedFeesXor": "0.018753864860570123"
+        },
+        "ordinary": {
+          "paths": 16,
+          "won": 0,
+          "again": 6,
+          "restrictedHours": 186,
+          "meanXor": "-1.487569567490262225",
+          "futureFailedFeesXor": "0.037507729721140247"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 253,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 13,
+          "won": 13,
+          "again": 7,
+          "restrictedHours": 52.53846153846154,
+          "meanXor": "0.056361184153474347",
+          "futureFailedFeesXor": "0.08463282603744466"
+        },
+        "ordinary": {
+          "paths": 13,
+          "won": 13,
+          "again": 7,
+          "restrictedHours": 52,
+          "meanXor": "0.056315998925031733",
+          "futureFailedFeesXor": "0.08463282603744466"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 210,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 15,
+          "won": 0,
+          "again": 3,
+          "restrictedHours": 210,
+          "meanXor": "-1.470065960287063443",
+          "futureFailedFeesXor": "0.020004122517941465"
+        },
+        "ordinary": {
+          "paths": 15,
+          "won": 1,
+          "again": 6,
+          "restrictedHours": 209.93333333333334,
+          "meanXor": "-1.374588148991489645",
+          "futureFailedFeesXor": "0.04000824503588293"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 277,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 12,
+          "won": 12,
+          "again": 7,
+          "restrictedHours": 48.666666666666664,
+          "meanXor": "0.043290059119408111",
+          "futureFailedFeesXor": "0.091685561540565048"
+        },
+        "ordinary": {
+          "paths": 12,
+          "won": 12,
+          "again": 7,
+          "restrictedHours": 48.083333333333336,
+          "meanXor": "0.043241108455261946",
+          "futureFailedFeesXor": "0.091685561540565048"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 234,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 14,
+          "won": 0,
+          "again": 4,
+          "restrictedHours": 234,
+          "meanXor": "-1.478639155651895499",
+          "futureFailedFeesXor": "0.028577317882773521"
+        },
+        "ordinary": {
+          "paths": 14,
+          "won": 1,
+          "again": 6,
+          "restrictedHours": 232.21428571428572,
+          "meanXor": "-1.369197171221658764",
+          "futureFailedFeesXor": "0.042865976824160282"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 301,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 11,
+          "won": 11,
+          "again": 8,
+          "restrictedHours": 67.18181818181819,
+          "meanXor": "0.039143017084697543",
+          "futureFailedFeesXor": "0.118206178515108658"
+        },
+        "ordinary": {
+          "paths": 11,
+          "won": 11,
+          "again": 6,
+          "restrictedHours": 52.27272727272727,
+          "meanXor": "0.039604794524503902",
+          "futureFailedFeesXor": "0.100020612589707326"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 258,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 13,
+          "won": 0,
+          "again": 4,
+          "restrictedHours": 258,
+          "meanXor": "-1.480837410873647309",
+          "futureFailedFeesXor": "0.030775573104525331"
+        },
+        "ordinary": {
+          "paths": 13,
+          "won": 2,
+          "again": 6,
+          "restrictedHours": 254,
+          "meanXor": "-1.240664312597661814",
+          "futureFailedFeesXor": "0.046163359656787996"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "receipt": 1780484400000,
+      "at": 1780488000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 325,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 10,
+          "won": 10,
+          "again": 7,
+          "restrictedHours": 70.7,
+          "meanXor": "0.035132232297063005",
+          "futureFailedFeesXor": "0.130026796366619523"
+        },
+        "ordinary": {
+          "paths": 10,
+          "won": 10,
+          "again": 5,
+          "restrictedHours": 53.3,
+          "meanXor": "0.040019905267227454",
+          "futureFailedFeesXor": "0.100020612589707326"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 121
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "receipt": 1780639200000,
+      "at": 1780642800000,
+      "miss": 2,
+      "partial": false,
+      "hours": 282,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 12,
+          "won": 0,
+          "again": 4,
+          "restrictedHours": 282,
+          "meanXor": "-1.483402041965691086",
+          "futureFailedFeesXor": "0.033340204196569108"
+        },
+        "ordinary": {
+          "paths": 12,
+          "won": 4,
+          "again": 6,
+          "restrictedHours": 270.25,
+          "meanXor": "-0.952933418723819042",
+          "futureFailedFeesXor": "0.050010306294853663"
+        }
+      },
+      "close": 1780923600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.314434035308355527",
+      "restrictedHours": 78
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1782090000000,
+      "phase": 6,
+      "receipt": 1783076400000,
+      "at": 1783080000000,
+      "miss": 1,
+      "partial": false,
+      "hours": 61,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 21,
+          "won": 4,
+          "again": 3,
+          "restrictedHours": 55.23809523809524,
+          "meanXor": "-0.982153287473243854",
+          "futureFailedFeesXor": "0.01428865894138676"
+        },
+        "ordinary": {
+          "paths": 21,
+          "won": 6,
+          "again": 2,
+          "restrictedHours": 54.23809523809524,
+          "meanXor": "-0.859555185034361318",
+          "futureFailedFeesXor": "0.009525772627591173"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": false,
+      "cashXor": "-1.225041225179414652",
+      "restrictedHours": 61
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1783818000000,
+      "phase": 0,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 59,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 21,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 59,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 21,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 59,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": 1785013200000,
+      "won": false,
+      "again": true,
+      "cashXor": "-0.203233906290970412",
+      "restrictedHours": 55
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1783818000000,
+      "phase": 0,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 51,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 21,
+          "won": 3,
+          "again": 2,
+          "restrictedHours": 47.714285714285715,
+          "meanXor": "-1.264761585545859648",
+          "futureFailedFeesXor": "0.009525772627591173"
+        },
+        "ordinary": {
+          "paths": 21,
+          "won": 1,
+          "again": 2,
+          "restrictedHours": 50.476190476190474,
+          "meanXor": "-1.410428488646567141",
+          "futureFailedFeesXor": "0.009525772627591173"
+        }
+      },
+      "close": 1785013200000,
+      "won": false,
+      "again": false,
+      "cashXor": "-0.203233906290970412",
+      "restrictedHours": 47
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1783904400000,
+      "phase": 13,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 83,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 20,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 83,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 20,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 83,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": 1785110400000,
+      "won": false,
+      "again": true,
+      "cashXor": "-0.168115299245316583",
+      "restrictedHours": 82
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1783904400000,
+      "phase": 13,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 75,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 21,
+          "won": 3,
+          "again": 2,
+          "restrictedHours": 68.28571428571429,
+          "meanXor": "-1.264761585545859648",
+          "futureFailedFeesXor": "0.009525772627591173"
+        },
+        "ordinary": {
+          "paths": 21,
+          "won": 1,
+          "again": 2,
+          "restrictedHours": 73.33333333333333,
+          "meanXor": "-1.410428488646567141",
+          "futureFailedFeesXor": "0.009525772627591173"
+        }
+      },
+      "close": 1785110400000,
+      "won": false,
+      "again": false,
+      "cashXor": "-0.168115299245316583",
+      "restrictedHours": 74
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1783990800000,
+      "phase": 12,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 107,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 20,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 107,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 20,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 107,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": 1785182400000,
+      "won": false,
+      "again": true,
+      "cashXor": "-0.206532500839993411",
+      "restrictedHours": 102
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1783990800000,
+      "phase": 12,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 99,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 20,
+          "won": 2,
+          "again": 3,
+          "restrictedHours": 92.35,
+          "meanXor": "-1.336735713089466979",
+          "futureFailedFeesXor": "0.015003091888456098"
+        },
+        "ordinary": {
+          "paths": 20,
+          "won": 1,
+          "again": 3,
+          "restrictedHours": 96.05,
+          "meanXor": "-1.412197851819924765",
+          "futureFailedFeesXor": "0.015003091888456098"
+        }
+      },
+      "close": 1785182400000,
+      "won": false,
+      "again": false,
+      "cashXor": "-0.206532500839993411",
+      "restrictedHours": 94
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784077200000,
+      "phase": 11,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 131,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 19,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 131,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 19,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 131,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.575082450358829304",
+      "restrictedHours": 131
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784077200000,
+      "phase": 11,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 123,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 19,
+          "won": 3,
+          "again": 4,
+          "restrictedHours": 113.42105263157895,
+          "meanXor": "-1.256389851420474532",
+          "futureFailedFeesXor": "0.021056971071517331"
+        },
+        "ordinary": {
+          "paths": 19,
+          "won": 1,
+          "again": 3,
+          "restrictedHours": 118.63157894736842,
+          "meanXor": "-1.408889220980493333",
+          "futureFailedFeesXor": "0.015792728303637998"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.575082450358829304",
+      "restrictedHours": 123
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784077200000,
+      "phase": 11,
+      "receipt": 1785268800000,
+      "at": 1785272400000,
+      "miss": 3,
+      "partial": false,
+      "hours": 4,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 4,
+          "meanXor": "-1.575082450358829304",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 4,
+          "meanXor": "-1.575082450358829304",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": false,
+      "cashXor": "-1.575082450358829304",
+      "restrictedHours": 4
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784163600000,
+      "phase": 10,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 155,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 18,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 155,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 18,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 155,
+          "meanXor": "-1.380597925878842836",
+          "futureFailedFeesXor": "0.005556700699428184"
+        }
+      },
+      "close": 1785355200000,
+      "won": false,
+      "again": true,
+      "cashXor": "-0.176797880306327476",
+      "restrictedHours": 150
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784163600000,
+      "phase": 10,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 147,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 19,
+          "won": 3,
+          "again": 4,
+          "restrictedHours": 133.6315789473684,
+          "meanXor": "-1.256389851420474532",
+          "futureFailedFeesXor": "0.021056971071517331"
+        },
+        "ordinary": {
+          "paths": 19,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 141.3684210526316,
+          "meanXor": "-1.414153463748372666",
+          "futureFailedFeesXor": "0.021056971071517331"
+        }
+      },
+      "close": 1785355200000,
+      "won": false,
+      "again": false,
+      "cashXor": "-0.176797880306327476",
+      "restrictedHours": 142
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784250000000,
+      "phase": 9,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 179,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 18,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 179,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 18,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 179,
+          "meanXor": "-1.380597925878842836",
+          "futureFailedFeesXor": "0.005556700699428184"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.575082450358829304",
+      "restrictedHours": 179
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784250000000,
+      "phase": 9,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 171,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 18,
+          "won": 4,
+          "again": 5,
+          "restrictedHours": 144.44444444444446,
+          "meanXor": "-1.163700208961327768",
+          "futureFailedFeesXor": "0.027783503497140923"
+        },
+        "ordinary": {
+          "paths": 18,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 163.72222222222223,
+          "meanXor": "-1.410769665191664371",
+          "futureFailedFeesXor": "0.022226802797712739"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": true,
+      "cashXor": "-1.575082450358829304",
+      "restrictedHours": 171
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784250000000,
+      "phase": 9,
+      "receipt": 1785441600000,
+      "at": 1785445200000,
+      "miss": 3,
+      "partial": false,
+      "hours": 4,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 4,
+          "meanXor": "-1.575082450358829304",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 22,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 4,
+          "meanXor": "-1.575082450358829304",
+          "futureFailedFeesXor": "0"
+        }
+      },
+      "close": null,
+      "won": false,
+      "again": false,
+      "cashXor": "-1.575082450358829304",
+      "restrictedHours": 4
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 203,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 17,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 203,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 17,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 203,
+          "meanXor": "-1.380924790625868024",
+          "futureFailedFeesXor": "0.005883565446453372"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 194
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 195,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 17,
+          "won": 4,
+          "again": 4,
+          "restrictedHours": 161.23529411764707,
+          "meanXor": "-1.139501253585004149",
+          "futureFailedFeesXor": "0.023534261785813488"
+        },
+        "ordinary": {
+          "paths": 17,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 185.88235294117646,
+          "meanXor": "-1.406987772687108041",
+          "futureFailedFeesXor": "0.023534261785813488"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 186
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 227,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 16,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 227,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 16,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 227,
+          "meanXor": "-1.381292513466271359",
+          "futureFailedFeesXor": "0.006251288286856707"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 194
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 219,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 17,
+          "won": 4,
+          "again": 7,
+          "restrictedHours": 179.58823529411765,
+          "meanXor": "-1.157151949924364265",
+          "futureFailedFeesXor": "0.041184958125173604"
+        },
+        "ordinary": {
+          "paths": 17,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 208.47058823529412,
+          "meanXor": "-1.406987772687108041",
+          "futureFailedFeesXor": "0.023534261785813488"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 186
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 251,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 16,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 251,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 16,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 251,
+          "meanXor": "-1.381292513466271359",
+          "futureFailedFeesXor": "0.006251288286856707"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 194
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 243,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 16,
+          "won": 3,
+          "again": 8,
+          "restrictedHours": 209.125,
+          "meanXor": "-1.240394007127529967",
+          "futureFailedFeesXor": "0.050010306294853663"
+        },
+        "ordinary": {
+          "paths": 16,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 230.3125,
+          "meanXor": "-1.40273314361948217",
+          "futureFailedFeesXor": "0.025005153147426831"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 186
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 275,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 15,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 275,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 15,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 275,
+          "meanXor": "-1.381709266018728473",
+          "futureFailedFeesXor": "0.006668040839313821"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 194
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 267,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 15,
+          "won": 1,
+          "again": 9,
+          "restrictedHours": 257.3333333333333,
+          "meanXor": "-1.435856481348219118",
+          "futureFailedFeesXor": "0.060012367553824395"
+        },
+        "ordinary": {
+          "paths": 15,
+          "won": 0,
+          "again": 4,
+          "restrictedHours": 267,
+          "meanXor": "-1.501734001126377264",
+          "futureFailedFeesXor": "0.026672163357255286"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 186
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "receipt": 1784811600000,
+      "at": 1784815200000,
+      "miss": 1,
+      "partial": false,
+      "hours": 299,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 14,
+          "won": 0,
+          "again": 0,
+          "restrictedHours": 299,
+          "meanXor": "-1.375041225179414652",
+          "futureFailedFeesXor": "0"
+        },
+        "ordinary": {
+          "paths": 14,
+          "won": 0,
+          "again": 1,
+          "restrictedHours": 299,
+          "meanXor": "-1.382185554650108032",
+          "futureFailedFeesXor": "0.00714432947069338"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": true,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 194
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "receipt": 1784840400000,
+      "at": 1784844000000,
+      "miss": 2,
+      "partial": false,
+      "hours": 291,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 14,
+          "won": 1,
+          "again": 12,
+          "restrictedHours": 278.92857142857144,
+          "meanXor": "-1.454489087158806198",
+          "futureFailedFeesXor": "0.085731953648320565"
+        },
+        "ordinary": {
+          "paths": 14,
+          "won": 1,
+          "again": 4,
+          "restrictedHours": 278.92857142857144,
+          "meanXor": "-1.397334451393259154",
+          "futureFailedFeesXor": "0.028577317882773521"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.021314771985018976",
+      "restrictedHours": 186
+    },
+    {
+      "scenario": "delayHalf",
+      "start": 1784768400000,
+      "phase": 3,
+      "receipt": 1785106800000,
+      "at": 1785110400000,
+      "miss": 1,
+      "partial": false,
+      "hours": 241,
+      "forecast": {
+        "currentlyProfitable": false,
+        "matched": {
+          "paths": 16,
+          "won": 8,
+          "again": 4,
+          "restrictedHours": 140.8125,
+          "meanXor": "-0.671213502226282592",
+          "futureFailedFeesXor": "0.025005153147426831"
+        },
+        "ordinary": {
+          "paths": 16,
+          "won": 8,
+          "again": 4,
+          "restrictedHours": 144.25,
+          "meanXor": "-0.666145920185782639",
+          "futureFailedFeesXor": "0.025005153147426831"
+        }
+      },
+      "close": 1785513600000,
+      "won": true,
+      "again": false,
+      "cashXor": "0.018434615729335839",
+      "restrictedHours": 112
+    }
+  ],
+  "retries": [
+    {
+      "arm": "reboundEntry",
+      "scenario": "delay",
+      "start": 1784768400000,
+      "phase": 3,
+      "at": 1785506400000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 471600000,
+      "basis": "1362541225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3068900,
+      "paths": 19,
+      "now": {
+        "soldBps": 8653,
+        "cash": "-174477726530380397",
+        "failedFees": "40388586575862212",
+        "restrictedMs": 84960073
+      },
+      "later": {
+        "soldBps": 8576,
+        "cash": "-155495648503181036",
+        "failedFees": "35900965845210855",
+        "restrictedMs": 102313684
+      },
+      "staleBps": 3140,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delay",
+      "start": 1788483600000,
+      "phase": 2,
+      "at": 1789390800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 302400000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 20,
+      "now": {
+        "soldBps": 8634,
+        "cash": "-188134937611872496",
+        "failedFees": "50074436177625763",
+        "restrictedMs": 64227710
+      },
+      "later": {
+        "soldBps": 9089,
+        "cash": "-99228252140423647",
+        "failedFees": "31865550294852758",
+        "restrictedMs": 46047699
+      },
+      "staleBps": 2730,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delay",
+      "start": 1788570000000,
+      "phase": 1,
+      "at": 1789390800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 388800000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 20,
+      "now": {
+        "soldBps": 8634,
+        "cash": "-188134937611872496",
+        "failedFees": "50074436177625763",
+        "restrictedMs": 76024636
+      },
+      "later": {
+        "soldBps": 9089,
+        "cash": "-99228252140423647",
+        "failedFees": "31865550294852758",
+        "restrictedMs": 53912317
+      },
+      "staleBps": 2730,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delay",
+      "start": 1788656400000,
+      "phase": 0,
+      "at": 1789390800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 475200000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 19,
+      "now": {
+        "soldBps": 9041,
+        "cash": "-116853917893341368",
+        "failedFees": "38334496595311589",
+        "restrictedMs": 69677752
+      },
+      "later": {
+        "soldBps": 8562,
+        "cash": "-181348906482582119",
+        "failedFees": "43126308669725538",
+        "restrictedMs": 85382204
+      },
+      "staleBps": 2395,
+      "recoveredBps": 6000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 244800000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 21,
+      "now": {
+        "soldBps": 8722,
+        "cash": "-137448654489188608",
+        "failedFees": "29804123617145324",
+        "restrictedMs": 57927276
+      },
+      "later": {
+        "soldBps": 6919,
+        "cash": "-400567069154324357",
+        "failedFees": "51092783343677698",
+        "restrictedMs": 113210393
+      },
+      "staleBps": 2979,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 331200000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 20,
+      "now": {
+        "soldBps": 8659,
+        "cash": "-155368396718460553",
+        "failedFees": "35764948340574389",
+        "restrictedMs": 72248185
+      },
+      "later": {
+        "soldBps": 7659,
+        "cash": "-301181048043163752",
+        "failedFees": "58118041053433382",
+        "restrictedMs": 131997277
+      },
+      "staleBps": 3128,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 46800000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 22,
+      "now": {
+        "soldBps": 7944,
+        "cash": "-243057600636515144",
+        "failedFees": "24670864559122277",
+        "restrictedMs": 13763505
+      },
+      "later": {
+        "soldBps": 4525,
+        "cash": "-787888646940344806",
+        "failedFees": "53453539878098267",
+        "restrictedMs": 30701073
+      },
+      "staleBps": 2466,
+      "recoveredBps": 1666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 417600000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 20,
+      "now": {
+        "soldBps": 8659,
+        "cash": "-153139690254748858",
+        "failedFees": "35764948340574389",
+        "restrictedMs": 83833641
+      },
+      "later": {
+        "soldBps": 8106,
+        "cash": "-228900246055899250",
+        "failedFees": "76000515223720576",
+        "restrictedMs": 170405461
+      },
+      "staleBps": 3128,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 133200000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 22,
+      "now": {
+        "soldBps": 8766,
+        "cash": "-107563250669940040",
+        "failedFees": "28782675318975989",
+        "restrictedMs": 28414978
+      },
+      "later": {
+        "soldBps": 5758,
+        "cash": "-585224316669129469",
+        "failedFees": "53453539878098267",
+        "restrictedMs": 68249608
+      },
+      "staleBps": 2877,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 504000000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 19,
+      "now": {
+        "soldBps": 8118,
+        "cash": "-244457189269010616",
+        "failedFees": "42353228298048618",
+        "restrictedMs": 117040198
+      },
+      "later": {
+        "soldBps": 8006,
+        "cash": "-250368680224435047",
+        "failedFees": "70588713830081031",
+        "restrictedMs": 182704313
+      },
+      "staleBps": 3293,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 219600000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 21,
+      "now": {
+        "soldBps": 9138,
+        "cash": "-39464342889376308",
+        "failedFees": "25845667633366195",
+        "restrictedMs": 35504628
+      },
+      "later": {
+        "soldBps": 6463,
+        "cash": "-480842082342180954",
+        "failedFees": "60306557811187788",
+        "restrictedMs": 110238671
+      },
+      "staleBps": 2584,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 590400000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 18,
+      "now": {
+        "soldBps": 9006,
+        "cash": "-103993006703921782",
+        "failedFees": "34771477553336211",
+        "restrictedMs": 110312127
+      },
+      "later": {
+        "soldBps": 8392,
+        "cash": "-184510417583331489",
+        "failedFees": "74510309042863310",
+        "restrictedMs": 208806068
+      },
+      "staleBps": 2979,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 306000000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 20,
+      "now": {
+        "soldBps": 8643,
+        "cash": "-131378598980220624",
+        "failedFees": "31660942850873588",
+        "restrictedMs": 58605894
+      },
+      "later": {
+        "soldBps": 6738,
+        "cash": "-443816361476532239",
+        "failedFees": "67844877537586262",
+        "restrictedMs": 146676197
+      },
+      "staleBps": 3165,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 676800000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 18,
+      "now": {
+        "soldBps": 9006,
+        "cash": "-96181873648134187",
+        "failedFees": "49673539361908873",
+        "restrictedMs": 162160615
+      },
+      "later": {
+        "soldBps": 8947,
+        "cash": "-108584134814946414",
+        "failedFees": "74510309042863310",
+        "restrictedMs": 220475765
+      },
+      "staleBps": 3973,
+      "recoveredBps": 7500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 392400000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 20,
+      "now": {
+        "soldBps": 8643,
+        "cash": "-131288714597115620",
+        "failedFees": "36183934686712673",
+        "restrictedMs": 72768985
+      },
+      "later": {
+        "soldBps": 7643,
+        "cash": "-293983718053636809",
+        "failedFees": "76890861209264430",
+        "restrictedMs": 178398555
+      },
+      "staleBps": 3165,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 763200000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 17,
+      "now": {
+        "soldBps": 9474,
+        "cash": "-25871416070982400",
+        "failedFees": "47335961038995514",
+        "restrictedMs": 140653483
+      },
+      "later": {
+        "soldBps": 9474,
+        "cash": "-38343765693508554",
+        "failedFees": "73633717171770801",
+        "restrictedMs": 178299472
+      },
+      "staleBps": 3680,
+      "recoveredBps": 8571,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 478800000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 19,
+      "now": {
+        "soldBps": 9047,
+        "cash": "-61704553913916391",
+        "failedFees": "28566264226352110",
+        "restrictedMs": 80711625
+      },
+      "later": {
+        "soldBps": 7995,
+        "cash": "-232567620708883278",
+        "failedFees": "71415660565880275",
+        "restrictedMs": 200977272
+      },
+      "staleBps": 2856,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 849600000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 16,
+      "now": {
+        "soldBps": 9441,
+        "cash": "-30321561277914499",
+        "failedFees": "50294458603932734",
+        "restrictedMs": 154070463
+      },
+      "later": {
+        "soldBps": 9441,
+        "cash": "-43573432751848538",
+        "failedFees": "78235824495006476",
+        "restrictedMs": 193844326
+      },
+      "staleBps": 3910,
+      "recoveredBps": 8571,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 565200000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 18,
+      "now": {
+        "soldBps": 9497,
+        "cash": "5468594981839400",
+        "failedFees": "35178825389859543",
+        "restrictedMs": 71267661
+      },
+      "later": {
+        "soldBps": 8439,
+        "cash": "-172596661512722490",
+        "failedFees": "85434290232516033",
+        "restrictedMs": 204632385
+      },
+      "staleBps": 3014,
+      "recoveredBps": 8333,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 936000000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 15,
+      "now": {
+        "soldBps": 9404,
+        "cash": "-45537606688329843",
+        "failedFees": "47686597787432518",
+        "restrictedMs": 147821826
+      },
+      "later": {
+        "soldBps": 9404,
+        "cash": "-46856597166447234",
+        "failedFees": "83451546128006907",
+        "restrictedMs": 211461827
+      },
+      "staleBps": 3575,
+      "recoveredBps": 8333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 651600000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 18,
+      "now": {
+        "soldBps": 10000,
+        "cash": "84831134271908816",
+        "failedFees": "35178825389859543",
+        "restrictedMs": 74342661
+      },
+      "later": {
+        "soldBps": 9497,
+        "cash": "-1782951520911221",
+        "failedFees": "85434290232516033",
+        "restrictedMs": 185583851
+      },
+      "staleBps": 3014,
+      "recoveredBps": 10000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "at": 1780635600000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1022400000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 14,
+      "now": {
+        "soldBps": 9361,
+        "cash": "-51171942137905077",
+        "failedFees": "38319587507758274",
+        "restrictedMs": 131025981
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "66226095868811584",
+        "failedFees": "89412370851435972",
+        "restrictedMs": 226227282
+      },
+      "staleBps": 3192,
+      "recoveredBps": 8000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "at": 1780920000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 738000000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 17,
+      "now": {
+        "soldBps": 10000,
+        "cash": "90471858716269859",
+        "failedFees": "37248168059851281",
+        "restrictedMs": 90015588
+      },
+      "later": {
+        "soldBps": 9467,
+        "cash": "-5204931500674336",
+        "failedFees": "90459836716781682",
+        "restrictedMs": 192495705
+      },
+      "staleBps": 3192,
+      "recoveredBps": 10000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1783818000000,
+      "phase": 0,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 190800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 21,
+      "now": {
+        "soldBps": 7250,
+        "cash": "-387918953539019984",
+        "failedFees": "41252751508030363",
+        "restrictedMs": 62526283
+      },
+      "later": {
+        "soldBps": 6738,
+        "cash": "-440670251574278789",
+        "failedFees": "36669112451582545",
+        "restrictedMs": 93424899
+      },
+      "staleBps": 3666,
+      "recoveredBps": 2500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1783904400000,
+      "phase": 13,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 277200000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 21,
+      "now": {
+        "soldBps": 6792,
+        "cash": "-461921248324931297",
+        "failedFees": "55003668677373818",
+        "restrictedMs": 109544728
+      },
+      "later": {
+        "soldBps": 8131,
+        "cash": "-234969906604997823",
+        "failedFees": "32085473395134727",
+        "restrictedMs": 102478355
+      },
+      "staleBps": 4582,
+      "recoveredBps": 3000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1783990800000,
+      "phase": 12,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 363600000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 20,
+      "now": {
+        "soldBps": 6631,
+        "cash": "-490780714152974979",
+        "failedFees": "62566673120512718",
+        "restrictedMs": 143950681
+      },
+      "later": {
+        "soldBps": 8056,
+        "cash": "-249232368662460701",
+        "failedFees": "33689747064891463",
+        "restrictedMs": 120644533
+      },
+      "staleBps": 4811,
+      "recoveredBps": 3000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784077200000,
+      "phase": 11,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 450000000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 19,
+      "now": {
+        "soldBps": 6960,
+        "cash": "-436525862888163078",
+        "failedFees": "60793528538150009",
+        "restrictedMs": 169943676
+      },
+      "later": {
+        "soldBps": 7954,
+        "cash": "-262977090576763684",
+        "failedFees": "35462891647254172",
+        "restrictedMs": 144298493
+      },
+      "staleBps": 4558,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784163600000,
+      "phase": 10,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 536400000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 19,
+      "now": {
+        "soldBps": 6960,
+        "cash": "-435040686658901639",
+        "failedFees": "60793528538150009",
+        "restrictedMs": 196201068
+      },
+      "later": {
+        "soldBps": 8460,
+        "cash": "-185441335804560615",
+        "failedFees": "40529019025433339",
+        "restrictedMs": 178385427
+      },
+      "staleBps": 4558,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784250000000,
+      "phase": 9,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 622800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 18,
+      "now": {
+        "soldBps": 7861,
+        "cash": "-302072916246749212",
+        "failedFees": "53475788991891212",
+        "restrictedMs": 168414020
+      },
+      "later": {
+        "soldBps": 8930,
+        "cash": "-118605765160771741",
+        "failedFees": "37433052294323848",
+        "restrictedMs": 148872070
+      },
+      "staleBps": 3742,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 709200000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 17,
+      "now": {
+        "soldBps": 7735,
+        "cash": "-320960243558354351",
+        "failedFees": "56621423638473048",
+        "restrictedMs": 197681264
+      },
+      "later": {
+        "soldBps": 8867,
+        "cash": "-126700907114378206",
+        "failedFees": "39634996546931133",
+        "restrictedMs": 166995857
+      },
+      "staleBps": 3962,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "at": 1785510000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 36000000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 22,
+      "now": {
+        "soldBps": 5957,
+        "cash": "-625318051081907544",
+        "failedFees": "48516498445826384",
+        "restrictedMs": 16298184
+      },
+      "later": {
+        "soldBps": 5402,
+        "cash": "-688630349390511270",
+        "failedFees": "32344332297217589",
+        "restrictedMs": 20404287
+      },
+      "staleBps": 4042,
+      "recoveredBps": 0,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 795600000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 17,
+      "now": {
+        "soldBps": 8301,
+        "cash": "-236381109720585210",
+        "failedFees": "50959281274625743",
+        "restrictedMs": 172410669
+      },
+      "later": {
+        "soldBps": 9433,
+        "cash": "-42724075525567917",
+        "failedFees": "33972854183083829",
+        "restrictedMs": 131088068
+      },
+      "staleBps": 3396,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "at": 1785510000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 122400000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 22,
+      "now": {
+        "soldBps": 6766,
+        "cash": "-492354826292857496",
+        "failedFees": "52559539982978582",
+        "restrictedMs": 49185591
+      },
+      "later": {
+        "soldBps": 7524,
+        "cash": "-352166118783638835",
+        "failedFees": "36387373834369788",
+        "restrictedMs": 48177471
+      },
+      "staleBps": 4446,
+      "recoveredBps": 2727,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 882000000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 16,
+      "now": {
+        "soldBps": 8195,
+        "cash": "-257909918233346054",
+        "failedFees": "48128210092702091",
+        "restrictedMs": 194229484
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "42417693514520320",
+        "failedFees": "30080131307938806",
+        "restrictedMs": 87593964
+      },
+      "staleBps": 3007,
+      "recoveredBps": 4000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "at": 1785510000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 208800000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 21,
+      "now": {
+        "soldBps": 6612,
+        "cash": "-516238491720465429",
+        "failedFees": "55062375220263277",
+        "restrictedMs": 85981236
+      },
+      "later": {
+        "soldBps": 7777,
+        "cash": "-304649082678857453",
+        "failedFees": "38120105921720730",
+        "restrictedMs": 76478577
+      },
+      "staleBps": 4658,
+      "recoveredBps": 2727,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 968400000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 15,
+      "now": {
+        "soldBps": 8075,
+        "cash": "-281231510747745289",
+        "failedFees": "44919662753188618",
+        "restrictedMs": 217571667
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "32296737687611260",
+        "failedFees": "19251284037080836",
+        "restrictedMs": 77673558
+      },
+      "staleBps": 2566,
+      "recoveredBps": 2500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "at": 1785510000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 295200000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 20,
+      "now": {
+        "soldBps": 7776,
+        "cash": "-329965660643836356",
+        "failedFees": "57815493981276441",
+        "restrictedMs": 103726299
+      },
+      "later": {
+        "soldBps": 8610,
+        "cash": "-171177074484939703",
+        "failedFees": "40026111217806766",
+        "restrictedMs": 82186079
+      },
+      "staleBps": 4446,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "at": 1784836800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1054800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 14,
+      "now": {
+        "soldBps": 9312,
+        "cash": "-90254108520590966",
+        "failedFees": "41252751508030363",
+        "restrictedMs": 140065473
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "26375779614982258",
+        "failedFees": "27501834338686909",
+        "restrictedMs": 88725360
+      },
+      "staleBps": 2062,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "at": 1785510000000,
+      "mode": "reboundEntry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 381600000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 20,
+      "now": {
+        "soldBps": 7776,
+        "cash": "-330646786736895772",
+        "failedFees": "53368148290409022",
+        "restrictedMs": 110609371
+      },
+      "later": {
+        "soldBps": 8166,
+        "cash": "-241232554726692440",
+        "failedFees": "44473456908674185",
+        "restrictedMs": 110836939
+      },
+      "staleBps": 4001,
+      "recoveredBps": 4444,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784768400000,
+      "phase": 3,
+      "at": 1785510000000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 468000000,
+      "basis": "1362541225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3105883,
+      "paths": 19,
+      "now": {
+        "soldBps": 8637,
+        "cash": "-178748510418977673",
+        "failedFees": "40875305301573415",
+        "restrictedMs": 93830360
+      },
+      "later": {
+        "soldBps": 8565,
+        "cash": "-164183456770482717",
+        "failedFees": "49958706479700841",
+        "restrictedMs": 131836552
+      },
+      "staleBps": 3178,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundEntry",
+      "scenario": "delayHalf",
+      "start": 1784941200000,
+      "phase": 1,
+      "at": 1785016800000,
+      "mode": "reboundEntry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1134000000,
+      "basis": "1225041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3533334,
+      "paths": 13,
+      "now": {
+        "soldBps": 8490,
+        "cash": "-191598887406219582",
+        "failedFees": "45308491174877044",
+        "restrictedMs": 211456450
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "30706512008277933",
+        "failedFees": "22654245587438522",
+        "restrictedMs": 71584625
+      },
+      "staleBps": 2264,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delay",
+      "start": 1784768400000,
+      "phase": 3,
+      "at": 1785506400000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 471600000,
+      "basis": "1362541225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3068900,
+      "paths": 19,
+      "now": {
+        "soldBps": 8653,
+        "cash": "-174477726530380397",
+        "failedFees": "40388586575862212",
+        "restrictedMs": 84960073
+      },
+      "later": {
+        "soldBps": 8576,
+        "cash": "-155495648503181036",
+        "failedFees": "35900965845210855",
+        "restrictedMs": 102313684
+      },
+      "staleBps": 3140,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delay",
+      "start": 1788483600000,
+      "phase": 2,
+      "at": 1789390800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 302400000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 20,
+      "now": {
+        "soldBps": 8634,
+        "cash": "-188134937611872496",
+        "failedFees": "50074436177625763",
+        "restrictedMs": 64227710
+      },
+      "later": {
+        "soldBps": 9089,
+        "cash": "-99228252140423647",
+        "failedFees": "31865550294852758",
+        "restrictedMs": 46047699
+      },
+      "staleBps": 2730,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delay",
+      "start": 1788570000000,
+      "phase": 1,
+      "at": 1789390800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 388800000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 20,
+      "now": {
+        "soldBps": 8634,
+        "cash": "-188134937611872496",
+        "failedFees": "50074436177625763",
+        "restrictedMs": 76024636
+      },
+      "later": {
+        "soldBps": 9089,
+        "cash": "-99228252140423647",
+        "failedFees": "31865550294852758",
+        "restrictedMs": 53912317
+      },
+      "staleBps": 2730,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delay",
+      "start": 1788656400000,
+      "phase": 0,
+      "at": 1789390800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 475200000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 19,
+      "now": {
+        "soldBps": 9041,
+        "cash": "-116853917893341368",
+        "failedFees": "38334496595311589",
+        "restrictedMs": 69677752
+      },
+      "later": {
+        "soldBps": 8562,
+        "cash": "-181348906482582119",
+        "failedFees": "43126308669725538",
+        "restrictedMs": 85382204
+      },
+      "staleBps": 2395,
+      "recoveredBps": 6000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 244800000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 21,
+      "now": {
+        "soldBps": 8722,
+        "cash": "-137448654489188608",
+        "failedFees": "29804123617145324",
+        "restrictedMs": 57927276
+      },
+      "later": {
+        "soldBps": 6919,
+        "cash": "-400567069154324357",
+        "failedFees": "51092783343677698",
+        "restrictedMs": 113210393
+      },
+      "staleBps": 2979,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 331200000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 20,
+      "now": {
+        "soldBps": 8659,
+        "cash": "-155368396718460553",
+        "failedFees": "35764948340574389",
+        "restrictedMs": 72248185
+      },
+      "later": {
+        "soldBps": 7659,
+        "cash": "-301181048043163752",
+        "failedFees": "58118041053433382",
+        "restrictedMs": 131997277
+      },
+      "staleBps": 3128,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 46800000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 22,
+      "now": {
+        "soldBps": 7944,
+        "cash": "-243057600636515144",
+        "failedFees": "24670864559122277",
+        "restrictedMs": 13763505
+      },
+      "later": {
+        "soldBps": 4525,
+        "cash": "-787888646940344806",
+        "failedFees": "53453539878098267",
+        "restrictedMs": 30701073
+      },
+      "staleBps": 2466,
+      "recoveredBps": 1666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 417600000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 20,
+      "now": {
+        "soldBps": 8659,
+        "cash": "-153139690254748858",
+        "failedFees": "35764948340574389",
+        "restrictedMs": 83833641
+      },
+      "later": {
+        "soldBps": 8106,
+        "cash": "-228900246055899250",
+        "failedFees": "76000515223720576",
+        "restrictedMs": 170405461
+      },
+      "staleBps": 3128,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 133200000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 22,
+      "now": {
+        "soldBps": 8766,
+        "cash": "-107563250669940040",
+        "failedFees": "28782675318975989",
+        "restrictedMs": 28414978
+      },
+      "later": {
+        "soldBps": 5758,
+        "cash": "-585224316669129469",
+        "failedFees": "53453539878098267",
+        "restrictedMs": 68249608
+      },
+      "staleBps": 2877,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 504000000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 19,
+      "now": {
+        "soldBps": 8118,
+        "cash": "-244457189269010616",
+        "failedFees": "42353228298048618",
+        "restrictedMs": 117040198
+      },
+      "later": {
+        "soldBps": 8006,
+        "cash": "-250368680224435047",
+        "failedFees": "70588713830081031",
+        "restrictedMs": 182704313
+      },
+      "staleBps": 3293,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 219600000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 21,
+      "now": {
+        "soldBps": 9138,
+        "cash": "-39464342889376308",
+        "failedFees": "25845667633366195",
+        "restrictedMs": 35504628
+      },
+      "later": {
+        "soldBps": 6463,
+        "cash": "-480842082342180954",
+        "failedFees": "60306557811187788",
+        "restrictedMs": 110238671
+      },
+      "staleBps": 2584,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 590400000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 18,
+      "now": {
+        "soldBps": 9006,
+        "cash": "-103993006703921782",
+        "failedFees": "34771477553336211",
+        "restrictedMs": 110312127
+      },
+      "later": {
+        "soldBps": 8392,
+        "cash": "-184510417583331489",
+        "failedFees": "74510309042863310",
+        "restrictedMs": 208806068
+      },
+      "staleBps": 2979,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 306000000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 20,
+      "now": {
+        "soldBps": 8643,
+        "cash": "-131378598980220624",
+        "failedFees": "31660942850873588",
+        "restrictedMs": 58605894
+      },
+      "later": {
+        "soldBps": 6738,
+        "cash": "-443816361476532239",
+        "failedFees": "67844877537586262",
+        "restrictedMs": 146676197
+      },
+      "staleBps": 3165,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 676800000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 18,
+      "now": {
+        "soldBps": 9006,
+        "cash": "-96181873648134187",
+        "failedFees": "49673539361908873",
+        "restrictedMs": 162160615
+      },
+      "later": {
+        "soldBps": 8947,
+        "cash": "-108584134814946414",
+        "failedFees": "74510309042863310",
+        "restrictedMs": 220475765
+      },
+      "staleBps": 3973,
+      "recoveredBps": 7500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 392400000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 20,
+      "now": {
+        "soldBps": 8643,
+        "cash": "-131288714597115620",
+        "failedFees": "36183934686712673",
+        "restrictedMs": 72768985
+      },
+      "later": {
+        "soldBps": 7643,
+        "cash": "-293983718053636809",
+        "failedFees": "76890861209264430",
+        "restrictedMs": 178398555
+      },
+      "staleBps": 3165,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 763200000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 17,
+      "now": {
+        "soldBps": 9474,
+        "cash": "-25871416070982400",
+        "failedFees": "47335961038995514",
+        "restrictedMs": 140653483
+      },
+      "later": {
+        "soldBps": 9474,
+        "cash": "-38343765693508554",
+        "failedFees": "73633717171770801",
+        "restrictedMs": 178299472
+      },
+      "staleBps": 3680,
+      "recoveredBps": 8571,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 478800000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 19,
+      "now": {
+        "soldBps": 9047,
+        "cash": "-61704553913916391",
+        "failedFees": "28566264226352110",
+        "restrictedMs": 80711625
+      },
+      "later": {
+        "soldBps": 7995,
+        "cash": "-232567620708883278",
+        "failedFees": "71415660565880275",
+        "restrictedMs": 200977272
+      },
+      "staleBps": 2856,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 849600000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 16,
+      "now": {
+        "soldBps": 9441,
+        "cash": "-30321561277914499",
+        "failedFees": "50294458603932734",
+        "restrictedMs": 154070463
+      },
+      "later": {
+        "soldBps": 9441,
+        "cash": "-43573432751848538",
+        "failedFees": "78235824495006476",
+        "restrictedMs": 193844326
+      },
+      "staleBps": 3910,
+      "recoveredBps": 8571,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 565200000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 18,
+      "now": {
+        "soldBps": 9497,
+        "cash": "5468594981839400",
+        "failedFees": "35178825389859543",
+        "restrictedMs": 71267661
+      },
+      "later": {
+        "soldBps": 8439,
+        "cash": "-172596661512722490",
+        "failedFees": "85434290232516033",
+        "restrictedMs": 204632385
+      },
+      "staleBps": 3014,
+      "recoveredBps": 8333,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 936000000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 15,
+      "now": {
+        "soldBps": 9404,
+        "cash": "-45537606688329843",
+        "failedFees": "47686597787432518",
+        "restrictedMs": 147821826
+      },
+      "later": {
+        "soldBps": 9404,
+        "cash": "-46856597166447234",
+        "failedFees": "83451546128006907",
+        "restrictedMs": 211461827
+      },
+      "staleBps": 3575,
+      "recoveredBps": 8333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 651600000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 18,
+      "now": {
+        "soldBps": 10000,
+        "cash": "84831134271908816",
+        "failedFees": "35178825389859543",
+        "restrictedMs": 74342661
+      },
+      "later": {
+        "soldBps": 9497,
+        "cash": "-1782951520911221",
+        "failedFees": "85434290232516033",
+        "restrictedMs": 185583851
+      },
+      "staleBps": 3014,
+      "recoveredBps": 10000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "at": 1780635600000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1022400000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 14,
+      "now": {
+        "soldBps": 9361,
+        "cash": "-51171942137905077",
+        "failedFees": "38319587507758274",
+        "restrictedMs": 131025981
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "66226095868811584",
+        "failedFees": "89412370851435972",
+        "restrictedMs": 226227282
+      },
+      "staleBps": 3192,
+      "recoveredBps": 8000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "at": 1780920000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 738000000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 17,
+      "now": {
+        "soldBps": 10000,
+        "cash": "90471858716269859",
+        "failedFees": "37248168059851281",
+        "restrictedMs": 90015588
+      },
+      "later": {
+        "soldBps": 9467,
+        "cash": "-5204931500674336",
+        "failedFees": "90459836716781682",
+        "restrictedMs": 192495705
+      },
+      "staleBps": 3192,
+      "recoveredBps": 10000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1783818000000,
+      "phase": 0,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 190800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 21,
+      "now": {
+        "soldBps": 7250,
+        "cash": "-387918953539019984",
+        "failedFees": "41252751508030363",
+        "restrictedMs": 62526283
+      },
+      "later": {
+        "soldBps": 6738,
+        "cash": "-440670251574278789",
+        "failedFees": "36669112451582545",
+        "restrictedMs": 93424899
+      },
+      "staleBps": 3666,
+      "recoveredBps": 2500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1783904400000,
+      "phase": 13,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 277200000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 21,
+      "now": {
+        "soldBps": 6792,
+        "cash": "-461921248324931297",
+        "failedFees": "55003668677373818",
+        "restrictedMs": 109544728
+      },
+      "later": {
+        "soldBps": 8131,
+        "cash": "-234969906604997823",
+        "failedFees": "32085473395134727",
+        "restrictedMs": 102478355
+      },
+      "staleBps": 4582,
+      "recoveredBps": 3000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1783990800000,
+      "phase": 12,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 363600000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 20,
+      "now": {
+        "soldBps": 6631,
+        "cash": "-490780714152974979",
+        "failedFees": "62566673120512718",
+        "restrictedMs": 143950681
+      },
+      "later": {
+        "soldBps": 8056,
+        "cash": "-249232368662460701",
+        "failedFees": "33689747064891463",
+        "restrictedMs": 120644533
+      },
+      "staleBps": 4811,
+      "recoveredBps": 3000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784077200000,
+      "phase": 11,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 450000000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 19,
+      "now": {
+        "soldBps": 6960,
+        "cash": "-436525862888163078",
+        "failedFees": "60793528538150009",
+        "restrictedMs": 169943676
+      },
+      "later": {
+        "soldBps": 7954,
+        "cash": "-262977090576763684",
+        "failedFees": "35462891647254172",
+        "restrictedMs": 144298493
+      },
+      "staleBps": 4558,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784163600000,
+      "phase": 10,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 536400000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 19,
+      "now": {
+        "soldBps": 6960,
+        "cash": "-435040686658901639",
+        "failedFees": "60793528538150009",
+        "restrictedMs": 196201068
+      },
+      "later": {
+        "soldBps": 8460,
+        "cash": "-185441335804560615",
+        "failedFees": "40529019025433339",
+        "restrictedMs": 178385427
+      },
+      "staleBps": 4558,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784250000000,
+      "phase": 9,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 622800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 18,
+      "now": {
+        "soldBps": 7861,
+        "cash": "-302072916246749212",
+        "failedFees": "53475788991891212",
+        "restrictedMs": 168414020
+      },
+      "later": {
+        "soldBps": 8930,
+        "cash": "-118605765160771741",
+        "failedFees": "37433052294323848",
+        "restrictedMs": 148872070
+      },
+      "staleBps": 3742,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 709200000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 17,
+      "now": {
+        "soldBps": 7735,
+        "cash": "-320960243558354351",
+        "failedFees": "56621423638473048",
+        "restrictedMs": 197681264
+      },
+      "later": {
+        "soldBps": 8867,
+        "cash": "-126700907114378206",
+        "failedFees": "39634996546931133",
+        "restrictedMs": 166995857
+      },
+      "staleBps": 3962,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "at": 1785510000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 36000000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 22,
+      "now": {
+        "soldBps": 5957,
+        "cash": "-625318051081907544",
+        "failedFees": "48516498445826384",
+        "restrictedMs": 16298184
+      },
+      "later": {
+        "soldBps": 5402,
+        "cash": "-688630349390511270",
+        "failedFees": "32344332297217589",
+        "restrictedMs": 20404287
+      },
+      "staleBps": 4042,
+      "recoveredBps": 0,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 795600000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 17,
+      "now": {
+        "soldBps": 8301,
+        "cash": "-236381109720585210",
+        "failedFees": "50959281274625743",
+        "restrictedMs": 172410669
+      },
+      "later": {
+        "soldBps": 9433,
+        "cash": "-42724075525567917",
+        "failedFees": "33972854183083829",
+        "restrictedMs": 131088068
+      },
+      "staleBps": 3396,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "at": 1785510000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 122400000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 22,
+      "now": {
+        "soldBps": 6766,
+        "cash": "-492354826292857496",
+        "failedFees": "52559539982978582",
+        "restrictedMs": 49185591
+      },
+      "later": {
+        "soldBps": 7524,
+        "cash": "-352166118783638835",
+        "failedFees": "36387373834369788",
+        "restrictedMs": 48177471
+      },
+      "staleBps": 4446,
+      "recoveredBps": 2727,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 882000000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 16,
+      "now": {
+        "soldBps": 8195,
+        "cash": "-257909918233346054",
+        "failedFees": "48128210092702091",
+        "restrictedMs": 194229484
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "42417693514520320",
+        "failedFees": "30080131307938806",
+        "restrictedMs": 87593964
+      },
+      "staleBps": 3007,
+      "recoveredBps": 4000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "at": 1785510000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 208800000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 21,
+      "now": {
+        "soldBps": 6612,
+        "cash": "-516238491720465429",
+        "failedFees": "55062375220263277",
+        "restrictedMs": 85981236
+      },
+      "later": {
+        "soldBps": 7777,
+        "cash": "-304649082678857453",
+        "failedFees": "38120105921720730",
+        "restrictedMs": 76478577
+      },
+      "staleBps": 4658,
+      "recoveredBps": 2727,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 968400000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 15,
+      "now": {
+        "soldBps": 8075,
+        "cash": "-281231510747745289",
+        "failedFees": "44919662753188618",
+        "restrictedMs": 217571667
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "32296737687611260",
+        "failedFees": "19251284037080836",
+        "restrictedMs": 77673558
+      },
+      "staleBps": 2566,
+      "recoveredBps": 2500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "at": 1785510000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 295200000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 20,
+      "now": {
+        "soldBps": 7776,
+        "cash": "-329965660643836356",
+        "failedFees": "57815493981276441",
+        "restrictedMs": 103726299
+      },
+      "later": {
+        "soldBps": 8610,
+        "cash": "-171177074484939703",
+        "failedFees": "40026111217806766",
+        "restrictedMs": 82186079
+      },
+      "staleBps": 4446,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "at": 1784836800000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1054800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 14,
+      "now": {
+        "soldBps": 9312,
+        "cash": "-90254108520590966",
+        "failedFees": "41252751508030363",
+        "restrictedMs": 140065473
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "26375779614982258",
+        "failedFees": "27501834338686909",
+        "restrictedMs": 88725360
+      },
+      "staleBps": 2062,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "at": 1785510000000,
+      "mode": "reboundRetry",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 381600000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 20,
+      "now": {
+        "soldBps": 7776,
+        "cash": "-330646786736895772",
+        "failedFees": "53368148290409022",
+        "restrictedMs": 110609371
+      },
+      "later": {
+        "soldBps": 8166,
+        "cash": "-241232554726692440",
+        "failedFees": "44473456908674185",
+        "restrictedMs": 110836939
+      },
+      "staleBps": 4001,
+      "recoveredBps": 4444,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "reboundRetry",
+      "scenario": "delayHalf",
+      "start": 1784768400000,
+      "phase": 3,
+      "at": 1785510000000,
+      "mode": "reboundRetry",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 468000000,
+      "basis": "1362541225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3105883,
+      "paths": 19,
+      "now": {
+        "soldBps": 8637,
+        "cash": "-178748510418977673",
+        "failedFees": "40875305301573415",
+        "restrictedMs": 93830360
+      },
+      "later": {
+        "soldBps": 8565,
+        "cash": "-164183456770482717",
+        "failedFees": "49958706479700841",
+        "restrictedMs": 131836552
+      },
+      "staleBps": 3178,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delay",
+      "start": 1784768400000,
+      "phase": 3,
+      "at": 1785506400000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 471600000,
+      "basis": "1362541225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3068900,
+      "paths": 19,
+      "now": {
+        "soldBps": 8653,
+        "cash": "-174477726530380397",
+        "failedFees": "40388586575862212",
+        "restrictedMs": 84960073
+      },
+      "later": {
+        "soldBps": 8576,
+        "cash": "-155495648503181036",
+        "failedFees": "35900965845210855",
+        "restrictedMs": 102313684
+      },
+      "staleBps": 3140,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delay",
+      "start": 1788483600000,
+      "phase": 2,
+      "at": 1789390800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 302400000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 20,
+      "now": {
+        "soldBps": 8634,
+        "cash": "-188134937611872496",
+        "failedFees": "50074436177625763",
+        "restrictedMs": 64227710
+      },
+      "later": {
+        "soldBps": 9089,
+        "cash": "-99228252140423647",
+        "failedFees": "31865550294852758",
+        "restrictedMs": 46047699
+      },
+      "staleBps": 2730,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delay",
+      "start": 1788570000000,
+      "phase": 1,
+      "at": 1789390800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 388800000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 20,
+      "now": {
+        "soldBps": 8634,
+        "cash": "-188134937611872496",
+        "failedFees": "50074436177625763",
+        "restrictedMs": 76024636
+      },
+      "later": {
+        "soldBps": 9089,
+        "cash": "-99228252140423647",
+        "failedFees": "31865550294852758",
+        "restrictedMs": 53912317
+      },
+      "staleBps": 2730,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delay",
+      "start": 1788656400000,
+      "phase": 0,
+      "at": 1789390800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 475200000,
+      "basis": "1371291225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3276924,
+      "paths": 19,
+      "now": {
+        "soldBps": 9041,
+        "cash": "-116853917893341368",
+        "failedFees": "38334496595311589",
+        "restrictedMs": 69677752
+      },
+      "later": {
+        "soldBps": 8562,
+        "cash": "-181348906482582119",
+        "failedFees": "43126308669725538",
+        "restrictedMs": 85382204
+      },
+      "staleBps": 2395,
+      "recoveredBps": 6000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779670800000,
+      "phase": 6,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 244800000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 21,
+      "now": {
+        "soldBps": 8722,
+        "cash": "-137448654489188608",
+        "failedFees": "29804123617145324",
+        "restrictedMs": 57927276
+      },
+      "later": {
+        "soldBps": 6919,
+        "cash": "-400567069154324357",
+        "failedFees": "51092783343677698",
+        "restrictedMs": 113210393
+      },
+      "staleBps": 2979,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 331200000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 20,
+      "now": {
+        "soldBps": 8659,
+        "cash": "-155368396718460553",
+        "failedFees": "35764948340574389",
+        "restrictedMs": 72248185
+      },
+      "later": {
+        "soldBps": 7659,
+        "cash": "-301181048043163752",
+        "failedFees": "58118041053433382",
+        "restrictedMs": 131997277
+      },
+      "staleBps": 3128,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779757200000,
+      "phase": 5,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 46800000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 22,
+      "now": {
+        "soldBps": 7944,
+        "cash": "-243057600636515144",
+        "failedFees": "24670864559122277",
+        "restrictedMs": 13763505
+      },
+      "later": {
+        "soldBps": 4525,
+        "cash": "-787888646940344806",
+        "failedFees": "53453539878098267",
+        "restrictedMs": 30701073
+      },
+      "staleBps": 2466,
+      "recoveredBps": 1666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 417600000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 20,
+      "now": {
+        "soldBps": 8659,
+        "cash": "-153139690254748858",
+        "failedFees": "35764948340574389",
+        "restrictedMs": 83833641
+      },
+      "later": {
+        "soldBps": 8106,
+        "cash": "-228900246055899250",
+        "failedFees": "76000515223720576",
+        "restrictedMs": 170405461
+      },
+      "staleBps": 3128,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779843600000,
+      "phase": 4,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 133200000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 22,
+      "now": {
+        "soldBps": 8766,
+        "cash": "-107563250669940040",
+        "failedFees": "28782675318975989",
+        "restrictedMs": 28414978
+      },
+      "later": {
+        "soldBps": 5758,
+        "cash": "-585224316669129469",
+        "failedFees": "53453539878098267",
+        "restrictedMs": 68249608
+      },
+      "staleBps": 2877,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 504000000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 19,
+      "now": {
+        "soldBps": 8118,
+        "cash": "-244457189269010616",
+        "failedFees": "42353228298048618",
+        "restrictedMs": 117040198
+      },
+      "later": {
+        "soldBps": 8006,
+        "cash": "-250368680224435047",
+        "failedFees": "70588713830081031",
+        "restrictedMs": 182704313
+      },
+      "staleBps": 3293,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1779930000000,
+      "phase": 3,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 219600000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 21,
+      "now": {
+        "soldBps": 9138,
+        "cash": "-39464342889376308",
+        "failedFees": "25845667633366195",
+        "restrictedMs": 35504628
+      },
+      "later": {
+        "soldBps": 6463,
+        "cash": "-480842082342180954",
+        "failedFees": "60306557811187788",
+        "restrictedMs": 110238671
+      },
+      "staleBps": 2584,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 590400000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 18,
+      "now": {
+        "soldBps": 9006,
+        "cash": "-103993006703921782",
+        "failedFees": "34771477553336211",
+        "restrictedMs": 110312127
+      },
+      "later": {
+        "soldBps": 8392,
+        "cash": "-184510417583331489",
+        "failedFees": "74510309042863310",
+        "restrictedMs": 208806068
+      },
+      "staleBps": 2979,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780016400000,
+      "phase": 2,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 306000000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 20,
+      "now": {
+        "soldBps": 8643,
+        "cash": "-131378598980220624",
+        "failedFees": "31660942850873588",
+        "restrictedMs": 58605894
+      },
+      "later": {
+        "soldBps": 6738,
+        "cash": "-443816361476532239",
+        "failedFees": "67844877537586262",
+        "restrictedMs": 146676197
+      },
+      "staleBps": 3165,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 676800000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 18,
+      "now": {
+        "soldBps": 9006,
+        "cash": "-96181873648134187",
+        "failedFees": "49673539361908873",
+        "restrictedMs": 162160615
+      },
+      "later": {
+        "soldBps": 8947,
+        "cash": "-108584134814946414",
+        "failedFees": "74510309042863310",
+        "restrictedMs": 220475765
+      },
+      "staleBps": 3973,
+      "recoveredBps": 7500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780102800000,
+      "phase": 1,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 392400000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 20,
+      "now": {
+        "soldBps": 8643,
+        "cash": "-131288714597115620",
+        "failedFees": "36183934686712673",
+        "restrictedMs": 72768985
+      },
+      "later": {
+        "soldBps": 7643,
+        "cash": "-293983718053636809",
+        "failedFees": "76890861209264430",
+        "restrictedMs": 178398555
+      },
+      "staleBps": 3165,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 763200000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 17,
+      "now": {
+        "soldBps": 9474,
+        "cash": "-25871416070982400",
+        "failedFees": "47335961038995514",
+        "restrictedMs": 140653483
+      },
+      "later": {
+        "soldBps": 9474,
+        "cash": "-38343765693508554",
+        "failedFees": "73633717171770801",
+        "restrictedMs": 178299472
+      },
+      "staleBps": 3680,
+      "recoveredBps": 8571,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780189200000,
+      "phase": 0,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 478800000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 19,
+      "now": {
+        "soldBps": 9047,
+        "cash": "-61704553913916391",
+        "failedFees": "28566264226352110",
+        "restrictedMs": 80711625
+      },
+      "later": {
+        "soldBps": 7995,
+        "cash": "-232567620708883278",
+        "failedFees": "71415660565880275",
+        "restrictedMs": 200977272
+      },
+      "staleBps": 2856,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 849600000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 16,
+      "now": {
+        "soldBps": 9441,
+        "cash": "-30321561277914499",
+        "failedFees": "50294458603932734",
+        "restrictedMs": 154070463
+      },
+      "later": {
+        "soldBps": 9441,
+        "cash": "-43573432751848538",
+        "failedFees": "78235824495006476",
+        "restrictedMs": 193844326
+      },
+      "staleBps": 3910,
+      "recoveredBps": 8571,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780275600000,
+      "phase": 13,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 565200000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 18,
+      "now": {
+        "soldBps": 9497,
+        "cash": "5468594981839400",
+        "failedFees": "35178825389859543",
+        "restrictedMs": 71267661
+      },
+      "later": {
+        "soldBps": 8439,
+        "cash": "-172596661512722490",
+        "failedFees": "85434290232516033",
+        "restrictedMs": 204632385
+      },
+      "staleBps": 3014,
+      "recoveredBps": 8333,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 936000000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 15,
+      "now": {
+        "soldBps": 9404,
+        "cash": "-45537606688329843",
+        "failedFees": "47686597787432518",
+        "restrictedMs": 147821826
+      },
+      "later": {
+        "soldBps": 9404,
+        "cash": "-46856597166447234",
+        "failedFees": "83451546128006907",
+        "restrictedMs": 211461827
+      },
+      "staleBps": 3575,
+      "recoveredBps": 8333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780362000000,
+      "phase": 12,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 651600000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 18,
+      "now": {
+        "soldBps": 10000,
+        "cash": "84831134271908816",
+        "failedFees": "35178825389859543",
+        "restrictedMs": 74342661
+      },
+      "later": {
+        "soldBps": 9497,
+        "cash": "-1782951520911221",
+        "failedFees": "85434290232516033",
+        "restrictedMs": 185583851
+      },
+      "staleBps": 3014,
+      "recoveredBps": 10000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "at": 1780635600000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1022400000,
+      "basis": "1350041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3218182,
+      "paths": 14,
+      "now": {
+        "soldBps": 9361,
+        "cash": "-51171942137905077",
+        "failedFees": "38319587507758274",
+        "restrictedMs": 131025981
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "66226095868811584",
+        "failedFees": "89412370851435972",
+        "restrictedMs": 226227282
+      },
+      "staleBps": 3192,
+      "recoveredBps": 8000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1780448400000,
+      "phase": 11,
+      "at": 1780920000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 738000000,
+      "basis": "1450061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3255883,
+      "paths": 17,
+      "now": {
+        "soldBps": 10000,
+        "cash": "90471858716269859",
+        "failedFees": "37248168059851281",
+        "restrictedMs": 90015588
+      },
+      "later": {
+        "soldBps": 9467,
+        "cash": "-5204931500674336",
+        "failedFees": "90459836716781682",
+        "restrictedMs": 192495705
+      },
+      "staleBps": 3192,
+      "recoveredBps": 10000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1783818000000,
+      "phase": 0,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 190800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 21,
+      "now": {
+        "soldBps": 7250,
+        "cash": "-387918953539019984",
+        "failedFees": "41252751508030363",
+        "restrictedMs": 62526283
+      },
+      "later": {
+        "soldBps": 6738,
+        "cash": "-440670251574278789",
+        "failedFees": "36669112451582545",
+        "restrictedMs": 93424899
+      },
+      "staleBps": 3666,
+      "recoveredBps": 2500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1783904400000,
+      "phase": 13,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 277200000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 21,
+      "now": {
+        "soldBps": 6792,
+        "cash": "-461921248324931297",
+        "failedFees": "55003668677373818",
+        "restrictedMs": 109544728
+      },
+      "later": {
+        "soldBps": 8131,
+        "cash": "-234969906604997823",
+        "failedFees": "32085473395134727",
+        "restrictedMs": 102478355
+      },
+      "staleBps": 4582,
+      "recoveredBps": 3000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1783990800000,
+      "phase": 12,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 363600000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 20,
+      "now": {
+        "soldBps": 6631,
+        "cash": "-490780714152974979",
+        "failedFees": "62566673120512718",
+        "restrictedMs": 143950681
+      },
+      "later": {
+        "soldBps": 8056,
+        "cash": "-249232368662460701",
+        "failedFees": "33689747064891463",
+        "restrictedMs": 120644533
+      },
+      "staleBps": 4811,
+      "recoveredBps": 3000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784077200000,
+      "phase": 11,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 450000000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 19,
+      "now": {
+        "soldBps": 6960,
+        "cash": "-436525862888163078",
+        "failedFees": "60793528538150009",
+        "restrictedMs": 169943676
+      },
+      "later": {
+        "soldBps": 7954,
+        "cash": "-262977090576763684",
+        "failedFees": "35462891647254172",
+        "restrictedMs": 144298493
+      },
+      "staleBps": 4558,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784163600000,
+      "phase": 10,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 536400000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 19,
+      "now": {
+        "soldBps": 6960,
+        "cash": "-435040686658901639",
+        "failedFees": "60793528538150009",
+        "restrictedMs": 196201068
+      },
+      "later": {
+        "soldBps": 8460,
+        "cash": "-185441335804560615",
+        "failedFees": "40529019025433339",
+        "restrictedMs": 178385427
+      },
+      "staleBps": 4558,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784250000000,
+      "phase": 9,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 622800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 18,
+      "now": {
+        "soldBps": 7861,
+        "cash": "-302072916246749212",
+        "failedFees": "53475788991891212",
+        "restrictedMs": 168414020
+      },
+      "later": {
+        "soldBps": 8930,
+        "cash": "-118605765160771741",
+        "failedFees": "37433052294323848",
+        "restrictedMs": 148872070
+      },
+      "staleBps": 3742,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": false
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 709200000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 17,
+      "now": {
+        "soldBps": 7735,
+        "cash": "-320960243558354351",
+        "failedFees": "56621423638473048",
+        "restrictedMs": 197681264
+      },
+      "later": {
+        "soldBps": 8867,
+        "cash": "-126700907114378206",
+        "failedFees": "39634996546931133",
+        "restrictedMs": 166995857
+      },
+      "staleBps": 3962,
+      "recoveredBps": 4285,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784336400000,
+      "phase": 8,
+      "at": 1785510000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 36000000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 22,
+      "now": {
+        "soldBps": 5957,
+        "cash": "-625318051081907544",
+        "failedFees": "48516498445826384",
+        "restrictedMs": 16298184
+      },
+      "later": {
+        "soldBps": 5402,
+        "cash": "-688630349390511270",
+        "failedFees": "32344332297217589",
+        "restrictedMs": 20404287
+      },
+      "staleBps": 4042,
+      "recoveredBps": 0,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 795600000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 17,
+      "now": {
+        "soldBps": 8301,
+        "cash": "-236381109720585210",
+        "failedFees": "50959281274625743",
+        "restrictedMs": 172410669
+      },
+      "later": {
+        "soldBps": 9433,
+        "cash": "-42724075525567917",
+        "failedFees": "33972854183083829",
+        "restrictedMs": 131088068
+      },
+      "staleBps": 3396,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784422800000,
+      "phase": 7,
+      "at": 1785510000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 122400000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 22,
+      "now": {
+        "soldBps": 6766,
+        "cash": "-492354826292857496",
+        "failedFees": "52559539982978582",
+        "restrictedMs": 49185591
+      },
+      "later": {
+        "soldBps": 7524,
+        "cash": "-352166118783638835",
+        "failedFees": "36387373834369788",
+        "restrictedMs": 48177471
+      },
+      "staleBps": 4446,
+      "recoveredBps": 2727,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 882000000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 16,
+      "now": {
+        "soldBps": 8195,
+        "cash": "-257909918233346054",
+        "failedFees": "48128210092702091",
+        "restrictedMs": 194229484
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "42417693514520320",
+        "failedFees": "30080131307938806",
+        "restrictedMs": 87593964
+      },
+      "staleBps": 3007,
+      "recoveredBps": 4000,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784509200000,
+      "phase": 6,
+      "at": 1785510000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 208800000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 21,
+      "now": {
+        "soldBps": 6612,
+        "cash": "-516238491720465429",
+        "failedFees": "55062375220263277",
+        "restrictedMs": 85981236
+      },
+      "later": {
+        "soldBps": 7777,
+        "cash": "-304649082678857453",
+        "failedFees": "38120105921720730",
+        "restrictedMs": 76478577
+      },
+      "staleBps": 4658,
+      "recoveredBps": 2727,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 968400000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 15,
+      "now": {
+        "soldBps": 8075,
+        "cash": "-281231510747745289",
+        "failedFees": "44919662753188618",
+        "restrictedMs": 217571667
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "32296737687611260",
+        "failedFees": "19251284037080836",
+        "restrictedMs": 77673558
+      },
+      "staleBps": 2566,
+      "recoveredBps": 2500,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784595600000,
+      "phase": 5,
+      "at": 1785510000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 295200000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 20,
+      "now": {
+        "soldBps": 7776,
+        "cash": "-329965660643836356",
+        "failedFees": "57815493981276441",
+        "restrictedMs": 103726299
+      },
+      "later": {
+        "soldBps": 8610,
+        "cash": "-171177074484939703",
+        "failedFees": "40026111217806766",
+        "restrictedMs": 82186079
+      },
+      "staleBps": 4446,
+      "recoveredBps": 5000,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "at": 1784836800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1054800000,
+      "basis": "1375041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3464517,
+      "paths": 14,
+      "now": {
+        "soldBps": 9312,
+        "cash": "-90254108520590966",
+        "failedFees": "41252751508030363",
+        "restrictedMs": 140065473
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "26375779614982258",
+        "failedFees": "27501834338686909",
+        "restrictedMs": 88725360
+      },
+      "staleBps": 2062,
+      "recoveredBps": 6666,
+      "defer": false,
+      "wait": false,
+      "stale": true,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784682000000,
+      "phase": 4,
+      "at": 1785510000000,
+      "mode": "rebound",
+      "misses": 2,
+      "waited": false,
+      "remainingMs": 381600000,
+      "basis": "1475061837769121978",
+      "available": "1699938162230878022",
+      "lagMs": 3201429,
+      "paths": 20,
+      "now": {
+        "soldBps": 7776,
+        "cash": "-330646786736895772",
+        "failedFees": "53368148290409022",
+        "restrictedMs": 110609371
+      },
+      "later": {
+        "soldBps": 8166,
+        "cash": "-241232554726692440",
+        "failedFees": "44473456908674185",
+        "restrictedMs": 110836939
+      },
+      "staleBps": 4001,
+      "recoveredBps": 4444,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784768400000,
+      "phase": 3,
+      "at": 1785510000000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 468000000,
+      "basis": "1362541225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3105883,
+      "paths": 19,
+      "now": {
+        "soldBps": 8637,
+        "cash": "-178748510418977673",
+        "failedFees": "40875305301573415",
+        "restrictedMs": 93830360
+      },
+      "later": {
+        "soldBps": 8565,
+        "cash": "-164183456770482717",
+        "failedFees": "49958706479700841",
+        "restrictedMs": 131836552
+      },
+      "staleBps": 3178,
+      "recoveredBps": 5714,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    },
+    {
+      "arm": "rebound",
+      "scenario": "delayHalf",
+      "start": 1784941200000,
+      "phase": 1,
+      "at": 1785016800000,
+      "mode": "rebound",
+      "misses": 1,
+      "waited": false,
+      "remainingMs": 1134000000,
+      "basis": "1225041225179414652",
+      "available": "1799958774820585348",
+      "lagMs": 3533334,
+      "paths": 13,
+      "now": {
+        "soldBps": 8490,
+        "cash": "-191598887406219582",
+        "failedFees": "45308491174877044",
+        "restrictedMs": 211456450
+      },
+      "later": {
+        "soldBps": 10000,
+        "cash": "30706512008277933",
+        "failedFees": "22654245587438522",
+        "restrictedMs": 71584625
+      },
+      "staleBps": 2264,
+      "recoveredBps": 3333,
+      "defer": false,
+      "wait": false,
+      "stale": false,
+      "won": true
+    }
+  ]
+}

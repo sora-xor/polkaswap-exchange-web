@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveProductPopupKey } from '@/views/utils/resolveProductPopupKey';
+import { resolveProductPopupKey } from '@/app/shell/policies/resolveProductPopupKey';
 
 describe('resolveProductPopupKey', () => {
   it('returns the expected popup key for known product values', () => {

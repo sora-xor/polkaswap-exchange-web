@@ -1,10 +1,8 @@
-import type { PropType } from 'vue';
-import { defineComponent } from 'vue';
-import type { TableActionColumnApi, TableColumnApi } from '@soramitsu-ui/ui/components';
-import { useTableApi } from '@soramitsu-ui/ui/components';
+import { computed, defineComponent, reactive, toRefs, type PropType } from 'vue';
 import { uniqueElementId } from '@soramitsu-ui/ui/util';
-import { usePropTypeFilter } from '@soramitsu-ui/ui/composables/prop-type-filter';
-import { TABLE_COLUMN_ALIGN_VALUES, TABLE_COLUMN_TYPE_VALUES } from '@soramitsu-ui/ui/components/Table/consts';
+import { usePropTypeFilter } from '../../composables/prop-type-filter';
+import { useTableApi } from './api';
+import { TABLE_COLUMN_ALIGN_VALUES, TABLE_COLUMN_TYPE_VALUES } from './consts';
 import type {
   TableColumnCellValueFormatter,
   TableColumnRowSelectableFunc,
@@ -12,40 +10,26 @@ import type {
   TableColumnSortOrder,
   TableColumnAlign,
   TableColumnType,
-} from '@soramitsu-ui/ui/components/Table/types';
-import type { TableColumnWidthProps } from './api';
+} from './types';
 
+const stringProp = { type: String, default: '' };
+const actionWidths = { selection: 52, expand: 52, details: 40 };
+
+/** Register one reactive column for the lifetime of its slot. */
 export default /* @__PURE__ */ defineComponent({
   name: 'STableColumn',
   props: {
-    /**
-     * Column type
-     */
+    /** Column type */
     type: {
       type: String as PropType<TableColumnType>,
       default: 'default',
     },
-    /**
-     * Column label (in header)
-     */
-    label: {
-      type: String,
-      default: '',
-    },
-    /**
-     * Prop name from a data row
-     */
-    prop: {
-      type: String,
-      default: '',
-    },
-    /**
-     * Column width
-     */
-    width: {
-      type: String,
-      default: '',
-    },
+    /** Column label (in header) */
+    label: stringProp,
+    /** Prop name from a data row */
+    prop: stringProp,
+    /** Column width */
+    width: stringProp,
     /**
      * Column minimum width. Columns with `width` prop has a fixed width, while columns with `min-width`
      * prop has a width that is distributed in proportion
@@ -86,51 +70,28 @@ export default /* @__PURE__ */ defineComponent({
       type: Array as PropType<TableColumnSortOrder[]>,
       default: () => ['ascending', 'descending', null],
     },
-    /**
-     * Function that formats cell content
-     */
+    /** Function that formats cell content */
     formatter: {
       type: Function as PropType<TableColumnCellValueFormatter>,
       default: null,
     },
-    /**
-     * Whether to hide extra content and show them in a tooltip when hovering on the cell
-     */
-    showOverflowTooltip: {
-      type: Boolean,
-      default: false,
-    },
-    /**
-     * Content alignment
-     */
+    /** Whether to hide extra content and show them in a tooltip when hovering on the cell */
+    showOverflowTooltip: Boolean,
+    /** Content alignment */
     align: {
       type: String as PropType<TableColumnAlign>,
       default: 'left',
     },
-    /**
-     * Header alignment. Fallbacks to `align` prop value by default.
-     */
+    /** Header alignment. Fallbacks to `align` prop value by default. */
     headerAlign: {
       type: String as PropType<TableColumnAlign | null>,
       default: null,
     },
-    /**
-     * Class name of cells in the column
-     */
-    className: {
-      type: String,
-      default: '',
-    },
-    /**
-     * Class name of the label of this column
-     */
-    labelClassName: {
-      type: String,
-      default: '',
-    },
-    /**
-     * Function that determines if a certain row can be selected, works when type is 'selection'
-     */
+    /** Class name of cells in the column */
+    className: stringProp,
+    /** Class name of the label of this column */
+    labelClassName: stringProp,
+    /** Function that determines if a certain row can be selected, works when type is 'selection' */
     selectable: {
       type: Function as PropType<TableColumnRowSelectableFunc>,
       default: null,
@@ -139,82 +100,29 @@ export default /* @__PURE__ */ defineComponent({
      * Whether to reserve selection after data refreshing, works when type is 'selection'.
      * Note that row-key is required for this to work
      */
-    reserveSelection: {
-      type: Boolean,
-      default: false,
-    },
+    reserveSelection: Boolean,
   },
-  setup(props) {
-    const tableApi = useTableApi();
-    const slots = useSlots();
+  setup(props, { slots }) {
+    const filter = usePropTypeFilter(props);
+    const type = filter('type', TABLE_COLUMN_TYPE_VALUES, 'default');
+    const align = filter('align', TABLE_COLUMN_ALIGN_VALUES, 'left');
+    const headerAlign = filter('headerAlign', [null, ...TABLE_COLUMN_ALIGN_VALUES], null);
+    const fixedWidth = computed(() => (type.value === 'default' ? null : actionWidths[type.value]));
 
-    const filterProp = usePropTypeFilter(props);
-    const definitelyType = filterProp('type', TABLE_COLUMN_TYPE_VALUES, 'default');
-    const definitelyAlign = filterProp('align', TABLE_COLUMN_ALIGN_VALUES, 'left');
-    const definitelyHeaderAlign = filterProp('headerAlign', [null, ...TABLE_COLUMN_ALIGN_VALUES], null);
-
-    const widthsPresets: Record<Exclude<TableColumnType, 'default'>, TableColumnWidthProps> = {
-      selection: {
-        width: 52,
-        minWidth: 52,
-      },
-      expand: {
-        width: 52,
-        minWidth: 52,
-      },
-      details: {
-        width: 40,
-        minWidth: 40,
-      },
-    };
-
-    const widthProps = computed(() => {
-      if (definitelyType.value !== 'default') {
-        return widthsPresets[definitelyType.value];
-      }
-
-      return {
-        width: parseInt(props.width, 10) || null,
-        minWidth: parseInt(props.minWidth, 10) || 80,
-      };
-    });
-
-    const sortProps = computed(() => {
-      return {
-        sortable: props.sortable === 'custom' ? ('custom' as const) : Boolean(props.sortable),
-        sortMethod: props.sortMethod,
-        sortBy: props.sortBy,
-        sortOrders: props.sortOrders,
-      };
-    });
-
-    const api: Partial<TableColumnApi | TableActionColumnApi> = shallowReactive({
-      id: uniqueElementId(),
-    });
-
-    watchEffect(() => {
-      api.type = definitelyType.value;
-      api.cellSlot = slots.default;
-      api.headerSlot = slots.header;
-      api.prop = props.prop;
-      api.label = props.label;
-      api.showOverflowTooltip = props.showOverflowTooltip;
-      api.align = definitelyAlign.value;
-      api.headerAlign = definitelyHeaderAlign.value || definitelyAlign.value;
-      api.className = props.className;
-      api.labelClassName = props.labelClassName;
-      api.formatter = props.formatter;
-      api.selectable = props.selectable;
-      api.reserveSelection = props.reserveSelection;
-      api.width = widthProps.value.width;
-      api.minWidth = widthProps.value.minWidth;
-      api.sortable = sortProps.value.sortable;
-      api.sortMethod = sortProps.value.sortMethod;
-      api.sortBy = sortProps.value.sortBy;
-      api.sortOrders = sortProps.value.sortOrders;
-    });
-
-    tableApi.register(api as TableColumnApi | TableActionColumnApi);
+    useTableApi().register(
+      reactive({
+        ...toRefs(props),
+        id: uniqueElementId(),
+        type,
+        align,
+        headerAlign: computed(() => headerAlign.value ?? align.value),
+        width: computed(() => fixedWidth.value ?? (parseInt(props.width, 10) || null)),
+        minWidth: computed(() => fixedWidth.value ?? (parseInt(props.minWidth, 10) || 80)),
+        sortable: computed(() => (props.sortable === 'custom' ? ('custom' as const) : Boolean(props.sortable))),
+        cellSlot: slots.default,
+        headerSlot: slots.header,
+      })
+    );
 
     return () => null;
   },

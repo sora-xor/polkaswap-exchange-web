@@ -1,0 +1,64 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,4 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
++import { feecoverSale } from '@/../scripts/bots/smart-feecover-rule';
++import type { FeecoverMode } from '@/../scripts/bots/smart-feecover-validation';
+ import { lastchanceSale } from '@/../scripts/bots/smart-lastchance-rule';
+ import type { LastchanceMode } from '@/../scripts/bots/smart-lastchance-validation';
+@@ -242,4 +244,6 @@
+   resubmitMode?: ResubmitMode;
+   lastchanceMode?: LastchanceMode;
++  feecoverMode?: FeecoverMode;
++  feecoverAudit?: { at: number; wait: boolean; observeAfter?: number };
+   lastchanceAudit?: { at: number; action: 'submit' | 'wait' | 'observe' };
+   observeBalance?: (event: BalanceEvent) => void;
+@@ -2069,6 +2073,8 @@
+       : undefined;
+     const audit = scenario?.lastchanceMode && scenario.lastchanceAudit;
++    const branch = scenario?.feecoverMode ? scenario.feecoverAudit : undefined;
+     // The audit keeps the position open and logs later approved signatures without charging a fee.
+-    if (audit && audit.action === 'observe' && at > audit.at && side === 'sell') {
++    if (side === 'sell' && ((audit && audit.action === 'observe' && at > audit.at) ||
++        (branch?.observeAfter !== undefined && at > branch.observeAfter))) {
+       scenario?.observeOpportunity?.({
+         at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs,
+@@ -2124,5 +2130,25 @@
+       : undefined;
+     if (lastchance) consideredLast = true;
+-    const wait = scenario?.lastchanceMode
++    const feecover = scenario?.feecoverMode && !consideredLast && !waitedForLot && at % HOUR_MS === 0 &&
++      (calibration || (split && !split.canSplitAgain && !voluntarySplit)) && missedSales.length && screen &&
++      state && state.lagMs > 0 && history && side === 'sell' && originalTarget !== undefined && input === tokens &&
++      minimum + (split?.proceeds ?? 0n) > basis + fee && fee === exact.sellFeeCodec && fee > 0n &&
++      budget - fees >= 2n * fee && expiresAt - at > 6 * HOUR_MS
++      ? feecoverSale(scenario.feecoverMode, {
++          ...book, at, lagMs: state.lagMs, held: input, minimum, target: originalTarget, available: budget - fees,
++          fee, failed: failedSinceSale, basis: costBasis, buyFee, original: split?.original ?? input,
++          first: split?.firstInput ?? 0n, proceeds: split?.proceeds ?? 0n, maximum, ageMs: at - openedAt,
++          remainingMs: expiresAt - at, sellRate: capacityRate(exact.sellSwap), miss: missedSales[missedSales.length - 1],
++          lot: {
++            openedAt, buyFee, principal: costBasis - buyFee, maximum, purchaseDelay, history,
++            first: trades === 1, gain: trades === 1 ? 0n : xor + costBasis + failedSinceSale - capital,
++            ordinaryBps: limit * 100n, scheduled: scheduled!,
++          },
++        }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1))
++      : undefined;
++    if (feecover) consideredLast = true;
++    const wait = scenario?.feecoverMode
++      ? (feecover && branch?.at === at ? branch.wait : feecover?.wait ?? false)
++      : scenario?.lastchanceMode
+       ? (audit && at === audit.at && lastchance ? audit.action !== 'submit' : lastchance?.wait ?? false)
+       : resubmit ? resubmit.wait : scenario?.replacementForkAt === undefined
+@@ -2142,8 +2168,9 @@
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }),
+       ...(lastchance && { lastchance }),
++      ...(feecover && { feecover }),
+       ...(resubmit && { resubmit }),
+       ...(balance && balance.at === at && side === 'sell' && { balance }),
+       ...(sizing && sizing.at === at && side === 'sell' && { sizing }),
+-      ...(calibration && { calibration: scenario?.lastchanceMode ? { ...calibration, signal: wait, wait } : calibration }), action: wait ? 'wait' : 'submit', input: String(input),
++      ...(calibration && { calibration: scenario?.lastchanceMode || scenario?.feecoverMode ? { ...calibration, signal: wait, wait } : calibration }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),

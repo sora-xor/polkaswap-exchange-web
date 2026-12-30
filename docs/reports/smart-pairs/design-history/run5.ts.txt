@@ -1,0 +1,19 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { loadRows, buildSeries, runSession, summarize, RULE, HOUR } from './pairs-study';
+const bundled = JSON.parse(readFileSync('public/bot-history/sora-mainnet-hourly-2026-03-01.json', 'utf8'));
+const A: Record<string, string> = { DAI: '06', VAL: '04', PSWAP: '05' };
+const base = bundled.rows.map((r: any) => ({ height: r.blockHeight, hash: '', timestamp: r.stateTimestamp, denominator: '', pools: Object.fromEntries(Object.entries(A).map(([k, c]) => [`XOR/${k}`, r.pools[`0x0200${c}${'0'.repeat(58)}`]])) }));
+const heights = new Map(bundled.rows.map((r: any) => [r.timestamp, r.blockHeight]));
+const rows = loadRows(['development-before', 'development-dips', 'development-after', 'development-follow', 'development-kusd']);
+const all = [...new Map([...base, ...rows].map((r: any) => [r.height, r])).values()].sort((a: any, b: any) => a.timestamp - b.timestamp) as any;
+const have = new Set(all.map((r: any) => r.height)); const need = new Set<number>();
+for (const p of ['XOR/KUSD']) {
+  const s = buildSeries(all.filter((r: any) => r.timestamp < Date.UTC(2026, 8, 20)), p);
+  const run = (step: number, o = {}) => { const out = []; for (let i = 168; i + 336 <= s.hours.length; i += step) out.push(runSession(s, i, { ...RULE, ...o })); return out; };
+  for (const [l, o] of [['base', {}]] as const) {
+    const a = run(336, o), b = run(24, o); const q = summarize(a), d = summarize(b);
+    for (const x of b) for (const i of x.late) { const h = heights.get(s.start + i * HOUR) as number; for (const k of [10, 20, 30, 40]) if (h && !have.has(h + k)) need.add(h + k); }
+    console.log(p, l.padEnd(9), 'mean', q.mean.toFixed(3), 'med', q.median.toFixed(2), 'worst', q.worst.toFixed(2), `up/idle/down ${q.up}/${q.idle}/${q.down}`, 'buys', q.buys, 'fail', q.failures, 'open', q.open, 'dd', q.worstDrawdownPercent, 'late', a.reduce((n, x) => n + x.late.length, 0), '| daily mean', d.mean.toFixed(3), 'med', d.median.toFixed(2), 'worst', d.worst.toFixed(2), 'down', d.down, '/', d.sessions, 'late', b.reduce((n, x) => n + x.late.length, 0));
+  }
+}
+const list = [...need].sort((a, b) => a - b); writeFileSync('<scratch>/pairs/need5.json', JSON.stringify(list)); console.log('blocks still needed', list.length);

@@ -1,4 +1,4 @@
-import { SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 import { shallowRef, toRaw, type ShallowRef } from 'vue';
 
 import type { Node, ConnectToNodeOptions } from '@/types/nodes';
@@ -6,8 +6,8 @@ import { AppHandledError } from '@/utils/error';
 import { fetchRpc, getRpcEndpoint } from '@/utils/rpc';
 import { parseStoredJson } from '@/utils/storageParsing';
 
-import type { Connection } from '@sora-substrate/connection';
-import type { Storage } from '@sora-substrate/sdk';
+import type { Connection } from '@/lib/substrate/connection';
+import type { Storage } from '@/lib/substrate/sdk';
 
 const NODE_TIMEOUT = 30_000;
 const LOCK_TIMEOUT = 6_000;
@@ -95,6 +95,7 @@ export class NodesConnection {
   protected lastLatencyProbeTs = 0;
   protected lastLatencyProbeNodeListKey = '';
   protected latencyProbePromise: Nullable<Promise<void>> = null;
+  private firstReachable: Nullable<Promise<void>> = null;
   public lastReconnectDelayMs = 0;
   public reconnectAttempt = 0;
 
@@ -320,6 +321,7 @@ export class NodesConnection {
     if (!this.latencyProbePromise) {
       this.latencyProbePromise = this.probeAndSortDefaultNodesByLatency().finally(() => {
         this.latencyProbePromise = null;
+        this.firstReachable = null;
       });
     }
 
@@ -330,21 +332,35 @@ export class NodesConnection {
     this.lastLatencyProbeTs = Date.now();
     const nodes = [...this.defaultNodes];
     this.lastLatencyProbeNodeListKey = this.buildProbeNodeListKey(nodes);
-    const timings: Array<{ addr: string; t: number | null }> = await Promise.all(
+    // With exactly two defaults the first success determines the entire fallback order.
+    // Keep recording the slower measurement for the node picker in the background.
+    let ready: VoidFunction | undefined;
+    if (nodes.length === 2) {
+      this.firstReachable = new Promise<void>((resolve) => {
+        ready = resolve;
+      });
+    }
+    const nextLatencies: Record<string, number> = {};
+    await Promise.all(
       nodes.map(async (n) => {
-        return { addr: n.address, t: await this.probeNodeLatency(n.address) };
+        const t = await this.probeNodeLatency(n.address);
+        nextLatencies[n.address] = t ?? Number.MAX_SAFE_INTEGER;
+        if (ready && t !== null && this.buildProbeNodeListKey() === this.lastLatencyProbeNodeListKey) {
+          this.nodeLatencies = { ...nextLatencies };
+          this.sortDefaultNodesByLatency();
+          ready();
+          ready = undefined;
+        }
       })
     );
 
-    // Update latencies and persist
-    const nextLatencies: Record<string, number> = {};
-    timings.forEach(({ addr, t }) => {
-      nextLatencies[addr] = t ?? Number.MAX_SAFE_INTEGER;
-    });
     this.nodeLatencies = nextLatencies;
     this.storage.set('nodeLatencies', JSON.stringify(this.nodeLatencies));
+    this.sortDefaultNodesByLatency();
+  }
 
-    // Sort by latency (unknowns at end)
+  /** Place unmeasured or unreachable endpoints after the responsive ones. */
+  private sortDefaultNodesByLatency(): void {
     const sorted = [...this.defaultNodes].sort((a, b) => {
       const ta = this.nodeLatencies[a.address] ?? Number.MAX_SAFE_INTEGER;
       const tb = this.nodeLatencies[b.address] ?? Number.MAX_SAFE_INTEGER;
@@ -380,14 +396,21 @@ export class NodesConnection {
 
   protected async probeAndSelectFastestDefaultNode(): Promise<void> {
     if (this.latencyProbePromise) {
-      await this.latencyProbePromise;
+      await this.waitForSelection(this.latencyProbePromise);
     }
 
     if (this.shouldProbeNodeLatency()) {
-      await this.refreshDefaultNodeLatency();
+      await this.waitForSelection(this.refreshDefaultNodeLatency());
     }
 
     this.selectFastestDefaultNode();
+  }
+
+  /** All probes still settle before an explicit latency test or a change of default nodes. */
+  private waitForSelection(probe: Promise<void>): Promise<void> {
+    return this.firstReachable && this.buildProbeNodeListKey() === this.lastLatencyProbeNodeListKey
+      ? Promise.race([this.firstReachable, probe])
+      : probe;
   }
 
   /** Public wrapper to trigger latency probe and resort nodes */
@@ -444,7 +467,8 @@ export class NodesConnection {
   public async closeConnection() {
     this.clearReconnectTimer();
 
-    if (!this.connection.api) {
+    // A pending runtime import can be cancelled before a provider exists.
+    if (!this.connection.api && !this.connection.loading) {
       this.unregisterActiveConnection();
       this.touchStatus();
       return;
@@ -571,7 +595,9 @@ export class NodesConnection {
     const { node, onError, currentNodeIndex = 0, attempt = 0, manualSelection = false, ...restOptions } = options;
 
     if (!node && currentNodeIndex === 0) {
+      if (!this.connection.api && this.nodeList.length) this.connection.preloadRuntime?.();
       await this.probeAndSelectFastestDefaultNode();
+      if (requestRevision !== this.connectionRequestRevision) return;
     }
 
     const defaultNode = this.nodeList[currentNodeIndex];

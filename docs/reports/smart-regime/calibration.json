@@ -1,0 +1,354 @@
+[
+  {
+    "scenario": "delay",
+    "daily": false,
+    "depth": "full",
+    "traces": 10,
+    "submitted": 5,
+    "forecasts": 49,
+    "declined": 44,
+    "matched": 5,
+    "unmatched": 44,
+    "unmatchedWithoutDecline": 0,
+    "unforecastedBids": 0,
+    "noSupport": 0,
+    "missingReceipt": 0,
+    "censored": 0,
+    "stale": {
+      "n": 5,
+      "positives": 2,
+      "observed": 0.4,
+      "predicted": 0.2333333333333333,
+      "brier": 0.2277777777777778,
+      "baselineBrier": 0.25
+    },
+    "profitable": {
+      "n": 5,
+      "positives": 2,
+      "observed": 0.4,
+      "predicted": 0.4666666666666666,
+      "brier": 0.4222222222222222,
+      "baselineBrier": 0.25
+    },
+    "byDay": {
+      "negative": {
+        "stale": {
+          "n": 4,
+          "positives": 2,
+          "observed": 0.5,
+          "predicted": 0.29166666666666663,
+          "brier": 0.28472222222222227,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 4,
+          "positives": 1,
+          "observed": 0.25,
+          "predicted": 0.41666666666666663,
+          "brier": 0.5,
+          "baselineBrier": 0.25
+        }
+      },
+      "flat": {
+        "stale": {
+          "n": 1,
+          "positives": 0,
+          "observed": 0,
+          "predicted": 0,
+          "brier": 0,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 1,
+          "positives": 1,
+          "observed": 1,
+          "predicted": 0.6666666666666666,
+          "brier": 0.11111111111111113,
+          "baselineBrier": 0.25
+        }
+      },
+      "positive": {
+        "stale": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        },
+        "profitable": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        }
+      }
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "depth": "full",
+    "traces": 117,
+    "submitted": 55,
+    "forecasts": 824,
+    "declined": 769,
+    "matched": 55,
+    "unmatched": 769,
+    "unmatchedWithoutDecline": 0,
+    "unforecastedBids": 0,
+    "noSupport": 0,
+    "missingReceipt": 0,
+    "censored": 0,
+    "stale": {
+      "n": 55,
+      "positives": 21,
+      "observed": 0.38181818181818183,
+      "predicted": 0.1590909090909091,
+      "brier": 0.18143939393939396,
+      "baselineBrier": 0.25
+    },
+    "profitable": {
+      "n": 55,
+      "positives": 18,
+      "observed": 0.32727272727272727,
+      "predicted": 0.4242424242424242,
+      "brier": 0.29797979797979807,
+      "baselineBrier": 0.25
+    },
+    "byDay": {
+      "negative": {
+        "stale": {
+          "n": 47,
+          "positives": 21,
+          "observed": 0.44680851063829785,
+          "predicted": 0.18617021276595744,
+          "brier": 0.21232269503546103,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 47,
+          "positives": 10,
+          "observed": 0.2127659574468085,
+          "predicted": 0.3333333333333333,
+          "brier": 0.3463356973995273,
+          "baselineBrier": 0.25
+        }
+      },
+      "flat": {
+        "stale": {
+          "n": 8,
+          "positives": 0,
+          "observed": 0,
+          "predicted": 0,
+          "brier": 0,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 8,
+          "positives": 8,
+          "observed": 1,
+          "predicted": 0.9583333333333334,
+          "brier": 0.013888888888888892,
+          "baselineBrier": 0.25
+        }
+      },
+      "positive": {
+        "stale": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        },
+        "profitable": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        }
+      }
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "depth": "half",
+    "traces": 10,
+    "submitted": 5,
+    "forecasts": 49,
+    "declined": 44,
+    "matched": 5,
+    "unmatched": 44,
+    "unmatchedWithoutDecline": 0,
+    "unforecastedBids": 0,
+    "noSupport": 0,
+    "missingReceipt": 0,
+    "censored": 0,
+    "stale": {
+      "n": 5,
+      "positives": 2,
+      "observed": 0.4,
+      "predicted": 0.2333333333333333,
+      "brier": 0.2277777777777778,
+      "baselineBrier": 0.25
+    },
+    "profitable": {
+      "n": 5,
+      "positives": 1,
+      "observed": 0.2,
+      "predicted": 0.4666666666666666,
+      "brier": 0.22222222222222224,
+      "baselineBrier": 0.25
+    },
+    "byDay": {
+      "negative": {
+        "stale": {
+          "n": 4,
+          "positives": 2,
+          "observed": 0.5,
+          "predicted": 0.29166666666666663,
+          "brier": 0.28472222222222227,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 4,
+          "positives": 0,
+          "observed": 0,
+          "predicted": 0.41666666666666663,
+          "brier": 0.25,
+          "baselineBrier": 0.25
+        }
+      },
+      "flat": {
+        "stale": {
+          "n": 1,
+          "positives": 0,
+          "observed": 0,
+          "predicted": 0,
+          "brier": 0,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 1,
+          "positives": 1,
+          "observed": 1,
+          "predicted": 0.6666666666666666,
+          "brier": 0.11111111111111113,
+          "baselineBrier": 0.25
+        }
+      },
+      "positive": {
+        "stale": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        },
+        "profitable": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        }
+      }
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "depth": "half",
+    "traces": 117,
+    "submitted": 55,
+    "forecasts": 824,
+    "declined": 769,
+    "matched": 55,
+    "unmatched": 769,
+    "unmatchedWithoutDecline": 0,
+    "unforecastedBids": 0,
+    "noSupport": 0,
+    "missingReceipt": 0,
+    "censored": 0,
+    "stale": {
+      "n": 55,
+      "positives": 21,
+      "observed": 0.38181818181818183,
+      "predicted": 0.1590909090909091,
+      "brier": 0.18143939393939396,
+      "baselineBrier": 0.25
+    },
+    "profitable": {
+      "n": 55,
+      "positives": 8,
+      "observed": 0.14545454545454545,
+      "predicted": 0.4196969696969697,
+      "brier": 0.17335858585858585,
+      "baselineBrier": 0.25
+    },
+    "byDay": {
+      "negative": {
+        "stale": {
+          "n": 47,
+          "positives": 21,
+          "observed": 0.44680851063829785,
+          "predicted": 0.18617021276595744,
+          "brier": 0.21232269503546103,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 47,
+          "positives": 0,
+          "observed": 0,
+          "predicted": 0.3280141843971631,
+          "brier": 0.20050236406619384,
+          "baselineBrier": 0.25
+        }
+      },
+      "flat": {
+        "stale": {
+          "n": 8,
+          "positives": 0,
+          "observed": 0,
+          "predicted": 0,
+          "brier": 0,
+          "baselineBrier": 0.25
+        },
+        "profitable": {
+          "n": 8,
+          "positives": 8,
+          "observed": 1,
+          "predicted": 0.9583333333333334,
+          "brier": 0.013888888888888892,
+          "baselineBrier": 0.25
+        }
+      },
+      "positive": {
+        "stale": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        },
+        "profitable": {
+          "n": 0,
+          "positives": 0,
+          "observed": null,
+          "predicted": null,
+          "brier": null,
+          "baselineBrier": null
+        }
+      }
+    }
+  }
+]

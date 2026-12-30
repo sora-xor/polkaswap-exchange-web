@@ -1,4 +1,4 @@
-import { FPNumber, Operation } from '@sora-substrate/sdk';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
 import { computed, defineComponent, ref, type Ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
@@ -215,28 +215,6 @@ vi.mock('@/composables/useNetworkFeeDialog', () => ({
       waitOnFeeWarningConfirmation: waitOnFeeWarningConfirmationMock,
     };
   },
-}));
-
-vi.mock('@/router', () => ({
-  __esModule: true,
-  lazyComponent: () =>
-    defineComponent({
-      name: 'LazyStub',
-      emits: ['update:visible', 'confirm', 'input', 'focus', 'blur'],
-      props: ['visible', 'parentLoading', 'fee', 'infoOnly', 'token', 'value', 'max'],
-      template: '<div class="lazy-stub"><slot /><slot name="footer" /></div>',
-    }),
-}));
-
-vi.mock('@/modules/pool/router', () => ({
-  __esModule: true,
-  poolLazyComponent: () =>
-    defineComponent({
-      name: 'PoolLazyStub',
-      emits: ['update:visible', 'confirm'],
-      props: ['visible', 'parentLoading'],
-      template: '<div class="pool-lazy-stub"><slot /><slot name="footer" /></div>',
-    }),
 }));
 
 const RemoveLiquidityForm = defineComponent({

@@ -1,0 +1,8 @@
+--- a/smart-cohort-ledger.ts
++++ b/smart-cohort-ledger.ts
+@@ -121,4 +121,5 @@
+     applyStudyPatch(dir, 'queue-ledger', pins);
+     applyStudyPatch(dir, 'requote-ledger', pins);
++    applyStudyPatch(dir, 'admission-ledger', pins);
+     const run: WalletLedger = createRequire(import.meta.url)(join(dir, 'quant-loop.ts')).cohortWallet;
+     assert.equal(typeof run, 'function');

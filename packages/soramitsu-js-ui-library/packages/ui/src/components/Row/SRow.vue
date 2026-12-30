@@ -67,7 +67,11 @@ const tag = computed(() => 'div')
 </script>
 
 <template>
-  <component :is="tag" class="s-row" :style="style">
+  <component
+    :is="tag"
+    class="s-row"
+    :style="style"
+  >
     <slot />
   </component>
 </template>

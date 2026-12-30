@@ -26,7 +26,7 @@
             <button
               type="button"
               :aria-label="t('communityStore.decreaseQuantity')"
-              :disabled="quantity <= 1 || !!order"
+              :disabled="busy || quantity <= 1 || !!order"
               @click="quantity--"
             >
               −
@@ -44,7 +44,7 @@
           <button
             class="store-primary"
             type="button"
-            :disabled="!canCheckout || !!order"
+            :disabled="busy || !canCheckout || !!order"
             data-testid="store-checkout"
             @click="beginCheckout"
           >
@@ -303,6 +303,7 @@
             type="button"
             class="store-secondary"
             data-testid="store-new-order"
+            :disabled="busy"
             @click="startNewOrder"
           >
             {{ t('communityStore.newOrder') }}
@@ -411,12 +412,13 @@
         <h3 id="store-recover-title">{{ t('communityStore.recoverTitle') }}</h3>
         <p class="store-note">{{ t('communityStore.recoverBody') }}</p>
       </div>
-      <form class="store-recover__form" @submit.prevent="submitRecovery">
+      <form class="store-recover__form" novalidate @input="recoveryError = ''" @submit.prevent="submitRecovery">
         <label class="store-field" for="store-recover-id"
           ><span>{{ t('communityStore.orderId') }}</span
           ><input
             id="store-recover-id"
             v-model.trim="recoveryId"
+            :aria-describedby="recoveryError ? 'store-recover-error' : undefined"
             autocomplete="off"
             spellcheck="false"
             maxlength="128"
@@ -428,16 +430,19 @@
           ><input
             id="store-recover-token"
             v-model.trim="recoveryToken"
+            :aria-describedby="recoveryError ? 'store-recover-error' : undefined"
             type="password"
             autocomplete="off"
             maxlength="256"
             required
             :disabled="busy"
         /></label>
-        <button class="store-secondary" type="submit" :disabled="busy || !recoveryId || !recoveryToken">
+        <p v-if="recoveryError" id="store-recover-error" ref="recoveryAlert" class="store-error" role="alert">
+          {{ recoveryError }}
+        </p>
+        <button class="store-secondary" type="submit" :disabled="loading || busy">
           {{ t(busy ? 'communityStore.recovering' : 'communityStore.recoverAction') }}
         </button>
-        <p v-if="recoveryError" class="store-error" role="alert">{{ recoveryError }}</p>
       </form>
     </section>
   </main>
@@ -499,9 +504,10 @@ const checkoutSection = ref<HTMLElement | null>(null);
 const receiptSection = ref<HTMLElement | null>(null);
 const termsSection = ref<HTMLElement | null>(null);
 const recoverySection = ref<HTMLElement | null>(null);
+const recoveryAlert = ref<HTMLElement | null>(null);
 const shipping = reactive({ name: '', country: '', address1: '', address2: '', city: '', region: '', postalCode: '' });
 const contact = reactive<{ kind: 'email' | 'telegram'; value: string }>({ kind: 'email', value: '' });
-const canCheckout = computed(() => isAvailable.value && !!catalog.value);
+const canCheckout = computed(() => !loading.value && isAvailable.value && !!catalog.value);
 const maxQuantity = computed(() => {
   if (!catalog.value) return 1;
   const maxWeight = Math.max(0, ...catalog.value.shipping.map((rate) => rate.maxGrams));
@@ -513,7 +519,7 @@ const maxQuantity = computed(() => {
     )
   );
 });
-const canIncrease = computed(() => !order.value && quantity.value < maxQuantity.value);
+const canIncrease = computed(() => !busy.value && !order.value && quantity.value < maxQuantity.value);
 const quote = computed(() => getQuote(quantity.value, shipping.country));
 const supportHandle = `@${STORE_SUPPORT_TELEGRAM}`;
 const supportHref = `https://t.me/${STORE_SUPPORT_TELEGRAM}`;
@@ -623,7 +629,7 @@ async function beginCheckout(): Promise<void> {
 
 /** Preserve a downloadable receipt before starting another order after a terminal state. */
 async function startNewOrder(): Promise<void> {
-  if (!canStartNewOrder.value) return;
+  if (busy.value || !canStartNewOrder.value) return;
   downloadReceipt();
   resetOrder();
   consent.value = false;
@@ -648,15 +654,26 @@ async function submitOrder(): Promise<void> {
   await createOrder({ quantity: quantity.value, shipping: { ...shipping }, contact: { ...contact } });
 }
 
-/** Recover an existing order using credentials supplied deliberately by the customer. */
+/** Keep failed lookups at the form, even while a different receipt is being polled. */
 async function submitRecovery(): Promise<void> {
+  if (loading.value || busy.value) return;
   recoveryError.value = '';
   if (!recoveryId.value || !recoveryToken.value) {
     recoveryError.value = t('communityStore.recoverRequired');
-    return;
+  } else {
+    const sameReceipt = order.value?.orderId === recoveryId.value;
+    const result = await recoverOrder(recoveryId.value, recoveryToken.value);
+    if (!result) return;
+    if (result.ok) {
+      recoveryToken.value = '';
+      // The receipt watcher only moves focus when the order ID changes.
+      if (sameReceipt) focusSection(receiptSection.value);
+      return;
+    }
+    recoveryError.value = result.message;
   }
-  await recoverOrder(recoveryId.value, recoveryToken.value);
-  if (order.value) recoveryToken.value = '';
+  await nextTick();
+  recoveryAlert.value?.scrollIntoView?.({ block: 'nearest' });
 }
 
 /** Save a portable receipt locally, excluding delivery and contact information. */
@@ -1143,6 +1160,10 @@ onMounted(refreshCatalog);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+.store-recover__form .store-error {
+  grid-column: 1 / -1;
+  margin-top: 0 !important;
 }
 .store-recover__form button {
   grid-column: 1 / -1;

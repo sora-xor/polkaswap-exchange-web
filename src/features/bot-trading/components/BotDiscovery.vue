@@ -436,18 +436,17 @@
         >
           <div class="discovery-progress-head">
             <div>
-              <span class="discovery-overline">{{ t('bots.discovery.screened') }}</span
-              ><strong
+              <span class="discovery-overline">{{ t('bots.discovery.screened') }}</span><strong
                 >{{ pairCounts.ready + pairCounts.skipped }}<small> / {{ pairCounts.total }}</small></strong
               >
             </div>
             <div>
-              <span class="discovery-overline">{{ t('bots.discovery.covered') }}</span
-              ><strong>{{ pairCounts.ready }}</strong>
+              <span class="discovery-overline">{{ t('bots.discovery.covered') }}</span><strong>{{
+                pairCounts.ready
+              }}</strong>
             </div>
             <div>
-              <span class="discovery-overline">{{ t('bots.discovery.requests') }}</span
-              ><strong
+              <span class="discovery-overline">{{ t('bots.discovery.requests') }}</span><strong
                 >{{ session?.callsUsed ?? 0 }}<small> / {{ session?.callCap ?? callCap }}</small></strong
               >
             </div>
@@ -463,8 +462,9 @@
             <span :style="{ width: `${pairProgress}%` }" />
           </div>
           <div class="discovery-progress-foot">
-            <span>{{ t('bots.discovery.period') }}</span
-            ><span>{{ t('bots.discovery.skipped') }} {{ pairCounts.skipped }}</span>
+            <span>{{ t('bots.discovery.period') }}</span><span
+              >{{ t('bots.discovery.skipped') }} {{ pairCounts.skipped }}</span
+            >
           </div>
           <p v-if="session?.holdoutReuse" class="discovery-holdout-reuse">{{ t('bots.discovery.holdoutReused') }}</p>
           <div class="discovery-progress-detail">
@@ -736,8 +736,9 @@
             </button>
             <div class="discovery-candidate-main">
               <div class="discovery-candidate-line">
-                <span class="discovery-rank">{{ String(index + 1).padStart(2, '0') }}</span
-                ><strong>{{ pairTitle(candidate.pairKey) }}</strong
+                <span class="discovery-rank">{{ String(index + 1).padStart(2, '0') }}</span><strong>{{
+                  pairTitle(candidate.pairKey)
+                }}</strong
                 ><span class="discovery-method">{{ strategyName(candidate.strategy.kind) }}</span>
                 <span class="discovery-request-number"
                   >{{ t('bots.discovery.requestNumber') }} {{ candidate.callNumber }}</span
@@ -749,12 +750,10 @@
               <div v-else-if="candidate.strategy.rules" class="discovery-rule-breakdown">
                 <span>{{ strategyBasics(candidate.strategy) }}</span>
                 <p>
-                  <strong>{{ t('bots.rules.entry') }}</strong
-                  >{{ ruleGroupSummary(candidate.strategy.rules.entry) }}
+                  <strong>{{ t('bots.rules.entry') }}</strong>{{ ruleGroupSummary(candidate.strategy.rules.entry) }}
                 </p>
                 <p v-if="candidate.strategy.rules.exit">
-                  <strong>{{ t('bots.rules.exit') }}</strong
-                  >{{ ruleGroupSummary(candidate.strategy.rules.exit) }}
+                  <strong>{{ t('bots.rules.exit') }}</strong>{{ ruleGroupSummary(candidate.strategy.rules.exit) }}
                 </p>
               </div>
               <div class="discovery-candidate-metrics">
@@ -762,26 +761,25 @@
                   class="discovery-candidate-net"
                   :class="{ 'is-loss': isNegativePercent(candidate.training.returnPercent) }"
                 >
-                  <span>{{ t('bots.discovery.afterCostReturn') }}</span
-                  ><strong :title="`${candidate.training.returnPercent}%`">{{
-                    percentOrDash(candidate.training.returnPercent)
-                  }}</strong>
+                  <span>{{ t('bots.discovery.afterCostReturn') }}</span><strong
+                    :title="`${candidate.training.returnPercent}%`"
+                    >{{ percentOrDash(candidate.training.returnPercent) }}</strong
+                  >
                 </div>
                 <div>
-                  <span>{{ t('bots.discovery.excess') }}</span
-                  ><strong :title="exactPercentTitle(candidate.training.excessReturnPercent)">{{
-                    percentOrDash(candidate.training.excessReturnPercent)
-                  }}</strong>
+                  <span>{{ t('bots.discovery.excess') }}</span><strong
+                    :title="exactPercentTitle(candidate.training.excessReturnPercent)"
+                    >{{ percentOrDash(candidate.training.excessReturnPercent) }}</strong
+                  >
                 </div>
                 <div>
-                  <span>{{ t('bots.discovery.trades') }}</span
-                  ><strong>{{ candidate.training.trades }}</strong>
+                  <span>{{ t('bots.discovery.trades') }}</span><strong>{{ candidate.training.trades }}</strong>
                 </div>
                 <div>
-                  <span>{{ t('bots.discovery.drawdown') }}</span
-                  ><strong :title="`${candidate.training.drawdownPercent}%`">{{
-                    percentOrDash(candidate.training.drawdownPercent)
-                  }}</strong>
+                  <span>{{ t('bots.discovery.drawdown') }}</span><strong
+                    :title="`${candidate.training.drawdownPercent}%`"
+                    >{{ percentOrDash(candidate.training.drawdownPercent) }}</strong
+                  >
                 </div>
               </div>
               <p
@@ -794,8 +792,7 @@
                 {{ t('bots.discovery.lessLossThanHolding') }}
               </p>
               <div v-if="candidate.holdoutState === 'complete' && candidate.holdout" class="discovery-holdout">
-                <span>{{ t('bots.discovery.holdout') }}</span
-                ><strong :title="`${candidate.holdout.returnPercent}%`">{{
+                <span>{{ t('bots.discovery.holdout') }}</span><strong :title="`${candidate.holdout.returnPercent}%`">{{
                   percentOrDash(candidate.holdout.returnPercent)
                 }}</strong
                 ><span :title="exactPercentTitle(candidate.holdout.excessReturnPercent)"
@@ -827,8 +824,7 @@
           </summary>
           <ul>
             <li v-for="pair in skippedPairs" :key="pair.key">
-              <strong>{{ pairTitle(pair.key) }}</strong
-              ><span>{{ skippedReason(pair.reason) }}</span>
+              <strong>{{ pairTitle(pair.key) }}</strong><span>{{ skippedReason(pair.reason) }}</span>
               <span
                 >{{ t('bots.discovery.coverage') }}
                 {{ pair.coverage === undefined ? '—' : `${Math.floor(pair.coverage * 100)}%` }}</span
@@ -870,8 +866,9 @@
           <div class="discovery-review-items">
             <article v-for="candidate in selectedFinalists" :key="candidate.id" class="discovery-review-item">
               <header>
-                <strong>{{ pairTitle(candidate.pairKey) }}</strong
-                ><span>{{ strategyName(candidate.strategy.kind) }}</span>
+                <strong>{{ pairTitle(candidate.pairKey) }}</strong><span>{{
+                  strategyName(candidate.strategy.kind)
+                }}</span>
               </header>
               <code class="discovery-pair-addresses"
                 >{{ candidate.template.assetIn.address }} → {{ candidate.template.assetOut.address }}</code
@@ -892,8 +889,9 @@
                   ><strong>{{ reviewInputs[candidate.id].orderLimit }}</strong>
                 </div>
                 <div class="discovery-fixed-value">
-                  <span>{{ t('bots.discovery.feeReserve') }}</span
-                  ><strong>{{ reviewInputs[candidate.id].feeBudgetXor }} XOR</strong>
+                  <span>{{ t('bots.discovery.feeReserve') }}</span><strong
+                    >{{ reviewInputs[candidate.id].feeBudgetXor }} XOR</strong
+                  >
                 </div>
                 <label
                   ><span>{{ t('bots.discovery.maxDrawdown') }} %</span
@@ -2100,16 +2098,23 @@ onUnmounted(() => {
 /* Hero: the same glass, light and iridescent rim as the AI trading command center. */
 .discovery-light {
   position: absolute;
-  inset: -18px -10px auto;
+  inset: -18px 0 auto;
   height: 560px;
   z-index: -1;
+  overflow: clip;
   border-radius: 40px;
+  pointer-events: none;
+}
+/* Keep the drifting light inside its own layer so focus rings and chart controls remain visible. */
+.discovery-light::before {
+  content: '';
+  position: absolute;
+  inset: 0 -10px;
   background:
     radial-gradient(46% 38% at 10% 8%, var(--discovery-light), transparent 72%),
     radial-gradient(40% 34% at 86% 12%, color-mix(in srgb, var(--discovery-pink) 20%, transparent), transparent 70%),
     radial-gradient(44% 40% at 70% 66%, color-mix(in srgb, var(--discovery-violet) 16%, transparent), transparent 72%),
     radial-gradient(40% 30% at 18% 92%, color-mix(in srgb, var(--discovery-mint) 10%, transparent), transparent 70%);
-  pointer-events: none;
 }
 .discovery-glass {
   position: relative;
@@ -3732,7 +3737,7 @@ onUnmounted(() => {
   .discovery-hero::before {
     animation: discovery-sweep 7.5s cubic-bezier(0.45, 0, 0.2, 1) 0.6s infinite;
   }
-  .discovery-light {
+  .discovery-light::before {
     animation: discovery-drift 22s ease-in-out infinite alternate;
   }
   .discovery-hero,

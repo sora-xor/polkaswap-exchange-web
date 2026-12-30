@@ -1,3 +1,4 @@
+import { researchFeeEvidence } from './research-snapshot';
 import type { ResearchFeeSnapshot } from './research-fees';
 import { copyStrategyConfig, parseBotPrice } from './engine';
 import { copyBotGoal } from './goals';
@@ -141,21 +142,6 @@ export function makeExperimentSnapshot(result: ResearchResult, fees: ResearchFee
     returnPercent: result.result.returnPercent,
     drawdownPercent: result.result.drawdownPercent,
     trades: result.result.trades,
-    networkFeeXor: fees.networkFeeXor,
-    swapFeePercent: fees.swapFeePercent,
-    sellNetworkFeeXor: fees.sellNetworkFeeXor,
-    sellSwapFeePercent: fees.sellSwapFeePercent,
-    priceImpactPercent: fees.priceImpactPercent,
-    sellPriceImpactPercent: fees.sellPriceImpactPercent,
-    feeObservation: {
-      blockNumber: fees.blockNumber,
-      blockHash: fees.blockHash,
-      genesisHash: fees.genesisHash,
-      endpoint: fees.endpoint,
-      queriedAt: fees.queriedAt,
-      ...(fees.finalizedAt !== undefined ? { finalizedAt: fees.finalizedAt } : {}),
-      amountIn: fees.amountIn,
-      sellAmountIn: fees.sellAmountIn,
-    },
+    ...researchFeeEvidence(fees),
   };
 }

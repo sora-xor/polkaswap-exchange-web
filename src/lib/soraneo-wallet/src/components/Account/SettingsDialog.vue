@@ -4,6 +4,7 @@
     :title="t('accountSettings.title')"
     class="account-settings-dialog"
     append-to-body
+    @close="emit('close')"
   >
     <div class="account-settings">
       <s-card shadow="always" size="medium" border-radius="mini" pressed>
@@ -18,19 +19,19 @@
 
       <s-card shadow="always" size="medium" border-radius="mini" pressed>
         <div class="account-settings-option">
-          <div v-if="isExternal" class="google-badge">
+          <div v-if="walletStore.isExternal" class="google-badge">
             <img :src="GoogleLogo" alt="google logo" />
             <span>{{ t('accountSettings.googleOnly') }}</span>
           </div>
 
-          <account-signature-option :disabled="isExternal">
+          <account-signature-option :disabled="walletStore.isExternal">
             <span class="account-settings-option-description">
               {{ t('accountSettings.signature.description') }}
             </span>
           </account-signature-option>
 
           <s-button
-            v-if="!isExternal && !passphrase && isSignTxDialogDisabled"
+            v-if="!walletStore.isExternal && !passphrase && walletStore.isSignTxDialogDisabled"
             type="primary"
             class="account-settings-button"
             @click="openConfirmDialog"
@@ -53,14 +54,13 @@
 <script lang="ts" setup>
 import { computed, nextTick, ref } from 'vue';
 
-import { useDialogVisibility } from '@/composables/useDialog';
 import { useLoading } from '@/composables/useLoading';
 import { useNotification } from '@/composables/useNotification';
 import { useTranslation } from '@/composables/useTranslation';
 import { useWalletStore } from '@/stores/wallet';
 
 import { api } from '../../api';
-import GoogleLogoAsset from '../../assets/img/GoogleLogo.svg?url';
+import GoogleLogo from '../../assets/img/GoogleLogo.svg?url';
 import { delay } from '../../util';
 import { lockAccountPair, unlockAccountPair } from '../../util/account';
 import DialogBase from '../DialogBase.vue';
@@ -69,34 +69,15 @@ import AccountConfirmDialog from './ConfirmDialog.vue';
 import AccountConfirmationOption from './Settings/ConfirmationOption.vue';
 import AccountSignatureOption from './Settings/SignatureOption.vue';
 
-const props = withDefaults(defineProps<{}>(), {});
-
-const emit = defineEmits<{
-  (event: 'close'): void;
-}>();
-
+const emit = defineEmits<{ close: [] }>();
+const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-const visibleModel = defineModel<boolean>('visible', { default: false });
-const { isVisible } = useDialogVisibility(visibleModel, {
-  onClose: () => emit('close'),
-});
 const walletStore = useWalletStore();
-
-const isWalletLoaded = computed(() => walletStore.isWalletLoaded);
-const { loading, withLoading } = useLoading({ isWalletLoaded });
+const { loading, withLoading } = useLoading();
 const { withAppNotification } = useNotification();
 
-const connected = computed(() => walletStore.address);
-const isExternal = computed(() => walletStore.isExternal);
-const isSignTxDialogDisabled = computed(() => walletStore.isSignTxDialogDisabled);
-const GoogleLogo = GoogleLogoAsset;
-
 const accountConfirmVisibility = ref(false);
-
-const passphrase = computed(() => {
-  const value = walletStore.getPassword(connected.value);
-  return value ?? undefined;
-});
+const passphrase = computed(() => walletStore.getPassword(walletStore.address) ?? undefined);
 
 const openConfirmDialog = () => {
   accountConfirmVisibility.value = true;
@@ -108,7 +89,7 @@ const saveAccountPassphrase = async (password: string) => {
     await delay(250);
     await withAppNotification(async () => {
       unlockAccountPair(api, password);
-      walletStore.setAccountPassphrase({ address: connected.value, password });
+      walletStore.setAccountPassphrase({ address: walletStore.address, password });
       accountConfirmVisibility.value = false;
     });
     lockAccountPair(api);

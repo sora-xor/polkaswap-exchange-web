@@ -1,0 +1,701 @@
+{
+ "test": "a",
+ "run": 3,
+ "instance": 17,
+ "endpoint": "ws://127.0.0.1:21644",
+ "observer": "ws://127.0.0.1:21645",
+ "node": "SORA 4.8.15-20815e43b-aarch64-apple-darwin",
+ "chain": "SORA-local Testnet",
+ "genesis": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+ "runtime": {
+  "name": "sora-substrate",
+  "version": 142,
+  "transactionVersion": 134
+ },
+ "startedAt": "2026-12-23T07:59:34.388Z",
+ "finishedAt": "2026-12-23T08:09:37.584Z",
+ "completed": true,
+ "failure": null,
+ "summary": {
+  "as expected": 7,
+  "deviates": 1,
+  "not arranged": 0
+ },
+ "falsified": false,
+ "falsificationChecks": [
+  {
+   "what": "An order appears after block B + 63 (blocks B + 1 to B + 80 read)",
+   "expected": "[]",
+   "observed": "[]",
+   "ok": true
+  },
+  {
+   "what": "A balance or nonce changes for an order that was not included",
+   "expected": "[]",
+   "observed": "[]",
+   "ok": true
+  }
+ ],
+ "notes": [
+  "Ready at block 21: multiplier 142856875128153322858, pool 128785148514143899489 XOR and 579923833657260544978 DAI in base units."
+ ],
+ "steps": [
+  {
+   "order": {
+    "hex": "0x39038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f60018c82cbf275bd8569931f360711ff8f5bfd3413cd2e8d29571a012a037d13590932d8da40a5a72ffeb4db86c40a1b36b4306168294874e4b790cfb328a7fcad8e0000001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0xb3b0a6b88c504da2634ee05e52b51d510903e02c60f18d500c88fe77da343bbb",
+    "bytes": 208,
+    "nonce": 0,
+    "tip": "0",
+    "era": null,
+    "birthHash": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597"
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 23,
+     "at": "2026-12-23T08:01:01.161Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 23,
+     "at": "2026-12-23T08:01:01.161Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x4541f923688f2746ea04257416a14fa79b507b8d4638d493c046559f891dcf2e",
+     "best": 24,
+     "at": "2026-12-23T08:01:06.043Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x4541f923688f2746ea04257416a14fa79b507b8d4638d493c046559f891dcf2e",
+     "best": 26,
+     "at": "2026-12-23T08:01:19.818Z"
+    }
+   ],
+   "inclusion": {
+    "block": 24,
+    "hash": "0x4541f923688f2746ea04257416a14fa79b507b8d4638d493c046559f891dcf2e",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "100020612589707326"
+    ],
+    "feePaid": {
+     "fee": "100020612589707326",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "500000000000000000",
+      "amountOut": "2229404048743249529",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3165953654",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Endowed",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Endowed",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 208,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 23,
+     "hash": "0xa20b9eb4bfe1634e65186cecd0fb6346c69e74179cd24daa8df7aba09682696d",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 24,
+     "hash": "0x4541f923688f2746ea04257416a14fa79b507b8d4638d493c046559f891dcf2e",
+     "xor": "9399979387410292674",
+     "dai": "2229404048743249529",
+     "nonce": 1
+    },
+    "balanceFee": "100020612589707326"
+   },
+   "id": "calibration",
+   "title": "One ordinary purchase without an expiry",
+   "expected": "208 bytes cost exactly 100020612589707326 base units",
+   "observed": "208 bytes, fee 100020612589707326, filled by XYKPool and MulticollateralBondingCurvePool",
+   "checks": [
+    {
+     "what": "encoded bytes",
+     "expected": "208",
+     "observed": "208",
+     "ok": true
+    },
+    {
+     "what": "swap succeeded",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    },
+    {
+     "what": "fee from the balance",
+     "expected": "100020612589707326",
+     "observed": "100020612589707326",
+     "ok": true
+    },
+    {
+     "what": "fee from the event",
+     "expected": "[\"100020612589707326\"]",
+     "observed": "[\"100020612589707326\"]",
+     "ok": true
+    },
+    {
+     "what": "fee computed from the multiplier in force",
+     "expected": "100020612589707326",
+     "observed": "100020612589707326",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "era": {
+    "period": 64,
+    "phase": 27,
+    "birth": 27,
+    "lastBlock": 90
+   },
+   "birthHash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+   "orders": {
+    "late": {
+     "hex": "0x3d03840edf44dfad692cf59e2f0021b2aeeed3c37a78787109635f64cb43f7841cbf5501aea387c3b6085e792120d507bd3204425cb1b97493a00f237fea9fb156097930aec97afc305028edfa4dddfca5ac2ad1a91ab3bec8af328e79f0fba6f7555f8bb50100001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+     "hash": "0x2223fa5f2f14f50d8edc41f29b34b2e46801277137add39d787506fa42035df0",
+     "bytes": 209,
+     "nonce": 0,
+     "tip": "0",
+     "era": {
+      "period": 64,
+      "phase": 27,
+      "birth": 27,
+      "lastBlock": 90
+     },
+     "birthHash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3"
+    },
+    "stuck": {
+     "hex": "0x3d0384ee991215a35dec5006983a8db725771b86d8022d70523e4b073db816a86ff419015c600c128132530db6fc3c83890f6021e611ea1aa2e7ae3a20a9dce920244c4c33e0601a992949a8e555843a06690a648b9b1f8e772884d8452e9cb7b10ef386b50100001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+     "hash": "0xc98db86e358e71eb00657f6f8cfa652b026da643c38b8526a0ba6e3f91d1d29b",
+     "bytes": 209,
+     "nonce": 0,
+     "tip": "0",
+     "era": {
+      "period": 64,
+      "phase": 27,
+      "birth": 27,
+      "lastBlock": 90
+     },
+     "birthHash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3"
+    },
+    "last-chance": {
+     "hex": "0x3d0384ec041d0fe2ee6106919d7f0a651a4dddffa2f118d60fa893b1e6f2e3f851265c017a8757e7f208ac3b7aebe92673428ae70df8a48cc622e4fa9e58df554199a04ac79a3f475e3622a17737e353fe2807e3cd96c06fa34bf03a7ebabf06b5af578eb50100001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+     "hash": "0xdcb231403a698caa8a50376433184348f70775d24e00845cd236d669a6b2de53",
+     "bytes": 209,
+     "nonce": 0,
+     "tip": "0",
+     "era": {
+      "period": 64,
+      "phase": 27,
+      "birth": 27,
+      "lastBlock": 90
+     },
+     "birthHash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3"
+    },
+    "one-later": {
+     "hex": "0x3d0384ba19bfcce0b986555b955a4f7271748f51ce7f66225cb2e850d3e5f11671ed65012a6e75f95212a35b6b5ae758a93611dc9695226ff45a3d4a901533618d3a0517a907ca4d603d39051dd16925624bb4fb91e5c57a11b6dbb5764ac0a3d0bc0b81b50100001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+     "hash": "0xae84f9e867d11b64a4f76ff94cd48fdbced2cad38326b99d21ce8cdafe00a5d3",
+     "bytes": 209,
+     "nonce": 0,
+     "tip": "0",
+     "era": {
+      "period": 64,
+      "phase": 27,
+      "birth": 27,
+      "lastBlock": 90
+     },
+     "birthHash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3"
+    }
+   },
+   "accounts": {
+    "late": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "stuck": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "last-chance": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "one-later": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    }
+   },
+   "id": "signed",
+   "title": "Four purchases signed at the same birth block",
+   "expected": "Era of 64 blocks from birth block B, last possible block B + 63",
+   "observed": "B = 27, last possible block 90",
+   "checks": [
+    {
+     "what": "last possible block",
+     "expected": "90",
+     "observed": "90",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "transaction": "0xc98db86e358e71eb00657f6f8cfa652b026da643c38b8526a0ba6e3f91d1d29b",
+   "id": "stuck-submitted",
+   "title": "Stuck: submitted to the node that is cut off",
+   "expected": "Accepted into the pool of that node",
+   "observed": "Accepted at its best block 29",
+   "checks": [
+    {
+     "what": "refusal",
+     "expected": "null",
+     "observed": "null",
+     "ok": true
+    },
+    {
+     "what": "peers of the cut-off node",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "waiting in its pool",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "transaction": "0x2223fa5f2f14f50d8edc41f29b34b2e46801277137add39d787506fa42035df0",
+   "sentAt": "B + 65",
+   "refusal": {
+    "code": 1010,
+    "message": "1010: Invalid Transaction: Transaction has a bad signature",
+    "data": "Transaction has a bad signature"
+   },
+   "statuses": [],
+   "accounts": {
+    "before": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 107,
+     "hash": "0x7f638229dae12e9969deebb53a52e8cbc6fbb2c74d3a3f5c65c2ad7710d7ab22",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    }
+   },
+   "id": "late",
+   "title": "Late: submitted only after B + 64",
+   "expected": "Refused at once with error 1010, probably \"bad signature\". Nothing charged",
+   "observed": "1010: Invalid Transaction: Transaction has a bad signature",
+   "checks": [
+    {
+     "what": "error code",
+     "expected": "1010",
+     "observed": "1010",
+     "ok": true
+    },
+    {
+     "what": "reason",
+     "expected": "bad signature",
+     "observed": "Transaction has a bad signature",
+     "ok": true
+    },
+    {
+     "what": "era check by the arithmetic",
+     "expected": "other-birth",
+     "observed": "other-birth",
+     "ok": true
+    },
+    {
+     "what": "blocks that contain it",
+     "expected": "[]",
+     "observed": "[]",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "observer": {
+    "best": 29,
+    "peers": 0
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 29,
+     "at": "2026-12-23T08:01:37.388Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 92,
+     "at": "2026-12-23T08:07:57.902Z"
+    },
+    {
+     "status": "invalid",
+     "detail": null,
+     "best": 93,
+     "at": "2026-12-23T08:08:01.098Z"
+    }
+   ],
+   "id": "stuck-expired",
+   "title": "Stuck: the pool of the cut-off node after the last possible block",
+   "expected": "The pool drops the order when its validity ends",
+   "observed": "At block B + 65 of the chain, the cut-off node was at its block B + 2 and the order was still waiting",
+   "checks": [
+    {
+     "what": "peers of the cut-off node",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "still waiting in its pool",
+     "expected": "false",
+     "observed": "true",
+     "ok": false
+    }
+   ],
+   "verdict": "deviates"
+  },
+  {
+   "transaction": "0xc98db86e358e71eb00657f6f8cfa652b026da643c38b8526a0ba6e3f91d1d29b",
+   "sentAt": "B + 2",
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 29,
+     "at": "2026-12-23T08:01:37.388Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 92,
+     "at": "2026-12-23T08:07:57.902Z"
+    },
+    {
+     "status": "invalid",
+     "detail": null,
+     "best": 93,
+     "at": "2026-12-23T08:08:01.098Z"
+    }
+   ],
+   "accounts": {
+    "before": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 107,
+     "hash": "0x7f638229dae12e9969deebb53a52e8cbc6fbb2c74d3a3f5c65c2ad7710d7ab22",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    }
+   },
+   "id": "stuck",
+   "title": "Stuck: the cut-off node is connected again after B + 64",
+   "expected": "The pool drops the order. Never included, nothing charged",
+   "observed": "Cut off at block 29. Before reconnecting at B + 65 the order was still waiting. It left the pool by its block B + 67",
+   "checks": [
+    {
+     "what": "left the pool",
+     "expected": "dropped by the pool",
+     "observed": "94",
+     "ok": true
+    },
+    {
+     "what": "blocks that contain it",
+     "expected": "[]",
+     "observed": "[]",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "transaction": "0xdcb231403a698caa8a50376433184348f70775d24e00845cd236d669a6b2de53",
+   "sentAt": "B + 62",
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 89,
+     "at": "2026-12-23T08:07:36.189Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x1c3c059699c9cabb94a726d15a44ecc3ac5c58a0d8e5ba5885f06377e79ca545",
+     "best": 90,
+     "at": "2026-12-23T08:07:42.027Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x1c3c059699c9cabb94a726d15a44ecc3ac5c58a0d8e5ba5885f06377e79ca545",
+     "best": 92,
+     "at": "2026-12-23T08:07:55.693Z"
+    }
+   ],
+   "inclusion": {
+    "block": 90,
+    "hash": "0x1c3c059699c9cabb94a726d15a44ecc3ac5c58a0d8e5ba5885f06377e79ca545",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "100020712589707326"
+    ],
+    "feePaid": {
+     "fee": "100020712589707326",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnWpjzsQFf1Up3Pbfx9mcTQfFdD8kEmtjBB85WxzkSPGSSnj2",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "500000000000000000",
+      "amountOut": "2212328673771057616",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3166051654",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Endowed",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnWpjzsQFf1Up3Pbfx9mcTQfFdD8kEmtjBB85WxzkSPGSSnj2",
+    "bytes": 209,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 89,
+     "hash": "0x49b0246a9b2f807012448dd4b09c3bc6e1f212c9b0419a7c3329b71a442b2910",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 90,
+     "hash": "0x1c3c059699c9cabb94a726d15a44ecc3ac5c58a0d8e5ba5885f06377e79ca545",
+     "xor": "9399979287410292674",
+     "dai": "2212328673771057616",
+     "nonce": 1
+    },
+    "balanceFee": "100020712589707326"
+   },
+   "accounts": {
+    "before": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 107,
+     "hash": "0x7f638229dae12e9969deebb53a52e8cbc6fbb2c74d3a3f5c65c2ad7710d7ab22",
+     "xor": "9399979287410292674",
+     "dai": "2212328673771057616",
+     "nonce": 1
+    }
+   },
+   "id": "last-chance",
+   "title": "Last chance: submitted so that it can enter block B + 63",
+   "expected": "Included in block B + 63 and charged one fee",
+   "observed": "Included in block B + 63",
+   "checks": [
+    {
+     "what": "blocks that contain it",
+     "expected": "[90]",
+     "observed": "[90]",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "transaction": "0xae84f9e867d11b64a4f76ff94cd48fdbced2cad38326b99d21ce8cdafe00a5d3",
+   "sentAt": "B + 63",
+   "refusal": {
+    "code": 1010,
+    "message": "1010: Invalid Transaction: Transaction has an ancient birth block",
+    "data": "Transaction has an ancient birth block"
+   },
+   "statuses": [],
+   "eraCheck": "ancient",
+   "accounts": {
+    "before": {
+     "block": 27,
+     "hash": "0x7257201c6c34bc2f117ef0df3970dcbcc56073a95db385919247a173efb24ec3",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 107,
+     "hash": "0x7f638229dae12e9969deebb53a52e8cbc6fbb2c74d3a3f5c65c2ad7710d7ab22",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    }
+   },
+   "id": "one-later",
+   "title": "The fourth order, submitted one block later",
+   "expected": "Not included, nothing charged",
+   "observed": "1010: Invalid Transaction: Transaction has an ancient birth block",
+   "checks": [
+    {
+     "what": "blocks that contain it",
+     "expected": "[]",
+     "observed": "[]",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  }
+ ]
+}

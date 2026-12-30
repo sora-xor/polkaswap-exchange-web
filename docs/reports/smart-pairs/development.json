@@ -1,0 +1,572 @@
+{
+  "files": [
+    "development-before",
+    "development-dips",
+    "development-follow",
+    "development-kusd",
+    "development-old",
+    "development-lab",
+    "development-late",
+    "development-autumn",
+    "development-hours"
+  ],
+  "rule": "pair-v1, 48-hour average, 10 XOR, 14 days",
+  "periods": {
+    "1 March to 25 October": {
+      "DAI": {
+        "separate": {
+          "sessions": 16,
+          "mean": 0.627236588074118,
+          "median": 0.23988620951775472,
+          "worst": -0.2672869077690317,
+          "up": 10,
+          "down": 2,
+          "idle": 4,
+          "buys": 23,
+          "sales": 21,
+          "failures": 4,
+          "open": 2,
+          "worstDrawdownPercent": 13.38
+        },
+        "daily": {
+          "sessions": 218,
+          "mean": 0.6479583097132534,
+          "median": 0.23988620951775472,
+          "worst": -0.7868708808771177,
+          "up": 137,
+          "down": 18,
+          "idle": 63,
+          "buys": 285,
+          "sales": 267,
+          "failures": 46,
+          "open": 18,
+          "worstDrawdownPercent": 39.88
+        },
+        "distinctPurchaseHours": 30,
+        "dailyMeanWithCompetitor25bps": 0.5743303185825852,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "KUSD": {
+        "separate": {
+          "sessions": 16,
+          "mean": 0.25790057799814337,
+          "median": 0,
+          "worst": -0.38537031881514555,
+          "up": 8,
+          "down": 1,
+          "idle": 7,
+          "buys": 12,
+          "sales": 11,
+          "failures": 1,
+          "open": 1,
+          "worstDrawdownPercent": 10.19
+        },
+        "daily": {
+          "sessions": 218,
+          "mean": 0.24674864660182538,
+          "median": 0.14705483827639665,
+          "worst": -0.770059814769923,
+          "up": 114,
+          "down": 9,
+          "idle": 95,
+          "buys": 166,
+          "sales": 157,
+          "failures": 15,
+          "open": 9,
+          "worstDrawdownPercent": 20.15
+        },
+        "distinctPurchaseHours": 16,
+        "dailyMeanWithCompetitor25bps": 0.1889352575996228,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "VAL": {
+        "separate": {
+          "sessions": 16,
+          "mean": 0.32674667587389633,
+          "median": 0,
+          "worst": -0.10341905938366713,
+          "up": 8,
+          "down": 1,
+          "idle": 7,
+          "buys": 14,
+          "sales": 13,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 16.53
+        },
+        "daily": {
+          "sessions": 218,
+          "mean": 0.23273300669512953,
+          "median": 0.10605699110264252,
+          "worst": -1.169266408306664,
+          "up": 114,
+          "down": 22,
+          "idle": 82,
+          "buys": 187,
+          "sales": 160,
+          "failures": 8,
+          "open": 27,
+          "worstDrawdownPercent": 16.53
+        },
+        "distinctPurchaseHours": 22,
+        "dailyMeanWithCompetitor25bps": 0.2101483760806261,
+        "hoursWithoutOrders": 1,
+        "hoursWithSlowQuotes": 1
+      },
+      "ETH": {
+        "separate": {
+          "sessions": 16,
+          "mean": -0.031927360468828894,
+          "median": 0,
+          "worst": -0.5108377675012623,
+          "up": 0,
+          "down": 1,
+          "idle": 15,
+          "buys": 1,
+          "sales": 0,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 10.22
+        },
+        "daily": {
+          "sessions": 218,
+          "mean": -0.02171329710087773,
+          "median": 0,
+          "worst": -0.8779746291944508,
+          "up": 0,
+          "down": 12,
+          "idle": 206,
+          "buys": 12,
+          "sales": 0,
+          "failures": 0,
+          "open": 12,
+          "worstDrawdownPercent": 10.22
+        },
+        "distinctPurchaseHours": 1,
+        "dailyMeanWithCompetitor25bps": -0.022614479844419545,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "PSWAP": {
+        "separate": {
+          "sessions": 16,
+          "mean": 0.4220265526879796,
+          "median": 0.5303484925875608,
+          "worst": -1.0276904146347634,
+          "up": 9,
+          "down": 2,
+          "idle": 5,
+          "buys": 18,
+          "sales": 16,
+          "failures": 0,
+          "open": 2,
+          "worstDrawdownPercent": 31.62
+        },
+        "daily": {
+          "sessions": 218,
+          "mean": 0.3185491819498459,
+          "median": 0.2936809101740633,
+          "worst": -1.7099649866035602,
+          "up": 128,
+          "down": 22,
+          "idle": 68,
+          "buys": 234,
+          "sales": 207,
+          "failures": 0,
+          "open": 27,
+          "worstDrawdownPercent": 33.41
+        },
+        "distinctPurchaseHours": 32,
+        "dailyMeanWithCompetitor25bps": 0.27883084307792727,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 1
+      }
+    },
+    "1 March to 18 September": {
+      "DAI": {
+        "separate": {
+          "sessions": 13,
+          "mean": 0.7299722029648014,
+          "median": 0.2797335850863989,
+          "worst": -0.08602838425179243,
+          "up": 9,
+          "down": 1,
+          "idle": 3,
+          "buys": 20,
+          "sales": 19,
+          "failures": 4,
+          "open": 1,
+          "worstDrawdownPercent": 13.38
+        },
+        "daily": {
+          "sessions": 182,
+          "mean": 0.7668922349960513,
+          "median": 0.2797335850863989,
+          "worst": -0.648423313470647,
+          "up": 127,
+          "down": 7,
+          "idle": 48,
+          "buys": 261,
+          "sales": 254,
+          "failures": 45,
+          "open": 7,
+          "worstDrawdownPercent": 39.88
+        },
+        "distinctPurchaseHours": 28,
+        "dailyMeanWithCompetitor25bps": 0.6988813386090242,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "KUSD": {
+        "separate": {
+          "sessions": 13,
+          "mean": 0.3189944708719357,
+          "median": 0,
+          "worst": 0,
+          "up": 6,
+          "down": 0,
+          "idle": 7,
+          "buys": 9,
+          "sales": 9,
+          "failures": 1,
+          "open": 0,
+          "worstDrawdownPercent": 10.19
+        },
+        "daily": {
+          "sessions": 182,
+          "mean": 0.2977359927691153,
+          "median": 0.15240148971721149,
+          "worst": -0.100021,
+          "up": 94,
+          "down": 1,
+          "idle": 87,
+          "buys": 138,
+          "sales": 137,
+          "failures": 15,
+          "open": 1,
+          "worstDrawdownPercent": 20.15
+        },
+        "distinctPurchaseHours": 14,
+        "dailyMeanWithCompetitor25bps": 0.23202492718567852,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "VAL": {
+        "separate": {
+          "sessions": 13,
+          "mean": 0.19544248901363823,
+          "median": 0,
+          "worst": -0.10341905938366713,
+          "up": 6,
+          "down": 1,
+          "idle": 6,
+          "buys": 11,
+          "sales": 10,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 16.53
+        },
+        "daily": {
+          "sessions": 182,
+          "mean": 0.16126660370014823,
+          "median": 0.10605699110264252,
+          "worst": -1.169266408306664,
+          "up": 92,
+          "down": 10,
+          "idle": 80,
+          "buys": 143,
+          "sales": 132,
+          "failures": 0,
+          "open": 11,
+          "worstDrawdownPercent": 16.53
+        },
+        "distinctPurchaseHours": 17,
+        "dailyMeanWithCompetitor25bps": 0.14092294183118773,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "ETH": {
+        "separate": {
+          "sessions": 13,
+          "mean": 0,
+          "median": 0,
+          "worst": 0,
+          "up": 0,
+          "down": 0,
+          "idle": 13,
+          "buys": 0,
+          "sales": 0,
+          "failures": 0,
+          "open": 0,
+          "worstDrawdownPercent": 0
+        },
+        "daily": {
+          "sessions": 182,
+          "mean": 0,
+          "median": 0,
+          "worst": 0,
+          "up": 0,
+          "down": 0,
+          "idle": 182,
+          "buys": 0,
+          "sales": 0,
+          "failures": 0,
+          "open": 0,
+          "worstDrawdownPercent": 0
+        },
+        "distinctPurchaseHours": 0,
+        "dailyMeanWithCompetitor25bps": 0,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "PSWAP": {
+        "separate": {
+          "sessions": 13,
+          "mean": 0.5006465901366344,
+          "median": 0.627477904575947,
+          "worst": -0.44145649184049895,
+          "up": 7,
+          "down": 1,
+          "idle": 5,
+          "buys": 13,
+          "sales": 12,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 31.62
+        },
+        "daily": {
+          "sessions": 182,
+          "mean": 0.39572370499730974,
+          "median": 0.2936809101740633,
+          "worst": -0.9339167363535564,
+          "up": 104,
+          "down": 10,
+          "idle": 68,
+          "buys": 177,
+          "sales": 165,
+          "failures": 0,
+          "open": 12,
+          "worstDrawdownPercent": 33.41
+        },
+        "distinctPurchaseHours": 22,
+        "dailyMeanWithCompetitor25bps": 0.3589161936190416,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "oldSmartDAI": {
+        "separate": {
+          "sessions": 13,
+          "mean": 0.10100168328989248,
+          "median": 0.08655085394980055,
+          "worst": -0.13330355091219204,
+          "down": 2,
+          "trades": 20
+        },
+        "daily": {
+          "sessions": 182,
+          "mean": 0.14578124638363354,
+          "median": 0.07467722661926501,
+          "worst": -0.20461068582152997,
+          "down": 25,
+          "trades": 350
+        },
+        "late": 0,
+        "slow": 0
+      }
+    },
+    "19 September to 25 October": {
+      "DAI": {
+        "separate": {
+          "sessions": 2,
+          "mean": -0.3934354404385588,
+          "median": -0.7868708808771177,
+          "worst": -0.7868708808771177,
+          "up": 0,
+          "down": 1,
+          "idle": 1,
+          "buys": 1,
+          "sales": 0,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 11.51
+        },
+        "daily": {
+          "sessions": 23,
+          "mean": -0.12928078639621451,
+          "median": 0,
+          "worst": -0.7868708808771177,
+          "up": 3,
+          "down": 11,
+          "idle": 9,
+          "buys": 14,
+          "sales": 3,
+          "failures": 1,
+          "open": 11,
+          "worstDrawdownPercent": 11.51
+        },
+        "distinctPurchaseHours": 2,
+        "dailyMeanWithCompetitor25bps": -0.16655917510030752,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "KUSD": {
+        "separate": {
+          "sessions": 2,
+          "mean": -0.12731312164336,
+          "median": -0.40168108156311666,
+          "worst": -0.40168108156311666,
+          "up": 1,
+          "down": 1,
+          "idle": 0,
+          "buys": 2,
+          "sales": 1,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 7.7
+        },
+        "daily": {
+          "sessions": 23,
+          "mean": -0.08070223941661533,
+          "median": 0.14705483827639665,
+          "worst": -0.770059814769923,
+          "up": 12,
+          "down": 8,
+          "idle": 3,
+          "buys": 20,
+          "sales": 12,
+          "failures": 0,
+          "open": 8,
+          "worstDrawdownPercent": 7.7
+        },
+        "distinctPurchaseHours": 2,
+        "dailyMeanWithCompetitor25bps": -0.09820374018916987,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "VAL": {
+        "separate": {
+          "sessions": 2,
+          "mean": 1.3435972284025222,
+          "median": 0.24349867333895747,
+          "worst": 0.24349867333895747,
+          "up": 2,
+          "down": 0,
+          "idle": 0,
+          "buys": 3,
+          "sales": 3,
+          "failures": 0,
+          "open": 0,
+          "worstDrawdownPercent": 8.22
+        },
+        "daily": {
+          "sessions": 23,
+          "mean": 1.2607703972976427,
+          "median": 1.725922868126873,
+          "worst": 0,
+          "up": 22,
+          "down": 0,
+          "idle": 1,
+          "buys": 32,
+          "sales": 28,
+          "failures": 0,
+          "open": 4,
+          "worstDrawdownPercent": 9.93
+        },
+        "distinctPurchaseHours": 4,
+        "dailyMeanWithCompetitor25bps": 1.2127393974461433,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "ETH": {
+        "separate": {
+          "sessions": 2,
+          "mean": -0.4389873145972254,
+          "median": -0.8779746291944508,
+          "worst": -0.8779746291944508,
+          "up": 0,
+          "down": 1,
+          "idle": 1,
+          "buys": 1,
+          "sales": 0,
+          "failures": 0,
+          "open": 1,
+          "worstDrawdownPercent": 10.22
+        },
+        "daily": {
+          "sessions": 23,
+          "mean": -0.20580429426049326,
+          "median": -0.13197802263975722,
+          "worst": -0.8779746291944508,
+          "up": 0,
+          "down": 12,
+          "idle": 11,
+          "buys": 12,
+          "sales": 0,
+          "failures": 0,
+          "open": 12,
+          "worstDrawdownPercent": 10.22
+        },
+        "distinctPurchaseHours": 1,
+        "dailyMeanWithCompetitor25bps": -0.21434593939493307,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "PSWAP": {
+        "separate": {
+          "sessions": 2,
+          "mean": -0.5939399989810161,
+          "median": -1.4051622018577237,
+          "worst": -1.4051622018577237,
+          "up": 1,
+          "down": 1,
+          "idle": 0,
+          "buys": 3,
+          "sales": 1,
+          "failures": 0,
+          "open": 2,
+          "worstDrawdownPercent": 18.95
+        },
+        "daily": {
+          "sessions": 23,
+          "mean": -0.082283564043534,
+          "median": 0.18301144927826593,
+          "worst": -1.4051622018577237,
+          "up": 15,
+          "down": 8,
+          "idle": 0,
+          "buys": 39,
+          "sales": 28,
+          "failures": 0,
+          "open": 11,
+          "worstDrawdownPercent": 21.56
+        },
+        "distinctPurchaseHours": 8,
+        "dailyMeanWithCompetitor25bps": -0.13715222617693734,
+        "hoursWithoutOrders": 0,
+        "hoursWithSlowQuotes": 0
+      },
+      "oldSmartDAI": {
+        "separate": {
+          "sessions": 2,
+          "mean": -0.26322282382802875,
+          "median": -0.42642564765605684,
+          "worst": -0.42642564765605684,
+          "down": 2,
+          "trades": 1
+        },
+        "daily": {
+          "sessions": 23,
+          "mean": -0.16946846309111113,
+          "median": -0.2513826137288291,
+          "worst": -0.42642564765605684,
+          "down": 15,
+          "trades": 21
+        },
+        "late": 0,
+        "slow": 0
+      }
+    }
+  }
+}

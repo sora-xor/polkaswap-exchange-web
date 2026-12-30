@@ -1,3 +1,10 @@
+/**
+ * Layer for the WalletConnect windows. It must stay above `$app-dialog-layer`
+ * (`src/styles/_layout.scss`), because a wallet picker dialog stays open while
+ * its QR code is on screen.
+ */
+export const WALLET_CONNECT_Z_INDEX = 20100;
+
 let walletConnectProjectId = '';
 
 /**

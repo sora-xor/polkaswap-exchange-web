@@ -4,7 +4,12 @@
     <s-tooltip slot="suffix" border-radius="mini" :content="t('alerts.typeTooltip')" placement="top" tabindex="-1">
       <s-icon name="info-16" size="14px"></s-icon>
     </s-tooltip>
-    <s-tabs class="setup-price-alert__tab" v-model="currentTypeTab" type="rounded" @click="handleTabClick">
+    <s-tabs
+      class="setup-price-alert__tab"
+      :model-value="currentTypeTab"
+      type="rounded"
+      @update:model-value="handleTabClick"
+    >
       <s-tab v-for="tab in AlertTypeTabs" :key="tab" :label="t(`alerts.${tab}`)" :name="tab"></s-tab>
     </s-tabs>
     <s-float-input
@@ -13,23 +18,19 @@
       class="price-input"
       size="medium"
       has-locale-string
+      format-on-blur
       :delimiters="delimiters"
-      :decimals="asset.decimals"
-      :placeholder="`$${placeholder}`"
-      :maxlength="9"
+      :decimals="FPNumber.DEFAULT_PRECISION"
+      :placeholder="placeholder"
+      :maxlength="FPNumber.DEFAULT_PRECISION + 2"
     >
       <div v-if="amount" slot="left" class="price-input__prefix">$</div>
       <div class="price-input-inner" slot="top">
-        <div>{{ `${asset.symbol} ${t('priceText')}` }}</div>
+        <div>{{ `${asset?.symbol ?? alertToEdit?.token ?? ''} ${t('priceText')}` }}</div>
         <div class="price-input-inner-ratio">
           <span class="price-input-current-title">{{ t('alerts.currentPrice') }}</span>
-          <formatted-amount-with-fiat-value
-            value-can-be-hidden
-            value-class="input-value--primary"
-            value="1"
-            :asset-symbol="asset.symbol"
-            :fiat-value="fiatAmountValue"
-          ></formatted-amount-with-fiat-value>
+          <span v-if="assetPrice" class="input-value--primary">{{ fiatAmountValue }}</span>
+          <market-unavailable v-else />
         </div>
       </div>
       <token-select-button
@@ -38,13 +39,13 @@
         :token="asset"
         @click.stop="openSelectAssetDialog"
       ></token-select-button>
-      <div class="info" slot="bottom">
-        <span class="delta-percent">
+      <div class="setup-price-alert__info" slot="bottom">
+        <span v-if="priceChange" class="delta-percent">
           <span :class="activeSignClass('+')"> + </span>
           <span class="slash">/</span>
           <span :class="activeSignClass('-')"> - </span> {{ deltaPercentage }}%
         </span>
-        <token-address v-bind="asset"></token-address>
+        <token-address v-if="asset" v-bind="asset"></token-address>
       </div>
     </s-float-input>
     <span class="setup-price-alert__title">{{ t('alerts.alertFrequencyTitle') }}</span>
@@ -66,32 +67,28 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/math';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { FPNumber } from '@/lib/substrate/math';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import { useNotification } from '@/composables/useNotification';
 import { useTranslation } from '@/composables/useTranslation';
-import { MAX_ALERTS_NUMBER, ZeroStringValue } from '@/consts';
+import { MAX_ALERTS_NUMBER } from '@/consts';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
-import type { EditableAlertObject, NumberedAlert } from '@/consts';
+import { getAlertPrice, getAlertThreshold } from '@/stores/wallet/alerts';
+import type { NumberedAlert } from '@/consts';
 import { AlertFrequencyTabs, AlertTypeTabs } from '@/types/tabs';
 import { calcPriceChange, showMostFittingValue } from '@/utils';
 
-import type { AccountAsset, WhitelistIdsBySymbol } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset, WhitelistIdsBySymbol } from '@/lib/substrate/sdk/assets/types';
 import type { Alert } from '@/lib/soraneo-wallet/src/types/common';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentFormattedAmountWithFiatValue from '@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue';
 import WalletComponentTokenAddress from '@/lib/soraneo-wallet/src/components/TokenAddress.vue';
 import WalletComponentTokenSelectButton from '@/components/shared/Input/TokenSelectButton.vue';
 
 defineOptions({
   components: {
-    TokenLogo: WalletComponentTokenLogo,
-    FormattedAmount: WalletComponentFormattedAmount,
-    FormattedAmountWithFiatValue: WalletComponentFormattedAmountWithFiatValue,
     TokenAddress: WalletComponentTokenAddress,
     TokenSelectButton: WalletComponentTokenSelectButton,
   },
@@ -100,10 +97,9 @@ defineOptions({
 const emit = defineEmits<{
   (e: 'back'): void;
   (e: 'open-select-token'): void;
-  (e: 'select-asset', asset: AccountAsset): void;
 }>();
 
-const props = defineProps<{ alertToEdit: NumberedAlert | null }>();
+const props = defineProps<{ alertToEdit: NumberedAlert | null; selectedAsset?: AccountAsset | null }>();
 
 const { t } = useTranslation();
 const { showAppNotification } = useNotification();
@@ -116,49 +112,53 @@ const whitelistIdsBySymbol = computed(() => walletStore.whitelistIdsBySymbol as 
 const getAsset = assetsStore.assetDataByAddress as (addr?: string) => AccountAsset;
 const xor = computed(() => assetsStore.xor as AccountAsset);
 
-const floatInput = ref<any>();
+const floatInput = ref<{ focus: VoidFunction }>();
+const editPosition = ref(props.alertToEdit?.position ?? -1);
 const amount = ref('');
-const asset = reactive<AccountAsset>({} as AccountAsset);
-const autoChoice = ref(true);
+const asset = computed(() => {
+  if (props.selectedAsset) return props.selectedAsset;
+  if (!props.alertToEdit) return xor.value;
+  return getAsset(whitelistIdsBySymbol.value[props.alertToEdit.token.toUpperCase()]);
+});
+const autoChoice = ref(!props.alertToEdit);
 const currentTypeTab = ref<AlertTypeTabs>(AlertTypeTabs.Drop);
 const currentFrequencyTab = ref<AlertFrequencyTabs>(AlertFrequencyTabs.Once);
 const loading = ref(false);
 
 const delimiters = FPNumber.DELIMITERS_CONFIG;
 
-const assetPrice = computed(() => FPNumber.fromCodecValue(getAssetFiatPrice(asset) ?? ZeroStringValue));
-
+const assetPrice = computed(() => getAlertPrice(walletStore.fiatPriceObject, asset.value?.address));
+const threshold = computed(() => getAlertThreshold(amount.value));
 const priceChange = computed(() => {
-  const price = FPNumber.fromNatural(amount.value || '0');
-  const desired = price.isZero() ? assetPrice.value : price;
-  return calcPriceChange(desired, assetPrice.value);
+  const current = assetPrice.value;
+  return current && !current.isZero() && threshold.value ? calcPriceChange(threshold.value, current) : null;
 });
-
-const negativeDelta = computed(() => FPNumber.lt(priceChange.value, FPNumber.ZERO));
-
+const negativeDelta = computed(() => priceChange.value?.lt(FPNumber.ZERO));
 const deltaPercentage = computed(() => {
-  const value = negativeDelta.value ? priceChange.value.negative() : priceChange.value;
-  return showMostFittingValue(value);
+  const change = priceChange.value;
+  return change ? showMostFittingValue(negativeDelta.value ? change.negative() : change) : '';
 });
-
-const placeholder = computed(() => showMostFittingValue(assetPrice.value));
-
-const fiatAmountValue = computed(() => assetPrice.value.toLocaleString());
-
-const btnDisabled = computed(() => !amount.value);
-
-const isEditMode = computed(() => props.alertToEdit !== null);
-
-watch(
-  negativeDelta,
-  (value) => {
-    if (autoChoice.value) {
-      currentTypeTab.value = value ? AlertTypeTabs.Drop : AlertTypeTabs.Raise;
-    }
-    autoChoice.value = true;
-  },
-  { immediate: false }
+const fiatAmountValue = computed(() =>
+  assetPrice.value ? `$${assetPrice.value.toLocaleString(FPNumber.DEFAULT_PRECISION)}` : ''
 );
+const placeholder = computed(() => fiatAmountValue.value || '—');
+const btnDisabled = computed(() => !threshold.value || !asset.value?.symbol || !asset.value.address);
+
+// A one-time alert can fire while the editor is open, moving or removing the selected row.
+watch(
+  alerts,
+  (next, previous) => {
+    if (editPosition.value < 0 || next.length === previous.length) return;
+    editPosition.value = next.indexOf(previous[editPosition.value]);
+    if (editPosition.value < 0) emit('back');
+  },
+  { flush: 'sync' }
+);
+
+watch([threshold, assetPrice], ([desired, current]) => {
+  if (!autoChoice.value || !desired || !current) return;
+  currentTypeTab.value = desired.lt(current) ? AlertTypeTabs.Drop : AlertTypeTabs.Raise;
+});
 
 function activeSignClass(sign: string): string {
   if (sign === '+' && negativeDelta.value) return 'delta-percent--not-active';
@@ -166,57 +166,40 @@ function activeSignClass(sign: string): string {
   return '';
 }
 
-function handleTabClick(): void {
+/** Keep a direction selected by the user through subsequent edits and price ticks. */
+function handleTabClick(tab: AlertTypeTabs): void {
+  currentTypeTab.value = tab;
   autoChoice.value = false;
 }
 
+/** Compare raw prices and leave a new alert armed when the quote is unavailable. */
 function handleAlertCreation(): void {
-  if (!amount.value) {
+  const desired = threshold.value;
+  if (!desired || btnDisabled.value) {
     showAppNotification(t('alerts.noAmount'), 'error');
     return;
   }
 
   loading.value = true;
   try {
-    const desiredPrice = FPNumber.fromNatural(amount.value);
-    const currentPrice = FPNumber.fromNatural(fiatAmountValue.value);
-    let wasNotified = false;
-
-    if (currentTypeTab.value === AlertTypeTabs.Drop && FPNumber.lt(currentPrice, desiredPrice)) {
-      wasNotified = true;
-    }
-
-    if (currentTypeTab.value === AlertTypeTabs.Raise && FPNumber.gt(currentPrice, desiredPrice)) {
-      wasNotified = true;
-    }
-
-    if (isEditMode.value && props.alertToEdit) {
-      settingsStore.editPriceAlert({
-        alert: {
-          token: asset.symbol,
-          price: amount.value,
-          type: currentTypeTab.value,
-          once: currentFrequencyTab.value === AlertFrequencyTabs.Once,
-          wasNotified,
-        },
-        position: props.alertToEdit.position,
-      } as EditableAlertObject);
-      emit('back');
-      return;
-    }
-
-    if (alerts.value.length >= MAX_ALERTS_NUMBER) {
-      showAppNotification(t('alerts.limitReached'), 'error');
-      return;
-    }
-
-    settingsStore.addPriceAlert({
-      token: asset.symbol,
+    const current = assetPrice.value;
+    const alert: Alert = {
+      token: asset.value.symbol,
       price: amount.value,
       type: currentTypeTab.value,
       once: currentFrequencyTab.value === AlertFrequencyTabs.Once,
-      wasNotified,
-    });
+      wasNotified:
+        !!current && (currentTypeTab.value === AlertTypeTabs.Drop ? current.lt(desired) : current.gt(desired)),
+    };
+    if (props.alertToEdit) {
+      if (editPosition.value >= 0) settingsStore.editPriceAlert({ alert, position: editPosition.value });
+    } else {
+      if (alerts.value.length >= MAX_ALERTS_NUMBER) {
+        showAppNotification(t('alerts.limitReached'), 'error');
+        return;
+      }
+      settingsStore.addPriceAlert(alert);
+    }
     emit('back');
   } finally {
     loading.value = false;
@@ -227,31 +210,14 @@ function openSelectAssetDialog(): void {
   emit('open-select-token');
 }
 
-function setAsset(selectedAsset: AccountAsset | undefined): void {
-  if (!selectedAsset) return;
-  Object.assign(asset, selectedAsset);
-  emit('select-asset', selectedAsset);
-}
-
-function getAssetFiatPrice(currentAsset: AccountAsset | undefined): Nullable<string> {
-  if (!currentAsset) return null;
-  return (walletStore.fiatPriceObject as Record<string, string> | undefined)?.[currentAsset.address] ?? null;
-}
-
 onMounted(() => {
-  if (isEditMode.value && props.alertToEdit) {
+  if (props.alertToEdit) {
     amount.value = props.alertToEdit.price;
     currentTypeTab.value = props.alertToEdit.type === 'drop' ? AlertTypeTabs.Drop : AlertTypeTabs.Raise;
     currentFrequencyTab.value = props.alertToEdit.once ? AlertFrequencyTabs.Once : AlertFrequencyTabs.Always;
-    setAsset(getAsset(whitelistIdsBySymbol.value[props.alertToEdit.token]));
-  } else {
-    amount.value = '';
-    currentTypeTab.value = AlertTypeTabs.Drop;
-    currentFrequencyTab.value = AlertFrequencyTabs.Once;
-    setAsset(xor.value);
   }
 
-  floatInput.value?.$children?.[0]?.focus?.();
+  floatInput.value?.focus();
 });
 </script>
 
@@ -277,10 +243,9 @@ onMounted(() => {
 
     &-ratio {
       display: flex;
-      .formatted-amount--fiat-value {
-        text-align: right;
-        margin-left: calc(var(--s-basic-spacing) / 2);
-      }
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      overflow-wrap: anywhere;
     }
   }
 
@@ -339,7 +304,7 @@ onMounted(() => {
   }
 }
 
-.info {
+.setup-price-alert__info {
   display: flex;
   align-items: baseline;
   justify-content: space-between;

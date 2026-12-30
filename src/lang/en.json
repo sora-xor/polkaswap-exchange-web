@@ -117,6 +117,8 @@
     "amountText": "Amount",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Hidden assets",
+        "hide": "Hide asset",
         "receive": "Receive {symbol}",
         "remove": "Remove asset",
         "select": "Select an asset"
@@ -196,6 +198,10 @@
     },
     "backText": "Back",
     "balanceText": "Balance",
+    "blockArrivals": {
+        "description": "Each dot marks a SORA v2 block received here. Wider waves mean longer gaps between arrivals.",
+        "label": "Block arrivals"
+    },
     "blockNumberText": "Block number",
     "bots": {
         "above": "Sell above threshold",
@@ -348,6 +354,7 @@
         "backtestIntro": "Test your strategy with historical candles before starting a live session.",
         "backtestNote": "Signals use completed candles and fill at the next available close, including your fee and slippage assumptions. These estimates do not reproduce historical routing.",
         "below": "Buy below threshold",
+        "bidInclusionDelay": "Block seen before signing → inclusion block · {duration}",
         "browserNote": "Closing the page, going offline or browser sleep pauses trading; unlock again to resume.",
         "browserNotice": "Keep this browser active. Sleep, reload, wallet changes, and session expiry stop automatic signing.",
         "browserSession": "Browser session",
@@ -581,6 +588,7 @@
             "markedReturn": "Marked return",
             "markets": "Directed markets",
             "maxDrawdown": "Maximum drawdown",
+            "memberNote": "This bot runs in a campaign. Pause or close the campaign in Discover.",
             "model": "Model",
             "network": "Network",
             "newRun": "New search",
@@ -710,6 +718,7 @@
             "jevStrategyUnsupported": "Jev chooses trading actions. Use the Strategy Lab to build a historical strategy.",
             "model": "Enter a valid model ID available to your API account.",
             "network": "Connect to the network used by this bot.",
+            "noProgress": "Bots in this tab have made no progress for 3 minutes. Trades and exits may be late. Check your wallet for an open request and check your connection. If this message stays, reload the tab and check for unfinished orders before you trade again.",
             "operation": "The action could not be completed. Trading has been paused.",
             "pending": "A transaction is still unresolved. Reconcile it before trading or releasing its allocation.",
             "policy": "This trade exceeds the approved trading limits.",
@@ -728,6 +737,7 @@
         },
         "events": {
             "aiRequired": "Waiting for an AI proposal",
+            "breakEven": "Holding: selling now would leave the bot below its starting budget.",
             "confirmed": "Swap finalized",
             "continued": "Run continued",
             "crossover": "Moving averages crossed",
@@ -741,7 +751,10 @@
             "noAllocation": "No allocated tokens available for this trade",
             "noData": "Waiting for market data",
             "noSignal": "No trade signal",
+            "orderExpired": "The order expired before it reached a block. No swap or fee.",
+            "orderPending": "Order sent. Waiting for the network to finalize it.",
             "paused": "Trading paused",
+            "quoteSkipped": "The quote fell short of the target. No swap or fee.",
             "scheduled": "Scheduled purchase",
             "sessionPaused": "Session paused. Resume with fresh data and consent.",
             "started": "Paper session started",
@@ -1231,7 +1244,8 @@
                 "stepConfirm": "Tick the box and start. The bot can only swap within these limits.",
                 "stepPassword": "Enter your wallet password",
                 "stepWallet": "Approve each swap in your wallet",
-                "title": "Go live with the {symbol} bot"
+                "title": "Go live with the {symbol} bot",
+                "untested": "Not tested on past data. The bot uses live prices only and stays within these limits."
             },
             "disclaimer": "Results are simulated on SORA pool data from {start} to {end}, using today's fees ({fee} XOR network fee, {swap}% pool fee) and 0.5% slippage. Past results do not guarantee future returns.",
             "drawdown": "Biggest drop",
@@ -1258,8 +1272,18 @@
                 "summary": "{wins} wins · {losses} losses",
                 "title": "Trade results"
             },
+            "live": {
+                "breakEven": "It sells only if the bot would still be above its starting budget after fees.",
+                "costs": "Each swap costs about {fee} XOR plus a {swap}% pool fee.",
+                "dip": "Buy after a drop of",
+                "note": "This pool is too new for a past test. The bot buys {symbol} after a big price drop and sells after it recovers, using live prices.",
+                "pool": "Pool now: {xor} XOR and {token} {symbol}",
+                "roundTrip": "The sell point covers a round trip: about {cost}% in price impact and fees.",
+                "title": "No past test"
+            },
             "marketStatus": {
                 "deploy": "Ready",
+                "live": "Live only",
                 "thin": "Pool too small",
                 "watch": "No bot"
             },
@@ -1298,6 +1322,13 @@
                 "momentumBelow": "{window}h price change below {value}%",
                 "sell": "Sell when"
             },
+            "selection": {
+                "activity": "Fewer than {min} trades",
+                "consistency": "Profit in fewer than {min} of {total} training periods",
+                "explanation": "Each rejected strategy counts once, at the first check it failed on earlier data.",
+                "profit": "No profit after fees",
+                "title": "Why strategies were rejected"
+            },
             "session": {
                 "label": "Run for",
                 "note": "The bot trades only while this tab stays open. Closing the tab pauses it until you come back.",
@@ -1313,6 +1344,22 @@
             },
             "signalArchive": "Based on saved prices · {time}",
             "signalLive": "Checked {time}",
+            "smartSimulation": {
+                "carry": "Persistent impact",
+                "cash": "Average return after fees",
+                "cost": "Average fees",
+                "cycles": "Completed round trips",
+                "delay": "Execution delays of {min} sec to {max} min",
+                "failures": "Failed swaps with fees",
+                "idle": "Idle sessions",
+                "liquidity": "The first simulation resets the pool at each observation. The second keeps trade impact until reserves change.",
+                "open": "Unsold positions",
+                "ordinary": "Pool resets",
+                "sample": "Each wallet starts with {capital} XOR for {days} days. Average returns and fees cover all {sessions} scheduled sessions, counting declined starts as zero. Idle counts cover the {approved} approved sessions.",
+                "scope": "{scenarios} scenarios across {starts} start dates. Returns exclude unsold DAI.",
+                "through": "Data through {date}",
+                "title": "Smart simulation (earlier version)"
+            },
             "status": {
                 "error": "Couldn't load test results.",
                 "fees": "Checking current network fees…",
@@ -1429,6 +1476,7 @@
             "inspectTrade": "Select a ball to inspect its outcome and constraints",
             "kicker": "01 / Strategy laboratory",
             "ledgerNote": "One candidate per decision candle. Bars without a signal show a hypothetical buy; sell signals show the proposed sell. Table filters change the view, not the bot’s rules. All candidates remain in the visualization.",
+            "liveData": "Live prices · not tested",
             "liveFeeNote": "Fees observed at block {block} are assumptions for this backtest; historical fees may differ.",
             "liveFees": "Finalized-block fee assumptions",
             "loss": "Loss",
@@ -1727,6 +1775,48 @@
         },
         "slippage": "Slippage",
         "slowWindow": "Slow window",
+        "smartLaunch": {
+            "depthRisk": "Smart may sell the first purchase in up to three parts. Each sale costs a network fee.",
+            "impact": "Normal limit {normal}% · Sale limit {sale}%",
+            "intro": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
+            "risk": "Smart can sell at a loss of up to 25% of the order near expiry. You can be left holding DAI and lose more.",
+            "splitRisk": "Smart may sell the first purchase in two parts and pay an extra network fee.",
+            "start": "Start auto trading"
+        },
+        "smartPair": {
+            "activeBuys": "Smart Active checks hourly and holds one position. It tests a return to the 48-hour average. It can use the upper quartile of the last 48 closes if higher, with a tighter order limit. This requires the 24-hour average to reach or exceed the 48-hour average and the last close to be at least 95% of the low over the 45 hours before the latest 3 hours. The projected sale must cover costs plus 3%. Orders are 1 to 8 XOR. Buying stops 2 days before the end.",
+            "activeIntro": "Smart buys {symbol} on dips and waits for a rebound. More trades can mean more fees, losses and unsold tokens.",
+            "activeName": "Smart Active",
+            "activeSells": "Smart Active sells the whole position at or above a threshold halfway from the 48-hour average to its upper quartile, limited to 0–5% above the average. The sale must cover the order and fees plus 3%, excluding failed buys. It waits if price impact exceeds 14%.",
+            "buys": "Smart checks once an hour and holds one position at a time. It buys only when a return to the 48-hour average would pay back the order, all fees and 3% more. Orders are 1 to 8 XOR, depending on the drop and on how much the pool holds. It stops buying 2 days before the end. Sharp drops are rare, so a session can end without a trade.",
+            "checkedBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can skip a purchase if the price moves before the quote. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end.",
+            "checkedSells": "Smart sells the whole position when the price reaches or exceeds a threshold set 0–5% above the 48-hour average. After a sharp rise, a new high in a volatile market or the first dip near a high, it may wait and miss the sale. The sale must cover the order and fees plus 3%, excluding failed buys. Price impact must not exceed 14%.",
+            "choose": "Token to trade against XOR",
+            "classicName": "Smart Classic",
+            "dayBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can skip a purchase if the price moves before the quote. It can also buy after a rise levels off. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying normally stops 2 days before the end. After a steep drop, Smart can make a first purchase until 24 hours remain. This leaves less time to sell. When the quote arrives late, Smart requires a stronger signal and more time to sell. Smart can also buy on a rebound or a new low and spend more in a narrow rising market. It can buy after two declines or a pause near a low. Smart can also buy when the price drops during the hour.",
+            "dipBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can skip a purchase if the price moves before the quote. It can also buy after a rise levels off. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end. When the quote arrives late, Smart requires a stronger signal and more time to sell. Smart can also buy on a rebound or a new low and spend more in a narrow rising market. It can buy after two declines or a pause near a low. Smart can also buy when the price drops during the hour.",
+            "flexBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can skip a purchase if the price moves before the quote. It can also buy after a rise levels off. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end. When the quote arrives late, Smart requires a stronger signal and more time to sell. Smart can also buy on a rebound or a new low and spend more in a narrow rising market.",
+            "flexSells": "Smart sells the whole position. The sale must cover the purchase and fees plus 3%, excluding failed buys. Price impact cannot exceed 14%. Smart may wait for a higher price and miss a sale. In the last four days it can sell below the 48-hour average after holding for four days.",
+            "freshSells": "Smart sells the whole position. The sale must cover the purchase and fees plus 3%, excluding failed buys. Price impact cannot exceed 14%. Smart may wait for a higher price and miss a sale. After a delayed buy, Smart also checks current quotes during the hour. It can sell below the 48-hour average after a sharp rebound or near expiry. A fresh sale can be signed for up to 30 seconds, even across the hour.",
+            "intro": "Smart buys {symbol} with XOR after a sharp drop and sells it when the price is back at its 48-hour average.",
+            "name": "Smart",
+            "patientBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end.",
+            "patientSells": "Smart sells the whole position when the price reaches or exceeds a threshold set 0–5% above the 48-hour average. After a sharp rise or the first dip near a high, it may wait and miss the sale. The sale must cover the order and fees plus 3%, excluding failed buys. Price impact must not exceed 14%.",
+            "pullbackBuys": "Smart Active holds one position. It looks for an hourly drop of more than 2% below the previous close, with the price below its 48-hour average. It skips sharp rises and lowers its rebound estimate in a downtrend. After a drop of at least 10%, it can project up to 15% above the average with a tighter order limit. The projected sale must cover the order and fees plus 3%. Orders are 1 to 8 XOR. Buying stops 2 days before the end.",
+            "recoveryBuys": "Smart Active holds one position. It spends 1 to 8 XOR when the price falls more than 2% in an hour and closes below its 48-hour average. After a drop of at least 10% near a recent high, it can project a rebound up to 30% above the average early in the session. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end.",
+            "recoverySells": "Smart Active sells the whole position when the price reaches or exceeds a threshold set 0–5% above the 48-hour average. After a jump of at least 15% to a new high, it may wait for the next hour and miss the sale. The sale must cover the order and fees plus 3%, excluding failed buys. Price impact must not exceed 14%.",
+            "retestBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2% or a flat hour following a drop of at least 10% but less than 15% within 3 hours. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end.",
+            "retestSells": "Smart sells the whole position when the price reaches or exceeds a threshold set 0–5% above the 48-hour average. After a rise of at least 15% in 1 or 2 hours, it may wait and miss the sale. The sale must cover the order and fees plus 3%, excluding failed buys. Price impact must not exceed 14%.",
+            "risk": "There is no stop-loss. If the price does not recover before the session ends, you keep the token and can lose most of its value.",
+            "sells": "Smart sells the whole position at once, when the price is back at the 48-hour average and the sale covers the order, all fees and 3% more. A sale that would move the price by more than 14% has to wait. Fees of failed purchases are not counted.",
+            "slowBuys": "For slow fills, Smart buys fewer dips. It spends 1 to 8 XOR below the 48-hour average and requires a stronger signal even with a fast quote. The projected sale must cover the purchase and fees plus 3%. Buying stops four days before the end.",
+            "slowIntro": "Smart trades XOR for {symbol} using stricter purchase rules for slow fills. It may skip trades or leave tokens unsold.",
+            "slowName": "Smart · slow fills",
+            "timedBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can skip a purchase if the price moves before the quote. It can also buy after a rise levels off. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end. When the quote arrives late, Smart requires a stronger signal and more time to sell.",
+            "timedSells": "Smart sells the whole position when the price reaches or exceeds a threshold set 0–5% above the 48-hour average. After a sharp rise, a new high in a volatile market or the first dip near a high, it may wait and miss the sale. The sale must cover the order and fees plus 3%, excluding failed buys. Price impact must not exceed 14%. Smart can sell sooner near expiry or wait while prices keep rising.",
+            "watchBuys": "Smart spends 1 to 8 XOR on one position below the 48-hour average. It can buy after an hourly drop of more than 2%, a pause after a sharp drop or 12 hours without a decline after two drops of at least 10% each. It can skip a purchase if the price moves before the quote. It can also buy after a rise levels off. It can project a rebound up to 30% above the average. The projected sale must cover the order and fees plus 3%. Buying stops 2 days before the end. When the quote arrives late, Smart requires a stronger signal and more time to sell. Smart can also buy on a rebound or a new low and spend more in a narrow rising market. It can buy after two declines or a pause near a low.",
+            "watchSells": "Smart sells the whole position. The sale must cover the purchase and fees plus 3%, excluding failed buys. Price impact cannot exceed 14%. Smart may wait for a higher price and miss a sale. After a delayed buy, Smart also checks current quotes during the hour. It can sell below the 48-hour average after a sharp rebound or near expiry."
+        },
         "spendToken": "Starting token",
         "start": "Start",
         "startFlow": {
@@ -1777,6 +1867,8 @@
         "strategy": "Strategy",
         "strategyPreview": "Generated configuration",
         "studio": {
+            "activeRangeTarget": "The buy quote must cover the order and both fees at the reference price, plus 15% when the daily range reaches 15%. Sells the whole lot at a net gain of at least 5%. Stops buying once the XOR balance grows 10% above its starting value. Open positions can lose value.",
+            "adaptiveTarget": "Only settled gains can fund larger orders. The fee reserve stays separate. Buys use at most 85% of the impact limit. With a maximum of 3 XOR or less and both network fees totaling at most 12% of the starting order, increases use up to 70% of gains and 45% of the starting size. On larger orders held for 12 to 24 hours the bot can accept 1.5% net in this case, otherwise 2%. Price checks can block a buy. Drawdowns can exceed estimates.",
             "botName": "{idea} · {symbol}",
             "calculating": "Calculating…",
             "chart": {
@@ -1799,7 +1891,17 @@
                 "summary": "{buys} buys and {sells} sells across both halves.",
                 "title": "Price and trades"
             },
+            "costGuard": "Skips entries when estimated costs exceed the gap between the buy and sell levels.",
+            "curveTarget": "The first order can use 17.5% more capital before any gains. The bot requires a price impact of at most 2.5% for that increase. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
+            "dynamicMaximum": "Maximum order",
+            "dynamicRange": "Base order {base} XOR · Maximum {max} XOR",
+            "dynamicRecoveryTarget": "On quiet days, the value at a reference price can fall short of the order and fees by up to 6% of the order. During each lot’s first 6 hours, the bot targets 25% after fees if more than 24 hours remain and prior gains are below 30% of the order amount. Otherwise, the first lot targets a net gain of 10% for 18 hours, then break-even. Later lots target 12%, then 5%, 3% or break-even. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged.",
+            "dynamicTarget": "Each increase is limited to net gains from completed sales and 50% of the starting size. Unsold DAI never funds a larger order. The fee reserve stays separate. Buys use at most 85% of the impact limit. On a larger order held for 12 to 24 hours, the bot can accept a 2% gain after fees.",
+            "earlierTests": "Earlier {days}-day tests",
+            "edgeTarget": "The first order can use 15% more capital before any gains. The bot requires a price impact of at most 2.5% for that increase. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
             "fairness": "The first half is for tuning and the second half is the check. If you keep changing settings until the second half looks good, it is no longer a fair check. Past results do not guarantee future returns.",
+            "fixedTerms": "Create a new paper bot to change these reviewed settings.",
+            "guardedTarget": "The bot can cut orders to 75% or 50% of the base or skip them. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. A blocked or unavailable exit adds zero to equity. Only completed sales add spendable XOR.",
             "idea": "Idea",
             "intro": "Pick a market and an idea, then tune its rules on past SORA pool data. All views show the same choice: click a column in the 3D chart, drag the lines on the price chart, or narrow down the lines in the last chart.",
             "labImportInvalid": "This Strategy Studio draft is invalid or its token metadata is unavailable. Reopen it from Studio before running experiments.",
@@ -1814,9 +1916,15 @@
                 "title": "Results by setting"
             },
             "loading": "Loading past pool data…",
+            "lotCost": "Waits for the estimated sale to cover this purchase and both network fees. The actual sale can still lose XOR.",
             "market": "Market",
+            "momentumTarget": "On quiet days, the first buy valued at the daily high can fall short of covering the order and fees by up to 6% of the order. After fees, the first lot targets 10% for 18 hours, then break-even. Later lots target 12%, then 5% or break-even as time runs out. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more.",
             "newIdea": "New",
             "openLab": "Open in Strategy Lab",
+            "openLot": "Still open",
+            "orbitRecoveryTarget": "On a dip, Smart can buy even if the value at the last close falls short of costs by up to 15% of the order. For an early purchase like this, Smart can target a 2% net gain from hour 1 until just before hour 18. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged.",
+            "orbitRisk": "The bot can skip orders or reduce them to 75% or 50% of the base. Only the first order can also use 97.5% or 87.5% of the base. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. A blocked or unavailable exit adds zero to equity. Only completed sales add spendable XOR.",
+            "orbitTarget": "Before any gains, the first order can use up to 20% more capital. The increase can be 15%, 17.5%, or 20% and requires a price impact of at most 2.5%. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
             "outcomes": {
                 "first": "First half",
                 "holding": "Time holding",
@@ -1837,6 +1945,7 @@
                 "amount": "Order size",
                 "average": "Sell-back average",
                 "buy": "Buy below average",
+                "ceiling": "Max above average",
                 "choppy": "One-way share",
                 "choppyWindow": "Choppiness over",
                 "drop": "Drop size",
@@ -1855,14 +1964,33 @@
                 "percentile": "Rarest hours",
                 "pull": "Pull strength",
                 "pullWindow": "Pull measured over",
+                "rise": "Minimum 24-hour rise",
                 "rsiWindow": "Moves counted",
                 "sell": "Sell above average",
                 "window": "Average over"
             },
+            "positionOpen": "Still holding {amount} {symbol}. The result includes the estimated cost of selling it.",
+            "positionPartial": "Holding {amount} {symbol}. Only {quoted} {symbol} counts toward equity.",
+            "positionUnpriced": "Still holding {amount} {symbol}. This position adds 0 XOR to the result because a full sale is unavailable within the bot’s limits.",
+            "quoteTarget": "The minimum buy output, valued at the signal average, must cover the order, both network fees and a 10% buffer. A sale must return at least 5% more than the order after both fees. The position can stay open and lose value.",
+            "rangeSwitchTarget": "The buy quote must cover the order and both fees at the reference price, with up to 15% extra in weaker or more volatile markets. Sells the whole lot at a net gain of at least 10%. Open positions can lose value.",
+            "reboundTarget": "On quiet days, the value at a reference price can fall short of the order and fees by up to 6% of the order. After fees, the first lot targets 10% for 18 hours, then break-even. Later lots target 12%, then 5%, 3% or break-even. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged. Paper buys use up to 95% of the price impact limit.",
             "recipes": {
+                "active-range": {
+                    "idea": "Uses the upper quartile of recent prices to buy more often. Switches to the last 24 hours when the range widens.",
+                    "name": "Active range"
+                },
+                "base": {
+                    "idea": "Buys once after a deep dip when sellers have lost momentum. Swaps the whole position back to XOR on a jump or a recovery above average.",
+                    "name": "Deep pullback"
+                },
                 "breakout": {
                     "idea": "Buys when the price makes a new high and sells when it makes a new low.",
                     "name": "New high"
+                },
+                "daily": {
+                    "idea": "Buys once below average after a rise over 24 hours. Looks to sell on a jump or a recovery above average.",
+                    "name": "Daily recovery"
                 },
                 "dip": {
                     "idea": "Buys when the price falls well below its recent average and sells when it recovers. The ready-made bots use this idea.",
@@ -1876,17 +2004,45 @@
                     "idea": "Buys dips only when the price has recently been pulled back toward its average after each move.",
                     "name": "Bounce-back market"
                 },
+                "exhaustion": {
+                    "idea": "Buys once when the token is well below its average and losses dominate recent moves. Swaps the whole position back to XOR on a jump or a recovery above average.",
+                    "name": "Oversold discount"
+                },
+                "momentum-range": {
+                    "idea": "After a short rise, an early first buy can use the daily high if the price is below 110% of the lookback’s starting price and the daily range is under 40%.",
+                    "name": "Momentum range"
+                },
+                "momentum-swing": {
+                    "idea": "A three-day rise of at least 3% can qualify the first purchase. In wider ranges, the price must be near the two-day high. After large gains, it can buy again with a smaller cushion late in the session.",
+                    "name": "Momentum swing"
+                },
                 "oversold": {
                     "idea": "Buys when almost every recent price move was down, then sells when the price is back above its average.",
                     "name": "Oversold bounce"
+                },
+                "patient": {
+                    "idea": "Buys once at a deep discount when losses outweigh gains over 48 hours. Looks to sell on a jump or a recovery above average.",
+                    "name": "Patient dip"
                 },
                 "peak": {
                     "idea": "Buys when the price is far below its recent high and sells when it recovers to its average.",
                     "name": "Far below the high"
                 },
+                "quiet-range": {
+                    "idea": "Looks for discounts when prices stay in a tight range for two days. The first buy requires more than 24 hours left. It keeps a larger cushion after strong gains.",
+                    "name": "Quiet range"
+                },
+                "quiet-swing": {
+                    "idea": "Trades quiet periods too. It can buy later and accept smaller discounts after strong gains.",
+                    "name": "Quiet swing"
+                },
                 "range": {
                     "idea": "Buys dips only while the price has been moving back and forth instead of in one direction.",
                     "name": "Choppy-market dip"
+                },
+                "range-switch": {
+                    "idea": "Buys dips against the average in a narrow range. When prices swing widely, it uses the last day’s median or upper quartile instead.",
+                    "name": "Range switch"
                 },
                 "rare-drop": {
                     "idea": "Buys only when this hour's fall is among the biggest of recent hours and the price is well below its average.",
@@ -1896,20 +2052,87 @@
                     "idea": "Buys the dip, then sells either when the price recovers or as soon as it jumps quickly.",
                     "name": "Quick rebound"
                 },
+                "rebound-range": {
+                    "idea": "Checks for a two-day recovery before using the daily high on a quiet day. Extra first bids need more than 72 hours left.",
+                    "name": "Rebound range"
+                },
+                "rebound-swing": {
+                    "idea": "Allows extra first bids until 48 hours remain. After large gains it can buy again with a smaller cushion near the end.",
+                    "name": "Rebound swing"
+                },
+                "rebound-target": {
+                    "idea": "Buys below average. Checks for a sale after a jump or a recovery above the average.",
+                    "name": "Rebound target"
+                },
+                "recovery-range": {
+                    "idea": "Looks for a recovery after prices stabilize. It skips some deep discounts when little time remains and keeps a larger cushion after strong gains.",
+                    "name": "Recovery range"
+                },
+                "recovery-swing": {
+                    "idea": "Looks for a recovery after prices stabilize. After strong gains it can buy again at a smaller discount.",
+                    "name": "Recovery swing"
+                },
+                "reserve-range": {
+                    "idea": "Checks recent highs and upper quartiles. In a 12–20% daily range, two-way moves can lower the first purchase cushion to 2%.",
+                    "name": "Reserve range"
+                },
+                "reserve-swing": {
+                    "idea": "Uses Reserve range rules. When the daily range exceeds 20% but stays below 50%, a recent peak can qualify the first purchase with an 8% cushion.",
+                    "name": "Reserve swing"
+                },
+                "session-pulse": {
+                    "idea": "Uses recent highs and upper quartiles. With a daily range of 12–20%, the first purchase needs a 2% cushion after fees. Later purchases need 5%.",
+                    "name": "Session pulse"
+                },
+                "session-swing": {
+                    "idea": "Uses recent highs and upper quartiles. With a daily range of 12–20% or a new high in a wider range, a purchase needs 5% extra after fees.",
+                    "name": "Session swing"
+                },
+                "smart": {
+                    "idea": "Combines Recovery range and Recovery swing in one paper bot. Early in a session, Quiet range and Momentum range can also trigger a buy if both agree. All four share one balance and fee budget.",
+                    "name": "Smart"
+                },
                 "steady-dip": {
                     "idea": "Like Buy the dip, but skips dips while the price has fallen a lot over the past week.",
                     "name": "Dip in a calm week"
                 },
+                "super-smart": {
+                    "idea": "Combines four strategies. After profitable sales it can buy again on smaller discounts. It tightens entry checks near expiry and can lower repeat sale targets to 5% in a rising market. Losses are possible.",
+                    "name": "Super Smart"
+                },
+                "super-smart-flex": {
+                    "idea": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
+                    "name": "Smart (earlier version)"
+                },
+                "swing-premium": {
+                    "idea": "Uses the upper quartile of recent prices. At a 12% daily range it switches to the last 24 hours. At 50% it requires a deeper discount.",
+                    "name": "Swing premium"
+                },
+                "swing-return": {
+                    "idea": "Uses the upper quartile of recent prices. When the daily range reaches 12%, it uses only the last 24 hours.",
+                    "name": "Swing return"
+                },
                 "trend": {
                     "idea": "Buys when the price rises above its average and sells when it falls back below.",
                     "name": "Follow the trend"
+                },
+                "turn": {
+                    "idea": "Waits for a dip, sideways trading and a small rise before buying once. Swaps the whole position back to XOR on a jump or a recovery above average.",
+                    "name": "Confirmed turn"
+                },
+                "two-way": {
+                    "idea": "Buys below average when the price has moved both ways over 24 hours. Checks the whole position for a sale every hour.",
+                    "name": "Two-way dip"
                 }
             },
+            "recoveryTarget": "On quiet days, the value at a reference price can fall short of the order and fees by up to 6% of the order. During each lot’s first 6 hours, the bot targets 25% after fees if more than 24 hours remain and prior gains are below 30% of the order amount. Otherwise, the first lot targets a net gain of 10% for 18 hours, then break-even. Later lots target 12%, then 5%, 3% or break-even. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged. Paper buys use up to 95% of the price impact limit.",
+            "reserveTarget": "After fees, the first lot targets 10% and accepts break-even after 96 hours. Later lots target 12%, then 5% after 60 hours. Re-entry checks tighten in the last 96 hours. With 36 hours left, the bot accepts break-even. Buying stops with 12 hours left. In the last 6 hours, the bot can sell at a loss of up to 25% of the order. Unsold tokens can lose more.",
             "result": {
                 "first": "First half",
                 "second": "Second half",
                 "title": "Your strategy"
             },
+            "roundTripCost": "Estimated cost to swap back at the same price",
             "rule": {
                 "drawdownBelow": "Price vs {window}h high below {value}%",
                 "efficiencyBelow": "Under {value}% of the moves over {window}h went one way",
@@ -1918,12 +2141,59 @@
                 "rsiBelow": "Up moves are under {value}% of all moves over {window}h",
                 "sellAny": "Sell when any of these is true"
             },
+            "saleMinimum": "Minimum sale output",
+            "sessionMinimum": "Initial minimum sale output",
+            "sessionTarget": "Stops buying with 12 hours left. Targets 12% on the order after fees, then 5% after holding the lot for 60 hours. In the last 6 hours it can sell at a loss of up to 25% of the order. Unsold tokens can lose more.",
+            "shieldTarget": "Only settled gains fund larger orders, up to 50% above the starting size. The fee reserve stays separate. Buys use at most 85% of the price impact limit. The bot checks repeat buys more closely in the final 72 hours. After holding a larger position for 12 to 24 hours, it can accept a net gain of 1.5% if the order limit is at most 3 XOR and both network fees together are at most 12% of the starting order. Otherwise it can accept 2%. Losses are possible.",
+            "skippedQuotes": "Quotes skipped",
+            "smartDepthTarget": "The first purchase can also use 90% of the base order. Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell between one third and two thirds of it. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartEighteenSales": "Only sales can exceed the normal price impact limit, up to 5%. Smart can split the first purchase if selling it all would exceed 5% impact. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Above 6% full-sale impact, Smart first sells up to 60%, or up to 55% if a 5% reduction in estimated capacity would prevent selling 60%. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. From 24 to under 48 hours after purchase, if the buy fee was at most 8.25% and the first sale covers less than half the DAI, Smart can accept a loss on that sale alone of up to one buy fee or 15% of the portion’s cost, whichever is less. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target for the last sale applies only from 72 hours after purchase. If the first sale covers at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%, Smart may accept a cumulative loss of up to 5% on the share sold, including fees. This applies from 60 hours after purchase for the first sale and 168 hours for the last. Other limits still apply. For a repeat sale with 4–5% price impact, rounded up to whole basis points, Smart can lower the net profit target to the unused fraction of the 5% impact limit. At 4.5% impact this means 10% net. Settlement rules still apply. In the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartEighteenTarget": "Smart buys 50–100% of the base amount in steps of 1/800 of that amount. The first buy uses steps of 1/160 if the largest order would exceed the normal impact limit or estimated two-hour downside is at least 16%. At that level of downside, repeat buys use steps of 1/80. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 86.67% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 4.78% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. Without a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy. If more than 36 hours remain and both network fees total at least 18% of the first buy, Smart can target a 35% net gain for the first 9 hours after that buy even during a steady recovery. Under those conditions, the net gain target is 3% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain. If earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, Smart can target break-even after fees on any repeat purchase, regardless of past gains. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees and look for a recovery near a two-day low. Near a two-day low or after a pullback, Smart may estimate recovery using the weekly and 48-hour highs and keep larger repeats backed by gains. Gains covering both fees and at least 20% of a repeat may count toward both upper-quartile cost checks if over 7 days remain, maximum order impact is at most 2.5% and two-hour downside is at most 10%. Final settlement may lose up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. You can be left holding DAI and lose more.",
+            "smartEightOpeningTarget": "The first order can use 7.5%, 15%, 17.5%, or 20% more capital before any gains if price impact is at most 2.5%. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
+            "smartEightTarget": "Smart may buy below the base amount to leave room for the network fee. If the price rebounds, it may sell this smaller order at break-even after 6 hours. A 7.5% larger opening can target a 0.25% gain after fees. If the impact limit blocks a full sale, the first partial sale 1–6 hours after this larger purchase may lose up to one sale fee, capped at 12.5% of the part sold. In the final 6 hours of the session, a sale can lose up to 25% of the order. Later orders can use gains left after fees.",
+            "smartElevenRisk": "Smart checks whether another similar order could leave enough liquidity to sell. It can reduce or skip a purchase. Other traders can still move the price, and failed swaps can cost fees. If a failed swap costs fees and the XOR balance with no open position is below its starting level, Smart stops buying for the session. It can still sell DAI.",
+            "smartElevenTarget": "After a buy and its fee, at least 80% of peak equity must remain in XOR. This is an entry check. Losses can be larger. Only settled gains fund later increases. The fee reserve stays separate. Buys use at most 85% of the impact limit. After a dip, Smart may sell a smaller order at break-even from hour 6. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. Repeat purchases can also use 8/9 or 93.75% of the base. After a day, Smart may sell a repeat purchase at break-even if earlier gains cover less than 25% of that purchase. Final settlement may lose up to 25% of the order.",
+            "smartFifteenSales": "Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell up to two thirds of it. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. From 24 to under 48 hours after purchase, if the buy fee was at most 8% and the first sale covers less than half the DAI, Smart can accept a loss on that sale alone of up to one buy fee or 15% of the portion’s cost, whichever is less. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target applies only from 72 hours after purchase. In the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartFifteenTarget": "Smart buys 50–100% of the base amount in steps of 1/80 of that amount. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 86% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 5% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. Without a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. Without a steady recovery and with over 36 hours left, the 35% target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain. If earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. From hour 60, Smart can target break-even after fees on any repeat purchase, regardless of past gains. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Final settlement may lose up to 25% of the order. You can be left holding DAI and lose more.",
+            "smartFourteenSales": "Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell up to two thirds of it. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target applies only from 72 hours after purchase. In the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartFourteenTarget": "Smart buys 50–100% of the base amount in steps of 1/80 of that amount. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 85.75% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 5% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. Without a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain. If earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. From hour 60, Smart can target break-even after fees on any repeat purchase, regardless of past gains. Final settlement may lose up to 25% of the order. You can be left holding DAI and lose more.",
+            "smartLiquidTarget": "The first purchase can also use 90% of the base order. Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell up to two thirds of it. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartNineOpeningTarget": "Before gains, the first order can use 15%, 16⅔%, 17.5% or 20% more capital if price impact is at most 2.5%. Only settled gains fund later increases. The fee reserve stays separate. Buys use at most 85% of the impact limit. Losses are possible.",
+            "smartNineTarget": "Smart can reduce the first order to limit exposure. After a dip, it may sell a smaller order at break-even from hour 6. A 16⅔% larger opening can target a 0.25% gain after fees. If price impact blocks a full sale, Smart may take a loss on the first partial sale 1–6 hours after this larger order or 24–36 hours after a 3.75% smaller order. This loss is limited to one sale fee and at most 12.5% of the portion sold. After a day, a repeat order can count earlier gains toward a 0.5% target while covering both fees. Final settlement may lose up to 25% of the order.",
+            "smartNineteenSales": "Only sales can exceed the normal price impact limit, up to 5%. Smart can split the first purchase if selling it all would exceed 5% impact. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Above 6% full-sale impact, Smart first sells up to 60%, or up to 55% if a 5% reduction in estimated capacity would prevent selling 60%. When selling in three parts, Smart adjusts the second sale if selling all remaining DAI would move the price by more than 5% but at most 8%. It aims to sell half the remainder reduced by that impact, provided both parts fit the limit. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. From 24 to under 48 hours after purchase, if the buy fee was at most 8.25% and the first sale covers less than half the DAI, Smart can accept a loss on that sale alone of up to one buy fee or 15% of the portion’s cost, whichever is less. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target for the last sale applies only from 72 hours after purchase. If the first sale covers at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%, Smart may accept a cumulative loss of up to 5% on the share sold, including fees. This applies from 60 hours after purchase for the first sale and 168 hours for the last. Other limits still apply. For a repeat sale with 4–5% price impact, rounded up to whole basis points, Smart can lower the net profit target to the unused fraction of the 5% impact limit. At 4.5% impact this means 10% net. Settlement rules still apply. In the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartNineteenTarget": "Smart buys 50–100% of the base amount in steps of 1/800 of that amount. The first buy uses steps of 1/160 if the largest order would exceed the normal impact limit or estimated two-hour downside is at least 16%. At that level of downside, repeat buys use steps of 1/80. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 86.85% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 4.78% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit.\n\nWithout a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy.\n\nIf more than 36 hours remain and both network fees total at least 18% of the first buy, Smart can target a 35% net gain for the first 9 hours after that buy even during a steady recovery. Under those conditions, the net gain target is 2.5% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. This target falls to 2.5% if both network fees together reach 16% of the buy. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain.\n\nIf earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, the usual repeat target is break-even after fees. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees.\n\nFor the first sale, a daily range above 22% rules out a steady recovery. If recovery is steady and over 36 hours remain, the first buy can target 10% from 18 to under 36 hours after purchase. From hour 6, a 35% repeat target drops to 30% if gains cover at least 25% of the order. If gains cover 1/3 to less than 1/2 and over 72 hours remain, a repeat during steady recovery can target up to 5% from hour 60 to just before hour 96.\n\nNear a two-day low or after a pullback, Smart may estimate recovery using the weekly and 48-hour highs and keep larger repeats backed by gains. Gains covering both fees and at least 20% of a repeat may count toward both upper-quartile cost checks if over 7 days remain, maximum order impact is at most 2.5% and two-hour downside is at most 10%.\n\nOn a downtrend with over 120 hours left, Smart can count up to 1/8 of prior gains at each quartile if both sustained highs cover costs and the quartiles differ by at most 1%. This requires maximum order impact no higher than 3.5%, two-hour downside no higher than 17.5% and delay risk no higher than 4%. With over 7 days left, gains covering at least 1/3 of the order and 10–15% downside, Smart can count 1/3 of prior gains against the lower quartile and reduce the weekly high by at least half the downside.\n\nFinal settlement may lose up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. You can be left holding DAI and lose more.",
+            "smartOpeningTarget": "Before any gains, the first order can use up to 20% more capital. The increase can be 10%, 15%, 17.5%, or 20% and requires a price impact of at most 2.5%. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
+            "smartReboundTarget": "Smart can reduce a repeat purchase to 97.5% of the base in a volatile, thin pool. After checking fees and earlier prices, it can buy on a dip and take a 0.5% net gain on some positions. Recovery is not guaranteed.",
+            "smartRisk": "The bot can cut orders to 75% or 50% of the base or skip them. The first purchase can also use 97.5% or 87.5%. A repeat can use 87.5% if realized gains cover it and both fees. With 4–5 days left, some larger repeat purchases can be sold for a 1% net gain in their first 6 hours. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. Only the sellable portion of DAI counts toward equity. Only completed sales add spendable XOR.",
+            "smartRiskTarget": "Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may sell half and try the rest at a later hourly close. The same loss checks apply to each part, including its share of the buy fee and a separate network fee for each sale. Selling in parts or above the normal limit stops further purchases for this session.",
+            "smartSevenOpeningTarget": "Before any gains, the first order can use up to 20% more capital. The increase can be 5%, 15%, 17.5%, or 20% and requires a price impact of at most 2.5%. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
+            "smartSevenTarget": "Smart may take a 0.25% gain after fees on a 5% larger opening. If it cannot sell the whole position within the impact limit, the first partial sale may lose up to one sale fee and at most 12.5% of that portion before expiry. Later orders can use gains left after fees.",
+            "smartSeventeenTarget": "Smart buys 50–100% of the base amount in steps of 1/160 of that amount. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 86.5% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 4.8% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. Without a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy. If more than 36 hours remain and both network fees total at least 18% of the first buy, Smart can target a 35% net gain for the first 9 hours after that buy even during a steady recovery. Under those conditions, the net gain target is 3% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain. If earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, Smart can target break-even after fees on any repeat purchase, regardless of past gains. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees and look for a recovery near a two-day low. Final settlement may lose up to 25% of the order. You can be left holding DAI and lose more.",
+            "smartSixteenSales": "Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell up to two thirds of it. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. From 24 to under 48 hours after purchase, if the buy fee was at most 8.25% and the first sale covers less than half the DAI, Smart can accept a loss on that sale alone of up to one buy fee or 15% of the portion’s cost, whichever is less. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target for the last sale applies only from 72 hours after purchase. If the first sale covers at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%, Smart may accept a cumulative loss of up to 5% on the share sold, including fees. This applies from 60 hours after purchase for the first sale and 168 hours for the last. Other limits still apply. In the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartSixteenTarget": "Smart buys 50–100% of the base amount in steps of 1/80 of that amount. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 86.25% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 5% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. Without a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain. If earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, Smart can target break-even after fees on any repeat purchase, regardless of past gains. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees and look for a recovery near a two-day low. Final settlement may lose up to 25% of the order. You can be left holding DAI and lose more.",
+            "smartTarget": "Smart uses Recovery swing for repeat buys when both network fees total at most 8% of the order. Otherwise it uses Recovery range.",
+            "smartTenLiquidity": "Smart adjusts the opening size to limit the risk of an unsold balance. After a partial sale, it may close the remainder once combined proceeds cover the order and all fees. Earlier settlement limits still apply.",
+            "smartTenRisk": "The bot can cut orders to 75% or 50% of the base or skip them. The first purchase can also use 87.5%, 8/9, 90%, 93.75% or 96.25% of the base. A repeat can use 97.5%. A repeat can use 87.5% if realized gains cover it and both fees. With 4–5 days left, some larger repeat purchases can be sold for a 1% net gain in their first 6 hours. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. Only the sellable portion of DAI counts toward equity. Only completed sales add spendable XOR.",
+            "smartThirteenSales": "Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell up to two thirds of it. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. In the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartThirteenTarget": "Smart buys 50–100% of the base amount in steps of 1/80 of that amount. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 85% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 5% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. From 6 hours until just before 18 hours after the first buy, Smart can target a net gain of up to 4% if both network fees together exceed 12% of that order. Lower targets still apply. After a dip, Smart may sell a smaller order at break-even from hour 6. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain. After a day, Smart may sell a repeat purchase at break-even if earlier gains cover less than 25% of that purchase. From hour 60, Smart can target break-even after fees on any repeat purchase, regardless of past gains. Final settlement may lose up to 25% of the order.",
+            "smartTimingTarget": "After a price drop, Smart may use the previous hour’s prices to assess another purchase. It still checks current liquidity, costs and risk. A falling price can continue to fall. After 12 hours, some repeat purchases can take a 9% net gain, or 2.5% after 18 hours.",
+            "smartTwelveRisk": "The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. Only the sellable portion of DAI counts toward equity. Only completed sales add spendable XOR. Recovery is not guaranteed.",
+            "smartTwelveSales": "Only sales can exceed the normal price impact limit, up to 5%. If selling the entire first purchase would exceed 5%, Smart may first sell up to two thirds of it. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartTwelveTarget": "Smart buys 50–100% of the base amount in steps of 1/80 of that amount. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 15% of the purchase. After a buy and its fee, at least 82.5% of peak equity must remain in XOR. This is an entry check. Losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit. From 6 hours until just before 18 hours after the first buy, Smart can target a net gain of up to 4% if both network fees together exceed 12% of that order. Lower targets still apply. After a dip, Smart may sell a smaller order at break-even from hour 6. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. After a day, Smart may sell a repeat purchase at break-even if earlier gains cover less than 25% of that purchase. Final settlement may lose up to 25% of the order.",
+            "smartTwentyOneTarget": "Smart buys 50–100% of the base amount in steps of 1/1600 of that amount. The first buy uses steps of 1/160 if the largest order would exceed the normal impact limit or estimated two-hour downside is at least 16%. At that level of downside, repeat buys use steps of 1/80. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 87.2% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 4.78% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit.\n\nWithout a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy.\n\nIf more than 36 hours remain and both network fees total at least 18% of the first buy, Smart can target a 35% net gain for the first 9 hours after that buy even during a steady recovery. Under those conditions, the net gain target is 2.5% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. This target falls to 2.5% if both network fees together reach 16% of the buy. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold.\n\nIf earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, the usual repeat target is break-even after fees. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees.\n\nFor the first sale, a daily range above 22% rules out a steady recovery. If recovery is steady and over 36 hours remain, the first buy can target 10% from 18 to under 36 hours after purchase. From hour 6, a 35% repeat target drops to 30% if gains cover at least 25% of the order. If gains cover 1/3 to less than 1/2 and over 72 hours remain, a repeat during steady recovery can target up to 5% from hour 60 to just before hour 96.\n\nFor a full first sale from 6 to under 18 hours, Smart targets a net gain of 3 times the combined fees if at least 72 hours remain, fees reach 18% of the buy and the 24-hour high is at least 1.5 times the low. This extra target does not apply above 19% combined fees. In a steady recovery, a full first sale from 36 to under 96 hours targets 10% net with at least 96 hours left.\n\nFor a full first sale from 6 to under 24 hours, with at least 240 hours left, no steady recovery and fees from 16% through 18% of the buy, Smart can target twice both fees combined as net profit if the 48-hour high is at least 1.5 times the low and over 1.05 times the close. On a steady repeat from 12 to under 24 hours with over 72 hours left, gains covering 1/3 to less than 1/2 and fees of at least 1/6 of the buy, Smart can target 5% net, reduced for price impact.\n\nNear a two-day low or after a pullback, Smart may estimate recovery using the weekly and 48-hour highs and keep larger repeats backed by gains. Gains covering both fees and at least 20% of a repeat may count toward both upper-quartile cost checks if over 7 days remain, maximum order impact is at most 2.5% and two-hour downside is at most 10%.\n\nOn a downtrend with over 120 hours left, Smart can count up to 1/8 of prior gains at each quartile if both sustained highs cover costs and the quartiles differ by at most 1%. This requires maximum order impact no higher than 3.5%, two-hour downside no higher than 17.5% and delay risk no higher than 4%. With over 7 days left, gains covering at least 1/3 of the order and 10–15% downside, Smart can count 1/3 of prior gains against the lower quartile and reduce the weekly high by at least half the downside.\n\nAt the two-day low in a decline with over 96 hours left, a repeat can use prior gains covering the downside. Smart takes the smaller of gains and both fees and counts up to 1/4 at the lower quartile and 1/8 at the lower sustained high. The weekly high must cover costs after half the downside. Maximum order impact, downside and delay risk must stay within 4.5%, 15% and 3% respectively. This two-day low rule can also apply with over 72 hours left if gains cover at least 25% of the order and delay risk is at most 2%.\n\nIn a decline with over 120 hours left and recent price changes, a repeat can use the smaller of prior gains and total fees. At the 48-hour low, gains must cover the downside and half the fees. With maximum order impact, downside and delay risk capped at 4%, 5% and 1.5%, this credit can offset costs at the lower sustained high. The weekly high, both quartiles and the higher sustained high must cover costs after the full downside.\n\nWith limits of 3.5%, 17.5% and 4%, up to 1/8 of that credit can count at the lower sustained high if quartiles agree within 1% and gains cover twice the delay risk but fall below 1/4 of the order. The weekly high still faces a stress test.\n\nFinal settlement may lose up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. You can be left holding DAI and lose more.",
+            "smartTwentySales": "Only sales can exceed the normal price impact limit, up to 5%. Smart can split the first purchase if selling it all would exceed 5% impact. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Above 6% full-sale impact, Smart first sells up to 60%, or up to 55% if a 5% reduction in estimated capacity would prevent selling 60%. When selling in three parts, if selling all remaining DAI would move the price by more than 5% but at most 8%, Smart aims to sell (1 − i)/(2 + i) of the remainder next, where i is that impact as a decimal. Both parts must fit the limit. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees.\n\nBefore hour 24, Smart may require up to 2.5% net on a first sale below half the DAI, capped by the usual target. If the buy fee exceeds 8.25% but is at most 8.5%, that sale can lose up to one buy fee if the portion’s cost covers 5 buy fees. The loss limit as a share of that cost rises from 5% at hour 24 to 14% at hour 32, stays there until hour 40, then falls to 5% by hour 48.\n\nFrom 24 to under 48 hours after purchase, if the buy fee was at most 8.25% and the first sale covers less than half the DAI, Smart can accept a loss on that sale alone of up to one buy fee or 15% of the portion’s cost, whichever is less. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target for the last sale applies only from 72 hours after purchase. If the first sale covers at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%, Smart may accept a cumulative loss of up to 5% on the share sold, including fees. This applies from 60 hours after purchase for the first sale and 168 hours for the last. Other limits still apply.\n\nFor a repeat sale with 4–5% price impact, rounded up to whole basis points, Smart can lower the net profit target to the unused fraction of the 5% impact limit. At 4.5% impact this means 10% net. Settlement rules still apply.\n\nIn the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartTwentyTarget": "Smart buys 50–100% of the base amount in steps of 1/800 of that amount. The first buy uses steps of 1/160 if the largest order would exceed the normal impact limit or estimated two-hour downside is at least 16%. At that level of downside, repeat buys use steps of 1/80. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 87.1% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 4.78% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit.\n\nWithout a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy.\n\nIf more than 36 hours remain and both network fees total at least 18% of the first buy, Smart can target a 35% net gain for the first 9 hours after that buy even during a steady recovery. Under those conditions, the net gain target is 2.5% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. This target falls to 2.5% if both network fees together reach 16% of the buy. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold. From 36 to under 60 hours after the first buy, with over a week left and a steady recovery, Smart may target a 10% net gain.\n\nIf earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, the usual repeat target is break-even after fees. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees.\n\nFor the first sale, a daily range above 22% rules out a steady recovery. If recovery is steady and over 36 hours remain, the first buy can target 10% from 18 to under 36 hours after purchase. From hour 6, a 35% repeat target drops to 30% if gains cover at least 25% of the order. If gains cover 1/3 to less than 1/2 and over 72 hours remain, a repeat during steady recovery can target up to 5% from hour 60 to just before hour 96.\n\nFor a full first sale from 6 to under 24 hours, with at least 240 hours left, no steady recovery and fees from 16% through 18% of the buy, Smart can target twice both fees combined as net profit if the 48-hour high is at least 1.5 times the low and over 1.05 times the close. On a steady repeat from 12 to under 24 hours with over 72 hours left, gains covering 1/3 to less than 1/2 and fees of at least 1/6 of the buy, Smart can target 5% net, reduced for price impact.\n\nNear a two-day low or after a pullback, Smart may estimate recovery using the weekly and 48-hour highs and keep larger repeats backed by gains. Gains covering both fees and at least 20% of a repeat may count toward both upper-quartile cost checks if over 7 days remain, maximum order impact is at most 2.5% and two-hour downside is at most 10%.\n\nOn a downtrend with over 120 hours left, Smart can count up to 1/8 of prior gains at each quartile if both sustained highs cover costs and the quartiles differ by at most 1%. This requires maximum order impact no higher than 3.5%, two-hour downside no higher than 17.5% and delay risk no higher than 4%. With over 7 days left, gains covering at least 1/3 of the order and 10–15% downside, Smart can count 1/3 of prior gains against the lower quartile and reduce the weekly high by at least half the downside.\n\nAt the two-day low in a decline with over 96 hours left, a repeat can use prior gains covering the downside. Smart takes the smaller of gains and both fees and counts up to 1/4 at the lower quartile and 1/8 at the lower sustained high. The weekly high must cover costs after half the downside. Maximum order impact, downside and delay risk must stay within 4.5%, 15% and 3% respectively.\n\nFinal settlement may lose up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. You can be left holding DAI and lose more.",
+            "smartTwentyTwoSales": "Only sales can exceed the normal price impact limit, up to 5%. Smart can split the first purchase if selling it all would exceed 5% impact. If a full sale would move the price by more than 5% but at most 6%, Smart aims to sell 55% first. Above 6% full-sale impact, Smart first sells up to 60%, or up to 55% if a 5% reduction in estimated capacity would prevent selling 60%. When selling in three parts, if selling all remaining DAI would move the price by more than 5% but at most 8%, Smart aims to sell (1 − i)/(2 + i) of the remainder next, where i is that impact as a decimal. Both parts must fit the limit. Loss limits still apply. It then tries to sell the rest. If it sold less than half first, it can split the rest in two. Each of up to three sales needs a separate hourly close, a fresh quote and a network fee. Earlier proceeds count toward the target. When selling in parts, Smart can aim to break even on the share sold so far, including fees.\n\nBefore hour 24, Smart may require up to 2.5% net on a first sale below half the DAI, capped by the usual target. If the buy fee exceeds 8.25% but is at most 8.5%, that sale can lose up to one buy fee if the portion’s cost covers 5 buy fees. The loss limit as a share of that cost rises from 5% at hour 24 to 14% at hour 32, stays there until hour 40, then falls to 5% by hour 48.\n\nFrom 24 to under 48 hours after purchase, if the buy fee was at most 8.25% and the first sale covers less than half the DAI, Smart can accept a loss on that sale alone of up to one buy fee or 15% of the portion’s cost, whichever is less. From 48 hours after buying, only if the first portion is less than half the original DAI, Smart may accept cumulative losses including fees of up to 5% on the first sale, 10% on an intermediate sale and 15% on the last sale. These percentages apply to the purchase cost of all DAI sold so far. The 15% target for the last sale applies only from 72 hours after purchase. If the first sale covers at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%, Smart may accept a cumulative loss of up to 5% on the share sold, including fees. This applies from 60 hours after purchase for the first sale and 168 hours for the last. Other limits still apply.\n\nOn repeat sales with 4–5% impact rounded up to basis points, Smart can cap the required net gain at 20% times the cube of the unused share of that interval. At 4.5% impact this means 2.5% net. Settlement rules still apply.\n\nIn the final 6 hours, settlement can override these targets and allow a loss of up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. Each sale must still cover its fees and at least 75% of its share of the purchase price. Selling in parts or above the normal limit stops further purchases for this session. Some DAI may remain unsold.",
+            "smartTwentyTwoTarget": "Smart buys 50–100% of the base amount in steps of 1/25600 of that amount. The first buy uses steps of 1/160 if the largest order would exceed the normal impact limit or estimated two-hour downside is at least 16%. At that level of downside, repeat buys use steps of 1/80. With a 2 XOR base, it buys 1–2 XOR even though the review limit is 3 XOR. Both network fees together must stay within 20% of the purchase. After a buy and its fee, at least 87.2% of peak equity must remain in XOR. Smart needs more than 24 hours left for the first buy and more than 12 for repeats. Estimated loss in a two-hour shock must stay within 4.78% of peak equity. A separate 8% check accounts for other traders. These checks apply before buying. Actual losses can be larger. The fee reserve stays separate. Buys use at most 85% of the impact limit.\n\nFor the first buy, Smart adds twice the portion of estimated delay risk above 2.5% to the cash reserve, capped at 5% of the order. At 3.5% delay risk, it keeps an extra 2% of the order in XOR.\n\nWithout a steady recovery and with over 36 hours left, Smart can target a 35% net gain in the first 6 hours after any purchase, including a repeat. This extends to 9 hours if at most 10 days remain. With over 36 hours left and no steady recovery, this target lasts up to 12 hours on repeats and up to 24 hours on the first buy if less than 10 days remain and both network fees total under 18% of that buy.\n\nIf more than 36 hours remain and both network fees total at least 18% of the first buy, Smart can target a 35% net gain for the first 9 hours after that buy even during a steady recovery. Under those conditions, the net gain target is 2.5% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18. Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain. This target falls to 2.5% if both network fees together reach 16% of the buy. If price impact blocks a full sale, the first partial sale 24–36 hours after a 3.75% smaller opening may lose up to one sale fee and at most 12.5% of the portion sold.\n\nIf earlier gains cover less than 25% of a repeat purchase, Smart may target 5% net from 24 to under 48 hours after that buy when more than 72 hours remain. Outside that window it can aim to break even from hour 24 on repeats with that level of support. If realized gains cover less than 10% of a repeat and more than 36 hours remain, Smart can instead target 4% net from 24 to under 48 hours after that purchase. From hour 60, the usual repeat target is break-even after fees. On the last day, before the final 6 hours, a repeat backed by less than 25% in gains can target break-even from hour 12. After a steep drop Smart may adjust its entry checks or keep a larger repeat, subject to cost and risk limits. Smart can also adjust for high fees.\n\nFor the first sale, a daily range above 22% rules out a steady recovery. If recovery is steady and over 36 hours remain, the first buy can target 10% from 18 to under 36 hours after purchase. From hour 6, a 35% repeat target drops to 30% if gains cover at least 25% of the order. If gains cover 1/3 to less than 1/2 and over 72 hours remain, a repeat during steady recovery can target up to 5% from hour 60 to just before hour 96.\n\nFor a full first sale from 6 to under 18 hours, Smart targets a net gain of 3 times the combined fees if at least 72 hours remain, fees reach 18% of the buy and the 24-hour high is at least 1.5 times the low. This extra target does not apply above 19% combined fees. In a steady recovery, a full first sale from 36 to under 96 hours targets 10% net with at least 96 hours left.\n\nFor a full first sale from 6 to under 24 hours, with at least 240 hours left, no steady recovery and fees from 16% through 18% of the buy, Smart can target twice both fees combined as net profit if the 48-hour high is at least 1.5 times the low and over 1.05 times the close. On a steady repeat from 12 to under 24 hours with over 72 hours left, gains covering 1/3 to less than 1/2 and fees of at least 1/6 of the buy, Smart can target 5% net, reduced for price impact.\n\nNear a two-day low or after a pullback, Smart may estimate recovery using the weekly and 48-hour highs and keep larger repeats backed by gains. Gains covering both fees and at least 20% of a repeat may count toward both upper-quartile cost checks if over 7 days remain, maximum order impact is at most 2.5% and two-hour downside is at most 10%.\n\nOn a downtrend with over 120 hours left, Smart can count up to 1/8 of prior gains at each quartile if both sustained highs cover costs and the quartiles differ by at most 1%. This requires maximum order impact no higher than 3.5%, two-hour downside no higher than 17.5% and delay risk no higher than 4%. With over 7 days left, gains covering at least 1/3 of the order and 10–15% downside, Smart can count 1/3 of prior gains against the lower quartile and reduce the weekly high by at least half the downside.\n\nAt the two-day low in a decline with over 96 hours left, a repeat can use prior gains covering the downside. Smart takes the smaller of gains and both fees and counts up to 1/4 at the lower quartile and 1/8 at the lower sustained high. The weekly high must cover costs after half the downside. Maximum order impact, downside and delay risk must stay within 4.5%, 15% and 3% respectively. This two-day low rule can also apply with over 72 hours left if gains cover at least 25% of the order and delay risk is at most 2%.\n\nIn a decline with over 120 hours left and recent price changes, a repeat can use the smaller of prior gains and total fees. At the 48-hour low, gains must cover the downside and half the fees. With maximum order impact, downside and delay risk capped at 4%, 5% and 1.5%, this credit can offset costs at the lower sustained high. The weekly high, both quartiles and the higher sustained high must cover costs after the full downside.\n\nWith limits of 3.5%, 17.5% and 4%, up to 1/8 of that credit can count at the lower sustained high if quartiles agree within 1% and gains cover twice the delay risk but fall below 1/4 of the order. The weekly high still faces a stress test.\n\nWith over 96 hours left, a trend within ±5% and quartiles within 1%, gains covering 2/3 of a repeat plus the full downside can offset costs by up to 1/3 of those gains at the lower quartile and lower sustained high. The weekly high must cover costs independently. Limits on impact, downside and delay are 4%, 10% and 1.5%.\n\nWith over 60 hours left at the two-day low in a decline, gains must cover delay risk and reach 1/4 of total fees. Without using gains, the weekly high must cover costs after the full downside and both quartiles and both sustained highs after half. Limits are 4.5%, 20% and 4%.\n\nFinal settlement may lose up to 25% of the order. In the final 6 hours, the loss limit for a repeat is 20% if prior net gains cover at least 20% of that purchase. You can be left holding DAI and lose more.",
             "steps": {
                 "check": "Check the second half",
                 "paper": "Paper trade it",
                 "pick": "Pick a market and an idea",
                 "tune": "Tune it on the first half"
             },
+            "superSmartTarget": "Extra checks apply when opening fees exceed 12% of the order or prior net gains are below 25% on a repeat. Smart also counts consecutive identical closes once to check discounts. This can allow earlier buys or block late repeats in a falling market. It checks price levels held across two hourly closes and tightens buy rules after a drop of 30% or more in 48 hours.",
+            "swingPremiumTarget": "The buy quote must cover the order and both fees at the reference price, plus up to 20% extra. Sells the full lot for at least 8% above the order after fees. Waiting for this price can leave the position open at a loss.",
+            "swingReturnTarget": "Buys only when the quote covers the order and both fees at the reference price. Usually requires 15% extra. Sells the full lot for at least 2% above the order after fees. The position can stay open and lose value.",
             "title": "Build your own bot",
             "units": {
                 "hours": "{value} h",
@@ -1931,7 +2201,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "XOR balance before selling {symbol}"
         },
         "suggestionNote": "Review this deterministic strategy before applying it. Applying saves the configuration; it does not start trading.",
         "suggestStrategy": "Generate strategy",
@@ -2179,8 +2450,43 @@
     "bridgeText": "Bridge",
     "bridgeTransaction": {
         "allowToken": "Allow {AppName} to use your {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.",
+            "title": "Security delay"
+        },
         "approveToken": "Please note that it is only needed to approve the token once. If your extension has multiple token approval requests, make sure to only confirm the last one while rejecting the rest.",
         "blocksLeft": "{count} blocks left...",
+        "failure": {
+            "balance": "Insufficient available balance",
+            "browser": "This browser can’t prevent duplicate submissions",
+            "canceled": "Wallet confirmation was canceled",
+            "checkBalance": "Check your spendable token balance and leave enough for network fees.",
+            "checkFee": "Check the fee shown here and make sure the paying wallet has enough of the fee token.",
+            "checkHistory": "Check Bridge History and wallet activity. If the transfer is listed as pending or complete, do not send it again.",
+            "claim": "Review and confirm only the Ethereum claim for this transfer. Do not send the tokens again.",
+            "confirm": "Select Retry, then review and confirm the request in your wallet.",
+            "connection": "The network connection failed",
+            "fee": "Insufficient funds for the network fee",
+            "limit": "The bridge transfer limit was reached",
+            "liquidity": "The bridge has insufficient liquidity",
+            "locked": "The wallet is locked",
+            "mismatch": "The bridge could not verify the claim details",
+            "network": "The wallet is on the wrong network",
+            "pending": "A wallet request is already open",
+            "prompt": "The signing window could not open",
+            "reconnect": "Unlock your wallet, reconnect the original account and review the transfer again.",
+            "request": "The bridge request failed",
+            "resolvePending": "Open your wallet and finish or dismiss the pending request. Check wallet activity before trying again.",
+            "restore": "Reconnect and check Bridge History and wallet activity before trying again.",
+            "reverted": "The network reverted the transaction",
+            "source": "The source network rejected the transaction",
+            "support": "Do not send the tokens again. Contact support with the transaction or request hash.",
+            "switchNetwork": "Switch to the network shown for this transfer and reconnect your wallet.",
+            "unknown": "No specific error was recorded",
+            "updateBrowser": "Open Polkaswap in an up-to-date browser and check Bridge History before trying again.",
+            "wait": "Wait for available capacity and check the bridge limit again.",
+            "wallet": "The signing account is unavailable"
+        },
         "for": " for ",
         "networkInfo": {
             "amount": "Amount",
@@ -2239,6 +2545,19 @@
         "disclaimer": "Camera access is required for real-time document capture to prevent fraud.",
         "title": "Allow camera access in browser settings"
     },
+    "burnActivity": {
+        "all": "All XOR burns",
+        "campaignHistory": "TONSWAP campaign history",
+        "count": "Burn events",
+        "coverage": "Finalized blocks {from}–{to}",
+        "loading": "Loading finalized burn activity…",
+        "rewardsUnavailable": "Reward allocations and estimates are unavailable until campaign history is verified.",
+        "scope": "Activity",
+        "title": "Finalized XOR burns",
+        "tonswap": "Of which TONSWAP",
+        "unavailable": "Finalized burn activity is unavailable.",
+        "xor": "XOR burned"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Confirm Nexus access",
         "copySoraNetworkTxHash": "Copy SORA Network tx hash",
@@ -2257,6 +2576,7 @@
             "backupInstruction": "Write these 24 English words exactly as shown, in order. Keep them private and offline. Anyone with these words can control this account.",
             "backupTitle": "Write down 24 recovery words",
             "campaignEnded": "The SOLSWAP burn campaign has ended. You can still copy this address, but you cannot use it for a burn here.",
+            "chooseTargetWallet": "Choose a wallet",
             "confirmDiscard": "Discard words and address",
             "continue": "Continue",
             "continueToAddress": "Continue to address",
@@ -2265,6 +2585,7 @@
             "discard": "Discard this account",
             "discardTitle": "Discard this unfinished account?",
             "discardWarning": "The words and address will be removed from this page. You cannot recover them here after closing.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Finish backup",
             "formatWarning": "Easy Wallets cannot restore this SORA Nexus account yet. Save all 24 words in order and the exact address. A wallet using another recovery method may show a different address. Assets sent here may be inaccessible until compatible recovery is available.",
             "generate": "Create Minamoto mainnet SORA Nexus address",
@@ -2275,7 +2596,11 @@
             "mismatch": "The words do not match. Check your paper backup and try again.",
             "recoveryWarningTitle": "Before you create a Minamoto mainnet SORA Nexus address",
             "showWords": "Review words",
+            "soraWallet": "SORA Wallet",
             "step": "Step {step} of 3",
+            "targetWalletBackup": "Target wallet: {wallet}",
+            "targetWalletHelp": "Choose the wallet you plan to restore the 24 words in. Polkaswap cannot restore SORA Nexus accounts and has not confirmed that any wallet release can. Before you burn, restore the words in that wallet and check that it shows the exact address you saved. If it does not, do not burn to that address.",
+            "targetWalletLabel": "Target wallet",
             "title": "Create Minamoto mainnet SORA Nexus address",
             "useForBurn": "Use for SOLSWAP burn",
             "verifyInstruction": "Enter the three requested words from your written backup. This spot-check does not verify every word.",
@@ -2287,6 +2612,19 @@
         "nexusRecipientRecoveryCheck": "I saved and checked this Nexus address and understand I need compatible software to access it.",
         "nexusRecipientRecoveryWarning": "Burning XOR is irreversible. Confirm this exact SORA Nexus address matches your saved address; the address recorded in the transaction cannot be changed afterward. Easy Wallets cannot restore addresses created here yet.",
         "nexusRecipientWarning": "Your SORA Nexus account is recorded publicly in this burn transaction.",
+        "nexusRecovery": {
+            "addressLabel": "Saved SORA Nexus recipient address",
+            "check": "Check address",
+            "clear": "Clear",
+            "failed": "The words and saved address do not match, or the backup is invalid. Check both and try again.",
+            "intro": "Enter the 24 words from this burn tool and the exact recipient you saved. This check runs on your device and does not upload or save your words. It checks the address only; balances and claims are separate.",
+            "legacy": "This address uses the earlier Polkaswap method. Polkaswap cannot restore it, and an ordinary 24-word wallet import gives a different account. Keep the words and this exact address. Do not use this address for new burns until a wallet you have tested can open it.",
+            "matched": "Your backup matches this SORA Nexus address.",
+            "phraseLabel": "24 recovery words (one space between words)",
+            "standard": "This address uses the standard SORA Nexus Minamoto method (BIP39 with SLIP-0010). Polkaswap cannot restore the account and has not confirmed that any wallet release can. Restore the words in your wallet and compare the full address before you rely on it.",
+            "title": "Check a saved burn address"
+        },
+        "sent": "Burn sent. Your totals update when the block is final.",
         "soraNetworkTxHashLabel": "SORA Network tx hash",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "HOW MUCH {tokenSymbol} DO YOU WANT?",
@@ -2295,6 +2633,7 @@
             "accountChanged": "Your account or amount changed. Reopen the burn dialog and review the quote.",
             "amount": "XOR to burn",
             "burn": "Burn XOR for TS",
+            "burnMore": "Burn more",
             "burnRecord": "Block {block}: {xor} XOR burned · {ts} TS reserved",
             "burnWarning": "Burning is irreversible. Rewards follow finalized transaction order, up to 1,753,357 XOR. Other burns may change your estimate; any amount above the cap earns no TS.",
             "cap": "Rewarded XOR cap",
@@ -2326,6 +2665,11 @@
             "excessRecord": "{xor} XOR above the cap earns no TS.",
             "excludedAccount": "SORA Trust burns do not earn TS. You can still burn XOR.",
             "feeUnavailable": "Waiting for the burn transaction fee.",
+            "how": {
+                "burn": "Burn it. The XOR is gone for good.",
+                "claim": "Claim your TS on tonswap.org at launch with the same wallet.",
+                "enter": "Enter the XOR you want to burn and check the TS estimate."
+            },
             "included": "Burn included in a block. Waiting for final confirmation.",
             "indexingDelayed": "Confirmation or indexing is taking longer than expected. Your transaction is still being tracked. You do not need to submit this burn again.",
             "invalidAmount": "Enter a positive XOR amount with at most 18 decimal places.",
@@ -2349,6 +2693,7 @@
             "live": "Live",
             "loading": "Loading finalized campaign burns…",
             "mainnetOnly": "This campaign is available on SORA mainnet.",
+            "more": "How it works",
             "notStarted": "The campaign starts at block 27,720,478.",
             "onboarding": {
                 "actions": {
@@ -2387,6 +2732,12 @@
             "rewardedBurns": "XOR burned for rewards",
             "rewardsUpdated": "Your reserved TS is updated.",
             "startBlock": "Starting block",
+            "steps": {
+                "final": "Final",
+                "included": "In a block",
+                "reserved": "TS reserved",
+                "sent": "Sent"
+            },
             "submitFailed": "The burn was not submitted. Review the current quote and try again.",
             "submitted": "Burn submitted. Reserved TS appears after the transaction is finalized and indexed.",
             "title": "Burn XOR for Tonswap",
@@ -2410,7 +2761,7 @@
         "bridgePreparationError": "This funding route could not be prepared. Check your network and wallet connection, then return to Buy XOR to try again.",
         "card": {
             "copy": "Copy your Ethereum address:",
-            "description": "Pay by card in MoonPay. MoonPay sends ETH to your Ethereum wallet, and the next steps turn it into XOR.",
+            "description": "Pay by card in MoonPay. MoonPay sends ETH to the Ethereum address below, and the next steps turn it into XOR.",
             "open": "Copy address and open MoonPay",
             "paste": "Open MoonPay. When it asks for a wallet address, paste this one. Do not use your SORA address.",
             "return": "Finish paying in MoonPay, then come back to this page."
@@ -2424,8 +2775,9 @@
         "initialEstimate": "Initial estimate · refreshed before the swap",
         "liquidity": {
             "allowed": "This estimate meets the price-impact limit and leaves spendable XOR after the estimated swap fee. Rates and fees can change.",
+            "blocked": "The price impact exceeds 15%. Try a smaller amount or wait for more liquidity.",
             "feeReserve": "Estimated swap fee: {fees} XOR. Conservative spendable amount: {spendable} XOR.",
-            "feesInsufficient": "This amount would not leave spendable XOR after the swap fee. Increase the DAI amount and check again; it must also stay within the 5% price-impact limit.",
+            "feesInsufficient": "This amount would not leave spendable XOR after the swap fee. Increase the DAI amount and check again; it must also stay within the 15% price-impact limit.",
             "feesUnavailable": "Waiting for the current swap fee from SORA mainnet.",
             "ready": "About {xor} XOR available after the swap fee"
         },
@@ -2442,6 +2794,7 @@
             "beforeGasXor": "Indicative XOR before Ethereum gas",
             "cardEth": "MoonPay currently estimates {eth} ETH delivered. Keep some ETH for gas; spending it on fees will reduce the eventual XOR amount.",
             "futureXor": "Estimated spendable XOR",
+            "impact": "Current {asset} → XOR price impact: {impact}%. The limit is {limit}%.",
             "method": "This is an indicative plan, refreshed every 30 seconds. Estimates include a conservative conversion and slippage buffer. Provider amounts, gas and rates can change before the final review.",
             "netXor": "After estimated SORA swap fees and a price buffer.",
             "notice": "This route acquires XOR on SORA mainnet. Review every transaction before signing.",
@@ -2459,10 +2812,53 @@
         "return": "Return to Buy XOR",
         "returnToPurchase": "Return to Buy XOR",
         "routes": {
-            "card": "Card → ETH on Ethereum → DAI → transfer to SORA → XOR in your wallet. Requires Ethereum and SORA wallets. MoonPay controls eligibility, identity checks, minimums and final fees.",
+            "card": "Card → ETH on Ethereum → transfer to SORA → swap ETH for XOR in your wallet. You need only a SORA wallet: a temporary Ethereum wallet on this page sends the ETH to SORA for you. MoonPay controls eligibility, identity checks, minimums and final fees.",
             "ethereum": "ETH or USDT on Ethereum mainnet → DAI → transfer to SORA → XOR in your wallet. Existing Ethereum DAI skips conversion. Keep ETH for network fees.",
             "sora": "DAI in your SORA wallet → swap to XOR. The estimate accounts for the SORA swap fee.",
             "ton": "Native TON first needs an external TON-to-USDT swap. USDT on TON → ETH on Ethereum through Symbiosis → DAI → transfer to SORA → XOR in your wallet. The provider handles the TON transfer and its recovery. Keep TON and ETH for network fees."
+        },
+        "run": {
+            "done": "XOR is in your SORA wallet.",
+            "failures": {
+                "bridge": "The transfer to SORA stopped. Try again.",
+                "liquidity": "The XOR market on SORA cannot take this amount right now. Try again later.",
+                "vault": "The purchase wallet saved in this browser could not be opened. Restore it from its recovery phrase.",
+                "wallet": "The purchase wallet could not be opened. Try again."
+            },
+            "notSaved": "This browser does not let the page save the purchase wallet. Save its recovery phrase before you pay.",
+            "ownMode": "Your Ethereum wallet asks you to confirm each Ethereum step.",
+            "ownWallet": "Use my own Ethereum wallet instead",
+            "retry": "Try again",
+            "savedFunds": "An earlier temporary wallet still holds {amount}.",
+            "steps": {
+                "arrive": {
+                    "detail": "The bridge usually needs several minutes.",
+                    "title": "{asset} arrives on SORA"
+                },
+                "pay": {
+                    "detail": "Check the amount below, then pay in MoonPay.",
+                    "title": "Pay by card"
+                },
+                "receive": {
+                    "detail": "Waiting for MoonPay. This usually takes a few minutes, sometimes longer.",
+                    "detailSaved": "Waiting for MoonPay. This usually takes a few minutes, sometimes longer. You can close this page; the purchase continues when you come back.",
+                    "title": "MoonPay sends ETH"
+                },
+                "send": {
+                    "detail": "This page signs the transfer.",
+                    "detailOwn": "Confirm the transfer in your Ethereum wallet.",
+                    "title": "Send {asset} to SORA"
+                },
+                "swap": {
+                    "detail": "Confirm the swap below in your SORA wallet.",
+                    "title": "Swap {asset} for XOR"
+                }
+            },
+            "temporaryMode": "A temporary wallet on this page receives the ETH and signs the Ethereum steps for you.",
+            "title": "Your purchase",
+            "useSaved": "Finish with it",
+            "wallet": "Purchase wallet",
+            "walletNote": "Card payments use a temporary Ethereum wallet on this page, so you only need a SORA wallet."
         },
         "start": {
             "cardBlocked": "Card payments start at {minimum}, but the SORA market can take only about {maximum} right now. Pay with crypto, or try again later.",
@@ -2483,16 +2879,19 @@
             "noPrice": "We could not get a price right now. Try again in a minute.",
             "otherWays": "Other ways to pay:",
             "steps": {
-                "card": "Pay by card in MoonPay. MoonPay sends ETH to your Ethereum wallet.",
+                "card": "Pay by card in MoonPay. MoonPay sends ETH to a temporary wallet on this page.",
                 "convert": "In your Ethereum wallet, approve the swap to DAI and the transfer to SORA.",
+                "sendCard": "The page sends the ETH to SORA for you.",
                 "swap": "In your SORA wallet, approve the swap to XOR. Your XOR arrives in that wallet.",
                 "ton": "Move your USDT from TON to Ethereum in the provider’s app.",
                 "transfer": "In your Ethereum wallet, approve the transfer of your DAI to SORA.",
+                "walletsCard": "Connect a SORA wallet. You can create one on the next screen. You don’t need an Ethereum wallet.",
                 "walletsEthereum": "Connect an Ethereum wallet, like MetaMask, and a SORA wallet. You can create a SORA wallet on the next screen.",
                 "walletSora": "Connect your SORA wallet.",
                 "walletsTon": "Connect your TON, Ethereum and SORA wallets."
             },
             "stepsNote": "Nothing is sent until you approve it. Transfers between networks can take several minutes.",
+            "stepsNoteCard": "Nothing is charged until you pay in MoonPay. Transfers between networks can take several minutes.",
             "ton": "USDT on TON (3 wallets)",
             "tooBig": "Too large for the SORA market right now. The most you can buy at once is about {amount}.",
             "tooBigUnknown": "Too large for the SORA market right now. Try a smaller amount.",
@@ -2504,7 +2903,7 @@
         },
         "stepsLabel": "Buy XOR steps",
         "subtitle": "Get XOR into your SORA wallet using card or crypto.",
-        "swapDescription": "Your DAI amount is filled in. Review the latest quote and network fee to receive XOR in your SORA wallet.",
+        "swapDescription": "Your {asset} amount is filled in. Review the latest quote and network fee to receive XOR in your SORA wallet.",
         "swapReceived": "Swap confirmed. XOR was received by your SORA wallet.",
         "title": "Buy XOR",
         "viewWallet": "View XOR in my wallet",
@@ -2516,6 +2915,108 @@
     "cancelText": "Cancel",
     "changeAccountText": "Change account",
     "changeNetworkText": "Change network in wallet",
+    "chartStatistics": {
+        "above": "{hits} of {total} above {value}",
+        "analysis": "Chart analysis",
+        "anomalies": "Anomalies",
+        "anomalyHint": "The limits extend beyond the prior {count} readings’ quartiles by the selected multiple of their interquartile range. Points outside are flagged.",
+        "averageLine": "5-point moving average",
+        "beyondLimit": "Beyond the limit",
+        "change": "Change",
+        "closedHint": "Only closed UTC intervals count. Gaps restart the window.",
+        "days": "{count} days",
+        "deviation": "Std. deviation",
+        "distribution": "Distribution",
+        "downShocks": "Downward shocks",
+        "downside": "Downside share",
+        "downsideHint": "Each row shows the share of squared changes from downward moves. A flat window has no share.",
+        "fees": "Fees",
+        "fit": "Linear fit",
+        "fitHint": "R² is the share of variation explained by the fitted line.",
+        "fitted": "Fitted",
+        "flagged": "Flagged",
+        "highShift": "Higher volatility",
+        "horizontal": "Horizontal axis",
+        "hours": "{count} hours",
+        "insufficient": "No complete window. Try a shorter window or a different metric.",
+        "joint": "Joint shocks",
+        "jointExpected": "Expected",
+        "jointHint": "Each change is tested against its own prior RMS. Only intervals with both baselines count. A positive offset compares the second metric later.",
+        "jointMissing": "Choose two metrics with overlapping history and the same interval size.",
+        "lift": "Lift",
+        "liftHint": "Lift compares the joint count with the count expected under independence. A value above 1 means more shared shocks than expected.",
+        "limits": "Limits",
+        "linearHint": "Pearson measures linear association from −1 to +1.",
+        "linearScale": "Linear",
+        "linked": "Link charts",
+        "linkHint": "Compare readings from the same hour or day across charts.",
+        "logScale": "Log",
+        "logScaleHint": "The log scale compresses large changes and preserves their sign. Values and limits stay in the original units.",
+        "longestRuns": "Longest runs",
+        "lowerLimit": "Below",
+        "lowShift": "Lower volatility",
+        "madHint": "The modified z-score compares the current level with the previous {count} readings. Values beyond ±3.5 are flagged. A zero median absolute deviation leaves the score undefined.",
+        "mean": "Mean",
+        "median": "Median",
+        "modifiedZ": "Modified z-score",
+        "moveHint": "The lines show move size as a multiple of prior RMS. Open circles mark shocks from zero RMS.",
+        "moveSize": "Move size",
+        "nextFlag": "Next anomaly",
+        "noBaseline": "Not enough prior data",
+        "noWindow": "No complete window with variation in both charts. Try a shorter window or a different pair.",
+        "observations": "Observations",
+        "observed": "Observed",
+        "offset": "Time offset",
+        "oneDay": "1 day",
+        "oneHour": "1 hour",
+        "otherMoves": "Other moves",
+        "outside": "{hits} of {total} outside {lower} – {upper}",
+        "p90": "90th percentile",
+        "paired": "Matched intervals",
+        "pairMissing": "Choose charts with the same interval and at least three matching readings that vary.",
+        "pairNote": "Only closed UTC hours or days with both readings are included. Correlation does not imply causation.",
+        "peak": "Peak",
+        "pearson": "Pearson r",
+        "perDay": "per day",
+        "perHour": "per hour",
+        "phiHint": "φ measures correlation between the two shock indicators. A timing pattern does not establish cause.",
+        "priorRms": "Prior RMS",
+        "priorSigma": "Previous σ",
+        "rank": "Rank",
+        "rankHint": "Spearman compares ranks, averaging ties.",
+        "rankWindowsHint": "Each row ranks volatility against other windows of the same length in this range. Ties share a rank.",
+        "recentSigma": "Recent σ",
+        "relationships": "Relationships",
+        "rmse": "Root mean square error",
+        "rolling": "Rolling correlation",
+        "rollingHint": "Each point compares the preceding {count} intervals, including that point. Gaps and constant values leave the correlation undefined.",
+        "runHint": "A run counts consecutive comparisons flagged in the same direction. A zero previous σ leaves the ratio undefined.",
+        "sameDirection": "Same direction",
+        "sampleNote": "Based on the displayed observations only. Each counts equally, including partial intervals.",
+        "scatter": "Scatter plot",
+        "shiftHint": "Each line measures the spread of {count} consecutive changes. The dashed line uses the preceding window. A shift starts when one window’s volatility exceeds the other by the selected factor.",
+        "shifts": "Shifts",
+        "shockHint": "The first {count} changes set the root mean square (RMS). Each new change is flagged if it exceeds the selected multiple of the prior RMS in either direction. Its squared size then gets a weight of 1/{count}.",
+        "shocks": "Shocks",
+        "shockShare": "Shock share",
+        "shockShareHint": "The bands show how much each group contributes to the current weighted mean square. Gaps restart the calculation.",
+        "sigmaRatio": "Volatility ratio",
+        "slope": "Slope",
+        "spearman": "Spearman ρ",
+        "strongest": "Largest deviations",
+        "trendHint": "The line shows the linear trend over matched intervals. The shaded band spans one root mean square error on either side.",
+        "trends": "Trends",
+        "upperLimit": "Above",
+        "upShocks": "Upward shocks",
+        "variation": "Coefficient of variation",
+        "vertical": "Vertical axis",
+        "volatility": "Volatility",
+        "volatilityHint": "σ measures the spread of the last {count} changes. Percentage changes from zero are undefined.",
+        "volatilityRank": "Volatility percentile",
+        "volume": "Volume",
+        "window": "Window",
+        "zScore": "Z-score"
+    },
     "closeText": "Close",
     "code": {
         "allowanceError": "Check your camera availability and browser permissions to use it",
@@ -3144,6 +3645,9 @@
         "cardResumeDescription": "You opened card checkout earlier. Check its status and the ETH in your receiving wallet before continuing or starting another purchase.",
         "cardReview": {
             "bridge": "Conservative DAI amount for the bridge",
+            "bridgeEth": "ETH sent to SORA",
+            "bridgeEthExplanation": "The ETH transfer to SORA has no separate bridge fee. Its Ethereum gas is reserved above; bridge timing can change.",
+            "bridgeEthGas": "Bridge transfer gas reserve",
             "bridgeExplanation": "The normal incoming DAI transfer has no separate DAI fee. Ethereum approval and transfer gas are reserved above; bridge timing and later fees can change.",
             "bridgeFee": "Separate DAI bridge fee",
             "bridgeGas": "DAI approval and bridge gas reserve",
@@ -3158,11 +3662,14 @@
             "details": "See the fee breakdown",
             "errors": {
                 "bridge": "The incoming DAI bridge or its current cost check is unavailable. Refresh before paying.",
+                "bridgeEth": "The ETH bridge to SORA or its current cost check is unavailable. Refresh before paying.",
                 "budget": "This card budget does not leave enough ETH after the estimated conversion and bridge costs. Review the amount before paying.",
+                "budgetEth": "This card budget does not leave enough ETH after the estimated bridge gas. Review the amount before paying.",
                 "conversion": "The ETH to DAI conversion cannot currently be verified within the 5% price-impact limit. Refresh before paying.",
                 "expired": "This cost check expired. Refresh before paying.",
                 "gas": "Current Ethereum network costs are unavailable. Refresh before paying.",
                 "liquidity": "The remaining DAI cannot currently pass the native XOR liquidity and fee check. Review the amount or refresh before paying.",
+                "liquidityEth": "The ETH that reaches SORA cannot currently pass the XOR liquidity and fee check. Review the amount or refresh before paying.",
                 "provider": "The card provider could not quote this exact USD budget. Refresh or review the amount before paying.",
                 "simulation": "We could not simulate this conversion for your account. Refresh before paying; no transaction was sent.",
                 "wallet": "Connect the intended Ethereum and SORA accounts on mainnet, then refresh this check."
@@ -3174,6 +3681,7 @@
             "nativeTsFees": "SORA swap and burn fees reserved from XOR output",
             "netBurnable": "Estimated XOR available to burn",
             "netXor": "Estimated XOR after fees",
+            "priceImpact": "Price impact of the swap on SORA",
             "provider": "Card provider fees included in the USD budget",
             "readyTs": "For {usd} USD, the current estimate leaves {xor} XOR available to burn after the listed reserves.",
             "readyXor": "For {usd} USD, the current estimate is {xor} XOR after the listed reserves.",
@@ -3820,6 +4328,7 @@
     "networkFeeText": "Network Fee",
     "networkFeeTooltipText": "Network fee is used to ensure {Sora} system's growth and stable performance.",
     "networkStatisticsText": "Network statistics",
+    "networkVerifiedDays": "Verified archive days",
     "newAccountsText": "New accounts",
     "nextText": "Next",
     "noDataText": "No data",
@@ -4152,6 +4661,7 @@
         "ForAgents": "For Agents",
         "GetTs": "Get TS",
         "OrderBook": "Trade",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "Pool",
         "Rewards": "Rewards",
@@ -4167,6 +4677,7 @@
     "pairIsNotCreated": "Token pair isn't created",
     "points": {
         "accountsText": "{amount} accounts",
+        "activityGuide": "Points activities",
         "bridgeVolume": "Bridge volume",
         "complete": "Completed | Complete",
         "currently": "Currently",
@@ -4188,6 +4699,7 @@
             "titleProgress": "Governance",
             "titleTask": "Lock XOR in Governance Voting"
         },
+        "historyRequirement": "Account points and progress require verified account history.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Repay KUSD debt during liquidations or closing positions",
             "titleProgress": "Kensetsu volume",
@@ -4223,6 +4735,7 @@
             "titleProgress": "Orderbook",
             "titleTask": "Create Limit Orders"
         },
+        "personalUnavailable": "Your points and progress are unavailable until your account history can be verified.",
         "progress": "Progress",
         "referralRewards": {
             "descriptionTask": "Refer accounts through the referral system",
@@ -4362,13 +4875,31 @@
             "mine": "Mine",
             "more": "Filters"
         },
+        "future": {
+            "caption": "Each line is one possible future. {count} of 100 end in {outcome}.",
+            "pick": "Pick {outcome}",
+            "unknown": "The chances for this market are not available yet."
+        },
+        "history": {
+            "title": "Chance over time"
+        },
+        "how": {
+            "choose": "Choose a question about the future.",
+            "paid": "If you are right, you share the market's {symbol} with everyone else who was right.",
+            "pick": "Pick {yes} or {no} and pay with {symbol}. You can sell again before the market closes.",
+            "title": "How it works"
+        },
         "loadingMarkets": "Loading markets...",
         "markets": {
+            "all": "All markets",
             "chance": "chance",
+            "closed": "Closed markets",
+            "closesAround": "Closes around {date}",
             "groupCount": "{count} markets",
             "groupTotals": "Volume {volume}",
             "hotSubtitle": "{count} active markets ranked by volume and liquidity",
             "hotTitle": "Hot active markets",
+            "onlyOpen": "This is the only open market right now.",
             "search": "Search markets",
             "subtitle": "{count} markets match the current filters",
             "title": "Markets",
@@ -4423,9 +4954,10 @@
             "native": "Share",
             "preparing": "Preparing PNG...",
             "shareImage": "Share image",
+            "telegram": "Share link on Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Share link on X"
         },
         "sparkline": {
             "ariaLabel": "YES {yes} and NO {no} probability history",
@@ -4456,6 +4988,9 @@
             "enterEvidenceUri": "Enter evidence URI",
             "evidenceHash": "Evidence hash",
             "evidenceUri": "Evidence URI",
+            "getKusd": "Get {symbol}",
+            "ifRight": "You get if {outcome} wins",
+            "ifRightNote": "Estimate. Later trades change it.",
             "impliedProbabilityShort": "Chance {value}",
             "indexedPosition": "Indexed position: YES {yes} / NO {no}",
             "insufficientKusd": "Insufficient {symbol} balance",
@@ -4464,11 +4999,13 @@
             "invalidEvidenceHash": "Evidence hash must be a 32-byte hex value",
             "noChainMarket": "Market is not tradable on-chain",
             "orderShares": "Shares",
+            "pricePerShare": "{price} per share",
             "quoteFailed": "Unable to refresh quote.",
             "quoteUnavailable": "Quote unavailable",
             "refreshingBalances": "Refreshing share balances...",
             "refreshingQuote": "Refreshing quote...",
             "reportBond": "Report bond",
+            "reportInstead": "Is the result already known? Report it",
             "reportReceipt": "Reporting {outcome} early resolution.",
             "selectMarket": "Select an active market to trade.",
             "sellReceipt": "Selling {shares} {outcome} shares. You receive at least {amount} {symbol}.",
@@ -4803,7 +5340,7 @@
             "withdraw": "Withdraw"
         },
         "allWithdrawsDialog": {
-            "information": "Once you unstake tokens, there is a mandatory 7-day unstaking period. After this period, your tokens will not be automatically returned to your wallet. You must complete the process by manually withdrawing your tokens.",
+            "information": "When the unstaking period ends, withdraw your {XOR} to return it to your wallet.",
             "title": "Unstaking activity"
         },
         "claimRewardsDialog": {
@@ -4830,8 +5367,12 @@
             "title": "Start staking"
         },
         "overview": {
-            "description": "Stake {XOR} tokens on {Sora} Network as a nominator to validate transactions and earn {VAL} token rewards.",
-            "title": "{Sora} Staking"
+            "description": "Choose validators and stake {XOR} to earn {VAL} rewards.",
+            "disconnected": "Account disconnected",
+            "empty": "No {XOR} staked",
+            "ready": "Ready to withdraw",
+            "title": "{Sora} v2 staking",
+            "unavailable": "Staking balance unavailable"
         },
         "pendingRewardsDialog": {
             "information": "Validators payout the rewards every 2-5 days. However, you can payout them by yourself, especially if rewards are close to expiring, but you will pay the fee.",
@@ -4941,6 +5482,7 @@
     "swap": {
         "confirmSwap": "Confirm swap",
         "errorFetching": "Error fetching the data",
+        "fiatValueChange": "Fiat value change",
         "insufficientAmount": "Insufficient {tokenSymbol} amount",
         "insufficientLiquidity": "Insufficient liquidity",
         "liquidityProviderFee": "Liquidity Provider Fee",
@@ -4956,8 +5498,73 @@
         "swapOutputMessage": "Output is estimated. You will receive at least {transactionValue} or the transaction will revert."
     },
     "swapText": "Swap",
+    "temporaryWallet": {
+        "active": "Temporary wallet on this page",
+        "address": "Wallet address",
+        "backupText": "This wallet exists only in this browser tab. If the tab closes before your money reaches SORA, these 12 words are the only way to get it back.",
+        "backupTitle": "Save your recovery phrase",
+        "cancel": "Cancel",
+        "close": "Close temporary wallet",
+        "closeConfirm": "Close it anyway",
+        "closeWarning": "This wallet still holds {amount}. Without the recovery phrase, that money is lost when you close it.",
+        "closeWarningUnknown": "The balance could not be checked. If money is left in this wallet, you need the recovery phrase to get it back.",
+        "confirmSaved": "I saved the recovery phrase.",
+        "connectFailed": "The temporary wallet could not connect. Try again.",
+        "copied": "Copied",
+        "copyPhrase": "Copy phrase",
+        "create": "Make a temporary wallet",
+        "download": "Download as a file",
+        "file": {
+            "created": "Created",
+            "help": "To open this wallet later, import the recovery phrase into an Ethereum wallet app such as MetaMask, or use Restore a temporary wallet on the Polkaswap Buy XOR page.",
+            "path": "Derivation path",
+            "title": "Polkaswap temporary Ethereum wallet"
+        },
+        "hidePhrase": "Hide recovery phrase",
+        "invalidPhrase": "These words are not a valid recovery phrase. Check the spelling and the order.",
+        "keepOpen": "Keep it open",
+        "keepPageOpen": "You are using a temporary wallet. Keep this page open until your transfer to SORA is sent. If the page closes, restore the wallet with its recovery phrase.",
+        "leftover": "Some ETH is usually left over after network fees. It stays in this wallet. To use it later, import the recovery phrase into any Ethereum wallet app.",
+        "offerText": "It is made on this page and lasts until you close the tab. MoonPay sends your ETH to it, and you approve each next step here.",
+        "offerTitle": "No Ethereum wallet? Use a temporary one",
+        "openTitle": "Your temporary wallet is still open",
+        "phrase": "Recovery phrase",
+        "privateWarning": "Anyone with these words can take the money in this wallet. Do not share them.",
+        "request": {
+            "allowBridge": "Let the SORA bridge move {amount} DAI",
+            "allowBridgeAll": "Let the SORA bridge move any amount of DAI from this wallet",
+            "approve": "Approve",
+            "bridge": "Send {amount} DAI to SORA",
+            "bridgeEth": "Send {amount} ETH to SORA",
+            "contract": "Call a contract",
+            "convert": "Swap {amount} ETH for at least {minimum} DAI",
+            "fee": "Network fee",
+            "feeIncreased": "Network fees went up. Check the new fee, then approve again.",
+            "feeValue": "about {estimate} ETH, at most {max} ETH",
+            "from": "From",
+            "note": "Nothing is sent until you approve.",
+            "otherSoraAccount": "This SORA account is not the one connected to Polkaswap. Approve only if you meant to send to it.",
+            "reject": "Reject",
+            "send": "Send {amount} ETH",
+            "sending": "Sending…",
+            "soraAccount": "SORA account",
+            "title": "Temporary wallet",
+            "to": "To",
+            "value": "ETH sent"
+        },
+        "restore": "Restore a temporary wallet",
+        "restoreAction": "Restore wallet",
+        "restoreText": "Enter the recovery phrase of a temporary wallet you made on this page.",
+        "restoreTitle": "Restore a temporary wallet",
+        "restoreWarning": "Do not enter the recovery phrase of your main wallet here.",
+        "showPhrase": "Show recovery phrase",
+        "use": "Use this wallet",
+        "useAgain": "Use it again"
+    },
     "tokens": {
-        "assetId": "Asset ID"
+        "assetId": "Asset ID",
+        "assetOrder": "Native tokens by asset ID, then other tokens by symbol",
+        "rowOrderHint": "Row numbers follow the current sort. Select # to list native tokens by asset ID first, then other tokens by symbol."
     },
     "tooltips": {
         "accounts": "Accounts are digital addresses that hold user's assets on the network. Each account is associated with a unique public address and a private key that allows the user to access and manage their assets.",
@@ -4970,6 +5577,17 @@
         "tvl": "{TVL} stands for Total Value Locked. It represents tokens locked in the pools in the dollar equivalent.",
         "velocity": "Token velocity is the number of times token changes accounts during period (month) on average. It indicates the level of trading activity and liquidity.",
         "volume": "Volume refers to the total amount of assets that have been traded or exchanged on the network over a specific period of time. The volume is an important metric for measuring the liquidity and overall activity of the network."
+    },
+    "tradeChart": {
+        "avgBuy": "Avg buy",
+        "avgClose": "Avg close",
+        "avgSell": "Avg sell",
+        "buy": "Buy",
+        "closeHint": "Average of the visible closing prices.",
+        "entry": "Entry",
+        "mySwaps": "My swaps",
+        "scope": "Entry is the first buy in your last 100 indexed swaps for this pair. Buy and sell averages are weighted by amount.",
+        "sell": "Sell"
     },
     "transaction": {
         "amount": "@:amountText",

@@ -2,22 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { resolveSwapPathStatus, resolveSwapReadiness } from '@/features/swap/services/readiness';
 
 describe('swap route evidence', () => {
-  it('only reports no route when every check completed negatively', () => {
-    expect(resolveSwapPathStatus([{ status: 'fulfilled', value: false }])).toBe('unavailable');
-    expect(
-      resolveSwapPathStatus([
-        { status: 'fulfilled', value: false },
-        { status: 'rejected', reason: 'offline' },
-      ])
-    ).toBe('error');
-    expect(
-      resolveSwapPathStatus([
-        { status: 'fulfilled', value: true },
-        { status: 'rejected', reason: 'offline' },
-      ])
-    ).toBe('available');
-    expect(resolveSwapPathStatus([])).toBe('error');
+  it('only reports no route when every check completed negatively', async () => {
+    await expect(resolveSwapPathStatus([Promise.resolve(false), Promise.resolve(false)])).resolves.toBe('unavailable');
+    await expect(resolveSwapPathStatus([Promise.reject(new Error('offline')), Promise.resolve(false)])).resolves.toBe(
+      'error'
+    );
+    await expect(resolveSwapPathStatus([])).resolves.toBe('error');
   });
+
+  it('accepts a positive result after a failed check while a third DEX is still pending', async () => {
+    const stalled = new Promise<boolean>(() => {});
+    const status = resolveSwapPathStatus([Promise.reject(new Error('offline')), Promise.resolve(true), stalled]);
+    await expect(status).resolves.toBe('available');
+  });
+
   it('keeps recovery states visible before login and does not confuse them with liquidity', () => {
     const input = {
       connected: true,

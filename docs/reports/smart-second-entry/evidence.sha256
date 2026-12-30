@@ -1,0 +1,15 @@
+701b0e025c094958452439636dafa5e55c693e0dbfa2504787b6a2cdd27630c3  docs/reports/smart-second-entry/README.md
+fc32c48ca3b1e1091d47ce7e4a2803769871b03ba0521296406d57144e3d5685  docs/reports/smart-second-entry/protocol.md
+6faf2654ce722f06fe3c749c959fb243b178bca7efff1c055671fd3bf6dc65df  docs/reports/smart-second-entry/protocol.sha256
+7939def5288d556b519a635108a3b3aee2b5594c34c04d05c8dffb2e68b063a5  docs/reports/smart-second-entry/replay.ndjson.gz
+ea8897eeed8b707aee88386ceba500952b8748a28e19f4f85a275d2b9b78036b  docs/reports/smart-second-entry/summary.json
+b425d88e00628ea42d1c2ee00faf55863403ad686e1e0c57aaeea5249bd9780c  scripts/bots/smart-second-entry-activity.ts
+7e14085664603e71eea80eee8df12514dbbdd16877849236875bdfb3f8e0f38c  scripts/bots/smart-second-entry-outcomes.ts
+c12442d61466ccee448e1753f93d1ab871263bde1ec8912d6d38e8f83e4f7a3f  scripts/bots/smart-second-entry-report.ts
+acb0560cc93e7f3399c900340325f1dc25a7119d6a05681223a607a09a25c1ef  scripts/bots/smart-second-entry-study.ts
+be11cefd5a1310f51bc2c786edbed0a46a78ab02c90d3b88b478ab7473b52b90  scripts/bots/smart-second-study.patch
+cf640ba65926ec7c5bfcc8f4f69c22d7eb9fd88b2f22e396eee514cc73384cee  tests/unit/scripts/bots/fixtures/smart-second-entry-replay.ts
+e1f38690efc0e8a70a6d291637119410ea374cb4c69a94d0fd9dab150975ac9a  tests/unit/scripts/bots/smart-second-entry-activity.spec.ts
+8637de0f125f00b20c684d10180ce7e497e6235cfe2788cf2fb1e1106352b336  tests/unit/scripts/bots/smart-second-entry-outcomes.spec.ts
+6baf262c29e000ead30044f5ed421987762097b2d3e88b818a68665248c73f27  tests/unit/scripts/bots/smart-second-entry-report.spec.ts
+04a0e9dddfc3df8409e5fd972478558775b676bb444a07537ab90bd778d52a97  tests/unit/scripts/bots/smart-second-entry-study.spec.ts

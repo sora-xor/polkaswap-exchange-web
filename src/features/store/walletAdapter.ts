@@ -30,7 +30,9 @@ export interface StoreWalletHooks {
 
 /** Build only the native-XOR/comment transfer used by the existing wallet SDK. */
 function paymentExtrinsic(request: PaymentRequest) {
-  return api.connection.api.tx.liquidityProxy.xorlessTransfer(
+  const chain = api.connection.api;
+  if (!chain?.isConnected) throw new WalletNotSubmittedError('wallet_network_changed');
+  return chain.tx.liquidityProxy.xorlessTransfer(
     0,
     XOR.address,
     request.recipient,

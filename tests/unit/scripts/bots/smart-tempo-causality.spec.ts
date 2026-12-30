@@ -1,0 +1,20 @@
+// @vitest-environment node
+/** Exercise the private patched ledger with the CLI resolver, as in the historical study. */
+import { execFileSync } from 'node:child_process';
+import { expect, it } from 'vitest';
+
+it('isolates decisions from pending receipts, future books and hidden settlement conditions', () => {
+  expect(
+    execFileSync(process.execPath, ['--import', 'tsx', 'tests/unit/scripts/bots/fixtures/smart-tempo-causality.ts'], {
+      encoding: 'utf8',
+    })
+  ).toBe('');
+}, 180000);
+
+it('uses only receipts known before the bid and respects the stressed liquidity cap', () => {
+  expect(
+    execFileSync(process.execPath, ['--import', 'tsx', 'tests/unit/scripts/bots/fixtures/smart-tempo-size.ts'], {
+      encoding: 'utf8',
+    })
+  ).toBe('');
+}, 30000);

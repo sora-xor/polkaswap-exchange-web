@@ -1,26 +1,18 @@
 import { defineStore } from 'pinia';
 
+import { getWalletStore } from '@/adapters/wallet/store';
 import type { Nullable } from '@/types/common';
 import { RouteNames } from '@/consts/navigation';
 import type { RouterParams, RouterState } from './types';
 
-type WalletStoreModule = typeof import('@/stores/wallet');
-
-let walletStoreModulePromise: Promise<WalletStoreModule> | null = null;
-
-const getWalletStore = async () => {
-  walletStoreModulePromise ??= import('@/stores/wallet');
-  const { useWalletStore } = await walletStoreModulePromise;
-  return useWalletStore();
-};
-
-const buildInitialState = (): RouterState => ({
-  current: null,
-  currentParams: {},
-  prev: null,
-  prevParams: {},
-  loading: false,
-});
+const buildInitialState = () =>
+  ({
+    current: null,
+    currentParams: {},
+    prev: null,
+    prevParams: {},
+    loading: false,
+  }) satisfies RouterState;
 
 const normalizeRouteName = (value?: Nullable<string>): Nullable<string> =>
   typeof value === 'string' && value.length > 0 ? value : null;

@@ -1,6 +1,6 @@
-import { FPNumber, Operation, TransactionStatus } from '@sora-substrate/sdk';
-import { BridgeTxStatus, BridgeTxDirection, BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import { FPNumber, Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BridgeTxStatus, BridgeTxDirection, BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 import { decodeAddress } from '@polkadot/util-crypto';
 import { hexToU8a } from '@polkadot/util';
 import { api } from '@/lib/soraneo-wallet/src/api';
@@ -12,6 +12,13 @@ import {
   type SorametricsLiberlandBridgeCandidate,
 } from '@/services/sorametrics';
 import { areBridgeExternalAccountsEqual } from '@/utils/bridge/common/account';
+import {
+  fetchBridgeHistoryElements,
+  getLatestHistoryTimestamp,
+  isSameHistoryItem,
+  normalizeTransactionState,
+  notifyHistoryUpdate,
+} from '@/utils/bridge/common/history';
 import { getBlockEventsByTxIndex } from '@/utils/bridge/common/utils';
 import { subBridgeApi } from '@/utils/bridge/sub/api';
 import { SubNetworksConnector } from '@/utils/bridge/sub/classes/adapter';
@@ -37,15 +44,16 @@ import {
 
 import type { ApiPromise } from '@polkadot/api';
 import type { HistoryElement } from '@/lib/soraneo-wallet/src/services/indexer/types';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { SubNetwork, SubHistory } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
-import type { BridgeTransactionData } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { SubNetwork, SubHistory } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
+import type { BridgeTransactionData } from '@/lib/substrate/sdk/bridgeProxy/types';
 
 type BridgeActionContext<TRootState = any, TRootGetters = any> = {
   rootState: TRootState;
   rootGetters: TRootGetters;
 };
 
+type AssetDataByAddress = (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>;
 type IsCurrentBridgeHistoryRequest = () => boolean;
 
 type LiberlandSettlementHistoryElement = HistoryElement & {
@@ -213,50 +221,12 @@ const hasCompletedState = (item: Nullable<SubHistory>) => {
   return recoveryStatus ? isSubBridgeTerminalFailureStatus(recoveryStatus) : false;
 };
 
-const isDisplayOnlyHistoryItem = (item: Nullable<SubHistory>): boolean => isDisplayOnlyRecoveredSubBridgeHistory(item);
-
 const SubBridgeOperations = [Operation.SubstrateOutgoing, Operation.SubstrateIncoming];
 
-const normalizeSyncTimestamp = (timestamp: unknown, fallback = 0): number => {
+const normalizeSyncTimestamp = (timestamp: unknown): number => {
   const value = Number(timestamp);
 
-  return Number.isFinite(value) && value > 0 ? value : fallback;
-};
-
-const getLatestHistoryTimestamp = (historyElements: HistoryElement[], fallback: number): number => {
-  for (const historyElement of historyElements) {
-    const timestamp = normalizeSyncTimestamp(historyElement?.timestamp);
-
-    if (timestamp) return timestamp;
-  }
-
-  return fallback;
-};
-
-const notifyUpdate = async (updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs): Promise<void> => {
-  try {
-    await updateCallback?.();
-  } catch {
-    // UI refresh callbacks must not break history restoration.
-  }
-};
-
-const getType = (isOutgoing: boolean) => {
-  return isOutgoing ? Operation.SubstrateOutgoing : Operation.SubstrateIncoming;
-};
-
-const isSameHistoryItem = (localItem: SubHistory, indexerItem: SubHistory): boolean => {
-  if (localItem.id && localItem.id === indexerItem.id) return true;
-  if (localItem.txId && localItem.txId === indexerItem.txId) return true;
-  if (localItem.hash && localItem.hash === indexerItem.hash) return true;
-
-  return false;
-};
-
-const normalizeTransactionState = (item: SubHistory): BridgeTxStatus => {
-  if (item.transactionState) return item.transactionState as BridgeTxStatus;
-
-  return item.status === TransactionStatus.Error ? BridgeTxStatus.Failed : BridgeTxStatus.Done;
+  return Number.isFinite(value) && value > 0 ? value : 0;
 };
 
 const matchesNetwork = (item: SubHistory, network: SubNetwork): boolean => item.externalNetwork === network;
@@ -319,36 +289,8 @@ export class SubBridgeHistory extends SubNetworksConnector {
    * Reads SORA-side Sub bridge history from the Polkaswap indexer so completed
    * requests remain restorable after bridgeProxy storage no longer lists them.
    */
-  public async fetchHistoryElements(address: string, timestamp = 0): Promise<HistoryElement[]> {
-    const indexer = getCurrentIndexer();
-    const filter = indexer.historyElementsFilter({
-      address,
-      operations: SubBridgeOperations,
-      timestamp: normalizeSyncTimestamp(timestamp),
-    });
-    const history: HistoryElement[] = [];
-    let hasNext = true;
-    let after = '';
-
-    do {
-      const response = await indexer.services.explorer.account.getHistoryPaged({
-        after,
-        filter,
-        first: 100,
-      });
-
-      if (!response) return history;
-
-      const edges = Array.isArray(response.edges) ? response.edges : [];
-      const nextAfter = response.pageInfo?.endCursor ?? '';
-      const historyNodes = edges.map((edge) => edge?.node).filter((node): node is HistoryElement => Boolean(node));
-
-      hasNext = !!response.pageInfo?.hasNextPage && !!nextAfter && nextAfter !== after;
-      history.push(...historyNodes);
-      after = nextAfter;
-    } while (hasNext);
-
-    return history;
+  public fetchHistoryElements(address: string, timestamp = 0): Promise<HistoryElement[]> {
+    return fetchBridgeHistoryElements(address, SubBridgeOperations, normalizeSyncTimestamp(timestamp));
   }
 
   public async clearHistory(
@@ -361,7 +303,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
     // valid local bridge records before an authoritative replacement exists.
     if (!isCurrent()) return;
     this.setHistorySyncTimestamp(network, 0);
-    await notifyUpdate(updateCallback);
+    await notifyHistoryUpdate(updateCallback);
   }
 
   public async updateAccountHistory(
@@ -369,7 +311,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
     address: string,
     assets: string[],
     inProgressIds: Record<string, boolean>,
-    assetDataByAddress: (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>,
+    assetDataByAddress: AssetDataByAddress,
     updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs,
     sorametricsApiEndpoint = '',
     isCurrent: IsCurrentBridgeHistoryRequest = currentBridgeHistoryRequest,
@@ -432,7 +374,9 @@ export class SubBridgeHistory extends SubNetworksConnector {
 
         const displayOnlyHistoryItem = currentHistory.find(
           (item) =>
-            matchesNetwork(item, network) && isDisplayOnlyHistoryItem(item) && isSameHistoryItem(item, historyItemData)
+            matchesNetwork(item, network) &&
+            isDisplayOnlyRecoveredSubBridgeHistory(item) &&
+            isSameHistoryItem(item, historyItemData)
         );
         const historyItemToUpdate = localHistoryItem ?? displayOnlyHistoryItem;
 
@@ -450,7 +394,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
           subBridgeApi.generateHistoryItem(historyItemData);
         }
 
-        await notifyUpdate(updateCallback);
+        await notifyHistoryUpdate(updateCallback);
       }
 
       if (!isCurrent()) return;
@@ -483,7 +427,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
     address: string,
     assets: string[],
     inProgressIds: Record<string, boolean>,
-    assetDataByAddress: (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>,
+    assetDataByAddress: AssetDataByAddress,
     updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs,
     isCurrent: IsCurrentBridgeHistoryRequest = currentBridgeHistoryRequest
   ): Promise<void> {
@@ -498,6 +442,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
     const currentHistory = [...(subBridgeApi.historyList as SubHistory[])];
     const historySyncTimestampUpdated = getLatestHistoryTimestamp(
       historyElements,
+      normalizeSyncTimestamp,
       this.getHistorySyncTimestamp(network)
     );
 
@@ -515,7 +460,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
       if (!isCurrent()) return;
 
       if (!historyItem?.id) continue;
-      if (![Operation.SubstrateIncoming, Operation.SubstrateOutgoing].includes(historyItem.type)) continue;
+      if (!SubBridgeOperations.includes(historyItem.type)) continue;
       if (!matchesNetwork(historyItem, network)) continue;
       if (!hasVisibleAsset(assets, historyItem)) continue;
 
@@ -540,7 +485,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
       if (!isCurrent()) return;
       subBridgeApi.saveHistory(nextHistoryItem);
       currentHistory.push(nextHistoryItem);
-      await notifyUpdate(updateCallback);
+      await notifyHistoryUpdate(updateCallback);
     }
 
     if (!isCurrent()) return;
@@ -654,7 +599,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
     address: string,
     assets: string[],
     inProgressIds: Record<string, boolean>,
-    assetDataByAddress: (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>,
+    assetDataByAddress: AssetDataByAddress,
     sorametricsApiEndpoint: string,
     updateCallback: FnWithoutArgs | AsyncFnWithoutArgs | undefined,
     isCurrent: IsCurrentBridgeHistoryRequest,
@@ -801,13 +746,13 @@ export class SubBridgeHistory extends SubNetworksConnector {
       }
 
       currentHistory.push(nextHistoryItem);
-      await notifyUpdate(updateCallback);
+      await notifyHistoryUpdate(updateCallback);
     }
   }
 
   private async txDataToHistory(
     tx: BridgeTransactionData,
-    assetDataByAddress: (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>
+    assetDataByAddress: AssetDataByAddress
   ): Promise<Nullable<SubHistory>> {
     const id = tx.soraHash;
     try {
@@ -827,12 +772,11 @@ export class SubBridgeHistory extends SubNetworksConnector {
       }
 
       const amount = FPNumber.fromCodecValue(tx.amount, asset.decimals).toString();
-      const type = getType(isOutgoing);
 
       const history: SubHistory = {
         id,
         blockHeight,
-        type,
+        type: isOutgoing ? Operation.SubstrateOutgoing : Operation.SubstrateIncoming,
         hash: id,
         transactionState: tx.status,
         externalBlockHeight,
@@ -1128,12 +1072,10 @@ export class SubBridgeHistory extends SubNetworksConnector {
 
       for (const [extrinsicIndex, extrinsic] of extrinsics.entries()) {
         try {
-          if (
-            !(
-              extrinsic.method.section === 'xcmPallet' &&
-              ['reserveTransferAssets', 'limitedReserveTransferAssets'].includes(extrinsic.method.method)
-            )
-          )
+          if (!(
+            extrinsic.method.section === 'xcmPallet' &&
+            ['reserveTransferAssets', 'limitedReserveTransferAssets'].includes(extrinsic.method.method)
+          ))
             continue;
 
           const [dest, beneficiary] = extrinsic.args;
@@ -1149,6 +1091,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
           const signer = extrinsic.signer.toString();
           const extrinsicEvents = await getBlockEventsByTxIndex(blockId, extrinsicIndex, this.externalApi);
           const feeEvent = extrinsicEvents.find((e) => isTransactionFeePaid(e));
+          if (!feeEvent) continue;
 
           history.externalNetworkFee = feeEvent.event.data[1].toString();
           history.externalBlockId = blockId;
@@ -1185,14 +1128,19 @@ export class SubBridgeHistory extends SubNetworksConnector {
     const blocksRange = 10;
     const endSearch = isOutgoing ? startSearch + blocksRange : startSearch - blocksRange;
 
-    for (let relaychainBlockHeight = startSearch; relaychainBlockHeight !== endSearch; ) {
+    for (let relaychainBlockHeight = startSearch; relaychainBlockHeight !== endSearch;) {
       const blockId = await api.system.getBlockHash(relaychainBlockHeight, relaychainApi);
       const events = await api.system.getBlockEvents(blockId, relaychainApi);
 
       for (const e of events) {
         if (!isParaInclusion(e)) continue;
 
-        const { descriptor } = e.event.data[0];
+        const receipt = e.event.data[0];
+        if (!isRecord(receipt) || !isRecord(receipt.descriptor)) throw new Error('Missing candidate descriptor');
+        const { descriptor } = receipt;
+        if (!isRecord(descriptor.paraId) || typeof descriptor.paraId.toNumber !== 'function' || !descriptor.paraHead) {
+          throw new Error('Invalid candidate descriptor');
+        }
 
         const descriptorParaId = descriptor.paraId.toNumber();
         const paraId = network.getParachainId();
@@ -1237,6 +1185,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
         const parachainBlockHeight = await api.system.getBlockNumber(parachainBlockId, externalApi);
         const signer = extrinsic.signer.toString();
         const feeEvent = extrinsicEvents.find((e) => isTransactionFeePaid(e));
+        if (!feeEvent) continue;
 
         history.externalNetworkFee = feeEvent.event.data[1].toString();
         history.externalBlockId = parachainBlockId;

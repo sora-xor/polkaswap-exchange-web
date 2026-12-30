@@ -1,117 +1,59 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { computed, defineComponent } from 'vue';
+import { nextTick } from 'vue';
 
-import { Filter, OrderStatus } from '@/types/orderBook';
+import { book, order, wallet, table, tableStubs } from '@stubs/orderTable';
+import AllOrders from '@/features/misc/components/order-book/Tables/AllOrders.vue';
+import { Filter, OrderStatus, type OrderData } from '@/types/orderBook';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
-import type { OrderData } from '@/types/orderBook';
-
-const fetchOrdersMock = vi.fn();
-const walletStoreMock = { address: '5F6...' };
-const currentOrderBookRef = {
-  value: {
-    orderBookId: { base: 'base-asset', quote: 'quote-asset', dexId: 0 },
-  } as OrderBook | null,
-};
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock();
-});
-
+const fetchOrders = vi.fn<typeof import('@/indexer/queries/orderBook/orders').fetchOrderBookAccountOrders>();
 vi.mock('@/indexer/queries/orderBook/orders', () => ({
-  fetchOrderBookAccountOrders: fetchOrdersMock,
-}));
-
-vi.mock('@/stores/wallet', () => ({
-  __esModule: true,
-  useWalletStore: () => walletStoreMock,
-}));
-
-vi.mock('@/composables/useOrderBookUserOrders', () => ({
-  __esModule: true,
-  useOrderBookUserOrders: () => ({
-    currentOrderBook: computed(() => currentOrderBookRef.value),
-  }),
-}));
-
-vi.mock('@/composables/useLoading', () => ({
-  __esModule: true,
-  useLoading: () => ({
-    loading: { value: false },
-    withLoading: async (handler: () => Promise<void> | void) => {
-      await handler();
-    },
-  }),
-}));
-
-vi.mock('@/features/misc/components/order-book/Tables/OrderTable.vue', () => ({
-  __esModule: true,
-  default: defineComponent({
-    name: 'OrderTableStub',
-    props: {
-      orders: {
-        type: Array,
-        default: () => [],
-      },
-      parentLoading: {
-        type: [Boolean, Object],
-        default: false,
-      },
-    },
-    template: '<div class="order-table-stub" :data-orders="orders.length" :data-loading="parentLoading"></div>',
-  }),
+  fetchOrderBookAccountOrders: (...args: Parameters<typeof fetchOrders>) => fetchOrders(...args),
 }));
 
 describe('AllOrders.vue', () => {
   beforeEach(() => {
-    fetchOrdersMock.mockReset();
+    fetchOrders.mockReset();
   });
 
-  const createWrapper = async (props?: Record<string, unknown>) => {
-    const module = await import('@/features/misc/components/order-book/Tables/AllOrders.vue');
-
-    return mount(module.default, {
-      props,
-    });
-  };
-
-  it('fetches account orders on mount', async () => {
-    const dataset: OrderData[] = [
-      {
-        id: '1',
-        status: OrderStatus.PartialFill,
-      } as unknown as OrderData,
-    ];
-
-    fetchOrdersMock.mockResolvedValue(dataset);
-
-    const wrapper = await createWrapper();
+  it('fetches once per market and filters the same history for executed trades', async () => {
+    fetchOrders.mockResolvedValue([order(1), order(2, { status: OrderStatus.Filled })]);
+    const wrapper = mount(AllOrders, { global: { stubs: tableStubs } });
     await flushPromises();
-
-    expect(fetchOrdersMock).toHaveBeenCalledTimes(1);
-    expect(fetchOrdersMock).toHaveBeenCalledWith(walletStoreMock.address, currentOrderBookRef.value?.orderBookId);
-
-    const ordersLength = wrapper.find('.order-table-stub').attributes('data-orders');
-    expect(ordersLength).toBe(String(dataset.length));
-
-    wrapper.unmount();
+    expect(fetchOrders).toHaveBeenCalledWith('alice', book.currentOrderBook.orderBookId);
+    const grid = wrapper.getComponent(table);
+    expect(grid.props('data')).toHaveLength(2);
+    await wrapper.setProps({ filter: Filter.executed });
+    expect(grid.props('data')).toMatchObject([{ id: 2, status: 'orderBook.orderStatus.filled' }]);
+    expect(fetchOrders).toHaveBeenCalledOnce();
   });
 
-  it('filters executed orders when filter prop is set', async () => {
-    const dataset: OrderData[] = [
-      { id: '1', status: OrderStatus.Filled } as unknown as OrderData,
-      { id: '2', status: OrderStatus.PartialFill } as unknown as OrderData,
-    ];
-    fetchOrdersMock.mockResolvedValue(dataset);
-
-    const wrapper = await createWrapper({ filter: Filter.executed });
+  it('clears the previous account immediately and ignores stale responses and failures', async () => {
+    const earlier = Promise.withResolvers<OrderData[]>();
+    fetchOrders
+      .mockResolvedValueOnce([order(1)])
+      .mockReturnValueOnce(earlier.promise)
+      .mockResolvedValueOnce([order(3)])
+      .mockRejectedValueOnce(new Error('offline'));
+    const wrapper = mount(AllOrders, { global: { stubs: tableStubs } });
+    const grid = wrapper.getComponent(table);
     await flushPromises();
-
-    const ordersLength = wrapper.find('.order-table-stub').attributes('data-orders');
-    expect(ordersLength).toBe('1');
-
-    wrapper.unmount();
+    expect(grid.props('data')).toMatchObject([{ id: 1 }]);
+    wallet.address = 'bob';
+    await nextTick();
+    expect(grid.props('data')).toEqual([]);
+    book.currentOrderBook = { ...book.currentOrderBook, orderBookId: { dexId: 1, base: 'other', quote: 'quote' } };
+    await flushPromises();
+    expect(fetchOrders).toHaveBeenLastCalledWith('bob', book.currentOrderBook.orderBookId);
+    earlier.resolve([order(2)]);
+    await flushPromises();
+    expect(grid.props('data')).toMatchObject([{ id: 3 }]);
+    wallet.soraNetwork = 'test';
+    await flushPromises();
+    expect(grid.props('data')).toEqual([]);
+    expect(wrapper.text()).toContain('orderBook.orderTable.noOrders');
+    wallet.address = '';
+    await flushPromises();
+    expect(fetchOrders).toHaveBeenCalledTimes(4);
   });
 });

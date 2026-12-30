@@ -9,14 +9,12 @@
 <script lang="ts" setup>
 import { computed, useAttrs } from 'vue';
 
-import { createAsyncComponent } from '@/router/lazy';
+import { createAsyncComponent } from '@/shared/ui/async';
 import { SvgIcons } from './icons';
 
-const createIconLoader = (loader: () => Promise<unknown>) => createAsyncComponent(loader);
-
 const iconComponents = {
-  [SvgIcons.LineIcon]: createIconLoader(() => import('@/components/shared/Button/SvgIconButton/Icons/Line.vue')),
-  [SvgIcons.CandleIcon]: createIconLoader(() => import('@/components/shared/Button/SvgIconButton/Icons/Candle.vue')),
+  [SvgIcons.LineIcon]: createAsyncComponent(() => import('./Icons/Line.vue')),
+  [SvgIcons.CandleIcon]: createAsyncComponent(() => import('./Icons/Candle.vue')),
 } as const;
 
 defineOptions({

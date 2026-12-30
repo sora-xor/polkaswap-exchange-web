@@ -6,8 +6,10 @@ import {
   CAUSTIC_S_MAX,
   CAUSTIC_TEXELS,
   WATER_AMBIENT_SHARE,
+  WATER_CAMERA_DISTANCE,
   WATER_IOR,
   WATER_LIGHTS,
+  WATER_VIEW,
   besselI0Scaled,
   buildCausticTable,
   canAnimateWater,
@@ -171,6 +173,32 @@ describe('studio lights', () => {
 });
 
 describe('water simulation', () => {
+  it.each([1, 1.8])('keeps the full rim in view during drift and outward swipes at energy %s', (energy) => {
+    const simulation = createWaterSimulation();
+    simulation.setEnergy(energy);
+    let smallestGap = Infinity;
+    for (let tick = 0; tick < 360; tick++) {
+      const { bubbles, reach } = simulation.frame();
+      reach.forEach((extent, index) => {
+        const [x, y, z, radius] = bubbles.subarray(index * 4, index * 4 + 4);
+        const depth = WATER_CAMERA_DISTANCE - z;
+        // Perpendicular distance from the centre to each nearest camera plane, less the wobbling radius.
+        WATER_VIEW.forEach((halfView, axis) => {
+          const angle = Math.atan(halfView / WATER_CAMERA_DISTANCE);
+          const distance = depth * Math.sin(angle) - Math.abs(axis ? y : x) * Math.cos(angle);
+          smallestGap = Math.min(smallestGap, distance - radius * extent);
+        });
+        if (tick >= 240) {
+          const scale = WATER_CAMERA_DISTANCE / depth;
+          const horizontal = tick < 300;
+          simulation.poke(x * scale, y * scale, horizontal ? Math.sign(x) * 6 : 0, horizontal ? 0 : Math.sign(y) * 6);
+        }
+      });
+      simulation.step(1 / 30);
+    }
+    expect(smallestGap).toBeGreaterThan(0);
+  });
+
   it('is deterministic for the same elapsed time', () => {
     const first = createWaterSimulation();
     const second = createWaterSimulation();

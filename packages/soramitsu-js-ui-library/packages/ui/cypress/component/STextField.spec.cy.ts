@@ -1,4 +1,4 @@
-import { Status } from '@/types'
+import type { Status } from '@/types'
 
 import { VueTestUtils } from 'cypress/vue'
 import { STextField } from '@/lib'
@@ -22,7 +22,7 @@ it('Playground', () => {
   cy.mount({
     setup() {
       const model = ref('Lorem ipsum')
-      const statuses = [null, Status.Warning, Status.Error, Status.Success]
+      const statuses = [null, 'warning', 'error', 'success'] satisfies (Exclude<Status, 'info'> | null)[]
 
       return {
         model,

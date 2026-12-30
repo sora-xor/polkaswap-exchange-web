@@ -10,13 +10,14 @@
         @clear="resetSearch"
       ></search-input>
       <s-scrollbar class="address-book-scrollbar">
-        <div v-if="accountBookFiltered.length" class="address-book__list">
+        <div v-show="accountBook.some(matchesSearch)" class="address-book__list">
           <span class="address-book__sections">
             {{ t('addressBook.myAccounts') }}
           </span>
           <wallet-account
-            v-for="(record, index) in accountBookFiltered"
-            :key="index"
+            v-for="record in accountBook"
+            v-show="matchesSearch(record)"
+            :key="record.address"
             v-button
             class="address-book__list-item"
             with-identity
@@ -24,27 +25,33 @@
             @click="selectRecord(record)"
             @identity="updateIdentity($event, record.address)"
           >
-            <account-actions-menu
-              :actions="accountActions"
-              @select="handleContactAction($event, record)"
-            ></account-actions-menu>
+            <div @click.stop @keydown.enter.stop @keydown.space.stop>
+              <account-actions-menu
+                :actions="accountActions"
+                @select="handleContactAction($event, record)"
+              ></account-actions-menu>
+            </div>
           </wallet-account>
         </div>
-        <div v-if="addressBookFiltered.length" class="address-book__list">
+        <div v-show="addressBook.some(matchesSearch)" class="address-book__list">
           <span class="address-book__sections">{{ t('addressBook.myBook') }}</span>
           <wallet-account
-            v-for="(record, index) in addressBookFiltered"
-            :key="index"
+            v-for="record in addressBook"
+            v-show="matchesSearch(record)"
+            :key="record.address"
             v-button
             class="address-book__list-item"
             with-identity
             :polkadot-account="record"
             @click="selectRecord(record)"
+            @identity="updateIdentity($event, record.address)"
           >
-            <account-actions-menu
-              :actions="contactActions"
-              @select="handleContactAction($event, record)"
-            ></account-actions-menu>
+            <div @click.stop @keydown.enter.stop @keydown.space.stop>
+              <account-actions-menu
+                :actions="contactActions"
+                @select="handleContactAction($event, record)"
+              ></account-actions-menu>
+            </div>
           </wallet-account>
         </div>
         <div v-if="showNoRecordsFound" class="address-book__no-found-records">
@@ -60,18 +67,20 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useDialogVisibility } from '@/composables/useDialog';
 import { useTranslation } from '@/composables/useTranslation';
 import { AccountActionTypes } from '@/consts';
-import type { AccountIdentity, PolkadotJsAccount } from '@/types/common';
+import { useSettingsStore } from '@/stores/settings';
 import { formatAccountAddress } from '@/util';
 
 import AccountActionsMenu from '../Account/ActionsMenu.vue';
 import WalletAccount from '../Account/WalletAccount.vue';
 import DialogBase from '../DialogBase.vue';
 import SearchInput from '../Input/SearchInput.vue';
+
+import type { AccountIdentity, PolkadotJsAccount } from '../../types/common';
 
 defineOptions({ name: 'AddressBookListDialog' });
 
@@ -96,6 +105,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTranslation();
+const settingsStore = useSettingsStore();
 const visibleModel = defineModel<boolean>('visible', { default: false });
 const { isVisible, closeDialog } = useDialogVisibility(visibleModel, {
   onClose: () => emit('close'),
@@ -105,7 +115,16 @@ const accountActions = [AccountActionTypes.BookSend];
 const contactActions = [AccountActionTypes.BookSend, AccountActionTypes.BookEdit, AccountActionTypes.BookDelete];
 
 const search = ref('');
-const identities = reactive<Record<string, AccountIdentity>>({});
+const identities = ref<Record<string, AccountIdentity>>({});
+
+/** Search results must only refer to identities on the active network. */
+watch(
+  () => settingsStore.soraNetwork,
+  () => {
+    identities.value = {};
+  },
+  { flush: 'sync' }
+);
 
 const searchValue = computed(() => (search.value ? search.value.trim().toLowerCase() : ''));
 
@@ -114,7 +133,7 @@ const baseAccounts = computed(() => props.accounts ?? []);
 
 const formatAccount = (account: PolkadotJsAccount) => {
   const address = formatAccountAddress(account.address);
-  const identity = identities[address];
+  const identity = identities.value[address];
 
   return {
     address,
@@ -124,36 +143,32 @@ const formatAccount = (account: PolkadotJsAccount) => {
   } as PolkadotJsAccount;
 };
 
+/** Compare normalized SS58 addresses so the connected account cannot appear under a different prefix. */
 const prepareRecords = (source: PolkadotJsAccount[]) => {
+  const excluded = formatAccountAddress(props.excludedAddress);
   const mapped = source.map(formatAccount);
-  const filtered = mapped.filter((record) => record.address !== (props.excludedAddress ?? ''));
+  const filtered = mapped.filter((record) => record.address && record.address !== excluded);
   return [...filtered].sort((a, b) => (a.name.toUpperCase() > b.name.toUpperCase() ? 1 : -1));
 };
 
 const addressBook = computed(() => prepareRecords(baseRecords.value));
 const accountBook = computed(() => prepareRecords(baseAccounts.value));
 
-const foundRecords = (records: PolkadotJsAccount[]) => {
-  if (!searchValue.value) return records;
-
-  return records.filter(({ address = '', name = '', identity }) => {
-    const normalizedAddress = address.toLowerCase();
-    const normalizedName = name.toLowerCase();
-    const identityName = identity?.name?.toLowerCase() ?? '';
-
-    return (
-      normalizedAddress === searchValue.value ||
-      normalizedName.includes(searchValue.value) ||
-      identityName.includes(searchValue.value)
-    );
-  });
+/** Keep rows mounted during filtering so a pending lookup can still supply a matching name. */
+const matchesSearch = ({ address = '', name = '', identity }: PolkadotJsAccount): boolean => {
+  const query = searchValue.value;
+  return (
+    !query ||
+    address.toLowerCase() === query ||
+    name.toLowerCase().includes(query) ||
+    !!identity?.name?.toLowerCase().includes(query)
+  );
 };
 
-const addressBookFiltered = computed(() => foundRecords(addressBook.value));
-const accountBookFiltered = computed(() => foundRecords(accountBook.value));
-
 const userHasContacts = computed(() => Boolean(addressBook.value.length || accountBook.value.length));
-const showNoRecordsFound = computed(() => !(addressBookFiltered.value.length || accountBookFiltered.value.length));
+const showNoRecordsFound = computed(
+  () => !addressBook.value.some(matchesSearch) && !accountBook.value.some(matchesSearch)
+);
 
 const resetSearch = () => {
   search.value = '';
@@ -174,9 +189,9 @@ const removeAddressFromBook = (address: string) => {
 
 const updateIdentity = (identity: Nullable<AccountIdentity>, address: string) => {
   if (identity) {
-    identities[address] = identity;
+    identities.value[address] = identity;
   } else {
-    delete identities[address];
+    delete identities.value[address];
   }
 };
 

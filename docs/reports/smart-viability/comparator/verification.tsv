@@ -1,0 +1,29 @@
+check	result
+shasum -c docs/reports/smart-affordable/evidence.sha256	17 of 17 OK
+shasum -c docs/reports/smart-affordable/protocol.sha256	10 of 10 OK
+shasum -c docs/reports/smart-cycle/evidence.sha256	17 of 17 OK
+shasum -c docs/reports/smart-cycle/protocol.sha256	9 of 9 OK
+shasum -c docs/reports/smart-dual-margin/evidence.sha256	15 of 15 OK
+shasum -c docs/reports/smart-dual-margin/protocol.sha256	20 of 20 OK
+shasum -c docs/reports/smart-queue/evidence.sha256	17 of 17 OK
+shasum -c docs/reports/smart-queue/protocol.sha256	7 of 7 OK
+shasum -c docs/reports/smart-regime-odds/evidence.sha256	18 of 18 OK
+shasum -c docs/reports/smart-regime-odds/protocol.sha256	11 of 11 OK
+shasum -c docs/reports/smart-second-entry/evidence.sha256	15 of 15 OK
+shasum -c docs/reports/smart-second-entry/protocol.sha256	11 of 11 OK
+shasum -c docs/reports/smart-wallet-earnings/evidence.sha256	14 of 14 OK
+shasum -c docs/reports/smart-wallet-earnings/protocol.sha256	16 of 16 OK
+smart-second-entry-report.ts | cmp summary.json	identical ea8897eeed8b707aee88386ceba500952b8748a28e19f4f85a275d2b9b78036b
+smart-execution-research-report.ts | cmp summary.json	identical 1f17da3431ef687cef308094cb4afc9b9e44a95069157d9fcbddfbe501c0e888
+smart-dual-margin-report.ts | cmp summary.json	identical 17a3b4519d69d8d8c2de8e636701f7e380850b24b6029ec32061b3856d584b64
+smart-cycle-report.ts | cmp summary.json	identical 0b662faf594674ae0243d3d52e052163e2d802b3c4b5f23a15b9146b79a1e52e
+smart-affordable-report.ts | cmp summary.json	identical f9966980f385740a64649616eff138fe17723c490a5c78f1252a527cf9282b05
+smart-queue-report.ts | cmp summary.json	identical 287da26870a199b2fd16c5399fd261db7c6a5f0c469f20ac410acb36a5bdeeb5
+smart-second-entry-study.ts --manifest | cmp protocol.sha256	identical
+smart-dual-margin-study.ts --manifest | cmp protocol.sha256	identical
+smart-cycle-study.ts --manifest | cmp protocol.sha256	identical
+smart-affordable-study.ts --manifest | cmp protocol.sha256	identical
+smart-queue-study.ts --manifest | cmp protocol.sha256	identical
+smart-viability-comparator-replay.ts, 7 partitions, --check	64 of 64 schedules identical
+smart-second-entry-study.ts, 8 partitions, --pack | cmp replay.ndjson.gz	identical 7939def5288d556b519a635108a3b3aee2b5594c34c04d05c8dffb2e68b063a5
+smart-second-entry-report.ts on the new pass | cmp summary.json	identical

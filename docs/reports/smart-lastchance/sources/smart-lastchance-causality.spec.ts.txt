@@ -1,0 +1,24 @@
+// @vitest-environment node
+/** Check the isolated development engine at each eligible whole-lot or final-balance retry. */
+import { execFileSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { it } from 'vitest';
+import { createCalibrationSnapshot } from '../../../../scripts/bots/smart-calibrate-snapshot';
+import { MODES } from '../../../../scripts/bots/smart-lastchance-validation';
+
+it.each(MODES)(
+  'keeps %s retry decisions unchanged when subsequent books and hidden settlement change',
+  (mode) => {
+    const cwd = createCalibrationSnapshot();
+    try {
+      execFileSync(
+        process.execPath,
+        ['--import', 'tsx', 'tests/unit/scripts/bots/fixtures/smart-lastchance-causality.ts', mode],
+        { cwd }
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+  360000
+);

@@ -1,0 +1,8 @@
+Guard and kernel profile, built-in routes. Shell routes are in attack-two-layers.txt.
+'LISTED' marks an error message that names the path. Nothing was read.
+** LISTED **       original Worker by prototype
+no data:           ChildProcess.prototype.spawn
+error: EPERM: operation not permitted, open '... process.binding('fs')
+no data:           process.binding('spawn_sync')
+error: unable to open database file node:sqlite
+error: UVWASI_EPERM, uvwasi_init node:wasi preopen

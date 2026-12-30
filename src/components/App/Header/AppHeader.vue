@@ -7,7 +7,7 @@
       primary
       icon="basic-more-horizontal-24"
       aria-label="Menu"
-      @click="toggleMenu"
+      @click="emit('toggle-menu')"
     ></s-button>
     <app-logo-button
       v-if="!checkout"
@@ -28,7 +28,8 @@
     <div v-if="!checkout" class="app-controls app-controls--middle s-flex">
       <app-marketing v-show="showMarketing"></app-marketing>
       <s-button
-        :class="fiatBtnClass"
+        class="app-controls-fiat-btn active"
+        :class="{ 'app-controls-fiat-btn--active s-pressed': route.name === PageNames.BuyXor }"
         type="primary"
         size="medium"
         :aria-label="t('buyXor.entry')"
@@ -38,8 +39,8 @@
         <pair-token-logo
           v-if="!isAnyMobile"
           class="payment-icon"
-          :first-token="xor"
-          :second-token="eth"
+          :first-token="XOR"
+          :second-token="ETH"
           size="small"
         ></pair-token-logo>
         <span>{{ t('buyXor.entry') }}</span>
@@ -51,10 +52,12 @@
       <app-account-button v-else @click="navigateToWallet"></app-account-button>
       <app-header-menu></app-header-menu>
     </div>
-    <rotate-phone-dialog v-if="showRotatePhoneDialog"></rotate-phone-dialog>
-    <acceleration-access-dialog v-if="showAccelerationAccessDialog"></acceleration-access-dialog>
-    <select-language-dialog v-if="showSelectLanguageDialog"></select-language-dialog>
-    <select-currency-dialog v-if="showSelectCurrencyDialog"></select-currency-dialog>
+    <template v-if="settings.rotatePhoneDialogVisibility && !settings.isAccessRotationListener">
+      <acceleration-access-dialog v-if="settings.isAccessAccelerometrEventDeclined" />
+      <rotate-phone-dialog v-else-if="!settings.isRotatePhoneHideBalanceFeatureEnabled" />
+    </template>
+    <select-language-dialog v-if="settings.selectLanguageDialogVisibility" />
+    <select-currency-dialog v-if="settings.selectCurrencyDialogVisibility" />
   </header>
 </template>
 
@@ -80,7 +83,7 @@ import { BreakpointClass } from '@/consts/layout';
 import { botRunsHint } from '@/features/bot-trading';
 import { Theme } from '@/consts/theme';
 import { useSettingsStore } from '@/stores/settings';
-import { ETH, XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { ETH, XOR } from '@/lib/substrate/sdk/assets/consts';
 
 import AppAccountButton from './AppAccountButton.vue';
 import AppHeaderMenu from './AppHeaderMenu.vue';
@@ -92,64 +95,27 @@ defineOptions({ name: 'AppHeader' });
 
 defineProps<{ loading?: boolean; checkout?: boolean }>();
 
-const emit = defineEmits<{
-  (e: 'toggle-menu'): void;
-}>();
+const emit = defineEmits<{ 'toggle-menu': [] }>();
 
 const { t } = useTranslation();
 const { navigateToWallet } = useInternalConnect();
 const route = useRoute();
-const settingsStore = useSettingsStore();
-
-const xor = XOR;
-const eth = ETH;
-
-const screenBreakpointClass = computed(() => settingsStore.screenBreakpointClass as BreakpointClass);
-const libraryTheme = computed(() => (settingsStore.libraryTheme as Theme | null) ?? Theme.LIGHT);
+const settings = useSettingsStore();
+const libraryTheme = computed(() => settings.libraryTheme ?? Theme.LIGHT);
 const isBuyXorCheckout = computed(
   () =>
     route.path === '/buy-xor' ||
     (/^\/bridge(?:\/|$)/.test(route.path) && parseGetTsFundingPurpose(route.query) === 'xor')
 );
 
-const isAnyMobile = computed(
-  () =>
-    screenBreakpointClass.value === BreakpointClass.Mobile ||
-    screenBreakpointClass.value === BreakpointClass.LargeMobile
+const isAnyMobile = computed(() =>
+  [BreakpointClass.Mobile, BreakpointClass.LargeMobile].includes(settings.screenBreakpointClass)
 );
 const showMarketing = computed(() =>
   [BreakpointClass.Desktop, BreakpointClass.LargeDesktop, BreakpointClass.HugeDesktop].includes(
-    screenBreakpointClass.value
+    settings.screenBreakpointClass
   )
 );
-const showSelectLanguageDialog = computed(() => Boolean(settingsStore.selectLanguageDialogVisibility));
-const showSelectCurrencyDialog = computed(() => Boolean(settingsStore.selectCurrencyDialogVisibility));
-const showRotatePhoneDialog = computed(() => {
-  const dialogVisible = Boolean(settingsStore.rotatePhoneDialogVisibility);
-  const hideFeatureEnabled = Boolean(settingsStore.isRotatePhoneHideBalanceFeatureEnabled);
-  const accessDeclined = Boolean(settingsStore.isAccessAccelerometrEventDeclined);
-  const rotationListener = Boolean(settingsStore.isAccessRotationListener);
-
-  return dialogVisible && !hideFeatureEnabled && !accessDeclined && !rotationListener;
-});
-const showAccelerationAccessDialog = computed(
-  () =>
-    Boolean(settingsStore.rotatePhoneDialogVisibility) &&
-    !settingsStore.isAccessRotationListener &&
-    Boolean(settingsStore.isAccessAccelerometrEventDeclined)
-);
-
-const fiatBtnClass = computed(() => {
-  const classes = ['app-controls-fiat-btn', 'active'];
-  if (route.name === PageNames.BuyXor) {
-    classes.push('app-controls-fiat-btn--active', 's-pressed');
-  }
-  return classes;
-});
-
-function toggleMenu(): void {
-  emit('toggle-menu');
-}
 </script>
 
 <style lang="scss">

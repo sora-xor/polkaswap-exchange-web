@@ -1,10 +1,12 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   fetchSorametricsLiberlandBridgeHistory,
   fetchSorametricsLatestBlock,
   fetchSorametricsTokenPrices,
+  parseSorametricsBridgePage,
+  parseSorametricsLiberlandBridgeCandidate,
   parseSorametricsLatestBlock,
   parseSorametricsTokenPrices,
   resolveSorametricsApiEndpoint,
@@ -37,11 +39,15 @@ const createBridgePage = (data: unknown[], page = 1, totalPages = 1, total = dat
   total,
 });
 
-const jsonResponse = (payload: unknown, ok = true, status = 200) => ({
-  ok,
-  status,
-  json: async () => payload,
-});
+const jsonResponse = (payload: unknown, status = 200) => Response.json(payload, { status });
+
+const requestOptions = {
+  headers: { Accept: 'application/json' },
+  signal: expect.any(Object),
+  credentials: 'omit',
+  redirect: 'error',
+  referrerPolicy: 'no-referrer',
+};
 
 describe('sorametrics service', () => {
   beforeEach(() => {
@@ -54,7 +60,19 @@ describe('sorametrics service', () => {
 
   it('normalizes optional API endpoints', () => {
     expect(resolveSorametricsApiEndpoint(' https://sorametrics.org/// ')).toBe('https://sorametrics.org');
+    expect(resolveSorametricsApiEndpoint('https://example.org/api/')).toBe('https://example.org/api');
     expect(resolveSorametricsApiEndpoint(null)).toBe('');
+  });
+
+  it.each([
+    'http://example.org',
+    '/api',
+    'https://user@example.org',
+    'https://example.org?query',
+    'https://example.org#',
+  ])('refuses an invalid REST base before sending an account request to %s', async (base) => {
+    await expect(fetchSorametricsLiberlandBridgeHistory(base, 'account')).rejects.toThrow('endpoint');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('parses positive token prices by asset id', () => {
@@ -79,41 +97,120 @@ describe('sorametrics service', () => {
     expect(parseSorametricsTokenPrices({ data: null })).toBeNull();
   });
 
+  it('preserves precise scientific quotes and skips malformed prices and reserved keys', () => {
+    expect(
+      parseSorametricsTokenPrices({
+        data: [
+          { assetId: 'xor', price: '1.234567890123456789e0' },
+          { assetId: 'tiny', price: '1E-18' },
+          { assetId: 'small', price: 1e-7 },
+          { assetId: 'bad', price: '1.2.3' },
+          { assetId: 'formatted', price: '12,34' },
+          { assetId: 'oversize', price: '9'.repeat(129) },
+          { assetId: 'overflow', price: '1e128' },
+          { assetId: 'constructor', price: '1' },
+          { assetId: '__proto__', price: '2' },
+          { assetId: 'x'.repeat(129), price: '3' },
+        ],
+      })
+    ).toEqual({ xor: '1234567890123456789', tiny: '1', small: '100000000000' });
+  });
+
   it('parses the newest recent block number', () => {
     expect(parseSorametricsLatestBlock({ blocks: [{ number: '26731267' }, { number: 26731266 }] })).toBe(26731267);
     expect(parseSorametricsLatestBlock({ blocks: [{ number: '12.3' }] })).toBeNull();
+    const invalid = [null, false, true, '', ' ', '0x10', '2e2', [], ['1'], -1, Number.MAX_SAFE_INTEGER + 1];
+    const blocks = invalid.map((number) => ({ number }));
+    expect(parseSorametricsLatestBlock({ blocks })).toBeNull();
+    expect(parseSorametricsLatestBlock({ blocks: [...blocks, { number: '0' }] })).toBe(0);
   });
 
   it('fetches token prices from the Sorametrics REST endpoint', async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: [{ assetId: 'xor', price: 4.5 }] }),
-    });
+    fetchMock.mockResolvedValue(jsonResponse({ data: [{ assetId: 'xor', price: 4.5 }] }));
 
     await expect(fetchSorametricsTokenPrices('https://sorametrics.org/')).resolves.toEqual({
       xor: new FPNumber('4.5').toCodecString(),
     });
-    expect(fetchMock).toHaveBeenCalledWith('https://sorametrics.org/tokens', {
-      headers: { Accept: 'application/json' },
-    });
+    expect(fetchMock).toHaveBeenCalledWith('https://sorametrics.org/tokens', requestOptions);
   });
 
   it('fetches the latest block from the Sorametrics REST endpoint', async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ blocks: [{ number: 26731267 }] }),
-    });
+    fetchMock.mockResolvedValue(jsonResponse({ blocks: [{ number: 26731267 }] }));
 
     await expect(fetchSorametricsLatestBlock('https://sorametrics.org')).resolves.toBe(26731267);
-    expect(fetchMock).toHaveBeenCalledWith('https://sorametrics.org/staking/recent-blocks', {
-      headers: { Accept: 'application/json' },
-    });
+    expect(fetchMock).toHaveBeenCalledWith('https://sorametrics.org/staking/recent-blocks', requestOptions);
   });
 
   it('throws when Sorametrics returns a non-2xx response', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 503 });
 
     await expect(fetchSorametricsLatestBlock('https://sorametrics.org')).rejects.toThrow('HTTP 503');
+  });
+
+  it('decodes UTF-8 split across chunks and clears the deadline after success', async () => {
+    vi.useFakeTimers();
+    const bytes = new TextEncoder().encode(JSON.stringify({ data: [{ assetId: '資', price: '0.5' }] }));
+    const split = bytes.findIndex((byte) => byte >= 128) + 1;
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes.slice(0, split));
+        controller.enqueue(bytes.slice(split));
+        controller.close();
+      },
+    });
+    fetchMock.mockResolvedValueOnce(new Response(body));
+
+    await expect(fetchSorametricsTokenPrices('https://example.org')).resolves.toEqual({ 資: '500000000000000000' });
+    expect(body.locked).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('rejects oversized declared bodies before reading and cancels the stream', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream({ cancel });
+    fetchMock.mockResolvedValueOnce(new Response(body, { headers: { 'Content-Length': '4194305' } }));
+
+    await expect(fetchSorametricsTokenPrices('https://example.org')).rejects.toThrow('response length');
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(body.locked).toBe(false);
+  });
+
+  it('stops a streamed bridge page as soon as its actual bytes exceed the cap', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(1024 * 1024));
+        controller.enqueue(new Uint8Array(1));
+      },
+      cancel,
+    });
+    fetchMock.mockResolvedValueOnce(new Response(body, { headers: { 'Content-Length': '100' } }));
+    await expect(fetchSorametricsLiberlandBridgeHistory('https://example.org', 'account')).rejects.toThrow(
+      'size limit'
+    );
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(body.locked).toBe(false);
+  });
+
+  it('applies the deadline through a stalled body and releases its reader', async () => {
+    vi.useFakeTimers();
+    const cancel = vi.fn();
+    const body = new ReadableStream({ cancel });
+    fetchMock.mockResolvedValueOnce(new Response(body));
+    const rejection = expect(fetchSorametricsLatestBlock('https://example.org')).rejects.toMatchObject({
+      name: 'TimeoutError',
+    });
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(body.locked).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    await rejection;
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(body.locked).toBe(false);
+  });
+
+  it('never includes malformed JSON content in an error', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('account-specific data'));
+    await expect(fetchSorametricsLatestBlock('https://example.org')).rejects.toThrow(/^Malformed Sorametrics JSON\.$/);
   });
 
   it('fetches and normalizes strict Liberland incoming bridge candidates', async () => {
@@ -146,11 +243,17 @@ describe('sorametrics service', () => {
     ]);
     expect(fetchMock).toHaveBeenCalledWith(
       'https://sorametrics.org/history/bridges/account%20%2F%3Fvalue?page=1&limit=100',
-      {
-        headers: { Accept: 'application/json' },
-        signal: expect.any(Object),
-      }
+      requestOptions
     );
+  });
+
+  it('rejects non-plain page and candidate objects before field validation', () => {
+    // Test the parsers directly because JSON serialization discards prototypes.
+    const page = Object.assign(Object.create({ inherited: true }), createBridgePage([], 1, 0, 0));
+    expect(() => parseSorametricsBridgePage(page, 1)).toThrow(/Malformed Sorametrics bridge history/);
+    expect(
+      parseSorametricsLiberlandBridgeCandidate(Object.assign(Object.create({}), createLiberlandBridgeRow()))
+    ).toBeNull();
   });
 
   it('rejects malformed bridge response containers and pagination', async () => {
@@ -158,7 +261,6 @@ describe('sorametrics service', () => {
       null,
       [],
       { data: null, page: 1, totalPages: 1, total: 0 },
-      Object.assign(Object.create({ inherited: true }), createBridgePage([], 1, 0, 0)),
       createBridgePage([createLiberlandBridgeRow()], 2, 2, 1),
       createBridgePage([createLiberlandBridgeRow()], 1, 0, 1),
       createBridgePage([createLiberlandBridgeRow()], 1, 1, 0),
@@ -197,7 +299,6 @@ describe('sorametrics service', () => {
       ...['0', '0.0', '-1', '+1', '1e3', '.5', '01', 'NaN', 'Infinity'].map((amount) =>
         createLiberlandBridgeRow({ amount })
       ),
-      Object.assign(Object.create({}), createLiberlandBridgeRow()),
     ];
     const valid = createLiberlandBridgeRow({ hash: hashFor(999), extrinsic_id: hashFor(999), amount: '0.5' });
     fetchMock.mockResolvedValue(jsonResponse(createBridgePage([...invalidRows, valid])));
@@ -332,7 +433,7 @@ describe('sorametrics service', () => {
   });
 
   it('propagates bridge-history HTTP failures', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(null, false, 503));
+    fetchMock.mockResolvedValue(jsonResponse(null, 503));
 
     await expect(fetchSorametricsLiberlandBridgeHistory('https://sorametrics.org', 'account')).rejects.toThrow(
       'HTTP 503'

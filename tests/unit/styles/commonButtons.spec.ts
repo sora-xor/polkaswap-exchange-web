@@ -51,7 +51,8 @@ describe('common button styles', () => {
       /\.el-loading-mask \{[\s\S]*position: absolute;[\s\S]*top: 0;[\s\S]*right: 0;[\s\S]*bottom: 0;[\s\S]*left: 0;/
     );
     expect(commonStylesSource).toContain('&:not(.app-loading-overlay) .el-loading-spinner,');
-    expect(commonStylesSource).toContain('&.app-loading-overlay .el-loading-spinner {');
+    expect(commonStylesSource).toMatch(/&\.app-loading-overlay \.el-loading-spinner \{[^}]*\sleft: 0;/);
+    expect(commonStylesSource).toContain('margin-left: calc(50% - (var(--s-size-medium) / 2));');
     expect(commonStylesSource).toContain('text-align: center;');
     expect(commonStylesSource).toContain('top: 50%;');
     expect(commonStylesSource).toContain('margin-top: calc(var(--s-size-medium) / -2);');

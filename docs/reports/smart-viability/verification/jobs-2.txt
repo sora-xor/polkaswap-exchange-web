@@ -1,0 +1,37 @@
+The exit codes of spec runs (hazard-specs, guard-inside, arch, breakeven, prospect, fillprice, verify-own) are not reliable, because the wrapper
+read the code of `date`. Use the test counts below. All other exit codes are real. tsc exits with 2 because of the known diagnostics.
+
+15:13:21 arch-costs exit=0 seconds=0
+15:13:28 hazard-correction exit=0 seconds=7
+15:15:57 hazard-specs exit=0 seconds=149
+15:16:55 guard-inside exit=0 seconds=18
+guard-outside exit=1
+15:17:10 arch exit=0 seconds=3
+15:17:15 breakeven exit=0 seconds=5
+15:19:35 prospect-summary exit=0 seconds=11
+15:20:10 prospect exit=0 seconds=35
+15:20:28 prospect2-power 0
+15:20:33 fillprice exit=0 seconds=23
+15:20:33 prospect2-stop 0
+15:20:44 prospect2-gain 0
+15:21:18 verify-ledger exit=0 seconds=1
+15:21:20 prospect2-dismiss 0
+15:21:34 verify-ledger2 exit=0 seconds=0
+15:22:04 verify-own exit=0 seconds=6
+eslint 0
+prettier 0
+tsc 2
+
+guard-outside and guard-inside ran with SMART_GUARD_LOG set (2 of 15 fail). Without it:
+guard-outside-nolog.out:      Tests  15 passed (15)
+guard-inside-nolog.out:      Tests  14 passed | 1 skipped (15)
+
+hazard-specs       Tests  62 passed (62)
+arch       Tests  22 passed (22)
+breakeven       Tests  42 passed (42)
+prospect       Tests  75 passed (75)
+fillprice       Tests  78 passed (78)
+verify-own       Tests  18 passed (18)
+tsc: 370 diagnostics, all under src/
+
+hazard cache case: as shipped 12 of 12 answers equal, scratch copy without the fixed line 8 of 12

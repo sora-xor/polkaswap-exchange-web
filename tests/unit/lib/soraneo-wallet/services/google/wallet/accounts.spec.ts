@@ -1,50 +1,38 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const formatAccountAddressMock = vi.hoisted(() =>
+import Accounts from '@/lib/soraneo-wallet/src/services/google/wallet/accounts';
+
+import type { KeyringPair$Json } from '@polkadot/keyring/types';
+
+const formatAccountAddress = vi.hoisted(() =>
   vi.fn((address: string, withPrefix = true) => `${address}|${withPrefix}`)
 );
-const createFromPairJsonMock = vi.hoisted(() => vi.fn());
-const changeNameMock = vi.hoisted(() => vi.fn());
-const getPairJsonMock = vi.hoisted(() => vi.fn());
-const createMock = vi.hoisted(() => vi.fn());
-const updateMock = vi.hoisted(() => vi.fn());
-const deleteMock = vi.hoisted(() => vi.fn());
-const getAllMock = vi.hoisted(() => vi.fn());
-const getMock = vi.hoisted(() => vi.fn());
-
-vi.mock('@/lib/soraneo-wallet/src/util', () => ({
-  formatAccountAddress: formatAccountAddressMock,
+const mapper = vi.hoisted(() => ({ createFromPairJson: vi.fn(), changeName: vi.fn(), getPairJson: vi.fn() }));
+const storage = vi.hoisted(() => ({
+  create: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
+  getAll: vi.fn(),
+  get: vi.fn(),
 }));
 
-vi.mock('@/lib/soraneo-wallet/src/services/google/backup/mapper', () => ({
-  BackupAccountMapper: {
-    createFromPairJson: createFromPairJsonMock,
-    changeName: changeNameMock,
-    getPairJson: getPairJsonMock,
-  },
-}));
+vi.mock('@/lib/soraneo-wallet/src/util', () => ({ formatAccountAddress }));
+vi.mock('@/lib/soraneo-wallet/src/services/google/backup/mapper', () => ({ BackupAccountMapper: mapper }));
+vi.mock('@/lib/soraneo-wallet/src/services/google/index', () => ({ GDriveStorage: storage }));
 
-vi.mock('@/lib/soraneo-wallet/src/services/google/index', () => ({
-  GDriveStorage: {
-    create: createMock,
-    update: updateMock,
-    delete: deleteMock,
-    getAll: getAllMock,
-    get: getMock,
-  },
-}));
-
-import Accounts from '@/lib/soraneo-wallet/src/services/google/wallet/accounts';
+const file = { id: '1', name: 'addr.json', description: 'Alice' };
+const account = { id: file.id, address: 'addr|false', name: file.description };
+const pair = { address: 'addr', meta: { name: 'Alice' } } as KeyringPair$Json;
 
 describe('Google Drive wallet accounts', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    vi.useRealTimers();
-    getAllMock.mockResolvedValue([]);
-    createMock.mockResolvedValue(undefined);
-    updateMock.mockResolvedValue(undefined);
-    deleteMock.mockResolvedValue(undefined);
-    getMock.mockResolvedValue(undefined);
+    vi.resetAllMocks();
+    vi.useFakeTimers();
+    storage.getAll.mockResolvedValue([]);
+    storage.create.mockResolvedValue(undefined);
+    storage.update.mockResolvedValue(undefined);
+    storage.delete.mockResolvedValue(undefined);
+    storage.get.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -52,7 +40,7 @@ describe('Google Drive wallet accounts', () => {
   });
 
   it('maps Drive file metadata into injected accounts', async () => {
-    getAllMock.mockResolvedValue([
+    storage.getAll.mockResolvedValue([
       { id: '1', name: 'alice.json', description: 'Alice' },
       { id: '2', name: 'bob.json', description: 'Bob' },
     ]);
@@ -63,60 +51,58 @@ describe('Google Drive wallet accounts', () => {
       { id: '1', address: 'alice|false', name: 'Alice' },
       { id: '2', address: 'bob|false', name: 'Bob' },
     ]);
-    expect(formatAccountAddressMock).toHaveBeenNthCalledWith(1, 'alice', false);
-    expect(formatAccountAddressMock).toHaveBeenNthCalledWith(2, 'bob', false);
+    expect(formatAccountAddress).toHaveBeenNthCalledWith(1, 'alice', false);
+    expect(formatAccountAddress).toHaveBeenNthCalledWith(2, 'bob', false);
   });
 
   it('creates a new encrypted backup and refreshes the local cache', async () => {
-    const pairJson = { address: 'addr', meta: { name: 'Alice' } };
     const encryptedAccount = {
       address: 'encoded-address',
       name: 'Alice',
       json: { substrateJson: '{"address":"addr"}', ethJson: null },
     };
 
-    createFromPairJsonMock.mockReturnValue(encryptedAccount);
-    getAllMock.mockResolvedValue([{ id: '1', name: 'encoded-address.json', description: 'Alice' }]);
+    mapper.createFromPairJson.mockReturnValue(encryptedAccount);
+    storage.getAll.mockResolvedValue([{ id: '1', name: 'encoded-address.json', description: 'Alice' }]);
 
     const accounts = new Accounts();
 
-    await accounts.add(pairJson as never, 'password', 'mnemonic');
+    await accounts.add(pair, 'password', 'mnemonic');
 
-    expect(createFromPairJsonMock).toHaveBeenCalledWith(pairJson, 'password', 'mnemonic');
-    expect(createMock).toHaveBeenCalledWith({
+    expect(mapper.createFromPairJson).toHaveBeenCalledWith(pair, 'password', 'mnemonic');
+    expect(storage.create).toHaveBeenCalledWith({
       name: 'encoded-address.json',
       description: 'Alice',
       json: JSON.stringify(encryptedAccount),
     });
-    expect(getAllMock).toHaveBeenCalledTimes(1);
+    expect(storage.getAll).toHaveBeenCalledTimes(1);
   });
 
   it('does not add an account when the formatted address already exists locally', async () => {
     const accounts = new Accounts();
-    (accounts as any)._list = [{ id: '1', address: 'addr|false', name: 'Alice' }];
+    storage.getAll.mockResolvedValueOnce([file]);
+    await accounts.get();
 
-    await accounts.add({ address: 'addr' } as never, 'password');
+    await accounts.add(pair, 'password');
 
-    expect(createFromPairJsonMock).not.toHaveBeenCalled();
-    expect(createMock).not.toHaveBeenCalled();
+    expect(mapper.createFromPairJson).not.toHaveBeenCalled();
+    expect(storage.create).not.toHaveBeenCalled();
   });
 
   it('does not publish a new account after a rejected backup write and refreshes only after retry succeeds', async () => {
-    vi.useFakeTimers();
     const accounts = new Accounts();
     const callback = vi.fn();
     const stop = accounts.subscribe(callback);
-    const pair = { address: 'addr', meta: { name: 'Wallet' } };
-    createFromPairJsonMock.mockReturnValue({ address: 'addr', name: 'Wallet' });
-    createMock.mockRejectedValueOnce(new Error('upload failed')).mockResolvedValueOnce(undefined);
-    await expect(accounts.add(pair as never, 'synthetic password')).rejects.toThrow('upload failed');
+    mapper.createFromPairJson.mockReturnValue({ address: 'addr', name: 'Wallet' });
+    storage.create.mockRejectedValueOnce(new Error('upload failed')).mockResolvedValueOnce(undefined);
+    await expect(accounts.add(pair, 'synthetic password')).rejects.toThrow('upload failed');
     expect(callback).not.toHaveBeenCalled();
-    expect(getAllMock).not.toHaveBeenCalled();
-    expect(deleteMock).not.toHaveBeenCalled();
-    getAllMock.mockResolvedValueOnce([{ id: 'new-file', name: 'addr.json', description: 'Wallet' }]);
-    await accounts.add(pair as never, 'synthetic password');
+    expect(storage.getAll).not.toHaveBeenCalled();
+    expect(storage.delete).not.toHaveBeenCalled();
+    storage.getAll.mockResolvedValueOnce([{ id: 'new-file', name: 'addr.json', description: 'Wallet' }]);
+    await accounts.add(pair, 'synthetic password');
     expect(callback).toHaveBeenCalledExactlyOnceWith([{ id: 'new-file', address: 'addr|false', name: 'Wallet' }]);
-    expect(createMock).toHaveBeenCalledTimes(2);
+    expect(storage.create).toHaveBeenCalledTimes(2);
     stop();
   });
 
@@ -124,152 +110,130 @@ describe('Google Drive wallet accounts', () => {
     const encryptedAccount = { address: 'addr', name: 'Alice' };
     const renamedAccount = { address: 'addr', name: 'Alice 2' };
 
-    getAllMock.mockResolvedValue([{ id: '1', name: 'addr.json', description: 'Alice' }]);
-    getMock.mockResolvedValue(encryptedAccount);
-    changeNameMock.mockReturnValue(renamedAccount);
+    storage.getAll.mockResolvedValue([file]);
+    storage.get.mockResolvedValue(encryptedAccount);
+    mapper.changeName.mockReturnValue(renamedAccount);
 
     const accounts = new Accounts();
+    const callback = vi.fn();
+    accounts.subscribe(callback);
 
     await accounts.changeName('addr', 'Alice 2');
 
-    expect(getAllMock).toHaveBeenCalledTimes(1);
-    expect(getMock).toHaveBeenCalledWith('1');
-    expect(changeNameMock).toHaveBeenCalledWith(encryptedAccount, 'Alice 2');
-    expect(updateMock).toHaveBeenCalledWith('1', {
+    expect(storage.getAll).toHaveBeenCalledTimes(1);
+    expect(storage.get).toHaveBeenCalledWith('1');
+    expect(mapper.changeName).toHaveBeenCalledWith(encryptedAccount, 'Alice 2');
+    expect(storage.update).toHaveBeenCalledWith('1', {
       name: 'addr.json',
       description: 'Alice 2',
       json: JSON.stringify(renamedAccount),
     });
-    expect((accounts as any)._list).toEqual([{ id: '1', address: 'addr|false', name: 'Alice 2' }]);
+    expect(callback).toHaveBeenLastCalledWith([{ ...account, name: 'Alice 2' }]);
   });
 
-  it('deletes the stored account and removes it from the local cache', async () => {
-    getAllMock.mockResolvedValue([{ id: '1', name: 'addr.json', description: 'Alice' }]);
+  it('keeps a deleted account out of the cache when a poll starts during deletion', async () => {
+    const poll = Promise.withResolvers<(typeof file)[]>();
+    storage.getAll.mockResolvedValueOnce([file]).mockReturnValueOnce(poll.promise);
+    storage.delete.mockImplementationOnce(() => vi.advanceTimersByTimeAsync(60_000));
 
     const accounts = new Accounts();
+    const callback = vi.fn();
+    accounts.subscribe(callback);
 
     await accounts.delete('addr');
+    poll.resolve([file]);
+    await vi.advanceTimersByTimeAsync(0);
 
-    expect(deleteMock).toHaveBeenCalledWith('1');
-    expect((accounts as any)._list).toEqual([]);
+    expect(storage.delete).toHaveBeenCalledWith('1');
+    expect(storage.getAll).toHaveBeenCalledTimes(2);
+    expect(callback).toHaveBeenCalledTimes(2);
+    expect(callback).toHaveBeenLastCalledWith([]);
   });
 
   it('decrypts an account export through the mapper', async () => {
     const encryptedAccount = { address: 'addr', name: 'Alice' };
-    const pairJson = { address: 'addr', meta: { name: 'Alice' } };
 
-    getAllMock.mockResolvedValue([{ id: '1', name: 'addr.json', description: 'Alice' }]);
-    getMock.mockResolvedValue(encryptedAccount);
-    getPairJsonMock.mockReturnValue(pairJson);
+    storage.getAll.mockResolvedValue([file]);
+    storage.get.mockResolvedValue(encryptedAccount);
+    mapper.getPairJson.mockReturnValue(pair);
 
     const accounts = new Accounts();
 
-    await expect(accounts.getAccount('addr', 'password')).resolves.toEqual(pairJson);
-    expect(getMock).toHaveBeenCalledWith('1');
-    expect(getPairJsonMock).toHaveBeenCalledWith(encryptedAccount, 'password');
+    await expect(accounts.getAccount('addr', 'password')).resolves.toEqual(pair);
+    expect(storage.get).toHaveBeenCalledWith('1');
+    expect(mapper.getPairJson).toHaveBeenCalledWith(encryptedAccount, 'password', 'addr');
   });
 
-  it('polls through subscribe and stops after unsubscribe', async () => {
-    vi.useFakeTimers();
-    getAllMock.mockResolvedValue([{ id: '1', name: 'addr.json', description: 'Alice' }]);
-
+  it('shares a single poll until the last subscriber leaves', async () => {
+    storage.getAll.mockResolvedValue([file]);
     const accounts = new Accounts();
-    const callback = vi.fn();
-
-    const unsubscribe = accounts.subscribe(callback);
-
-    expect(typeof unsubscribe).toBe('function');
-
-    await vi.advanceTimersByTimeAsync(60_000);
-    expect(getAllMock).toHaveBeenCalledTimes(1);
-    expect(callback).toHaveBeenCalledWith([{ id: '1', address: 'addr|false', name: 'Alice' }]);
-
-    unsubscribe();
-    await vi.advanceTimersByTimeAsync(60_000);
-
-    expect(getAllMock).toHaveBeenCalledTimes(1);
-    expect((accounts as any).accountsCallbacks.size).toBe(0);
-  });
-
-  it('shares one poll loop while keeping subscriber teardown independent', async () => {
-    vi.useFakeTimers();
-    getAllMock.mockResolvedValue([{ id: '1', name: 'addr.json', description: 'Alice' }]);
-
-    const accounts = new Accounts();
-    const firstCallback = vi.fn();
-    const secondCallback = vi.fn();
-    const unsubscribeFirst = accounts.subscribe(firstCallback);
-    const unsubscribeSecond = accounts.subscribe(secondCallback);
+    const first = vi.fn();
+    const second = vi.fn();
+    const stopFirst = accounts.subscribe(first);
+    const stopSecond = accounts.subscribe(second);
 
     expect(vi.getTimerCount()).toBe(1);
-
+    expect(storage.getAll).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(firstCallback).toHaveBeenCalledTimes(1);
-    expect(secondCallback).toHaveBeenCalledTimes(1);
+    expect(first).toHaveBeenCalledExactlyOnceWith([account]);
+    expect(second).toHaveBeenCalledExactlyOnceWith([account]);
 
-    unsubscribeFirst();
+    stopFirst();
     await vi.advanceTimersByTimeAsync(60_000);
+    expect(first).toHaveBeenCalledOnce();
+    expect(second).toHaveBeenCalledTimes(2);
 
-    expect(firstCallback).toHaveBeenCalledTimes(1);
-    expect(secondCallback).toHaveBeenCalledTimes(2);
-    expect(vi.getTimerCount()).toBe(1);
-
-    unsubscribeSecond();
+    stopSecond();
     expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(storage.getAll).toHaveBeenCalledTimes(2);
   });
 
-  it('does not let an older Drive response overwrite a newer account list', async () => {
-    let resolveFirst!: (files: Array<{ id: string; name: string; description: string }>) => void;
-    let resolveSecond!: (files: Array<{ id: string; name: string; description: string }>) => void;
-
-    getAllMock
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveFirst = resolve;
-          })
-      )
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveSecond = resolve;
-          })
-      );
-
-    const accounts = new Accounts();
-    const firstRequest = accounts.get();
-    const secondRequest = accounts.get();
-
-    resolveSecond([{ id: '2', name: 'new.json', description: 'New' }]);
-    await expect(secondRequest).resolves.toEqual([{ id: '2', address: 'new|false', name: 'New' }]);
-
-    resolveFirst([{ id: '1', name: 'old.json', description: 'Old' }]);
-    await expect(firstRequest).resolves.toEqual([{ id: '1', address: 'old|false', name: 'Old' }]);
-
-    expect((accounts as any)._list).toEqual([{ id: '2', address: 'new|false', name: 'New' }]);
-  });
-
-  it('ignores an in-flight poll response after the final subscriber stops', async () => {
-    vi.useFakeTimers();
-    let resolvePoll!: (files: Array<{ id: string; name: string; description: string }>) => void;
-    getAllMock.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          resolvePoll = resolve;
-        })
-    );
-
+  it('returns each requested snapshot but only publishes and caches the newest one', async () => {
+    const older = Promise.withResolvers<(typeof file)[]>();
+    storage.getAll.mockReturnValueOnce(older.promise).mockResolvedValueOnce([file]);
     const accounts = new Accounts();
     const callback = vi.fn();
-    const unsubscribe = accounts.subscribe(callback);
+    accounts.subscribe(callback);
+    const previous = accounts.get();
+    await expect(accounts.get()).resolves.toEqual([account]);
+    older.resolve([]);
+    await expect(previous).resolves.toEqual([]);
+    expect(callback).toHaveBeenCalledExactlyOnceWith([account]);
 
-    await vi.advanceTimersByTimeAsync(60_000);
-    unsubscribe();
-    resolvePoll([{ id: '1', name: 'stale.json', description: 'Stale' }]);
-    await Promise.resolve();
-    await Promise.resolve();
+    await accounts.add(pair, 'password');
+    expect(storage.create).not.toHaveBeenCalled();
+  });
 
-    expect((accounts as any)._list).toEqual([]);
+  it('keeps an explicit read valid when the polling loop stops', async () => {
+    storage.getAll.mockResolvedValueOnce([file]);
+    const accounts = new Accounts();
+    const callback = vi.fn();
+    accounts.subscribe(callback);
+    const pending = accounts.get();
+    accounts.unsubscribe();
+    await expect(pending).resolves.toEqual([account]);
     expect(callback).not.toHaveBeenCalled();
+    await accounts.add(pair, 'password');
+    expect(storage.create).not.toHaveBeenCalled();
+  });
+
+  it('discards an in-flight poll even if another subscriber arrives before it resolves', async () => {
+    const poll = Promise.withResolvers<(typeof file)[]>();
+    storage.getAll.mockResolvedValueOnce([file]).mockReturnValueOnce(poll.promise);
+    const accounts = new Accounts();
+    await accounts.get();
+    const first = vi.fn();
+    const second = vi.fn();
+    const stop = accounts.subscribe(first);
+    await vi.advanceTimersByTimeAsync(60_000);
+    stop();
+    accounts.subscribe(second);
+    poll.resolve([]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).not.toHaveBeenCalled();
+    await accounts.add(pair, 'password');
+    expect(storage.create).not.toHaveBeenCalled();
   });
 });

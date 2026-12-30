@@ -1,0 +1,6 @@
+import { score, line, header, write, type V } from './pairs-tmp-lab';
+const VAR: [string, V][] = [['shipped rule', { window: 48 }], ['copy 300/1200', { window: 48, margin: 300n, share: 1200n }], ['margin 1%', { window: 48, margin: 100n }], ['margin 2%', { window: 48, margin: 200n }], ['margin 4%', { window: 48, margin: 400n }], ['margin 6%', { window: 48, margin: 600n }], ['pool 6%', { window: 48, share: 600n }], ['pool 9%', { window: 48, share: 900n }], ['peers-full', { window: 48, peers: 'full' }], ['stop 7 days', { window: 48, stop: 168 }]];
+console.log(header); const sum: Record<string, number[]> = {};
+for (const n of ['DAI', 'KUSD', 'VAL', 'ETH', 'PSWAP']) for (const [l, v] of VAR) { const q = score(n, v); (sum[l] ??= []).push(q.day); console.log(line(n, l, q)); }
+for (const [l, x] of Object.entries(sum)) console.log(l.padEnd(16), 'four pairs', (x.slice(0, 4).reduce((a, b) => a + b, 0) / 4).toFixed(3), 'all five', (x.reduce((a, b) => a + b, 0) / 5).toFixed(3));
+console.log('blocks needed', write());

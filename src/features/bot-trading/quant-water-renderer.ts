@@ -17,6 +17,9 @@ import {
   type WaterLight,
 } from './quant-water';
 import { COIN_SLOTS, type CoinAtlas } from './quant-water-coins';
+import { parseCssColor as parseWaterColor, type Rgb } from './components/quant/studio/studio-colors';
+
+export { parseWaterColor };
 
 /** Presentation colours read from theme probes; any CSS colour the browser resolves. */
 export interface WaterPalette {
@@ -33,38 +36,14 @@ export interface WaterRenderer {
   setCoins(atlas: CoinAtlas | null): void;
   /** CSS size and device-pixel ratio; the pixel ratio is clamped to a bounded budget. */
   resize(width: number, height: number, ratio: number): void;
+  /**
+   * Half extents of the backdrop plane the canvas shows. The default is `WATER_VIEW`, the 520:380 art of the Quant Loop;
+   * a wider or narrower canvas passes its own aspect (`halfWidth` = aspect × `halfHeight`) so bubbles stay round.
+   * Values that are not positive finite numbers are ignored.
+   */
+  setView(halfWidth: number, halfHeight: number): void;
   draw(frame: WaterFrame): boolean;
   dispose(): void;
-}
-
-type Rgb = [number, number, number];
-
-/**
- * Parse a browser-resolved colour: `#rgb`, `#rrggbb`, `rgb()`/`rgba()` or `color(srgb …)`
- * (how browsers report `color-mix`). Returns sRGB channels in 0…1, or null.
- */
-export function parseWaterColor(value: string): Rgb | null {
-  const text = value.trim();
-  const hex = text.match(/^#([a-f\d]{3}|[a-f\d]{6})$/i)?.[1];
-  if (hex) {
-    const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex;
-    return [0, 2, 4].map((offset) => parseInt(full.slice(offset, offset + 2), 16) / 255) as Rgb;
-  }
-  const rgb = text.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
-  if (rgb) {
-    const channels = rgb.slice(1, 4).map((channel) => Number(channel) / 255);
-    return channels.every((channel) => Number.isFinite(channel) && channel >= 0 && channel <= 1)
-      ? (channels as Rgb)
-      : null;
-  }
-  const srgb = text.match(/^color\(\s*srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)/i);
-  if (srgb) {
-    const channels = srgb.slice(1, 4).map(Number);
-    return channels.every((channel) => Number.isFinite(channel))
-      ? (channels.map((channel) => Math.min(1, Math.max(0, channel))) as Rgb)
-      : null;
-  }
-  return null;
 }
 
 const GAMMA = 2.2;
@@ -148,8 +127,8 @@ uniform mat3 u_spin[${WATER_BUBBLE_COUNT}];
 uniform vec3 u_tint[${WATER_BUBBLE_COUNT}];
 uniform float u_ink;
 uniform sampler2D u_coins;
+uniform vec2 u_view;
 
-const vec2 VIEW = vec2(${glsl(WATER_VIEW[0])}, ${glsl(WATER_VIEW[1])});
 const float CAMERA = ${glsl(WATER_CAMERA_DISTANCE)};
 const float IOR = ${glsl(WATER_IOR[1])};
 const vec3 ABSORPTION = vec3(0.16, 0.035, 0.025);
@@ -334,14 +313,16 @@ vec3 surfaceNormal(vec3 p, vec4 drop, mat3 shape, vec4 lobe) {
 }
 
 // Entry distance along the ray, or -1. clearance is the surface gap at the closest approach.
-float enter(vec3 ro, vec3 rd, vec4 drop, mat3 shape, vec4 lobe, float reach, out float clearance, out float closest) {
+float enter(vec3 ro, vec3 rd, vec4 drop, mat3 shape, vec4 lobe, float reach, float pixel,
+            out float clearance, out float closest) {
   vec3 oc = ro - drop.xyz;
   float b = dot(oc, rd);
-  float bound = drop.w * reach;
-  float h = b * b - dot(oc, oc) + bound * bound;
   closest = -b;
+  // Include the antialiasing fringe in the search. Only the actual water surface can cover a pixel.
+  float bound = drop.w * reach + 0.5 * pixel * closest;
+  float h = b * b - dot(oc, oc) + bound * bound;
   if (h <= 0.0) {
-    clearance = sqrt(max(dot(oc, oc) - b * b, 0.0)) - bound;
+    clearance = 1e9;
     return -1.0;
   }
   float span = sqrt(h);
@@ -436,10 +417,10 @@ vec4 catcher(vec3 linear, float headroom) {
 
 void main() {
   vec2 ndc = gl_FragCoord.xy / u_resolution * 2.0 - 1.0;
-  vec3 target = vec3(ndc * VIEW, 0.0);
+  vec3 target = vec3(ndc * u_view, 0.0);
   vec3 ro = vec3(0.0, 0.0, CAMERA);
   vec3 rd = normalize(target - ro);
-  float pixel = 2.0 * VIEW.y / (u_resolution.y * CAMERA);
+  float pixel = 2.0 * u_view.y / (u_resolution.y * CAMERA);
 
   float best = 1e9;
   float cover = 0.0;
@@ -453,7 +434,7 @@ void main() {
   for (int i = 0; i < ${WATER_BUBBLE_COUNT}; i++) {
     float clearance;
     float closest;
-    float t = enter(ro, rd, u_bubble[i], u_shape[i], u_lobe[i], u_reach[i], clearance, closest);
+    float t = enter(ro, rd, u_bubble[i], u_shape[i], u_lobe[i], u_reach[i], pixel, clearance, closest);
     float depth = t > 0.0 ? t : closest;
     float coverage = clamp(0.5 - clearance / (pixel * depth), 0.0, 1.0);
     if (coverage > 0.0 && depth < best) {
@@ -478,7 +459,8 @@ void main() {
     float b = dot(oc, rd);
     float distance = sqrt(max(dot(oc, oc) - b * b, 0.0));
     float coverage = clamp(0.5 - (distance - s.w) / (pixel * -b), 0.0, 1.0);
-    if (coverage > 0.0 && -b < best) {
+    // A bead behind the camera (-b < 0) covers nothing: scenes may park unused beads far out of view.
+    if (coverage > 0.0 && -b > 0.0 && -b < best) {
       best = -b;
       cover = coverage;
       self = ${WATER_BUBBLE_COUNT} + j;
@@ -510,6 +492,8 @@ void main() {
 /** Rendering budget: at most two device pixels per CSS pixel and about 0.6 megapixels. */
 const MAX_RATIO = 2;
 const MAX_PIXELS = 600_000;
+/** Largest half extent `setView` accepts, in scene units; the Quant Loop view is 1.37 × 1. */
+const MAX_VIEW = 8;
 /** Opacity of the printed coins, and how strongly light through them takes their colour. */
 const INK = 0.8;
 const INK_TINT = 0.55;
@@ -642,10 +626,12 @@ export function createWaterRenderer(canvas: HTMLCanvasElement, onUnavailable?: (
       tints: uniform('u_tint'),
       ink: uniform('u_ink'),
       coins: uniform('u_coins'),
+      view: uniform('u_view'),
     };
     gl.uniform1i(locations.caustics, 0);
     gl.uniform1i(locations.coins, 1);
     gl.uniform1f(locations.ink, 0);
+    gl.uniform2f(locations.view, WATER_VIEW[0], WATER_VIEW[1]);
     gl.uniform3fv(locations.tints, new Float32Array(WATER_BUBBLE_COUNT * 3).fill(1));
     gl.disable(gl.BLEND);
     gl.clearColor(0, 0, 0, 0);
@@ -730,6 +716,11 @@ export function createWaterRenderer(canvas: HTMLCanvasElement, onUnavailable?: (
         if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
         gl.viewport(0, 0, pixelsWide, pixelsHigh);
         gl.uniform2f(locations.resolution, pixelsWide, pixelsHigh);
+      },
+      setView(halfWidth, halfHeight) {
+        if (disposed || !gl) return;
+        if (!(halfWidth > 0 && halfHeight > 0) || !Number.isFinite(halfWidth + halfHeight)) return;
+        gl.uniform2f(locations.view, Math.min(halfWidth, MAX_VIEW), Math.min(halfHeight, MAX_VIEW));
       },
       draw(frame) {
         if (disposed || !gl) return false;

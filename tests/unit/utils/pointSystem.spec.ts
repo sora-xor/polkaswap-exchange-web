@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { categoriesPointSystem, getImageSrc, isTokenImage } from '@/consts/pointSystem';
+import { categoriesPointSystem } from '@/consts/pointSystem';
 import { pointsService } from '@/utils/pointSystem';
 
 describe('pointsService', () => {
@@ -63,21 +63,5 @@ describe('pointsService', () => {
     expect(() => pointsService.calculateCategoryPoints({ unknownCategory: 10 })).toThrow(
       'Category "unknownCategory" was not found.'
     );
-  });
-});
-
-describe('point-system image helpers', () => {
-  it('detects token image names by address prefix', () => {
-    expect(isTokenImage('0x123')).toBe(true);
-    expect(isTokenImage('liquidity')).toBe(false);
-  });
-
-  it('returns static paths for named images and resolved assets for token image names', () => {
-    expect(getImageSrc('liquidity')).toBe('/point-system/liquidity.svg');
-    expect(getImageSrc('0xnot-registered')).toMatchObject({
-      address: '0xnot-registered',
-      symbol: '0XNOT-REGISTERED',
-      decimals: 18,
-    });
   });
 });

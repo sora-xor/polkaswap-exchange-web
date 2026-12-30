@@ -1,15 +1,15 @@
 <template>
   <s-row v-if="poolAsset" flex align="middle">
     <pair-token-logo
-      v-if="isFarm && baseAsset"
+      v-if="pairBase"
       key="pair"
-      :first-token="baseAsset"
+      :first-token="pairBase"
       :second-token="poolAsset"
       class="dialog-title-logo"
     ></pair-token-logo>
     <token-logo v-else key="token" :token="poolAsset" class="dialog-title-logo"></token-logo>
     <span class="dialog-title-text">
-      <template v-if="isFarm">{{ baseAsset.symbol }}-</template>{{ poolAsset.symbol }}
+      <template v-if="pairBase">{{ pairBase.symbol }}-</template>{{ poolAsset.symbol }}
     </span>
   </s-row>
 </template>
@@ -19,26 +19,16 @@ import { computed } from 'vue';
 
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 import type { DemeterAsset } from '@/modules/staking/demeter/types';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 
-const TokenLogo = WalletComponentTokenLogo;
+const props = defineProps<{
+  baseAsset?: DemeterAsset | null;
+  poolAsset?: DemeterAsset | null;
+  isFarm?: boolean;
+}>();
 
-const props = withDefaults(
-  defineProps<{
-    baseAsset?: DemeterAsset | null;
-    poolAsset?: DemeterAsset | null;
-    isFarm?: boolean;
-  }>(),
-  {
-    baseAsset: null,
-    poolAsset: null,
-    isFarm: false,
-  }
-);
-
-const baseAsset = computed(() => props.baseAsset);
-const poolAsset = computed(() => props.poolAsset);
-const isFarm = computed(() => props.isFarm);
+// A farm can receive its pool asset before the second half of the pair.
+const pairBase = computed(() => (props.isFarm ? props.baseAsset : null));
 </script>
 
 <style lang="scss" scoped>

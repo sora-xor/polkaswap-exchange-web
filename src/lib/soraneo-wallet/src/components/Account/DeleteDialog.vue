@@ -1,12 +1,12 @@
 <template>
-  <dialog-base v-model:visible="isVisible" append-to-body>
+  <dialog-base v-model:visible="isVisible" append-to-body @close="emit('close')">
     <simple-notification
       v-model="hideDeleteDialog"
       optional
       modal-content
       :button-text="t('logoutText')"
       :loading="loading"
-      @submit.prevent="handleConfirm"
+      @submit="isVisible && !loading && emit('confirm', !hideDeleteDialog)"
     >
       <template #title>{{ t('desktop.assetsAtRiskText') }}</template>
       <template #text>{{ t('desktop.deleteAccountText') }}</template>
@@ -17,43 +17,18 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 
-import { useDialogVisibility } from '@/composables/useDialog';
 import { useTranslation } from '@/composables/useTranslation';
 
 import DialogBase from '../DialogBase.vue';
 import SimpleNotification from '../SimpleNotification.vue';
 
-const props = withDefaults(
-  defineProps<{
-    loading?: boolean;
-  }>(),
-  {
-    loading: false,
-  }
-);
-
-const emit = defineEmits<{
-  (event: 'close'): void;
-  (event: 'confirm', hideOnConfirm: boolean): void;
-}>();
-
+defineProps<{ loading?: boolean }>();
+const emit = defineEmits<{ close: []; confirm: [allowAccountDeletePopup: boolean] }>();
+const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
 
-const visibleModel = defineModel<boolean>('visible', { default: false });
-const { isVisible } = useDialogVisibility(visibleModel, {
-  onClose: () => emit('close'),
-});
-
-const loading = toRef(props, 'loading');
 const hideDeleteDialog = ref(false);
-
 watch(isVisible, (visible) => {
-  if (!visible) {
-    hideDeleteDialog.value = false;
-  }
+  if (!visible) hideDeleteDialog.value = false;
 });
-
-const handleConfirm = () => {
-  emit('confirm', !hideDeleteDialog.value);
-};
 </script>

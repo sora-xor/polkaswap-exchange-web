@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => {
     ctorConfigs: [] as unknown[],
     openModal: vi.fn(async () => undefined),
     closeModal: vi.fn(),
-    subscribeModal: vi.fn(() => () => undefined),
+    subscribeModal: vi.fn((_callback: (state: { open: boolean }) => void) => () => undefined),
   };
 
   class WalletConnectModalMock {
@@ -28,10 +28,12 @@ vi.mock('@walletconnect/modal', () => ({
   WalletConnectModal: mocks.WalletConnectModalMock,
 }));
 
+import { externalOverlayOpen } from '@/lib/soramitsu-ui/composables/externalOverlay';
 import {
   ensureWalletConnectModal,
   resetWalletConnectModalCache,
 } from '@/lib/soraneo-wallet/src/services/walletconnect/appkit';
+import { WALLET_CONNECT_Z_INDEX } from '@/lib/soraneo-wallet/src/services/walletconnect/config';
 
 describe('walletconnect modal bridge', () => {
   beforeEach(() => {
@@ -57,6 +59,7 @@ describe('walletconnect modal bridge', () => {
       })
     );
 
+    mocks.state.subscribeModal.mockClear();
     await modal.openModal({ uri: 'wc:test-uri' });
     await modal.closeModal();
     modal.subscribeModal(() => undefined);
@@ -64,6 +67,22 @@ describe('walletconnect modal bridge', () => {
     expect(mocks.state.openModal).toHaveBeenCalledWith({ uri: 'wc:test-uri' });
     expect(mocks.state.closeModal).toHaveBeenCalledTimes(1);
     expect(mocks.state.subscribeModal).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens above dialogs and tells them while it is on screen', async () => {
+    await ensureWalletConnectModal({ projectId: 'project-a', namespace: 'polkadot', chains: ['0xabc'] });
+
+    expect(mocks.state.ctorConfigs[0]).toMatchObject({
+      themeVariables: { '--wcm-z-index': String(WALLET_CONNECT_Z_INDEX) },
+    });
+
+    const [reportState] = mocks.state.subscribeModal.mock.calls[0];
+
+    reportState({ open: true });
+    expect(externalOverlayOpen.value).toBe(true);
+
+    reportState({ open: false });
+    expect(externalOverlayOpen.value).toBe(false);
   });
 
   it('reuses modal cache for identical config and rebuilds when key changes', async () => {

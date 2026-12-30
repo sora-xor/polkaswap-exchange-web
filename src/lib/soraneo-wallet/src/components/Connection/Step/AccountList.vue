@@ -30,7 +30,15 @@
         </account-card>
         <account-card v-button class="connection__button" tabindex="0" @click="handleImportAccount">
           <template #avatar>
-            <s-icon name="el-icon-link" size="28" class="connection__button-icon"></s-icon>
+            <!-- SVG optimization drops the original viewBox before the button overrides its size. -->
+            <ImportIcon
+              class="connection__button-icon"
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              fill="currentColor"
+              aria-hidden="true"
+            />
           </template>
           <template #name>{{ t('desktop.button.importAccount') }}</template>
         </account-card>
@@ -52,34 +60,29 @@
         v-model:visible="accountRenameVisibility"
         :account="selectedAccount"
         :loading="loading"
-        @confirm="handleRenameAccount"
+        @confirm="handleAccountRename"
       ></account-rename-dialog>
       <account-export-dialog
         v-model:visible="accountExportVisibility"
         :account="selectedAccount"
         :loading="loading"
-        @confirm="handleExportAccount"
+        @confirm="handleAccountExport"
       ></account-export-dialog>
       <account-delete-dialog
         v-model:visible="accountDeleteVisibility"
         :loading="loading"
-        @confirm="handleDeleteAccount"
+        @confirm="handleAccountDelete"
       ></account-delete-dialog>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed } from 'vue';
 
-import { useLoading } from '../../../composables/useLoading';
-import { useNotification } from '../../../composables/useNotification';
+import ImportIcon from '@/lib/soramitsu-ui/icons/icomoon/basic-download-24.svg';
+import { useAccountDialogs } from '../../../composables/useAccountDialogs';
 import { AccountActionTypes, AppWallet } from '../../../consts';
-import { GDriveWallet } from '../../../services/google/wallet';
-import { delay } from '../../../util';
-import { verifyAccountJson, exportAccountJson } from '../../../util/account';
-import { settingsStorage } from '../../../util/storage';
-import { parseStoredBoolean } from '@/utils/storageParsing';
 import AccountCard from '../../Account/AccountCard.vue';
 import AccountActionsMenu from '../../Account/ActionsMenu.vue';
 import AccountExportDialog from '../../Account/ConfirmDialog.vue';
@@ -90,7 +93,7 @@ import ConnectionItems from '../List/ConnectionItems.vue';
 import { formatConnectedAddress } from '../utils';
 
 import type { PolkadotJsAccount } from '../../../types/common';
-import type { WithKeyring } from '@sora-substrate/sdk';
+import type { WithKeyring } from '@/lib/substrate/sdk';
 
 const accountActions = [AccountActionTypes.Rename, AccountActionTypes.Export, AccountActionTypes.Delete];
 
@@ -128,13 +131,18 @@ const emit = defineEmits<{
   import: [];
 }>();
 
-const { loading, withLoading } = useLoading();
-const { t, withAppNotification } = useNotification();
-
-const accountRenameVisibility = ref(false);
-const accountExportVisibility = ref(false);
-const accountDeleteVisibility = ref(false);
-const selectedAccount = ref<Nullable<PolkadotJsAccount>>(null);
+const {
+  loading,
+  t,
+  accountRenameVisibility,
+  accountExportVisibility,
+  accountDeleteVisibility,
+  selectedAccount,
+  handleAccountAction,
+  handleAccountRename,
+  handleAccountExport,
+  handleAccountDelete,
+} = useAccountDialogs({ view: 'connection', actions: props }, isConnectedAccount);
 
 const noAccounts = computed(() => !props.accounts.length);
 
@@ -146,32 +154,6 @@ function isConnectedAccount(account: PolkadotJsAccount): boolean {
       props.connectedAccount
     ) === account.address
   );
-}
-
-function handleAccountAction(actionType: string, account: PolkadotJsAccount): void {
-  selectedAccount.value = { ...account };
-
-  switch (actionType) {
-    case AccountActionTypes.Rename: {
-      accountRenameVisibility.value = true;
-      break;
-    }
-    case AccountActionTypes.Export: {
-      accountExportVisibility.value = true;
-      break;
-    }
-    case AccountActionTypes.Delete: {
-      const storageValue = settingsStorage.get('allowAccountDeletePopup');
-      const popupVisibility = parseStoredBoolean(storageValue, true);
-
-      if (popupVisibility) {
-        accountDeleteVisibility.value = true;
-      } else {
-        void handleDeleteAccount();
-      }
-      break;
-    }
-  }
 }
 
 function handleRefreshClick(): void {
@@ -188,77 +170,6 @@ function handleCreateAccount(): void {
 
 function handleImportAccount(): void {
   emit('import');
-}
-
-async function handleRenameAccount(name: string): Promise<void> {
-  await withLoading(async () => {
-    await withAppNotification(async () => {
-      if (!selectedAccount.value) return;
-
-      const { address, source } = selectedAccount.value;
-
-      if (source === AppWallet.GoogleDrive) {
-        await GDriveWallet.accounts.changeName(address, name);
-      }
-
-      if (isConnectedAccount(selectedAccount.value) || source === AppWallet.Sora) {
-        await props.renameAccount({ address, name });
-      }
-
-      accountRenameVisibility.value = false;
-    });
-  });
-}
-
-async function handleExportAccount(password: string): Promise<void> {
-  await withLoading(async () => {
-    await nextTick();
-    await delay(250);
-
-    await withAppNotification(async () => {
-      if (!selectedAccount.value) return;
-
-      const { address, source } = selectedAccount.value;
-
-      if (source === AppWallet.GoogleDrive) {
-        const json = await GDriveWallet.accounts.getAccount(address, password);
-
-        if (!json) throw new Error('polkadotjs.noAccount');
-
-        const verified = verifyAccountJson(props.chainApi, json, password);
-
-        exportAccountJson(verified);
-      } else {
-        await props.exportAccount({ address, password });
-      }
-
-      accountExportVisibility.value = false;
-    });
-  });
-}
-
-async function handleDeleteAccount(allowAccountDeletePopup = true): Promise<void> {
-  await withLoading(async () => {
-    await withAppNotification(async () => {
-      if (!selectedAccount.value) return;
-
-      if (!allowAccountDeletePopup) {
-        settingsStorage.set('allowAccountDeletePopup', false);
-      }
-
-      if (isConnectedAccount(selectedAccount.value)) {
-        await props.logoutAccount();
-      }
-
-      if (selectedAccount.value.source === AppWallet.GoogleDrive) {
-        await GDriveWallet.accounts.delete(selectedAccount.value.address);
-      } else {
-        await props.deleteAccount(selectedAccount.value.address);
-      }
-
-      accountDeleteVisibility.value = false;
-    });
-  });
 }
 </script>
 

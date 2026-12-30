@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "fewerIdle": true,
+    "moreFilled": true,
+    "moreFills": true,
+    "moreCash": true,
+    "cash": false,
+    "marked": false,
+    "failures": false,
+    "feeOnly": false,
+    "drawdown": false,
+    "unsold": false,
+    "delayImproved": false
+  },
+  "passed": false
+}

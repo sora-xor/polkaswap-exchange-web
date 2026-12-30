@@ -1,52 +1,42 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import SFloatInput from '@/lib/soramitsu-ui/components/Input/SFloatInput.vue';
+import { FPNumber } from '@/lib/substrate/math';
+import CreateSimpleToken from '@/modules/dashboard/components/CreateSimpleToken.vue';
 
 const formatterMocks = vi.hoisted(() => ({
   formatStringValue: vi.fn((value: string) => `formatted-${value}`),
   getCorrectSupply: vi.fn((value: string) => `correct-${value}`),
 }));
 
-const walletMocks = vi.hoisted(() => ({
-  registerAsset: vi.fn(async () => undefined),
-}));
+const registerAsset = vi.hoisted(() => vi.fn());
 
 vi.mock('@/composables/useTranslation', () => ({
-  __esModule: true,
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
 vi.mock('@/composables/useNumberFormatter', () => ({
-  __esModule: true,
   useNumberFormatter: () => formatterMocks,
 }));
 
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({
-  api: {
-    assets: {
-      register: walletMocks.registerAsset,
-    },
-  },
+  api: { assets: { register: registerAsset } },
 }));
 
-import CreateSimpleToken from '@/modules/dashboard/components/CreateSimpleToken.vue';
-
+/** Keep the real amount input to exercise locale and precision handling. */
 const mountComponent = () =>
   mount(CreateSimpleToken, {
     global: {
+      components: { SFloatInput },
       stubs: {
         's-input': {
           props: ['modelValue'],
           emits: ['update:modelValue'],
           template:
             '<input class="s-input" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
-        },
-        's-float-input': {
-          props: ['modelValue'],
-          emits: ['update:modelValue'],
-          template:
-            '<input class="s-float-input" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
         },
         's-switch': {
           props: ['modelValue'],
@@ -63,39 +53,60 @@ const mountComponent = () =>
 
 describe('CreateSimpleToken.vue', () => {
   beforeEach(() => {
-    formatterMocks.getCorrectSupply.mockClear();
-    walletMocks.registerAsset.mockClear();
+    vi.clearAllMocks();
   });
 
-  it('computes disabled state and formats supply', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
-    expect(exposed.isCreateDisabled.value).toBe(true);
-
-    exposed.tokenSymbol.value = 'AAA';
-    exposed.tokenName.value = 'Token';
-    exposed.tokenSupply.value = '10';
-
-    await flushPromises();
-
-    expect(exposed.isCreateDisabled.value).toBe(false);
-    expect(exposed.formattedTokenSupply.value).toBe('formatted-10');
+  it('preserves comma decimals through blur and registration with the real numeric input', async () => {
+    const original = { ...FPNumber.DELIMITERS_CONFIG };
+    Object.assign(FPNumber.DELIMITERS_CONFIG, { decimal: ',', thousand: '.' });
+    try {
+      const wrapper = mountComponent();
+      const [symbol, name, supply] = wrapper.findAll('input');
+      await symbol.setValue('FOO');
+      await name.setValue('Sample');
+      await supply.trigger('focus');
+      await supply.setValue('1,25');
+      await supply.trigger('blur');
+      await wrapper.vm.registerAsset();
+      expect(formatterMocks.getCorrectSupply).toHaveBeenCalledWith('1.25', 18);
+      expect(registerAsset).toHaveBeenCalledWith('FOO', 'Sample', 'correct-1.25', false);
+    } finally {
+      Object.assign(FPNumber.DELIMITERS_CONFIG, original);
+    }
   });
 
-  it('registers a simple token with normalized supply', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
+  it('formats the supply and requires a nonblank symbol and name', () => {
+    const { vm } = mountComponent();
+    expect(vm.isCreateDisabled).toBe(true);
+    Object.assign(vm, { tokenSymbol: ' ', tokenName: ' ', tokenSupply: '10' });
+    expect(vm.buttonTitle).toBe('createToken.enterSymbol');
+    vm.tokenSymbol = 'AAA';
+    expect(vm.buttonTitle).toBe('createToken.enterName');
+    expect(vm.isCreateDisabled).toBe(true);
+    vm.tokenName = 'Token';
+    expect(vm.isCreateDisabled).toBe(false);
+    expect(vm.formattedTokenSupply).toBe('formatted-10');
+  });
 
-    exposed.tokenSymbol.value = 'TKN';
-    exposed.tokenName.value = ' Token ';
-    exposed.tokenSupply.value = '123.45';
-    exposed.extensibleSupply.value = true;
+  it('normalizes only for registration and clears the raw draft on reset', async () => {
+    const { vm } = mountComponent();
+    Object.assign(vm, { tokenSymbol: 'TKN', tokenName: ' Token ', tokenSupply: '123.45', extensibleSupply: true });
+    expect(formatterMocks.getCorrectSupply).not.toHaveBeenCalled();
+    await vm.registerAsset();
+    expect(formatterMocks.getCorrectSupply).toHaveBeenCalledExactlyOnceWith('123.45', 18);
+    expect(registerAsset).toHaveBeenCalledExactlyOnceWith('TKN', 'Token', 'correct-123.45', true);
+    expect(vm.draft).toEqual(['TKN', ' Token ', '123.45', true]);
+    vm.resetForm();
+    expect(vm.draft).toEqual(['', '', '', false]);
+  });
 
-    await flushPromises();
-    await exposed.registerAsset();
-
-    expect(formatterMocks.getCorrectSupply).toHaveBeenCalledWith('123.45', exposed.decimals);
-    expect(walletMocks.registerAsset).toHaveBeenCalledWith('TKN', 'Token', 'correct-123.45', true);
+  it('rejects supply below one base unit before normalization', async () => {
+    const { vm } = mountComponent();
+    Object.assign(vm, { tokenSymbol: 'TKN', tokenName: 'Token', tokenSupply: '0.0000000000000000001' });
+    expect(vm.hasPositiveSupply).toBe(false);
+    expect(vm.buttonTitle).toBe('createToken.enterSupply');
+    await vm.registerAsset();
+    expect(formatterMocks.getCorrectSupply).not.toHaveBeenCalled();
+    expect(registerAsset).not.toHaveBeenCalled();
   });
 });

@@ -84,6 +84,7 @@ import {
   type DivergingPalette,
   type Rgb,
 } from './studio-colors';
+import { beginCanvasFrame, useStudioCanvas } from './useStudioCanvas';
 
 defineOptions({ name: 'QuantTerrain' });
 
@@ -119,8 +120,6 @@ const emit = defineEmits<{
 
 const uid = useId();
 const root = ref<HTMLElement | null>(null);
-const stage = ref<HTMLElement | null>(null);
-const canvas = ref<HTMLCanvasElement | null>(null);
 const flatCanvas = ref<HTMLCanvasElement | null>(null);
 const probeUp = ref<HTMLElement | null>(null);
 const probeDown = ref<HTMLElement | null>(null);
@@ -138,12 +137,10 @@ const announcement = ref('');
 const shownHeights = shallowRef(new Float32Array(0));
 
 let renderer: TerrainRenderer | null = null;
-let frame = 0;
 let width = 0;
 let height = 0;
 let ratio = 1;
 let visible = true;
-let reduced = false;
 let azimuth = -0.62;
 let elevation = 0.62;
 let idleSince = 0;
@@ -153,10 +150,7 @@ let tweenTo = new Float32Array(0);
 let tweenDelay = new Float32Array(0);
 let colors = new Float32Array(0);
 let drag: { x: number; y: number; azimuth: number; elevation: number; moved: boolean; id: number } | null = null;
-let resize: ResizeObserver | null = null;
 let intersection: IntersectionObserver | null = null;
-let theme: MutationObserver | null = null;
-let motion: MediaQueryList | null = null;
 
 const TWEEN_MS = 720;
 const RIPPLE_MS = 420;
@@ -275,7 +269,7 @@ function retarget(fresh: boolean): void {
   tweenTo = target;
   tweenDelay = delay;
   tweenStart = performance.now();
-  if (reduced) {
+  if (reduced.value) {
     shownHeights.value = target;
     tweenStart = 0;
   }
@@ -302,7 +296,7 @@ function stepTween(time: number): boolean {
 }
 
 function viewAzimuth(time: number): number {
-  if (reduced || props.paused || drag || time - idleSince < IDLE_SWAY_MS) return azimuth;
+  if (reduced.value || props.paused || drag || time - idleSince < IDLE_SWAY_MS) return azimuth;
   return azimuth + Math.sin(((time - idleSince - IDLE_SWAY_MS) / SWAY_PERIOD_MS) * Math.PI * 2) * SWAY;
 }
 
@@ -341,7 +335,7 @@ function placeLabels(view: number): void {
 function draw(time: number): boolean {
   const moving = stepTween(time);
   const view = viewAzimuth(time);
-  const pulse = reduced || props.paused ? 0.5 : (Math.sin(time / 380) + 1) / 2;
+  const pulse = reduced.value || props.paused ? 0.5 : (Math.sin(time / 380) + 1) / 2;
   if (flat.value) drawFlat();
   else if (renderer && nx.value)
     renderer.draw({
@@ -360,19 +354,7 @@ function draw(time: number): boolean {
       palette: palette.scene,
     });
   placeLabels(view);
-  return (
-    moving || (!reduced && !props.paused && (!!drag || time - idleSince >= IDLE_SWAY_MS || selectedIndex.value >= 0))
-  );
-}
-
-function loop(time: number): void {
-  frame = 0;
-  const animate = draw(time);
-  if (animate && visible && !props.paused && !reduced && document.visibilityState === 'visible')
-    frame = requestAnimationFrame(loop);
-}
-function schedule(): void {
-  if (!frame && typeof requestAnimationFrame !== 'undefined') frame = requestAnimationFrame(loop);
+  return visible && !props.paused && (moving || !!drag || time - idleSince >= IDLE_SWAY_MS || selectedIndex.value >= 0);
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -388,18 +370,11 @@ function flatGeometry() {
 }
 
 function drawFlat(): void {
-  const element = flatCanvas.value;
-  const context = element?.getContext('2d');
   const landscape = props.landscape;
-  if (!element || !context || !landscape) return;
-  const pixelWidth = Math.round(width * ratio);
-  const pixelHeight = Math.round(height * ratio);
-  if (element.width !== pixelWidth || element.height !== pixelHeight) {
-    element.width = pixelWidth;
-    element.height = pixelHeight;
-  }
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width, height);
+  if (!landscape) return;
+  const frame = beginCanvasFrame(flatCanvas.value, width, height, ratio);
+  if (!frame) return;
+  const { context } = frame;
   const { padLeft, cellWidth, cellHeight } = flatGeometry();
   const ink = palette.scene.ink;
   for (let index = 0; index < landscape.first.length; index++) {
@@ -473,10 +448,6 @@ function flatPick(px: number, py: number): number {
  * Input
  * ------------------------------------------------------------------------------------------- */
 
-function localPoint(event: PointerEvent) {
-  const rect = stage.value?.getBoundingClientRect();
-  return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
-}
 function pickAt(x: number, y: number): number {
   if (!nx.value) return -1;
   if (flat.value) return flatPick(x, y);
@@ -578,19 +549,15 @@ function onKey(event: KeyboardEvent): void {
  * Lifecycle
  * ------------------------------------------------------------------------------------------- */
 
-function size(): void {
-  const element = stage.value;
-  if (!element) return;
-  width = element.clientWidth;
-  height = element.clientHeight;
-  ratio = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
-  schedule();
-}
-const onMotion = (event: MediaQueryListEvent) => {
-  reduced = event.matches;
-  schedule();
-};
-const onVisibility = () => schedule();
+const { stage, canvas, reduced, schedule, localPoint } = useStudioCanvas({
+  draw,
+  readColors,
+  resize(element) {
+    width = element.clientWidth;
+    height = element.clientHeight;
+    ratio = Math.min(2, window.devicePixelRatio || 1);
+  },
+});
 
 function createRenderer(): void {
   renderer?.dispose();
@@ -605,18 +572,9 @@ function createRenderer(): void {
 }
 
 onMounted(() => {
-  motion = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
-  reduced = motion?.matches ?? false;
-  motion?.addEventListener?.('change', onMotion);
   idleSince = performance.now();
-  readColors();
-  size();
   createRenderer();
   retarget(true);
-  if (typeof ResizeObserver !== 'undefined' && stage.value) {
-    resize = new ResizeObserver(size);
-    resize.observe(stage.value);
-  }
   if (typeof IntersectionObserver !== 'undefined' && root.value) {
     intersection = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
@@ -624,12 +582,6 @@ onMounted(() => {
     });
     intersection.observe(root.value);
   }
-  theme = new MutationObserver(() => {
-    readColors();
-    schedule();
-  });
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'design-system-theme'] });
-  document.addEventListener('visibilitychange', onVisibility);
 });
 
 watch(
@@ -655,15 +607,9 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  if (frame) cancelAnimationFrame(frame);
-  frame = 0;
   renderer?.dispose();
   renderer = null;
-  resize?.disconnect();
   intersection?.disconnect();
-  theme?.disconnect();
-  motion?.removeEventListener?.('change', onMotion);
-  document.removeEventListener('visibilitychange', onVisibility);
 });
 </script>
 

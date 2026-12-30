@@ -1,0 +1,151 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -19,6 +19,10 @@
+  */
+ import { usesWideRange, usesReboundRoom, usesFineGrid } from './drawdown-budget';
+ import { frontierQuoteFits, usesFrontierRules } from './frontier-order';
++import {
++  cadenceState, cadenceRepeat, cadenceTarget, purchaseLag, steadyQuote, type CadenceEvent, type CadenceState,
++} from '@/../scripts/bots/smart-cadence-rule';
++import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+ import { retainsCash } from './resilient-order';
+ import { fitsCrowdedExit } from './crowd-risk';
+ import { fitsGuardedBudget, guardedFeesFit, impactBps } from './guarded-order';
+@@ -197,6 +201,8 @@
+
+ /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+ export interface QuantExecutionScenario {
++  cadence?: boolean;
++  observeCadence?: (event: CadenceEvent) => void;
+   /** Mutually exclusive with the historical next-close and intrahour delay experiments. */
+   production?: QuantProductionClock;
+   lagHours?: 1 | 2;
+@@ -1789,6 +1795,13 @@
+   let failedSinceSale = 0n;
+   let failedFees = 0n;
+   let missedCloses = 0;
++  const cadence = scenario?.cadence;
++  if (cadence && (!clock || policy !== 'smart-v22' || saleLimitBps !== 500n || market.asset.decimals !== 18 ||
++      exact.slippage.numerator * 200n !== exact.slippage.denominator || from < 167))
++    throw new Error('bots.errors.policy');
++  let lagMs = 0;
++  let state: CadenceState | undefined;
++  let preferred: bigint | undefined;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+   let pendingSwap = false;
+@@ -1934,6 +1947,7 @@
+       });
+       return;
+     }
++    if (cadence && side === 'buy') lagMs = purchaseLag(quotedAt, timestamp);
+     lastSuccess = timestamp;
+     return { timestamp, decisionAt, quotedAt, received, denominator, gross, net };
+   }
+@@ -1946,8 +1960,35 @@
+     receiptPool = undefined;
+   }
+
++  /** Preserve the launch sale fee. The entry quote cannot predict a later sale fee. */
++  function repeatAtBook(x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
++    if (!state || !proposed) return proposed;
++    return cadenceRepeat(state, {
++      x, t, base: initialOrder, preferred: proposed, reference, available: budget - fees,
++      costs: {
++        buyFee: fee, sellFee: exact.sellFeeCodec, buyRate: capacityRate(exact.swap),
++        sellRate: capacityRate(exact.sellSwap), slip: capacityRate(exact.slippage),
++      },
++    });
++  }
++
++  /** Trace the submitted terms or defer to a new decision. Never queue a stale signed quote. */
++  function defer(
++    at: number, side: 'buy' | 'sell', input: bigint, fee: bigint, minimum: bigint,
++    book: HistoricalPool, protectedExit = false, originalTarget?: bigint
++  ) {
++    if (!cadence) return false;
++    const wait = !!state && !protectedExit && !steadyQuote(state, book.x, book.t);
++    scenario?.observeCadence?.({
++      at, lagMs, side, action: wait ? 'wait' : 'submit', input: String(input),
++      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
++      ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
++    });
++    return wait;
++  }
++
+   /** Use only closed observations and the signal-time maximum-order quote. */
+-  function propose(i: number, x: bigint, proceeds: bigint): PendingOrder | undefined {
++  function propose(i: number, x: bigint, proceeds: bigint, t = market.tokenReserves[i]): PendingOrder | undefined {
+     if (signals[i] < 0) return;
+     const signal = window && !candidate.rules.exit && tokens > 0n ? 2 : signals[i];
+     if ((stopBuying && signal === 1) || !signal || (signal === 1 && single && (tokens || (canEnter && !canEnter(i)))))
+@@ -2010,6 +2051,8 @@
+           exact.feeCodec + exact.sellFeeCodec,
+           exact.feeCodec
+         );
++        preferred = amount;
++        amount = repeatAtBook(x, t, amount, reference, exact.feeCodec);
+       }
+     }
+     if (guarded && amount <= 0n) return;
+@@ -2060,7 +2103,10 @@
+         continue;
+       }
+     }
+-    const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n) : lag === 2 ? delayed : next;
++    // This point is strictly after the previous receipt and all existing cooldowns.
++    state = cadence && lagMs ? cadenceState(market.closeUnits.slice(i - 167, i + 1), lagMs) : undefined;
++    preferred = undefined;
++    const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n, fresh.t) : lag === 2 ? delayed : next;
+     delayed = next;
+     next = undefined;
+     const fee = pending?.side === 'sell' ? saleFee : (stress?.feeCodec ?? exact.feeCodec);
+@@ -2141,6 +2187,8 @@
+         if (
+           exceedsImpact ||
+           changedSize ||
++          (state && (before || fee !== exact.feeCodec) && (!pending.reference ||
++            repeatAtBook(poolX, poolT, amount, pending.reference, fee) !== amount)) ||
+           (usesFrontierRules(policy) &&
+             !frontierQuoteFits(
+               amount,
+@@ -2193,6 +2241,7 @@
+           quotePhase(policy, remainingMs, trades === 0) !== 'regular'
+         )
+           skippedQuotes++;
++        else if (out > 0n && defer(quoteTime, 'buy', amount, fee, out, candidatePool)) skippedQuotes++;
+         else if (out > 0n) {
+           const result = clock ? settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
+           if (!clock || result) {
+@@ -2253,9 +2302,8 @@
+           );
+         const salePool = { x: executionSellX, t: executionSellT };
+         const initial = quoteSale(salePool);
+-        const { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before
+-          ? quoteSale(competingPool(salePool, 'sell', initial.lot, before))
+-          : initial;
++        const book = before ? competingPool(salePool, 'sell', initial.lot, before) : salePool;
++        const { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before ? quoteSale(book) : initial;
+         const timed = session
+           ? minimumExitOutput(
+               amount,
+@@ -2281,7 +2329,7 @@
+             : timed;
+         const exceedsImpact =
+           rebound && (lot * 10000n > saleLimitBps * denominator || (guarded && lot * 10000n > 1499n * denominator));
+-        const minimum =
++        const originalMinimum =
+           usesRecoveryRules(policy) && partial && trades === 1
+             ? smartPartialMinimum(
+                 wholeMinimum,
+@@ -2310,7 +2358,10 @@
+               : stressed
+                 ? salePortion(wholeMinimum - fee, lot, original) + fee
+                 : wholeMinimum;
++        const protectedExit = !!split || partial || stressed || expiresAt - timestamp <= 6 * HOUR_MS;
++        const minimum = state && !protectedExit ? cadenceTarget(state, originalMinimum, costBasis, fee) : originalMinimum;
+         if (exceedsImpact || !allowed || out < minimum + failedSinceSale || (clock && tokens > lotCap)) skippedQuotes++;
++        else if (lot > 0n && defer(quoteTime, 'sell', lot, fee, out, book, protectedExit, originalMinimum + failedSinceSale)) skippedQuotes++;
+         else if (lot > 0n) {
+           const result = clock ? settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;
+           if (!clock || result) {

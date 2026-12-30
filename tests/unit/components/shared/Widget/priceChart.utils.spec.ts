@@ -1,17 +1,23 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { describe, expect, it } from 'vitest';
 
 import {
   aggregateSnapshotsByInterval,
   dividePrices,
-  formatChange,
+  formatAmount,
+  signific,
   mergeSnapshots,
-  normalizeSnapshots,
   getPrecision,
 } from '@/components/shared/Widget/priceChart.utils';
 import type { SnapshotItem } from '@/types/chart';
 
 describe('priceChart.utils', () => {
+  it('keeps the low and high in order on inverted markets and contains both observed endpoints', () => {
+    expect(dividePrices([1, 1, 1, 1], [2, 4, 1, 8])).toEqual([0.5, 0.25, 0.125, 1]);
+    expect(dividePrices([3, 6, 2, 8], [1, 2, 1, 4])).toEqual([3, 3, 2, 3]);
+    expect(dividePrices([0.3, 0.3, 0.3, 0.3], [0.1, 0.1, 0.1, 0.1])).toEqual([3, 3, 3, 3]);
+  });
+
   it('merges snapshot price arrays', () => {
     const base: SnapshotItem = {
       timestamp: 1000,
@@ -35,53 +41,6 @@ describe('priceChart.utils', () => {
 
     expect(divided).toEqual([5, 0, 6, 0]);
     expect(divided.every(Number.isFinite)).toBe(true);
-  });
-
-  it('normalizes snapshot gaps', () => {
-    const snapshots: SnapshotItem[] = [
-      { timestamp: 4000, price: [1, 1, 1, 1], volume: 1 },
-      { timestamp: 1000, price: [2, 2, 2, 2], volume: 1 },
-    ];
-
-    const normalized = normalizeSnapshots(snapshots, 1000, 7000);
-
-    expect(normalized.length).toBeGreaterThan(snapshots.length);
-    expect(normalized[0].timestamp).toBe(6000);
-  });
-
-  it('caps normalized points for sparse indexer history', () => {
-    const difference = 5 * 60 * 1000;
-    const latestTimestamp = 1_778_336_766_000;
-    const oldestTimestamp = 1_619_543_754_000;
-    const snapshots: SnapshotItem[] = [
-      { timestamp: latestTimestamp, price: [1, 1, 1, 1], volume: 1 },
-      { timestamp: oldestTimestamp, price: [2, 2, 2, 2], volume: 1 },
-    ];
-
-    const normalized = normalizeSnapshots(snapshots, difference, latestTimestamp + difference, 48);
-
-    expect(normalized).toHaveLength(48);
-    expect(normalized[0].timestamp).toBe(latestTimestamp);
-    expect(normalized.at(-1)?.timestamp).toBe(latestTimestamp - difference * 47);
-  });
-
-  it('does not normalize adversarial non-positive limits', () => {
-    const snapshots: SnapshotItem[] = [{ timestamp: 4000, price: [1, 1, 1, 1], volume: 1 }];
-
-    expect(normalizeSnapshots(snapshots, 1000, 7000, 0)).toEqual([]);
-    expect(normalizeSnapshots(snapshots, 1000, 7000, -1)).toEqual([]);
-  });
-
-  it('does not synthesize candles when snapshot difference is invalid', () => {
-    const snapshots: SnapshotItem[] = [{ timestamp: 4000, price: [1, 2, 1, 3], volume: 1 }];
-
-    const zeroDifference = normalizeSnapshots(snapshots, 0, 7000);
-    const nanDifference = normalizeSnapshots(snapshots, Number.NaN, 7000);
-
-    expect(zeroDifference).toEqual(snapshots);
-    expect(nanDifference).toEqual(snapshots);
-    expect(zeroDifference).not.toBe(snapshots);
-    expect(nanDifference).not.toBe(snapshots);
   });
 
   it('aggregates real snapshots into interval buckets without filling missing buckets', () => {
@@ -132,6 +91,7 @@ describe('priceChart.utils', () => {
     const firstPrice: [number, number, number, number] = [5, 7, 4, 8];
     const secondPrice: [number, number, number, number] = [7, 6, 3, 9];
     const snapshots: SnapshotItem[] = [
+      // @ts-expect-error The upstream row can still omit its required volume at runtime.
       { timestamp: baseTimestamp, price: firstPrice, volume: undefined, targetVolume: 2n },
       { timestamp: baseTimestamp + 5 * 60 * 1000, price: secondPrice, volume: 4, targetVolume: 3n },
     ];
@@ -246,11 +206,18 @@ describe('priceChart.utils', () => {
     expect(aggregated).not.toHaveProperty('targetVolume');
   });
 
-  it('computes precision and formats change strings', () => {
-    const precision = getPrecision(0.00045);
-    expect(precision).toBeGreaterThan(4);
+  it('keeps small price precision and switches to compact labels at both extremes', () => {
+    expect(getPrecision(0.00045)).toBeGreaterThan(4);
+    expect(formatAmount(new FPNumber('0.0000000001'), 10)).toBe('0.0000000001');
+    expect(formatAmount(new FPNumber('0.00000000001'), 10)).toBe('1.0000e-11');
+    expect(formatAmount(new FPNumber('1000000000000'), 2)).toBe('1.0000e+12');
+  });
 
-    const change = formatChange(new FPNumber(-0.12));
-    expect(change.startsWith('-')).toBe(true);
+  it.each([
+    ['1', 'up'],
+    ['-0.12', 'down'],
+    ['0', 'flat'],
+  ])('classifies price change %s', (value, label) => {
+    expect(signific(new FPNumber(value))('up', 'down', 'flat')).toBe(label);
   });
 });

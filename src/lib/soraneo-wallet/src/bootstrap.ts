@@ -8,7 +8,7 @@ import * as WALLET_CONSTS from './consts';
 import { initializeWallets } from './services/wallet';
 import { delay } from './util';
 
-import type { WithKeyring } from '@sora-substrate/sdk';
+import type { WithKeyring } from '@/lib/substrate/sdk';
 
 type GoogleWalletModule = typeof import('./services/google/wallet');
 type WalletConnectServicesModule = typeof import('./services/walletconnect');
@@ -91,7 +91,7 @@ const waitForStore = async (): Promise<void> => {
   await waitForStore();
 };
 
-let walletCoreLoaded = false;
+let walletCorePromise: Promise<void> | null = null;
 let walletInitPromise: Promise<void> | null = null;
 let walletAssetFiltersPromise: Promise<void> | null = null;
 
@@ -115,22 +115,25 @@ const primeWalletAssetFilters = (walletStore: ReturnType<typeof resolveWalletSto
  * initialize, then fetching runtime data and applying permission overrides.
  * The function is idempotent so subsequent calls resolve immediately.
  */
-const waitForCore = async ({ permissions }: WALLET_CONSTS.WalletInitOptions = {}): Promise<void> => {
-  if (!walletCoreLoaded) {
-    await Promise.all([waitForStore(), api.initKeyring(true)]);
+const waitForCore = ({ permissions }: WALLET_CONSTS.WalletInitOptions = {}): Promise<void> => {
+  // The app starts the wallet and the node connection together. Both need
+  // the same keyring, and restoring it twice can replace the active instance.
+  walletCorePromise ??= Promise.all([waitForStore(), api.initKeyring(true)])
+    .then(() => {
+      const walletStore = resolveWalletStore();
+      if (!walletStore) {
+        walletCorePromise = null;
+        return;
+      }
 
-    const walletStore = resolveWalletStore();
-
-    if (!walletStore) return;
-
-    if (permissions) {
-      walletStore.setPermissions(permissions);
-    }
-
-    primeWalletAssetFilters(walletStore);
-
-    walletCoreLoaded = true;
-  }
+      if (permissions) walletStore.setPermissions(permissions);
+      void primeWalletAssetFilters(walletStore);
+    })
+    .catch((error) => {
+      walletCorePromise = null;
+      throw error;
+    });
+  return walletCorePromise;
 };
 
 /**
@@ -143,8 +146,7 @@ const waitForConnection = async (): Promise<void> => {
     await delay(100);
     await waitForConnection();
   } else if (!connection.api) {
-    const endpoint = (connection as Record<string, unknown>).endpoint;
-    if (!endpoint) return;
+    if (!connection.endpoint) return;
 
     try {
       await connection.open();
@@ -206,10 +208,15 @@ async function initWallet(options: WALLET_CONSTS.WalletInitOptions = {}): Promis
 
     try {
       await initWalletConnectWallet(api);
+    } catch (error) {
+      console.warn('[wallet] initWallet provider setup skipped', error);
+    }
+
+    try {
       await checkActiveAccount();
       walletStore.setIsMstAvailable(walletStore.accountSource === WALLET_CONSTS.AppWallet.FearlessWallet);
     } catch (error) {
-      console.warn('[wallet] initWallet provider setup skipped', error);
+      console.warn('[wallet] initWallet active account setup skipped', error);
     }
 
     // wait for finalization of network subscriptions (best effort).
@@ -231,7 +238,10 @@ async function initWallet(options: WALLET_CONSTS.WalletInitOptions = {}): Promis
     } catch (error) {
       console.warn('[wallet] initMultisigAddress skipped', error);
     }
-  })();
+  })().catch((error) => {
+    walletInitPromise = null;
+    throw error;
+  });
 
   return walletInitPromise;
 }

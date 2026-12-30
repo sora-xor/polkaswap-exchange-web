@@ -70,7 +70,8 @@ describe('RewardsTabs.vue', () => {
     await flushPromises();
 
     expect(wrapper.get('.tabs-stub').attributes('data-value')).toBe('Rewards');
-    expect(wrapper.get('.router-view-stub').attributes('data-parent-loading')).toBe('true');
+    expect(wrapper.get('[data-route-panel]').find('.tabs-stub').exists()).toBe(false);
+    expect(wrapper.get('[data-route-panel] .router-view-stub').attributes('data-parent-loading')).toBe('true');
   });
 
   it('navigates when the selected tab changes', async () => {

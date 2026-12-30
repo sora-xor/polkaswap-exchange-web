@@ -1,0 +1,2405 @@
+{
+ "test": "d",
+ "run": 5,
+ "instance": 31,
+ "endpoint": "ws://127.0.0.1:23044",
+ "node": "SORA 4.8.15-20815e43b-aarch64-apple-darwin",
+ "chain": "SORA-local Testnet",
+ "genesis": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+ "runtime": {
+  "name": "sora-substrate",
+  "version": 142,
+  "transactionVersion": 134
+ },
+ "startedAt": "2026-12-23T09:39:58.999Z",
+ "finishedAt": "2026-12-23T09:47:13.331Z",
+ "completed": true,
+ "failure": null,
+ "summary": {
+  "as expected": 13,
+  "deviates": 4,
+  "not arranged": 0
+ },
+ "falsified": false,
+ "falsificationChecks": [
+  {
+   "what": "A batch with a purchase and a sale fills both",
+   "expected": "[]",
+   "observed": "[]",
+   "ok": true
+  },
+  {
+   "what": "A batch with a swap costs less than 0.100021 XOR",
+   "expected": "[]",
+   "observed": "[]",
+   "ok": true
+  }
+ ],
+ "notes": [
+  "Ready at block 16: multiplier 142856875128153322858, pool 128785148514143899489 XOR and 579923833657260544978 DAI in base units."
+ ],
+ "steps": [
+  {
+   "order": {
+    "hex": "0x39038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f600108abe7bbe981383e940abf46f8561602b93f49228cdf7bb0e320bbe71ff90d0f38cf51a9c1d79ead1dc818540f3ec56ff1ad0b6f32956c0465b5eee98ed539880000001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0xc73f84d30a9792cc4a1887fbcc1642be9f26a6236abf27f2c9483bcdfc56407b",
+    "bytes": 208,
+    "nonce": 0,
+    "tip": "0",
+    "era": null,
+    "birthHash": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597"
+   },
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 18,
+     "at": "2026-12-23T09:41:24.894Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 18,
+     "at": "2026-12-23T09:41:24.894Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xceb76312d8ae13ee81051066bf10311915bcfbf2a781d864e408e2fda13aa9ee",
+     "best": 19,
+     "at": "2026-12-23T09:41:30.025Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xceb76312d8ae13ee81051066bf10311915bcfbf2a781d864e408e2fda13aa9ee",
+     "best": 21,
+     "at": "2026-12-23T09:41:43.740Z"
+    }
+   ],
+   "inclusion": {
+    "block": 19,
+    "hash": "0xceb76312d8ae13ee81051066bf10311915bcfbf2a781d864e408e2fda13aa9ee",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "100020612589707326"
+    ],
+    "feePaid": {
+     "fee": "100020612589707326",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "500000000000000000",
+      "amountOut": "2229404048743249529",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3165953654",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Endowed",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Endowed",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 208,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 18,
+     "hash": "0xc4c74056af2512ebdf3e74a83bd14fa43cd5bc386ca0142930852f37a98872fb",
+     "xor": "10000000000000000000",
+     "dai": "0",
+     "nonce": 0
+    },
+    "after": {
+     "block": 19,
+     "hash": "0xceb76312d8ae13ee81051066bf10311915bcfbf2a781d864e408e2fda13aa9ee",
+     "xor": "9399979387410292674",
+     "dai": "2229404048743249529",
+     "nonce": 1
+    },
+    "balanceFee": "100020612589707326"
+   },
+   "id": "calibration",
+   "title": "One ordinary purchase without an expiry",
+   "expected": "208 bytes cost exactly 100020612589707326 base units",
+   "observed": "208 bytes, fee 100020612589707326, filled by XYKPool and MulticollateralBondingCurvePool",
+   "checks": [
+    {
+     "what": "encoded bytes",
+     "expected": "208",
+     "observed": "208",
+     "ok": true
+    },
+    {
+     "what": "swap succeeded",
+     "expected": "true",
+     "observed": "true",
+     "ok": true
+    },
+    {
+     "what": "fee from the balance",
+     "expected": "100020612589707326",
+     "observed": "100020612589707326",
+     "ok": true
+    },
+    {
+     "what": "fee from the event",
+     "expected": "[\"100020612589707326\"]",
+     "observed": "[\"100020612589707326\"]",
+     "ok": true
+    },
+    {
+     "what": "fee computed from the multiplier in force",
+     "expected": "100020612589707326",
+     "observed": "100020612589707326",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "order": {
+    "hex": "0xed048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001c6593753feb91a819bb8acd111c1a1c94e3616dac1716d15675e558584a8fc1671c714ed4d257f4d82c2bf448eafd835a5ed808db6cabfaf29ca78ad1a2cd38f650104000b00081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0x0899ee68d0284d374ce00d666737db76ad55bca8d1a7ef416d43a85a8652113d",
+    "bytes": 317,
+    "nonce": 1,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 22,
+     "birth": 22,
+     "lastBlock": 85
+    },
+    "birthHash": "0xd949c91ab1acc914e02b51cfe50875ee622a67ad306ea64e7361a13565db41ce"
+   },
+   "advance": "16514107478864248557",
+   "charged": "0",
+   "refusal": {
+    "code": 1010,
+    "message": "1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low",
+    "data": "Inability to pay some fees (e.g. account balance too low)"
+   },
+   "statuses": [],
+   "accounts": {
+    "before": {
+     "block": 22,
+     "hash": "0xd949c91ab1acc914e02b51cfe50875ee622a67ad306ea64e7361a13565db41ce",
+     "xor": "10000000000000000000",
+     "dai": "10000000000000000000",
+     "nonce": 1
+    },
+    "after": {
+     "block": 26,
+     "hash": "0x410f7c57e8e4c6257a2d39621c11892f532d510cb0287850652dd5c6a0246963",
+     "xor": "10000000000000000000",
+     "dai": "10000000000000000000",
+     "nonce": 1
+    }
+   },
+   "id": "plan-balance",
+   "title": "utility.batch with a purchase and a sale, from T with the 10 XOR of the plan",
+   "expected": "Plan: probably included in a block and charged by weight. Consequence of the advance, which the plan does not mention: T cannot pay it, so the pool refuses the batch with 1010 and it costs nothing",
+   "observed": "The node asks for 16.514107478864248557 XOR in advance and T has 10. Refused by the pool: 1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low. Charged 0, nonce 1 before and 1 after",
+   "checks": [
+    {
+     "what": "refusal",
+     "expected": "null",
+     "observed": "{\"code\":1010,\"message\":\"1010: Invalid Transaction: Inability to pay some fees , e.g. account balance too low\",\"data\":\"Inability to pay some fees (e.g. account balance too low)\"}",
+     "ok": false
+    },
+    {
+     "what": "advance",
+     "expected": "more than the 10 XOR of T",
+     "observed": "16.514107478864248557",
+     "ok": true
+    },
+    {
+     "what": "error code of the refusal",
+     "expected": "1010",
+     "observed": "1010",
+     "ok": true
+    },
+    {
+     "what": "XOR",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "DAI",
+     "expected": "10000000000000000000",
+     "observed": "10000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "nonce",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    }
+   ],
+   "verdict": "deviates"
+  },
+  {
+   "sourceSuggests": "filtered",
+   "order": {
+    "hex": "0xed048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001c2ad225fc4ac4254ebc9453cbbb5b5c2125e4d39eed063e62d53ac4d3aed2c4869009ff0937a97c6484d1db47ae90dd39469a35479891961e563156d9b72328cd50104000b00081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0xbad48d2097193c3b5b0e9bfcbf26829e3c5980f053a50bc09a7eb3370323d971",
+    "bytes": 317,
+    "nonce": 1,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 29,
+     "birth": 29,
+     "lastBlock": 92
+    },
+    "birthHash": "0xe0ddaa4273898cfed33fd75c695fe0a7d27b1a84adbd786734652b16267a428e"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "16514107478864248557",
+   "affordableWithPlanBalance": false,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 31,
+     "at": "2026-12-23T09:42:43.524Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 31,
+     "at": "2026-12-23T09:42:43.524Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x89999a93bd91e61b42b55ef767c95800c3302126d86c24c41ec2ddcd3d80dd38",
+     "best": 32,
+     "at": "2026-12-23T09:42:48.031Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x89999a93bd91e61b42b55ef767c95800c3302126d86c24c41ec2ddcd3d80dd38",
+     "best": 34,
+     "at": "2026-12-23T09:43:00.757Z"
+    }
+   ],
+   "result": "filtered",
+   "fee": "16514107478864248557",
+   "weight": "16514106728",
+   "route": [],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 32,
+    "hash": "0x89999a93bd91e61b42b55ef767c95800c3302126d86c24c41ec2ddcd3d80dd38",
+    "index": 1,
+    "success": false,
+    "error": "system.CallFiltered",
+    "feeWithdrawn": [
+     "16514107478864248557"
+    ],
+    "feePaid": {
+     "fee": "16514107478864248557",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "16514106728",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 317,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 31,
+     "hash": "0xb0d228c5052160f4bd758d05a7eb8b9903f95a5fdeca5450d4222e398b381f5f",
+     "xor": "1000000000000000000000",
+     "dai": "10000000000000000000",
+     "nonce": 1
+    },
+    "after": {
+     "block": 32,
+     "hash": "0x89999a93bd91e61b42b55ef767c95800c3302126d86c24c41ec2ddcd3d80dd38",
+     "xor": "983485892521135751443",
+     "dai": "10000000000000000000",
+     "nonce": 2
+    },
+    "balanceFee": "16514107478864248557"
+   },
+   "id": "1-two-swaps-batch",
+   "title": "utility.batch with a purchase and a sale",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "filtered, 0 swaps filled. Advance 16.514107478864248557 XOR, fee 16.514107478864248557 XOR by a weight of 16514106728, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "filtered",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"16514107478864248557\"]",
+     "observed": "[\"16514107478864248557\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100031512589707326 XOR",
+     "observed": "16.514107478864248557",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "filtered",
+   "order": {
+    "hex": "0xed048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001e467845b2f20d405afd6352eb1fb99b914a2695794b4b744d8723464ac1b354da56d6e736eec279570536fed8c1819ff5875e0024497858e33e847c18ba83a8e050208000b02081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0x559ffed9fba3260bd6b391eeefbde1c338d6c548c7afe47addf6f0add058b36a",
+    "bytes": 317,
+    "nonce": 2,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 32,
+     "birth": 32,
+     "lastBlock": 95
+    },
+    "birthHash": "0x89999a93bd91e61b42b55ef767c95800c3302126d86c24c41ec2ddcd3d80dd38"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "16514573883990155708",
+   "affordableWithPlanBalance": false,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 34,
+     "at": "2026-12-23T09:43:01.005Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 34,
+     "at": "2026-12-23T09:43:01.005Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x7d2cf62d9c7ee93a7cc3c87b6b629d9ee6bf05387b9ebeb55e4bda3578674e49",
+     "best": 35,
+     "at": "2026-12-23T09:43:06.023Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x7d2cf62d9c7ee93a7cc3c87b6b629d9ee6bf05387b9ebeb55e4bda3578674e49",
+     "best": 37,
+     "at": "2026-12-23T09:43:19.595Z"
+    }
+   ],
+   "result": "filtered",
+   "fee": "16514573883990155708",
+   "weight": "16514573134",
+   "route": [],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 35,
+    "hash": "0x7d2cf62d9c7ee93a7cc3c87b6b629d9ee6bf05387b9ebeb55e4bda3578674e49",
+    "index": 1,
+    "success": false,
+    "error": "system.CallFiltered",
+    "feeWithdrawn": [
+     "16514573883990155708"
+    ],
+    "feePaid": {
+     "fee": "16514573883990155708",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "16514573134",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 317,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 34,
+     "hash": "0xfd40391b907a080aa0904265a15c76ca501b5620e167c9154eee437874fba33e",
+     "xor": "983485892521135751443",
+     "dai": "10000000000000000000",
+     "nonce": 2
+    },
+    "after": {
+     "block": 35,
+     "hash": "0x7d2cf62d9c7ee93a7cc3c87b6b629d9ee6bf05387b9ebeb55e4bda3578674e49",
+     "xor": "966971318637145595735",
+     "dai": "10000000000000000000",
+     "nonce": 3
+    },
+    "balanceFee": "16514573883990155708"
+   },
+   "id": "1-two-swaps-batchAll",
+   "title": "utility.batchAll with a purchase and a sale",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "filtered, 0 swaps filled. Advance 16.514573883990155708 XOR, fee 16.514573883990155708 XOR by a weight of 16514573134, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "filtered",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"16514573883990155708\"]",
+     "observed": "[\"16514573883990155708\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100031512589707326 XOR",
+     "observed": "16.514573883990155708",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "filtered",
+   "order": {
+    "hex": "0xed048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f600140d082c8169222f6862a88f415e3d5a9dc988d516b3338cc8da42f37316cb977a9895ab2fc40e9a02474714909eeb384dc6c7cf5cd7b1e06eed036c5ed3fc48f35020c000b04081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0x19a42fa5bccbb99ab16f432983b898b1b3b08348961597354d2e60894829bfd2",
+    "bytes": 317,
+    "nonce": 3,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 35,
+     "birth": 35,
+     "lastBlock": 98
+    },
+    "birthHash": "0x7d2cf62d9c7ee93a7cc3c87b6b629d9ee6bf05387b9ebeb55e4bda3578674e49"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "16514084816906719478",
+   "affordableWithPlanBalance": false,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 37,
+     "at": "2026-12-23T09:43:19.841Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 37,
+     "at": "2026-12-23T09:43:19.841Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x039d8d8c0786bddc11136a33c0bb1f97f2a083c0c3e3d2f84588ad9257160f33",
+     "best": 38,
+     "at": "2026-12-23T09:43:24.036Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x039d8d8c0786bddc11136a33c0bb1f97f2a083c0c3e3d2f84588ad9257160f33",
+     "best": 40,
+     "at": "2026-12-23T09:43:37.040Z"
+    }
+   ],
+   "result": "filtered",
+   "fee": "16514084816906719478",
+   "weight": "16514084066",
+   "route": [],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 38,
+    "hash": "0x039d8d8c0786bddc11136a33c0bb1f97f2a083c0c3e3d2f84588ad9257160f33",
+    "index": 1,
+    "success": false,
+    "error": "system.CallFiltered",
+    "feeWithdrawn": [
+     "16514084816906719478"
+    ],
+    "feePaid": {
+     "fee": "16514084816906719478",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "16514084066",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 317,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 37,
+     "hash": "0x97f67286e0c87e4dfb055b7125ecd98b55b8b57ab414930ff02469c8b7ade811",
+     "xor": "966971318637145595735",
+     "dai": "10000000000000000000",
+     "nonce": 3
+    },
+    "after": {
+     "block": 38,
+     "hash": "0x039d8d8c0786bddc11136a33c0bb1f97f2a083c0c3e3d2f84588ad9257160f33",
+     "xor": "950457233820238876257",
+     "dai": "10000000000000000000",
+     "nonce": 4
+    },
+    "balanceFee": "16514084816906719478"
+   },
+   "id": "1-two-swaps-forceBatch",
+   "title": "utility.forceBatch with a purchase and a sale",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "filtered, 0 swaps filled. Advance 16.514084816906719478 XOR, fee 16.514084816906719478 XOR by a weight of 16514084066, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "filtered",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"16514084816906719478\"]",
+     "observed": "[\"16514084816906719478\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100031512589707326 XOR",
+     "observed": "16.514084816906719478",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x49038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001ccd60cfda2a8596deb3b5c6128e6b84a46a064563448933b33604d1d1eb9fe6c90d42e3a6f5ae8e10ebc0d09951fe7bbe95cb2ca17e2e664b3f2ca757fb4978d650210000b00041a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b1000000000000000000010000000000000000000000000000000000",
+    "hash": "0x92116de24fcdf27e07d07ef9b98baaeafecdb773ab4abd11ac28dcc1218adbe5",
+    "bytes": 212,
+    "nonce": 4,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 38,
+     "birth": 38,
+     "lastBlock": 101
+    },
+    "birthHash": "0x039d8d8c0786bddc11136a33c0bb1f97f2a083c0c3e3d2f84588ad9257160f33"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "8614369919793596370",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 40,
+     "at": "2026-12-23T09:43:37.262Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 40,
+     "at": "2026-12-23T09:43:37.263Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x0a6f4cf044effdcaedda75457a2432a48e01e6767a9e36f656e1f015d5457dee",
+     "best": 41,
+     "at": "2026-12-23T09:43:42.034Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x0a6f4cf044effdcaedda75457a2432a48e01e6767a9e36f656e1f015d5457dee",
+     "best": 43,
+     "at": "2026-12-23T09:43:56.033Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3377015085154015340",
+   "weight": "3377000214",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 41,
+    "hash": "0x0a6f4cf044effdcaedda75457a2432a48e01e6767a9e36f656e1f015d5457dee",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3377015085154015340"
+    ],
+    "feePaid": {
+     "fee": "3377015085154015340",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "221998011173584919",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3377000214",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 212,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 40,
+     "hash": "0xa71512a3e2a4a9281aac61bd8f264f253a94157501a7e4c6ebd74575b5e16428",
+     "xor": "950457233820238876257",
+     "dai": "10000000000000000000",
+     "nonce": 4
+    },
+    "after": {
+     "block": 41,
+     "hash": "0x0a6f4cf044effdcaedda75457a2432a48e01e6767a9e36f656e1f015d5457dee",
+     "xor": "947030218735084860917",
+     "dai": "10221998011173584919",
+     "nonce": 5
+    },
+    "balanceFee": "3377015085154015340"
+   },
+   "id": "2-one-swap-batch",
+   "title": "utility.batch with one swap only",
+   "expected": "Works, at 1.496 XOR or more per swap",
+   "observed": "works, 1 swaps filled. Advance 8.61436991979359637 XOR, fee 3.37701508515401534 XOR by a weight of 3377000214, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "works",
+     "observed": "works",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3377015085154015340\"]",
+     "observed": "[\"3377015085154015340\"]",
+     "ok": true
+    },
+    {
+     "what": "fee per swap",
+     "expected": "1.496 XOR or more, rounded to three decimals",
+     "observed": "3.37701508515401534",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x49038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001a851b9999b7bb138f846ce7a93e7a26e447394b32bfad857f37f75e35eb7880a94baa8a6b8163f3c48b9d6f3ff26ab874ca10c28efb745ab6c145a0c2bf61f8f950214000b02041a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b1000000000000000000010000000000000000000000000000000000",
+    "hash": "0x1ddb741216ba837e4073b311fe64fa1a9b5c0b89fa25aedc95cdac07e35cd14a",
+    "bytes": 212,
+    "nonce": 5,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 41,
+     "birth": 41,
+     "lastBlock": 104
+    },
+    "birthHash": "0x0a6f4cf044effdcaedda75457a2432a48e01e6767a9e36f656e1f015d5457dee"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "8614623622318130836",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 43,
+     "at": "2026-12-23T09:43:56.301Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 43,
+     "at": "2026-12-23T09:43:56.301Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x2b000313673dfdc1cecd439b7e8efbbea816cd432c254d30495f19fff7a09a82",
+     "best": 44,
+     "at": "2026-12-23T09:44:00.024Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x2b000313673dfdc1cecd439b7e8efbbea816cd432c254d30495f19fff7a09a82",
+     "best": 46,
+     "at": "2026-12-23T09:44:13.654Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3377268787678549805",
+   "weight": "3377253917",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 44,
+    "hash": "0x2b000313673dfdc1cecd439b7e8efbbea816cd432c254d30495f19fff7a09a82",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3377268787678549805"
+    ],
+    "feePaid": {
+     "fee": "3377268787678549805",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "221827456696813898",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3377253917",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 212,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 43,
+     "hash": "0x58563ea3ca36dd4148261d7fa07cdd57ced609b01a9ff44e9502b2e5138a768f",
+     "xor": "947030218735084860917",
+     "dai": "10221998011173584919",
+     "nonce": 5
+    },
+    "after": {
+     "block": 44,
+     "hash": "0x2b000313673dfdc1cecd439b7e8efbbea816cd432c254d30495f19fff7a09a82",
+     "xor": "943602949947406311112",
+     "dai": "10443825467870398817",
+     "nonce": 6
+    },
+    "balanceFee": "3377268787678549805"
+   },
+   "id": "2-one-swap-batchAll",
+   "title": "utility.batchAll with one swap only",
+   "expected": "Works, at 1.496 XOR or more per swap",
+   "observed": "works, 1 swaps filled. Advance 8.614623622318130836 XOR, fee 3.377268787678549805 XOR by a weight of 3377253917, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "works",
+     "observed": "works",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3377268787678549805\"]",
+     "observed": "[\"3377268787678549805\"]",
+     "ok": true
+    },
+    {
+     "what": "fee per swap",
+     "expected": "1.496 XOR or more, rounded to three decimals",
+     "observed": "3.377268787678549805",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x49038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001dea0f1e33e058fedd8fb719632279f4415ef50668d44b882dd5ce2fc5a409f62aef75826a24dcd797727b61d217abd3328ffd786f1fb61f8b1138dedc1ef9085c50218000b04041a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b1000000000000000000010000000000000000000000000000000000",
+    "hash": "0xcf815f5b5929f2097ac338b9dcc665aef6c4fdf0405f5657cc7b36ca3b9bfb24",
+    "bytes": 212,
+    "nonce": 6,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 44,
+     "birth": 44,
+     "lastBlock": 107
+    },
+    "birthHash": "0x2b000313673dfdc1cecd439b7e8efbbea816cd432c254d30495f19fff7a09a82"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "8614359088813894779",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 46,
+     "at": "2026-12-23T09:44:13.756Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 46,
+     "at": "2026-12-23T09:44:13.756Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x3c7dc2418fbb4d031c0dae10746f313ba0849ecdc55ad013714f967bc6199121",
+     "best": 47,
+     "at": "2026-12-23T09:44:18.055Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x3c7dc2418fbb4d031c0dae10746f313ba0849ecdc55ad013714f967bc6199121",
+     "best": 49,
+     "at": "2026-12-23T09:44:33.576Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3377004254174313749",
+   "weight": "3376989383",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 47,
+    "hash": "0x3c7dc2418fbb4d031c0dae10746f313ba0849ecdc55ad013714f967bc6199121",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3377004254174313749"
+    ],
+    "feePaid": {
+     "fee": "3377004254174313749",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "221657098692477304",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3376989383",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 212,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 46,
+     "hash": "0x4323be7ee634d7aff6508bf11da0f954a637bd1b270e7a0cbda19c5c45fa9eb2",
+     "xor": "943602949947406311112",
+     "dai": "10443825467870398817",
+     "nonce": 6
+    },
+    "after": {
+     "block": 47,
+     "hash": "0x3c7dc2418fbb4d031c0dae10746f313ba0849ecdc55ad013714f967bc6199121",
+     "xor": "940175945693231997363",
+     "dai": "10665482566562876121",
+     "nonce": 7
+    },
+    "balanceFee": "3377004254174313749"
+   },
+   "id": "2-one-swap-forceBatch",
+   "title": "utility.forceBatch with one swap only",
+   "expected": "Works, at 1.496 XOR or more per swap",
+   "observed": "works, 1 swaps filled. Advance 8.614359088813894779 XOR, fee 3.377004254174313749 XOR by a weight of 3376989383, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "works",
+     "observed": "works",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3377004254174313749\"]",
+     "observed": "[\"3377004254174313749\"]",
+     "ok": true
+    },
+    {
+     "what": "fee per swap",
+     "expected": "1.496 XOR or more, rounded to three decimals",
+     "observed": "3.377004254174313749",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x55038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001f2efc3d66a39a7d6c7e1a05c49c580b027462d6a4e1f72a5934e8e49f9a5aa6b69471b5e09beeb877510d76b8b35560c5a394b7172f8ba3b61cd9a13925f2888f5021c000b00040b00041a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b1000000000000000000010000000000000000000000000000000000",
+    "hash": "0x68093f77938ac9c713b1c2e152df02703a9fc85cf2cc004aa7ddc3ea48e40501",
+    "bytes": 215,
+    "nonce": 7,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 47,
+     "birth": 47,
+     "lastBlock": 110
+    },
+    "birthHash": "0x3c7dc2418fbb4d031c0dae10746f313ba0849ecdc55ad013714f967bc6199121"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "8825318384454282683",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 49,
+     "at": "2026-12-23T09:44:33.811Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 49,
+     "at": "2026-12-23T09:44:33.811Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x57a7b8d46d13efc8f2a678d5d9b3f4aea307f04ad94aba7bc420b795ea35be7e",
+     "best": 50,
+     "at": "2026-12-23T09:44:36.034Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x57a7b8d46d13efc8f2a678d5d9b3f4aea307f04ad94aba7bc420b795ea35be7e",
+     "best": 52,
+     "at": "2026-12-23T09:44:50.042Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3587963549814701652",
+   "weight": "3587948774",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 50,
+    "hash": "0x57a7b8d46d13efc8f2a678d5d9b3f4aea307f04ad94aba7bc420b795ea35be7e",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3587963549814701652"
+    ],
+    "feePaid": {
+     "fee": "3587963549814701652",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "221486936858919022",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3587948774",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 215,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 49,
+     "hash": "0xcfb5aa02e64ebecffab63833ca1bce28c387feffa3d5d8567745ef818cab0b78",
+     "xor": "940175945693231997363",
+     "dai": "10665482566562876121",
+     "nonce": 7
+    },
+    "after": {
+     "block": 50,
+     "hash": "0x57a7b8d46d13efc8f2a678d5d9b3f4aea307f04ad94aba7bc420b795ea35be7e",
+     "xor": "936537982143417295711",
+     "dai": "10886969503421795143",
+     "nonce": 8
+    },
+    "balanceFee": "3587963549814701652"
+   },
+   "id": "3-nested-swap-batch",
+   "title": "utility.batch with one swap inside a nested batch",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "works, 1 swaps filled. Advance 8.825318384454282683 XOR, fee 3.587963549814701652 XOR by a weight of 3587948774, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "works",
+     "ok": false
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "1",
+     "ok": false
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3587963549814701652\"]",
+     "observed": "[\"3587963549814701652\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100021312589707326 XOR",
+     "observed": "3.587963549814701652",
+     "ok": true
+    }
+   ],
+   "verdict": "deviates"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x55038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f60015c7d1e6801957262e5eb1731647c3d2b0c73c87a90dde35b42f3cc8a089abd71bb9493935da0e5d8a26b3820a3fa222ddb58d94d67c16c1c4a3568106c9b3788250320000b02040b00041a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b1000000000000000000010000000000000000000000000000000000",
+    "hash": "0x69ef14c5cc7914320fc0af52a15658d93ba833352266febb2e128099cadb001a",
+    "bytes": 215,
+    "nonce": 8,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 50,
+     "birth": 50,
+     "lastBlock": 113
+    },
+    "birthHash": "0x57a7b8d46d13efc8f2a678d5d9b3f4aea307f04ad94aba7bc420b795ea35be7e"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "8825572086978817148",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 52,
+     "at": "2026-12-23T09:44:50.266Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 52,
+     "at": "2026-12-23T09:44:50.266Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xacf533d50f74ad831d928576bb0c0ba50731bb93fc7bd66e027a8fed8b39a88a",
+     "best": 53,
+     "at": "2026-12-23T09:44:54.053Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xacf533d50f74ad831d928576bb0c0ba50731bb93fc7bd66e027a8fed8b39a88a",
+     "best": 55,
+     "at": "2026-12-23T09:45:07.023Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3588217252339236118",
+   "weight": "3588202477",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 53,
+    "hash": "0xacf533d50f74ad831d928576bb0c0ba50731bb93fc7bd66e027a8fed8b39a88a",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3588217252339236118"
+    ],
+    "feePaid": {
+     "fee": "3588217252339236118",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "221316970895061653",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3588202477",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 215,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 52,
+     "hash": "0x30db9c8c7762bd89fc4552a7d57ea909022908ff88e5845148bc92fa3b036553",
+     "xor": "936537982143417295711",
+     "dai": "10886969503421795143",
+     "nonce": 8
+    },
+    "after": {
+     "block": 53,
+     "hash": "0xacf533d50f74ad831d928576bb0c0ba50731bb93fc7bd66e027a8fed8b39a88a",
+     "xor": "932899764891078059593",
+     "dai": "11108286474316856796",
+     "nonce": 9
+    },
+    "balanceFee": "3588217252339236118"
+   },
+   "id": "3-nested-swap-batchAll",
+   "title": "utility.batchAll with one swap inside a nested batch",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "works, 1 swaps filled. Advance 8.825572086978817148 XOR, fee 3.588217252339236118 XOR by a weight of 3588202477, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "works",
+     "ok": false
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "1",
+     "ok": false
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3588217252339236118\"]",
+     "observed": "[\"3588217252339236118\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100021312589707326 XOR",
+     "observed": "3.588217252339236118",
+     "ok": true
+    }
+   ],
+   "verdict": "deviates"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x55038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001a4838a7d0a5e7c4f9506e6de5b60252aa3c979dbe012caaba9359079e9a92f69177212e107e9b0fb3ab7fd028cabc98159d6fdb3486b2773c3bdcc6a62b6f187550324000b04040b00041a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b1000000000000000000010000000000000000000000000000000000",
+    "hash": "0xf37caebdbbb98849c2807b0e751bd9acee1dc200b7df54547547d24dd9072d12",
+    "bytes": 215,
+    "nonce": 9,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 53,
+     "birth": 53,
+     "lastBlock": 116
+    },
+    "birthHash": "0xacf533d50f74ad831d928576bb0c0ba50731bb93fc7bd66e027a8fed8b39a88a"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "8825307553474581092",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 55,
+     "at": "2026-12-23T09:45:07.319Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 55,
+     "at": "2026-12-23T09:45:07.319Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x5e611298fb72d91724cf6ec6891cd6f5890f037b0fc129c64d6fa2372c80104a",
+     "best": 56,
+     "at": "2026-12-23T09:45:12.027Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x5e611298fb72d91724cf6ec6891cd6f5890f037b0fc129c64d6fa2372c80104a",
+     "best": 58,
+     "at": "2026-12-23T09:45:25.606Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3587952718835000061",
+   "weight": "3587937943",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 56,
+    "hash": "0x5e611298fb72d91724cf6ec6891cd6f5890f037b0fc129c64d6fa2372c80104a",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3587952718835000061"
+    ],
+    "feePaid": {
+     "fee": "3587952718835000061",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "221147200500405183",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3587937943",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 215,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 55,
+     "hash": "0x19471c828dc98c07c4cfa5bf5a70a4effb8b8f25dbc962b12e7f07de4764546c",
+     "xor": "932899764891078059593",
+     "dai": "11108286474316856796",
+     "nonce": 9
+    },
+    "after": {
+     "block": 56,
+     "hash": "0x5e611298fb72d91724cf6ec6891cd6f5890f037b0fc129c64d6fa2372c80104a",
+     "xor": "929261812172243059532",
+     "dai": "11329433674817261979",
+     "nonce": 10
+    },
+    "balanceFee": "3587952718835000061"
+   },
+   "id": "3-nested-swap-forceBatch",
+   "title": "utility.forceBatch with one swap inside a nested batch",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "works, 1 swaps filled. Advance 8.825307553474581092 XOR, fee 3.587952718835000061 XOR by a weight of 3587937943, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "works",
+     "ok": false
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "1",
+     "ok": false
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3587952718835000061\"]",
+     "observed": "[\"3587952718835000061\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100021312589707326 XOR",
+     "observed": "3.587952718835000061",
+     "ok": true
+    }
+   ],
+   "verdict": "deviates"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x91048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001f494d44799db6bd400637b35cd6842e8b2e2e87bc7b411fa221699ef92c0f3757b837e4478ff30114212ba4906717ff898e4ad0845573082bbefeee4def7c780850328000b00081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b100000000000000000001000000000000000000000000000000000015010200000000000000000000000000000000000000000000000000000000000000d285b7130676fff64d3283ad3290861fee909bef6ceee7640b4bceaf67046b650000c16ff28623000000000000000000",
+    "hash": "0x61686277a6113c106886175c157b4580e2d3abbeab3f3f9509fee215cd1be2e5",
+    "bytes": 294,
+    "nonce": 10,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 56,
+     "birth": 56,
+     "lastBlock": 119
+    },
+    "birthHash": "0x5e611298fb72d91724cf6ec6891cd6f5890f037b0fc129c64d6fa2372c80104a"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "9161045655280448118",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 58,
+     "at": "2026-12-23T09:45:25.783Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 58,
+     "at": "2026-12-23T09:45:25.783Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xe8355270798bc8626d3ab6338258c4f1524e4157471843f4285cc6182e5405fc",
+     "best": 59,
+     "at": "2026-12-23T09:45:30.034Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xe8355270798bc8626d3ab6338258c4f1524e4157471843f4285cc6182e5405fc",
+     "best": 61,
+     "at": "2026-12-23T09:45:43.207Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3923690820640867087",
+   "weight": "3923668774",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 59,
+    "hash": "0xe8355270798bc8626d3ab6338258c4f1524e4157471843f4285cc6182e5405fc",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3923690820640867087"
+    ],
+    "feePaid": {
+     "fee": "3923690820640867087",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "220977625375025654",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3923668774",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "balances.Transfer",
+     "assets.Transfer",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 294,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 58,
+     "hash": "0x6e2739632ae6702f82c8c5405528aa330f4000a47ee6cfba263aba054f3b417d",
+     "xor": "929261812172243059532",
+     "dai": "11329433674817261979",
+     "nonce": 10
+    },
+    "after": {
+     "block": 59,
+     "hash": "0xe8355270798bc8626d3ab6338258c4f1524e4157471843f4285cc6182e5405fc",
+     "xor": "925278121351602192445",
+     "dai": "11550411300192287633",
+     "nonce": 11
+    },
+    "balanceFee": "3923690820640867087"
+   },
+   "id": "4-swap-and-transfer-batch",
+   "title": "utility.batch with one swap and one transfer",
+   "expected": "Works, at 1.496 XOR or more per swap",
+   "observed": "works, 1 swaps filled. Advance 9.161045655280448118 XOR, fee 3.923690820640867087 XOR by a weight of 3923668774, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "works",
+     "observed": "works",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3923690820640867087\"]",
+     "observed": "[\"3923690820640867087\"]",
+     "ok": true
+    },
+    {
+     "what": "fee per swap",
+     "expected": "1.496 XOR or more, rounded to three decimals",
+     "observed": "3.923690820640867087",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x91048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f6001a6233967c4bacbb075a3a5b9652ef85d8b80a48c9d814bbaad5d3099d13fcb0f986b92c2b471d77d6bd010ecf8b7b2d6e70830a0c8d1da67eb0f2dc526996681b5032c000b02081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b100000000000000000001000000000000000000000000000000000015010200000000000000000000000000000000000000000000000000000000000000d285b7130676fff64d3283ad3290861fee909bef6ceee7640b4bceaf67046b650000c16ff28623000000000000000000",
+    "hash": "0xb65bb5acc7d2d2462b88330787f74d15ffd125ae4522e230f7a15feb4dfc5780",
+    "bytes": 294,
+    "nonce": 11,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 59,
+     "birth": 59,
+     "lastBlock": 122
+    },
+    "birthHash": "0xe8355270798bc8626d3ab6338258c4f1524e4157471843f4285cc6182e5405fc"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "9161512060406355268",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 61,
+     "at": "2026-12-23T09:45:43.443Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 61,
+     "at": "2026-12-23T09:45:43.448Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x68d20625c7cf36d367a680429433fb601f401ccb7e6c13de67078cb47258c541",
+     "best": 62,
+     "at": "2026-12-23T09:45:49.696Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x68d20625c7cf36d367a680429433fb601f401ccb7e6c13de67078cb47258c541",
+     "best": 64,
+     "at": "2026-12-23T09:46:00.774Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3924157225766774238",
+   "weight": "3924135180",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 62,
+    "hash": "0x68d20625c7cf36d367a680429433fb601f401ccb7e6c13de67078cb47258c541",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3924157225766774238"
+    ],
+    "feePaid": {
+     "fee": "3924157225766774238",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "220808245219573843",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3924135180",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "balances.Transfer",
+     "assets.Transfer",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 294,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 61,
+     "hash": "0xa6acd76788e5a1ec4ee684bdb3bad9181528c05e66e5a578da47cbaf44960152",
+     "xor": "925278121351602192445",
+     "dai": "11550411300192287633",
+     "nonce": 11
+    },
+    "after": {
+     "block": 62,
+     "hash": "0x68d20625c7cf36d367a680429433fb601f401ccb7e6c13de67078cb47258c541",
+     "xor": "921293964125835418207",
+     "dai": "11771219545411861476",
+     "nonce": 12
+    },
+    "balanceFee": "3924157225766774238"
+   },
+   "id": "4-swap-and-transfer-batchAll",
+   "title": "utility.batchAll with one swap and one transfer",
+   "expected": "Works, at 1.496 XOR or more per swap",
+   "observed": "works, 1 swaps filled. Advance 9.161512060406355268 XOR, fee 3.924157225766774238 XOR by a weight of 3924135180, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "works",
+     "observed": "works",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3924157225766774238\"]",
+     "observed": "[\"3924157225766774238\"]",
+     "ok": true
+    },
+    {
+     "what": "fee per swap",
+     "expected": "1.496 XOR or more, rounded to three decimals",
+     "observed": "3.924157225766774238",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "works",
+   "order": {
+    "hex": "0x91048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f600110a4803b5d1bb963668baa091fd288fa551d9a65f5706cae0a70ae0b081dd80ca1b335c2fcac00617cc164b26941ecd4f51f4eb59d7a4616c5802d944f0afd8fe50330000b04081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b100000000000000000001000000000000000000000000000000000015010200000000000000000000000000000000000000000000000000000000000000d285b7130676fff64d3283ad3290861fee909bef6ceee7640b4bceaf67046b650000c16ff28623000000000000000000",
+    "hash": "0xb701b7cd981e8870ce8eebf4be2f823cd992909dbec21bd36e28d6b32a553cc3",
+    "bytes": 294,
+    "nonce": 12,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 62,
+     "birth": 62,
+     "lastBlock": 125
+    },
+    "birthHash": "0x68d20625c7cf36d367a680429433fb601f401ccb7e6c13de67078cb47258c541"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "9161022993322919038",
+   "affordableWithPlanBalance": true,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 64,
+     "at": "2026-12-23T09:46:01.044Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 64,
+     "at": "2026-12-23T09:46:01.044Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xbbfdc039fb6e7dc1bd7811996826983586b982959d0cc2771600c013adb88428",
+     "best": 65,
+     "at": "2026-12-23T09:46:06.047Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xbbfdc039fb6e7dc1bd7811996826983586b982959d0cc2771600c013adb88428",
+     "best": 67,
+     "at": "2026-12-23T09:46:19.754Z"
+    }
+   ],
+   "result": "works",
+   "fee": "3923668158683338008",
+   "weight": "3923646112",
+   "route": [
+    "XYKPool",
+    "MulticollateralBondingCurvePool"
+   ],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 65,
+    "hash": "0xbbfdc039fb6e7dc1bd7811996826983586b982959d0cc2771600c013adb88428",
+    "index": 1,
+    "success": true,
+    "error": null,
+    "feeWithdrawn": [
+     "3923668158683338008"
+    ],
+    "feePaid": {
+     "fee": "3923668158683338008",
+     "tip": "0"
+    },
+    "exchanges": [
+     {
+      "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assetIn": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "assetOut": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "amountIn": "50000000000000000",
+      "amountOut": "220639059735273933",
+      "sources": [
+       "XYKPool",
+       "MulticollateralBondingCurvePool"
+      ]
+     }
+    ],
+    "refTime": "3923646112",
+    "events": [
+     "balances.Withdraw",
+     "balances.Transfer",
+     "assets.Transfer",
+     "balances.Transfer",
+     "assets.Transfer",
+     "tokens.Transfer",
+     "assets.Transfer",
+     "technical.SwapSuccess",
+     "liquidityProxy.Exchange",
+     "utility.ItemCompleted",
+     "balances.Transfer",
+     "assets.Transfer",
+     "utility.ItemCompleted",
+     "utility.BatchCompleted",
+     "balances.Deposit",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicSuccess"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 294,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 64,
+     "hash": "0xd3a2f3693886fcfaa73a4801ffa9effdaddfa683853825a0cf2e78cfc28d0918",
+     "xor": "921293964125835418207",
+     "dai": "11771219545411861476",
+     "nonce": 12
+    },
+    "after": {
+     "block": 65,
+     "hash": "0xbbfdc039fb6e7dc1bd7811996826983586b982959d0cc2771600c013adb88428",
+     "xor": "917310295967152080199",
+     "dai": "11991858605147135409",
+     "nonce": 13
+    },
+    "balanceFee": "3923668158683338008"
+   },
+   "id": "4-swap-and-transfer-forceBatch",
+   "title": "utility.forceBatch with one swap and one transfer",
+   "expected": "Works, at 1.496 XOR or more per swap",
+   "observed": "works, 1 swaps filled. Advance 9.161022993322919038 XOR, fee 3.923668158683338008 XOR by a weight of 3923646112, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "works",
+     "observed": "works",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "1",
+     "observed": "1",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"3923668158683338008\"]",
+     "observed": "[\"3923668158683338008\"]",
+     "ok": true
+    },
+    {
+     "what": "fee per swap",
+     "expected": "1.496 XOR or more, rounded to three decimals",
+     "observed": "3.923668158683338008",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "filtered",
+   "order": {
+    "hex": "0xf9048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f600152683975fc60ee59d0d55ec584b1752ea095c9fa29495bf3f5c045856efa625156d5ad3cec09e40e3c9e4f4a9fda6370e8aae47a0b0946e57660ece66ed69589150034000b00040b00081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0xddd9c9181aa16ab80ebfaf79bbb0909e27e2534e1e70f1822e36e1df2b0d41c0",
+    "bytes": 320,
+    "nonce": 13,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 1,
+     "birth": 65,
+     "lastBlock": 128
+    },
+    "birthHash": "0xbbfdc039fb6e7dc1bd7811996826983586b982959d0cc2771600c013adb88428"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "16725055943524934870",
+   "affordableWithPlanBalance": false,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 67,
+     "at": "2026-12-23T09:46:19.873Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 67,
+     "at": "2026-12-23T09:46:19.873Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xc720c23cc5ef12eccf76768fd25c1a66128460d481684261fc46b509e04c8e3e",
+     "best": 68,
+     "at": "2026-12-23T09:46:24.021Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xc720c23cc5ef12eccf76768fd25c1a66128460d481684261fc46b509e04c8e3e",
+     "best": 70,
+     "at": "2026-12-23T09:46:37.413Z"
+    }
+   ],
+   "result": "filtered",
+   "fee": "16725055943524934870",
+   "weight": "16725055288",
+   "route": [],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 68,
+    "hash": "0xc720c23cc5ef12eccf76768fd25c1a66128460d481684261fc46b509e04c8e3e",
+    "index": 1,
+    "success": false,
+    "error": "system.CallFiltered",
+    "feeWithdrawn": [
+     "16725055943524934870"
+    ],
+    "feePaid": {
+     "fee": "16725055943524934870",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "16725055288",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 320,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 67,
+     "hash": "0x29931a153b86cc897f9fe308527c90c92e56c0a5d98d0d85692ec64c6fb32830",
+     "xor": "917310295967152080199",
+     "dai": "11991858605147135409",
+     "nonce": 13
+    },
+    "after": {
+     "block": 68,
+     "hash": "0xc720c23cc5ef12eccf76768fd25c1a66128460d481684261fc46b509e04c8e3e",
+     "xor": "900585240023627145329",
+     "dai": "11991858605147135409",
+     "nonce": 14
+    },
+    "balanceFee": "16725055943524934870"
+   },
+   "id": "extra-nested-two-swaps-batch",
+   "title": "utility.batch with a purchase and a sale inside a nested batch",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "filtered, 0 swaps filled. Advance 16.72505594352493487 XOR, fee 16.72505594352493487 XOR by a weight of 16725055288, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "filtered",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"16725055943524934870\"]",
+     "observed": "[\"16725055943524934870\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100031812589707326 XOR",
+     "observed": "16.72505594352493487",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "filtered",
+   "order": {
+    "hex": "0xf9048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f60010864f74c0fdd3cc2e8e0b616ead78ffdcfbe2df6564f8a4b4a43769767e4296278cc0e4217faba94003a5fd74921203404a63b63bfd1eb14be439f66ee86988e450038000b02040b00081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0xeb9f0312e3eba63165b2a8a5af9a62bf026447be9151cc1bd325af24b0e0389c",
+    "bytes": 320,
+    "nonce": 14,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 4,
+     "birth": 68,
+     "lastBlock": 131
+    },
+    "birthHash": "0xc720c23cc5ef12eccf76768fd25c1a66128460d481684261fc46b509e04c8e3e"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "16725309646049469335",
+   "affordableWithPlanBalance": false,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 70,
+     "at": "2026-12-23T09:46:37.701Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 70,
+     "at": "2026-12-23T09:46:37.701Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0x73cdf90e0dc9e790d01cb206bed23d77d55acf195435083502266b61ea53c561",
+     "best": 71,
+     "at": "2026-12-23T09:46:42.220Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0x73cdf90e0dc9e790d01cb206bed23d77d55acf195435083502266b61ea53c561",
+     "best": 73,
+     "at": "2026-12-23T09:46:55.989Z"
+    }
+   ],
+   "result": "filtered",
+   "fee": "16725309646049469335",
+   "weight": "16725308991",
+   "route": [],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 71,
+    "hash": "0x73cdf90e0dc9e790d01cb206bed23d77d55acf195435083502266b61ea53c561",
+    "index": 1,
+    "success": false,
+    "error": "system.CallFiltered",
+    "feeWithdrawn": [
+     "16725309646049469335"
+    ],
+    "feePaid": {
+     "fee": "16725309646049469335",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "16725308991",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 320,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 70,
+     "hash": "0xc637439e1245a2d776fe2bd41aa8ee28e7e52f20e80a5abbf38edf7e30acd05c",
+     "xor": "900585240023627145329",
+     "dai": "11991858605147135409",
+     "nonce": 14
+    },
+    "after": {
+     "block": 71,
+     "hash": "0x73cdf90e0dc9e790d01cb206bed23d77d55acf195435083502266b61ea53c561",
+     "xor": "883859930377577675994",
+     "dai": "11991858605147135409",
+     "nonce": 15
+    },
+    "balanceFee": "16725309646049469335"
+   },
+   "id": "extra-nested-two-swaps-batchAll",
+   "title": "utility.batchAll with a purchase and a sale inside a nested batch",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "filtered, 0 swaps filled. Advance 16.725309646049469335 XOR, fee 16.725309646049469335 XOR by a weight of 16725308991, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "filtered",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"16725309646049469335\"]",
+     "observed": "[\"16725309646049469335\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100031812589707326 XOR",
+     "observed": "16.725309646049469335",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  },
+  {
+   "sourceSuggests": "filtered",
+   "order": {
+    "hex": "0xf9048446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f600176b3f2b148a5a8d318f37e96db54eb14578b4c83cad4fb7cb0d12387968ba72e8f49662f503e85b0522f7dcef6bf0fa0a031595fe6e5a8dd51a612dc843b338175003c000b04040b00081a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000c52ebca2b10000000000000000000100000000000000000000000000000000001a000000000002000600000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000010000000000000000000000000000000000",
+    "hash": "0xeb38cfd056077fd561f96beacaf7f8ed5698271c5342899028cf313b1246d107",
+    "bytes": 320,
+    "nonce": 15,
+    "tip": "0",
+    "era": {
+     "period": 64,
+     "phase": 7,
+     "birth": 71,
+     "lastBlock": 134
+    },
+    "birthHash": "0x73cdf90e0dc9e790d01cb206bed23d77d55acf195435083502266b61ea53c561"
+   },
+   "feeBasis": "Charged by weight, not the flat swap fee. The weight follows the route and the state of the pools, so this amount holds for this chain and this route only. Before the batch runs, the node takes the fee for the largest possible weight (the advance) and pays back what was not used. A filtered batch gets nothing back.",
+   "advance": "16725045112545233279",
+   "affordableWithPlanBalance": false,
+   "refusal": null,
+   "statuses": [
+    {
+     "status": "ready",
+     "detail": null,
+     "best": 73,
+     "at": "2026-12-23T09:46:56.228Z"
+    },
+    {
+     "status": "broadcast",
+     "detail": null,
+     "best": 73,
+     "at": "2026-12-23T09:46:56.229Z"
+    },
+    {
+     "status": "inBlock",
+     "detail": "0xec81f350ded2bf74b250237c035c9f49def0bf997b6a5c4a1b6ab08a2f49ebc6",
+     "best": 74,
+     "at": "2026-12-23T09:47:00.061Z"
+    },
+    {
+     "status": "finalized",
+     "detail": "0xec81f350ded2bf74b250237c035c9f49def0bf997b6a5c4a1b6ab08a2f49ebc6",
+     "best": 76,
+     "at": "2026-12-23T09:47:13.044Z"
+    }
+   ],
+   "result": "filtered",
+   "fee": "16725045112545233279",
+   "weight": "16725044457",
+   "route": [],
+   "innerErrors": [],
+   "inclusion": {
+    "block": 74,
+    "hash": "0xec81f350ded2bf74b250237c035c9f49def0bf997b6a5c4a1b6ab08a2f49ebc6",
+    "index": 1,
+    "success": false,
+    "error": "system.CallFiltered",
+    "feeWithdrawn": [
+     "16725045112545233279"
+    ],
+    "feePaid": {
+     "fee": "16725045112545233279",
+     "tip": "0"
+    },
+    "exchanges": [],
+    "refTime": "16725044457",
+    "events": [
+     "balances.Withdraw",
+     "xorFee.FeeWithdrawn",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "balances.Rescinded",
+     "transactionPayment.TransactionFeePaid",
+     "system.ExtrinsicFailed"
+    ],
+    "who": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+    "bytes": 320,
+    "multiplier": "142856875128153322858",
+    "before": {
+     "block": 73,
+     "hash": "0x7ad52d3b1c4be8950e1619fa28b3b0c0f12fb03000652b34f266d0dfa32e20bf",
+     "xor": "883859930377577675994",
+     "dai": "11991858605147135409",
+     "nonce": 15
+    },
+    "after": {
+     "block": 74,
+     "hash": "0xec81f350ded2bf74b250237c035c9f49def0bf997b6a5c4a1b6ab08a2f49ebc6",
+     "xor": "867134885265032442715",
+     "dai": "11991858605147135409",
+     "nonce": 16
+    },
+    "balanceFee": "16725045112545233279"
+   },
+   "id": "extra-nested-two-swaps-forceBatch",
+   "title": "utility.forceBatch with a purchase and a sale inside a nested batch",
+   "expected": "CallFiltered. Probably included and charged by weight. No swap happens",
+   "observed": "filtered, 0 swaps filled. Advance 16.725045112545233279 XOR, fee 16.725045112545233279 XOR by a weight of 16725044457, on this route and in this state of the chain",
+   "checks": [
+    {
+     "what": "result",
+     "expected": "filtered",
+     "observed": "filtered",
+     "ok": true
+    },
+    {
+     "what": "swaps filled",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "fee in the event",
+     "expected": "[\"16725045112545233279\"]",
+     "observed": "[\"16725045112545233279\"]",
+     "ok": true
+    },
+    {
+     "what": "charged by weight",
+     "expected": "more than the flat fee of 0.100031812589707326 XOR",
+     "observed": "16.725045112545233279",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  }
+ ]
+}

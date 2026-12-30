@@ -1,0 +1,60 @@
+== closing.py: exact resamples of ten starts, turning points of the robust table
+net starts 10 signed 8 weight 1.0 no share 0.0638 above 1 0.0638 {0.025: 0.606, 0.5: 0.847, 0.975: 9.0}
+marked starts 10 signed 8 weight 1.0 no share 0.0 above 1 0 {0.025: 0.344, 0.5: 0.607, 0.975: 0.845}
+lot spendable startMean never: at full persistence worst -0.246 best 0.101 | without ceiling 0.728
+lot spendable pooled never: at full persistence worst -0.333 best 0.038 | without ceiling 0.956
+lot marked startMean 0.818 | without ceiling 0.208
+lot marked pooled never: at full persistence worst -0.092 best 0.089 | without ceiling 0.401
+session hourly spendable never: at full persistence worst -0.055 best 0.036 | 
+session hourly marked 0.138 | 
+session persistent spendable never: at full persistence worst -0.045 best 0.037 | 
+session persistent marked 0.081 | 
+today hourly spendable never: at full persistence worst -0.055 best 0.039 | {'stopped': 'never: at full persistence worst -0.055 best -0.055', 'fast': '0.692'}
+today hourly marked 0.157 | {'stopped': '0.260', 'fast': '0.157'}
+today persistent spendable never: at full persistence worst -0.045 best 0.036 | {'stopped': 'never: at full persistence worst -0.045 best -0.045', 'fast': '0.648'}
+today persistent marked 0.064 | {'stopped': '0.154', 'fast': '0.064'}
+
+== twostate.py: false stops when the weeks are calm or bad
+0.122 0.046 one condition 8.4% two conditions 3.9% needs 158 bad rate 0.34 share 0.09 calm 0.10 Cantelli 11.7%
+0.122 0.08 one condition 13.7% two conditions 6.4% needs 158 bad rate 0.34 share 0.15 calm 0.08 Cantelli 18.7%
+0.122 0.15 one condition 22.7% two conditions 10.8% needs 158 bad rate 0.34 share 0.24 calm 0.05 Cantelli 30.2%
+0.1225 0.046 one condition 8.5% two conditions 3.9% needs 158 bad rate 0.34 share 0.09 calm 0.10 Cantelli 11.8%
+0.1225 0.08 one condition 13.8% two conditions 6.4% needs 158 bad rate 0.34 share 0.15 calm 0.08 Cantelli 18.9%
+0.1225 0.15 one condition 22.9% two conditions 10.8% needs 158 bad rate 0.34 share 0.25 calm 0.05 Cantelli 30.4%
+
+== second.py: the 22 second-round cuts, located from the published replay
+1 life414 2026-07-26 hour 245 before 10 after 1 orders after 1 moved from 2026-06-14, hours with decisions there 1 
+1 life126 2026-05-31 hour 229 before 37 after 1 orders after 1  
+7 life414 2026-07-26 hour 245 before 10 after 1 orders after 1 moved from 2026-06-14, hours with decisions there 1 
+7 life126 2026-05-31 hour 229 before 37 after 1 orders after 1  
+17 life414 2026-07-26 hour 245 before 10 after 1 orders after 1 moved from 2026-06-14, hours with decisions there 1 
+24 life126 2026-09-06 hour 334 before 20 after 1 orders after 1 moved from 2026-08-23, hours with decisions there 1 
+27 life414 2026-07-26 hour 245 before 10 after 1 orders after 1 moved from 2026-06-14, hours with decisions there 1 
+28 life126 2026-07-26 hour 207 before 10 after 1 orders after 1  
+31 life414 2026-06-28 hour 334 before 16 after 2 orders after 1  
+34 life414 2026-07-26 hour 207 before 4 after 1 orders after 1  
+35 life414 2026-07-26 hour 207 before 4 after 1 orders after 1  
+36 life414 2026-06-28 hour 334 before 14 after 3 orders after 2  
+37 life414 2026-06-28 hour 334 before 16 after 3 orders after 2  
+40 life414 2026-07-26 hour 207 before 4 after 1 orders after 1  
+41 life414 2026-07-26 hour 207 before 4 after 1 orders after 1  
+42 life414 2026-06-28 hour 334 before 14 after 3 orders after 2  
+43 life414 2026-06-28 hour 334 before 16 after 3 orders after 2  
+50 life414 2026-06-14 hour 157 before 8 after 1 orders after 1  
+50 life126 2026-06-14 hour 157 before 8 after 1 orders after 1  
+53 life414 2026-06-22 hour 273 before 6 after 1 orders after 1 moved from 2026-06-19, hours with decisions there 1 
+62 life414 2026-06-28 hour 334 before 14 after 3 orders after 2  
+63 life414 2026-06-28 hour 334 before 15 after 1 orders after 1  
+agree 22 of 22 moved 6 distinct 7
+
+== recount.py: forecasts and coverage of the first round
+label files 48 [(372, 4), (786, 2), (813, 2), (766, 2)]
+forecasts 10205 newest label ended exactly at the start 5603 {'primary': 48, 'normal': 4, 'slow': 4, 'hour': 4, 'rolling': 4}
+[(0, 5603), (120, 60), (144, 602), (168, 60), (192, 60), (216, 60), (24, 449), (240, 60), (264, 60), (288, 60), (312, 60), (336, 300)]
+512 Counter({'passed': 470, 'inconclusive': 42}) 22 Counter({'passed': 22})
+reserves 106 2 11.5 51 below five 16 | inconclusive 22 (5, 38)
+delays 128 1 10.5 48 below five 33 | inconclusive 0 []
+haircut 116 6 9.0 14 below five 0 | inconclusive 12 (31, 61)
+all 350 1 11.0 51 49
+61 in [(14, 'haircut', 'inconclusive'), (15, 'haircut', 'inconclusive'), (15, 'haircut', 'inconclusive'), (19, 'haircut', 'inconclusive'), (20, 'haircut', 'inconclusive'), (20, 'haircut', 'inconclusive')]
+same cells True hours 7

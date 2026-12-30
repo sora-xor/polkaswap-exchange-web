@@ -1,12 +1,12 @@
+import { DAI, KUSD } from '@/lib/substrate/sdk/assets/consts';
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageNames } from '@/consts';
 import { BreakpointClass } from '@/consts/layout';
-import { computed, defineComponent, h, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 
 const usePiniaTelemetryMock = vi.fn();
 const pushMock = vi.fn();
-const orderBookStoreStub = { $id: 'order-book-store-stub' };
 
 const settingsStoreStub = reactive({
   $id: 'settings-store-stub',
@@ -21,20 +21,17 @@ const walletStoreStub = reactive({
 const orderBookIdRef = ref('orderbook-aaa-bbb');
 const baseAssetRef = ref({ symbol: 'AAA', address: 'addr-1' });
 const quoteAssetRef = ref({ symbol: 'BBB', address: 'addr-2' });
-const orderBooksRef = ref<Record<string, any>>({
-  foo: {
-    orderBookId: { base: 'addr-1', quote: 'addr-2', dexId: 0 },
-    status: 2,
+const orderBookStoreStub = {
+  $id: 'order-book-store-stub',
+  orderBooks: {
+    foo: { orderBookId: { base: 'addr-1', quote: 'addr-2', dexId: 0 }, status: 2 },
   },
-});
-
-const setCurrentOrderBookMock = vi.fn();
-const getOrderBooksInfoMock = vi.fn().mockResolvedValue(undefined);
-const subscribeToOrderBookStatsMock = vi.fn().mockResolvedValue(undefined);
-const unsubscribeFromOrderBookStatsMock = vi.fn();
-const unsubscribeFromBidsAndAsksMock = vi.fn();
-const updateBalanceSubscriptionMock = vi.fn().mockResolvedValue(undefined);
-const updateOrderBooksStatsMock = vi.fn().mockResolvedValue(undefined);
+  setCurrentOrderBook: vi.fn(),
+  getOrderBooksInfo: vi.fn(async () => undefined),
+  subscribeToOrderBookStats: vi.fn(async () => undefined),
+  unsubscribeFromOrderBookStats: vi.fn(),
+  unsubscribeFromBidsAndAsks: vi.fn(),
+};
 
 const firstRouteAddressRef = ref('addr-1');
 const secondRouteAddressRef = ref('addr-2');
@@ -45,10 +42,10 @@ const routeMock = reactive({
 const parseCurrentRouteMock = vi.fn(() => true);
 const updateRouteAfterSelectTokensMock = vi.fn();
 type TokensChangeHandler = (params: { firstAddress: string; secondAddress: string }) => Promise<void> | void;
-let tokensChangeHandler: TokensChangeHandler | null = null;
+let tokensChangeHandler: TokensChangeHandler;
 
 vi.mock('@/composables/usePiniaTelemetry', () => ({
-  usePiniaTelemetry: (...args: unknown[]) => usePiniaTelemetryMock(...args),
+  usePiniaTelemetry: usePiniaTelemetryMock,
 }));
 
 vi.mock('@/stores/orderBook', () => ({
@@ -65,22 +62,9 @@ vi.mock('@/stores/wallet', () => ({
 
 vi.mock('@/composables/useOrderBook', () => ({
   useOrderBook: () => ({
-    orderBookId: computed(() => orderBookIdRef.value),
-    baseAsset: computed(() => baseAssetRef.value),
-    quoteAsset: computed(() => quoteAssetRef.value),
-  }),
-}));
-
-vi.mock('@/composables/useOrderBookManagement', () => ({
-  useOrderBookManagement: () => ({
-    orderBooks: computed(() => orderBooksRef.value),
-    setCurrentOrderBook: (...args: unknown[]) => setCurrentOrderBookMock(...args),
-    getOrderBooksInfo: (...args: unknown[]) => getOrderBooksInfoMock(...args),
-    subscribeToOrderBookStats: (...args: unknown[]) => subscribeToOrderBookStatsMock(...args),
-    unsubscribeFromOrderBookStats: (...args: unknown[]) => unsubscribeFromOrderBookStatsMock(...args),
-    unsubscribeFromBidsAndAsks: (...args: unknown[]) => unsubscribeFromBidsAndAsksMock(...args),
-    updateBalanceSubscription: (...args: unknown[]) => updateBalanceSubscriptionMock(...args),
-    updateOrderBooksStats: (...args: unknown[]) => updateOrderBooksStatsMock(...args),
+    orderBookId: orderBookIdRef,
+    baseAsset: baseAssetRef,
+    quoteAsset: quoteAssetRef,
   }),
 }));
 
@@ -97,94 +81,24 @@ vi.mock('@/shared/navigation/useSelectedTokensRoute', () => ({
   },
 }));
 
-vi.mock('vue-router', async () => {
-  const actual = await vi.importActual<typeof import('vue-router')>('vue-router');
-  return {
-    ...actual,
-    useRouter: () => ({
-      push: (...args: unknown[]) => pushMock(...args),
-    }),
-  };
-});
-
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: pushMock }) }));
 vi.mock('@/composables/useLoading', () => ({
-  useLoading: () => ({
-    withApi: async (cb: () => Promise<void> | void) => {
-      await cb();
-    },
-  }),
+  useLoading: () => ({ withApi: (callback: () => Promise<void>) => callback() }),
 }));
 
-vi.mock('@/features/misc/components/order-book/BookWidget.vue', () => ({
-  default: defineComponent({
-    name: 'BookWidget',
-    setup(_props, { slots }) {
-      return () => h('div', { class: 'book-widget-stub' }, slots.default?.());
-    },
-  }),
-}));
+const widget = { default: { template: '<div />' } };
+vi.mock('@/features/misc/components/order-book/BookWidget.vue', () => widget);
+vi.mock('@/features/misc/components/order-book/SetLimitOrderWidget.vue', () => widget);
+vi.mock('@/features/misc/components/order-book/HistoryOrderWidget.vue', () => widget);
+vi.mock('@/features/misc/components/order-book/BookChartsWidget.vue', () => widget);
+vi.mock('@/features/misc/components/order-book/MarketTradesWidget.vue', () => widget);
+vi.mock('@/features/misc/components/order-book/Dialogs/CustomisePage.vue', () => widget);
 
-vi.mock('@/features/misc/components/order-book/SetLimitOrderWidget.vue', () => ({
-  default: defineComponent({
-    name: 'SetLimitOrderWidget',
-    setup(_props, { slots }) {
-      return () => h('div', { class: 'set-limit-order-widget-stub' }, slots.default?.());
-    },
-  }),
-}));
-
-vi.mock('@/features/misc/components/order-book/HistoryOrderWidget.vue', () => ({
-  default: defineComponent({
-    name: 'HistoryOrderWidget',
-    setup(_props, { slots }) {
-      return () => h('div', { class: 'history-order-widget-stub' }, slots.default?.());
-    },
-  }),
-}));
-
-vi.mock('@/features/misc/components/order-book/BookChartsWidget.vue', () => ({
-  default: defineComponent({
-    name: 'BookChartsWidget',
-    setup(_props, { slots }) {
-      return () => h('div', { class: 'book-charts-widget-stub' }, slots.default?.());
-    },
-  }),
-}));
-
-vi.mock('@/features/misc/components/order-book/MarketTradesWidget.vue', () => ({
-  default: defineComponent({
-    name: 'MarketTradesWidget',
-    setup(_props, { slots }) {
-      return () => h('div', { class: 'market-trades-widget-stub' }, slots.default?.());
-    },
-  }),
-}));
-
-vi.mock('@/features/misc/components/order-book/Dialogs/CustomisePage.vue', () => ({
-  default: defineComponent({
-    name: 'CustomisePageWidget',
-    setup(_props, { slots }) {
-      return () => h('div', { class: 'customise-page-widget-stub' }, slots.default?.());
-    },
-  }),
-}));
-
-let OrderBookView: any;
-
-beforeAll(async () => {
-  OrderBookView = (await import('@/features/misc/pages/OrderBookPage.vue')).default;
-});
+const OrderBookView = (await import('@/features/misc/pages/OrderBookPage.vue')).default;
 
 beforeEach(() => {
-  usePiniaTelemetryMock.mockClear();
-  pushMock.mockClear();
-  setCurrentOrderBookMock.mockReset();
-  getOrderBooksInfoMock.mockClear();
-  subscribeToOrderBookStatsMock.mockClear();
-  unsubscribeFromOrderBookStatsMock.mockClear();
-  unsubscribeFromBidsAndAsksMock.mockClear();
-  updateRouteAfterSelectTokensMock.mockClear();
-  parseCurrentRouteMock.mockClear();
+  vi.clearAllMocks();
+  orderBookStoreStub.setCurrentOrderBook.mockReset();
   orderBookIdRef.value = 'orderbook-aaa-bbb';
   baseAssetRef.value = { symbol: 'AAA', address: 'addr-1' };
   quoteAssetRef.value = { symbol: 'BBB', address: 'addr-2' };
@@ -199,7 +113,7 @@ beforeEach(() => {
   settingsStoreStub.orderBookEnabled = true;
 });
 
-describe('OrderBookView telemetry', () => {
+describe('OrderBookView', () => {
   it('registers Pinia telemetry with metadata', async () => {
     const wrapper = mount(OrderBookView);
     await flushPromises();
@@ -222,6 +136,21 @@ describe('OrderBookView telemetry', () => {
     wrapper.unmount();
   });
 
+  it('selects an incoming pair through the store and detaches live subscriptions on exit', async () => {
+    const wrapper = mount(OrderBookView);
+    await flushPromises();
+    expect(orderBookStoreStub.subscribeToOrderBookStats).toHaveBeenCalledOnce();
+
+    orderBookStoreStub.setCurrentOrderBook.mockClear();
+    await tokensChangeHandler({ firstAddress: 'addr-1', secondAddress: 'addr-2' });
+    expect(orderBookStoreStub.setCurrentOrderBook).toHaveBeenCalledExactlyOnceWith(
+      orderBookStoreStub.orderBooks.foo.orderBookId
+    );
+    wrapper.unmount();
+    expect(orderBookStoreStub.unsubscribeFromOrderBookStats).toHaveBeenCalledOnce();
+    expect(orderBookStoreStub.unsubscribeFromBidsAndAsks).toHaveBeenCalledOnce();
+  });
+
   it('normalizes trade URL when route params are not provided', async () => {
     firstRouteAddressRef.value = '';
     secondRouteAddressRef.value = '';
@@ -235,6 +164,20 @@ describe('OrderBookView telemetry', () => {
       expect.objectContaining({ address: 'addr-2', symbol: 'BBB' })
     );
 
+    wrapper.unmount();
+  });
+
+  it('uses DAI and KUSD for an empty trade route without a previous pair', async () => {
+    routeMock.params = {};
+    firstRouteAddressRef.value = '';
+    secondRouteAddressRef.value = '';
+    baseAssetRef.value = { address: '', symbol: '' };
+    quoteAssetRef.value = { address: '', symbol: '' };
+    orderBookIdRef.value = '';
+    const wrapper = mount(OrderBookView);
+    await flushPromises();
+
+    expect(updateRouteAfterSelectTokensMock).toHaveBeenCalledExactlyOnceWith(DAI, KUSD);
     wrapper.unmount();
   });
 
@@ -279,7 +222,7 @@ describe('OrderBookView telemetry', () => {
       'addr-2': { address: 'addr-2', symbol: 'XOR' },
     };
     parseCurrentRouteMock.mockReturnValueOnce(false);
-    setCurrentOrderBookMock.mockImplementationOnce(() => {
+    orderBookStoreStub.setCurrentOrderBook.mockImplementationOnce(() => {
       orderBookIdRef.value = 'fallback';
     });
 
@@ -287,7 +230,7 @@ describe('OrderBookView telemetry', () => {
     await flushPromises();
 
     expect(parseCurrentRouteMock).toHaveBeenCalled();
-    expect(setCurrentOrderBookMock).toHaveBeenCalled();
+    expect(orderBookStoreStub.setCurrentOrderBook).toHaveBeenCalled();
 
     wrapper.unmount();
   });

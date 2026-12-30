@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   estimateBuyTradeNetworkFee: vi.fn().mockResolvedValue('1'),
   estimateSellTradeNetworkFee: vi.fn().mockResolvedValue('1'),
   getClaimableInfo: vi.fn(),
+  getMarketState: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock('@/composables/useTranslation', () => ({
@@ -62,7 +63,6 @@ function mountTicket() {
     global: {
       stubs: {
         SButton: { template: '<button><slot /></button>' },
-        PricingCurvePositionChart: { template: '<div data-testid="always-visible-pricing-curve" />' },
       },
     },
   });
@@ -106,14 +106,13 @@ describe('Polkamarkt share purchase language and progressive disclosure', () => 
     wrapper.unmount();
   });
 
-  it('keeps optional settings collapsed, shows the curve, and shows holdings when selling', async () => {
+  it('keeps optional settings collapsed and shows holdings when selling', async () => {
     const wrapper = mountTicket();
     const settings = wrapper.get('[data-testid="trade-settings"]');
     expect(settings.element.tagName).toBe('DETAILS');
     expect(settings.attributes('open')).toBeUndefined();
     expect(settings.get('summary').text()).toBe('Trade settings');
     expect(settings.get('input').element.value).toBe('0.5');
-    expect(wrapper.get('[data-testid="always-visible-pricing-curve"]').element.closest('details')).toBeNull();
     expect(wrapper.get('.trade-ticket__holdings').attributes('open')).toBeUndefined();
 
     const sell = wrapper.findAll('.trade-ticket__tabs button').find((button) => button.text() === 'Sell shares');
@@ -124,31 +123,50 @@ describe('Polkamarkt share purchase language and progressive disclosure', () => 
     wrapper.unmount();
   });
 
-  it('uses quiet empty estimates and shows probability labels only when values are available', async () => {
+  it('uses quiet empty estimates and never shows an unknown price or chance as zero', async () => {
     const wrapper = mountTicket();
     expect(wrapper.findAll('.trade-ticket__quote strong').map((value) => value.text())).toEqual(['—', '—', '—']);
-    expect(wrapper.findAll('.trade-ticket__outcomes small')).toHaveLength(0);
+    expect(wrapper.find('[data-testid="trade-ticket-payout"]').exists()).toBe(false);
     expect(wrapper.get('.trade-ticket__submit').text()).toBe('Enter an amount');
     expect(wrapper.get('.trade-ticket__submit').attributes('disabled')).toBeDefined();
 
-    await wrapper.setProps({
-      market: { ...market, impliedYesProbabilityBps: 0, impliedNoProbabilityBps: 10000 },
-    });
-    expect(wrapper.findAll('.trade-ticket__outcomes small').map((label) => label.text())).toEqual([
-      'Chance 0.00%',
-      'Chance 100.00%',
-    ]);
+    await wrapper.setProps({ market: { ...market, probability: undefined, mechanism: undefined } });
+    expect(wrapper.findAll('.trade-ticket__chance').map((label) => label.text())).toEqual(['—', '—']);
+    expect(wrapper.findAll('.trade-ticket__outcomes small')).toHaveLength(0);
+
+    await wrapper.setProps({ market: { ...market, probability: 0 } });
+    expect(wrapper.findAll('.trade-ticket__chance').map((label) => label.text())).toEqual(['0%', '100%']);
     wrapper.unmount();
   });
 
-  it('puts the trade action before the always-visible curve and keeps shares below it', () => {
+  it('puts settings, shares and reporting after the trade action', () => {
     const wrapper = mountTicket();
-    const submit = wrapper.get('.trade-ticket__submit').element;
-    const curve = wrapper.get('[data-testid="pricing-curve-ticket-helper"]').element;
-    const holdings = wrapper.get('.trade-ticket__holdings').element;
-    expect(submit.compareDocumentPosition(curve) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(curve.compareDocumentPosition(holdings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(curve.closest('details')).toBeNull();
+    const order = [
+      '.trade-ticket__submit',
+      '[data-testid="trade-settings"]',
+      '.trade-ticket__holdings',
+      '[data-testid="early-report-open"]',
+    ].map((selector) => wrapper.get(selector).element);
+    for (let index = 1; index < order.length; index += 1) {
+      expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    wrapper.unmount();
+  });
+
+  it('keeps reporting a result apart from trading, with a way back', async () => {
+    const wrapper = mountTicket();
+    expect(wrapper.findAll('.trade-ticket__tabs button').map((button) => button.text())).toEqual([
+      'Buy shares',
+      'Sell shares',
+    ]);
+
+    await wrapper.get('[data-testid="early-report-open"]').trigger('click');
+    expect(wrapper.find('.trade-ticket__tabs').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="early-report-evidence-uri"]').exists()).toBe(true);
+
+    await wrapper.get('[data-testid="early-report-back"]').trigger('click');
+    expect(wrapper.findAll('.trade-field')[0].text()).toBe('You pay (KUSD)');
+    expect(wrapper.find('[data-testid="early-report-evidence-uri"]').exists()).toBe(false);
     wrapper.unmount();
   });
 

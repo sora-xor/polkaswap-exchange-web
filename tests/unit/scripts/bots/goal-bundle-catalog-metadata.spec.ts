@@ -8,6 +8,7 @@ import {
   metadataFixtureDigest as digest,
   metadataFixtureSha as sha,
 } from '../../../fixtures/bots/goal-bundle-metadata';
+import { selectionBlocksPerMinute } from './goal-study-bundle-fixtures';
 import { createGoalBundleStudyFixture } from '../../../fixtures/bots/goal-bundle-study';
 import { buildGoalMetadataReplayRawManifest } from '../../../../scripts/bots/goal-qualification-metadata-replay';
 import { goalQualificationDigest } from '@/features/bot-trading/goal-qualification';
@@ -362,7 +363,8 @@ describe('browser catalog metadata raw reconstruction', () => {
   });
   // Allow the genuine training and validation replay to complete before checking selection disposal.
   it('uses a real sealed selection for validation and revokes both assertion and profile access on disposal', async () => {
-    const harness = await createGoalBundleStudyFixture(),
+    // The selection uses every scheduled minute of all six episodes.
+    const harness = await createGoalBundleStudyFixture(undefined, selectionBlocksPerMinute),
       fork = harness.fork();
     let verified: GoalBundleCatalogMetadataVerification | undefined,
       admission: GoalBundleMetadataValidationAdmission | undefined;

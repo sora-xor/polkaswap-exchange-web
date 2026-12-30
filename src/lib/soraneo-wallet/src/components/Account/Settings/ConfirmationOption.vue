@@ -17,26 +17,15 @@ import { useWalletStore } from '@/stores/wallet';
 
 import AccountSettingsOption from './Option.vue';
 
-const props = withDefaults(
-  defineProps<{
-    withHint?: boolean;
-  }>(),
-  {
-    withHint: false,
-  }
-);
+defineProps<{ withHint?: boolean }>();
 
 const { t } = useTranslation();
 const walletStore = useWalletStore();
 
 const model = computed({
   get: () => walletStore.isConfirmTxDialogDisabled,
-  set: (value: boolean) => {
-    walletStore.setConfirmTxDialogDisabled(value);
-  },
+  set: walletStore.setConfirmTxDialogDisabled,
 });
 
-defineExpose({
-  model,
-});
+defineExpose({ model });
 </script>

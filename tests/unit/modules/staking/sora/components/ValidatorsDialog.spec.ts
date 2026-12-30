@@ -1,14 +1,15 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { computed, defineComponent, h, nextTick, ref } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick, ref } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { dialogBaseStub, infoLineStub } from '@tests/stubs/walletComponents';
 import ValidatorsDialog from '@/modules/staking/sora/components/ValidatorsDialog.vue';
 
 const stakingInfoRef = ref({ myValidators: ['validator-1'] });
 const validatorsRef = ref([{ address: 'validator-1' }, { address: 'validator-2' }]);
 const selectedValidatorsRef = ref([{ address: 'validator-2' }]);
 const maxNominationsRef = ref(4);
-const xorRef = ref({ symbol: 'XOR', balance: { transferable: '100' } });
+const xorRef = ref({ symbol: 'XOR', decimals: 18, balance: { transferable: '100' } });
 const stashRef = ref('stash-1');
 
 const nominateMock = vi.fn();
@@ -16,17 +17,16 @@ const getNominateNetworkFeeMock = vi.fn();
 const setStakingInfoMock = vi.fn();
 
 vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
-  __esModule: true,
   useSoraStaking: () => ({
-    stakingInfo: computed(() => stakingInfoRef.value),
-    validators: computed(() => validatorsRef.value),
-    selectedValidators: computed(() => selectedValidatorsRef.value),
+    stakingInfo: stakingInfoRef,
+    validators: validatorsRef,
+    selectedValidators: selectedValidatorsRef,
     selectValidators: (value: Array<{ address: string }>) => {
       selectedValidatorsRef.value = value;
     },
-    maxNominations: computed(() => maxNominationsRef.value),
-    xor: computed(() => xorRef.value),
-    stash: computed(() => stashRef.value),
+    maxNominations: maxNominationsRef,
+    xor: xorRef,
+    stash: stashRef,
     formatCodecNumber: (value: string) => value,
     nominate: nominateMock,
     getNominateNetworkFee: getNominateNetworkFeeMock,
@@ -35,27 +35,20 @@ vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
 }));
 
 vi.mock('@/composables/useTransaction', () => ({
-  __esModule: true,
   useTransaction: () => ({
     loading: ref(false),
-    withNotifications: async (handler: () => Promise<void> | void) => {
-      await handler();
-    },
-    withApi: async (handler: () => Promise<void> | void) => {
-      await handler();
-    },
+    withNotifications: (handler: () => Promise<void>) => handler(),
+    withApi: (handler: () => Promise<unknown>) => handler(),
   }),
 }));
 
 vi.mock('@/composables/useFormattedAmount', () => ({
-  __esModule: true,
   useFormattedAmount: () => ({
     getFiatAmountByCodecString: () => '1',
   }),
 }));
 
 vi.mock('@/composables/useTranslation', () => ({
-  __esModule: true,
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string | number>) => {
       if (params) return `${key}:${JSON.stringify(params)}`;
@@ -64,42 +57,7 @@ vi.mock('@/composables/useTranslation', () => ({
   }),
 }));
 
-vi.mock('@/utils', async () => {
-  const actual = await vi.importActual<typeof import('@/utils')>('@/utils');
-  return {
-    __esModule: true,
-    ...actual,
-    hasInsufficientXorForFee: (asset: { balance: { transferable: string } }, fee: string) =>
-      BigInt(asset.balance.transferable) < BigInt(fee || '0'),
-  };
-});
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      DialogBase: defineComponent({
-        name: 'DialogBaseStub',
-        props: {
-          visible: { type: Boolean, default: false },
-        },
-        emits: ['update:visible'],
-        setup(_, { slots }) {
-          return () => h('div', { class: 'dialog-base-stub' }, slots.default?.());
-        },
-      }),
-      InfoLine: defineComponent({
-        name: 'InfoLineStub',
-        setup(_, { slots }) {
-          return () => h('div', { class: 'info-line-stub' }, slots.default?.());
-        },
-      }),
-    },
-  });
-});
-
 vi.mock('@/modules/staking/sora/components/StakingHeader.vue', () => ({
-  __esModule: true,
   default: {
     name: 'StakingHeaderStub',
     props: ['mode'],
@@ -109,7 +67,6 @@ vi.mock('@/modules/staking/sora/components/StakingHeader.vue', () => ({
 }));
 
 vi.mock('@/modules/staking/sora/components/ValidatorsList.vue', () => ({
-  __esModule: true,
   default: {
     name: 'ValidatorsListStub',
     props: ['mode'],
@@ -119,7 +76,6 @@ vi.mock('@/modules/staking/sora/components/ValidatorsList.vue', () => ({
 }));
 
 vi.mock('@/modules/staking/sora/components/SelectValidatorsMode.vue', () => ({
-  __esModule: true,
   default: {
     name: 'SelectValidatorsModeStub',
     emits: ['recommended', 'selected'],
@@ -127,16 +83,16 @@ vi.mock('@/modules/staking/sora/components/SelectValidatorsMode.vue', () => ({
   },
 }));
 
-const mountedWrappers: Array<ReturnType<typeof mount>> = [];
-
-const mountComponent = () => {
-  const wrapper = mount(ValidatorsDialog, {
+const mountComponent = () =>
+  mount(ValidatorsDialog, {
     props: {
       visible: true,
       parentLoading: false,
     },
     global: {
       stubs: {
+        DialogBase: dialogBaseStub,
+        InfoLine: infoLineStub,
         's-tabs': { template: '<div class="tabs-stub"><slot /></div>' },
         's-tab': { template: '<div class="tab-stub"><slot /></div>' },
         's-button': {
@@ -149,21 +105,21 @@ const mountComponent = () => {
       },
     },
   });
-  mountedWrappers.push(wrapper);
-  return wrapper;
-};
+
+/** Enter a nomination flow through the same controls as the user. */
+async function enterMode(wrapper: ReturnType<typeof mountComponent>, mode: 'selected' | 'recommended') {
+  await wrapper.get('.confirm').trigger('click');
+  wrapper.getComponent({ name: 'SelectValidatorsModeStub' }).vm.$emit(mode);
+  await nextTick();
+}
 
 describe('ValidatorsDialog.vue', () => {
-  afterEach(() => {
-    mountedWrappers.splice(0).forEach((wrapper) => wrapper.unmount());
-  });
-
   beforeEach(() => {
     stakingInfoRef.value = { myValidators: ['validator-1'] };
     validatorsRef.value = [{ address: 'validator-1' }, { address: 'validator-2' }];
     selectedValidatorsRef.value = [{ address: 'validator-2' }];
     maxNominationsRef.value = 4;
-    xorRef.value = { symbol: 'XOR', balance: { transferable: '100' } };
+    xorRef.value = { symbol: 'XOR', decimals: 18, balance: { transferable: '100' } };
     stashRef.value = 'stash-1';
     nominateMock.mockReset();
     getNominateNetworkFeeMock.mockReset();
@@ -178,12 +134,28 @@ describe('ValidatorsDialog.vue', () => {
     expect(getNominateNetworkFeeMock).toHaveBeenCalledTimes(1);
   });
 
+  it('distinguishes an unavailable nomination fee from a reported zero', async () => {
+    getNominateNetworkFeeMock.mockResolvedValueOnce(null).mockResolvedValueOnce('0');
+    const wrapper = mountComponent();
+    await flushPromises();
+    await enterMode(wrapper, 'selected');
+    expect(wrapper.text()).toContain('noDataText');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
+
+    selectedValidatorsRef.value = [{ address: 'validator-1' }, { address: 'validator-2' }];
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('noDataText');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeUndefined();
+  });
+
   it('nominates and stores the updated validator set in recommended mode', async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    (wrapper.vm as any).handleRecommendedMode();
-    await (wrapper.vm as any).handleConfirm();
+    await enterMode(wrapper, 'recommended');
+    expect(wrapper.get('.confirm').text()).toBe('soraStaking.validators.save');
+    await wrapper.get('.confirm').trigger('click');
+    await flushPromises();
 
     expect(nominateMock).toHaveBeenCalledTimes(1);
     expect(setStakingInfoMock).toHaveBeenCalledWith({
@@ -192,63 +164,59 @@ describe('ValidatorsDialog.vue', () => {
     expect(wrapper.emitted('confirm')).toBeTruthy();
   });
 
-  it('keeps the latest validator-set fee when requests resolve in reverse order', async () => {
-    let resolveFirst!: (fee: string) => void;
-    let resolveSecond!: (fee: string) => void;
-    const firstFee = new Promise<string>((resolve) => {
-      resolveFirst = resolve;
-    });
-    const secondFee = new Promise<string>((resolve) => {
-      resolveSecond = resolve;
-    });
+  it.each(['selection', 'account', 'address'])('drops superseded fees when the %s changes', async (field) => {
+    const first = Promise.withResolvers<string>();
+    const second = Promise.withResolvers<string>();
     const wrapper = mountComponent();
     await flushPromises();
-    (wrapper.vm as any).handleSelectedMode();
-    getNominateNetworkFeeMock.mockImplementationOnce(() => firstFee).mockImplementationOnce(() => secondFee);
+    await enterMode(wrapper, 'selected');
+    getNominateNetworkFeeMock.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
-    selectedValidatorsRef.value = [{ address: 'validator-1' }, { address: 'validator-2' }];
+    if (field === 'selection') {
+      selectedValidatorsRef.value = [{ address: 'validator-1' }, { address: 'validator-2' }];
+      await nextTick();
+      selectedValidatorsRef.value = [{ address: 'validator-2' }];
+    } else if (field === 'account') {
+      stashRef.value = 'stash-2';
+      await nextTick();
+      stashRef.value = 'stash-3';
+    } else {
+      selectedValidatorsRef.value[0].address = 'validator-3';
+      await nextTick();
+      selectedValidatorsRef.value[0].address = 'validator-4';
+    }
     await nextTick();
-    selectedValidatorsRef.value = [{ address: 'validator-2' }];
-    await nextTick();
-
-    expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined();
-
-    resolveSecond('200');
+    expect(wrapper.text()).toContain('noDataText');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
+    second.resolve('200');
     await flushPromises();
-    expect((wrapper.vm as any).nominateNetworkFee).toBe('200');
-    expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.info-line-stub').text()).toContain('200');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
 
-    resolveFirst('10');
+    first.resolve('10');
     await flushPromises();
-    expect((wrapper.vm as any).nominateNetworkFee).toBe('200');
-    expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.info-line-stub').text()).toContain('200');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.confirm').text()).toContain('insufficientBalanceText');
   });
 
-  it('keeps the current account fee when account requests resolve in reverse order', async () => {
-    let resolveFirst!: (fee: string) => void;
-    let resolveSecond!: (fee: string) => void;
-    const firstFee = new Promise<string>((resolve) => {
-      resolveFirst = resolve;
-    });
-    const secondFee = new Promise<string>((resolve) => {
-      resolveSecond = resolve;
-    });
+  it('keeps unchanged and oversized selections disabled until a valid change', async () => {
     const wrapper = mountComponent();
     await flushPromises();
-    (wrapper.vm as any).handleSelectedMode();
-    getNominateNetworkFeeMock.mockImplementationOnce(() => firstFee).mockImplementationOnce(() => secondFee);
-
-    stashRef.value = 'stash-2';
-    await nextTick();
-    stashRef.value = 'stash-3';
-    await nextTick();
-
-    resolveSecond('200');
+    await enterMode(wrapper, 'selected');
+    selectedValidatorsRef.value = [{ address: 'validator-1' }];
     await flushPromises();
-    resolveFirst('10');
+    expect(wrapper.get('.confirm').text()).toBe('soraStaking.validators.alreadyNominated');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
+    maxNominationsRef.value = 1;
+    selectedValidatorsRef.value = validatorsRef.value;
     await flushPromises();
-
-    expect((wrapper.vm as any).nominateNetworkFee).toBe('200');
-    expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.confirm').text()).toBe('soraStaking.validators.tooManyValidators');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
+    maxNominationsRef.value = 2;
+    await nextTick();
+    expect(wrapper.get('.confirm').text()).toContain('soraStaking.validators.selected');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeUndefined();
+    expect(nominateMock).not.toHaveBeenCalled();
   });
 });

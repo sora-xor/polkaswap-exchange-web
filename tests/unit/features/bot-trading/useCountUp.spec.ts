@@ -32,12 +32,15 @@ describe('useCountUp', () => {
     expect(shown()).toBe(7);
   });
 
-  it('eases from its starting value and settles exactly on the target', async () => {
+  it('eases from its starting value and settles exactly on the target', ({ onTestFinished }) => {
     motion(false);
     const frames: FrameRequestCallback[] = [];
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
-    const start = performance.now();
+    // A fractional clock origin can round (start + 500) - start away from exactly 500 ms.
+    const start = 1_000;
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(start);
+    onTestFinished(() => clock.mockRestore());
     const { shown } = harness(ref(100), -50);
     expect(shown()).toBe(-50);
     frames.shift()!(start + 500);
@@ -45,8 +48,11 @@ describe('useCountUp', () => {
     // Ease-out: well past the linear midpoint (25) after half the duration, but not finished.
     expect(midway).toBeGreaterThan(25);
     expect(midway).toBeLessThan(100);
-    while (frames.length) frames.shift()!(start + 2_000);
+    expect(midway).toBe(95.3125);
+    expect(frames).toHaveLength(1);
+    frames.shift()!(start + 1_000);
     expect(shown()).toBe(100);
+    expect(frames).toHaveLength(0);
   });
 
   it('cancels a pending frame when the component unmounts', () => {

@@ -1,240 +1,210 @@
+import type { TransactionReceipt, TransactionResponse } from 'ethers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
 
-// Mock ethersUtil functions used in utils
-vi.mock('@/utils/ethers-util', () => ({
-  default: {
-    getBlockNumber: vi.fn(),
-    getEvmTransaction: vi.fn(),
-    getEvmTransactionReceipt: vi.fn(),
-    calcEvmFee: (gp: any, ga: any) => `fee(${String(gp)},${String(ga)})`,
-  },
+import type { IBridgeTransaction } from '@/lib/substrate/sdk';
+import {
+  getEvmTransactionFee,
+  getEvmTransactionReceiptByHash,
+  onEvmTransactionPending,
+  waitForEvmTransactionMined,
+} from '@/utils/bridge/common/utils';
+
+const provider = vi.hoisted(() => ({
+  calcEvmFee: vi.fn((price: bigint, amount: bigint) => `fee(${price},${amount})`),
+  getBlockNumber: vi.fn(async () => 100),
+  getEvmTransaction: vi.fn(),
+  getEvmTransactionReceipt: vi.fn(),
 }));
-import * as utils from '@/utils/bridge/common/utils';
-import ethersUtil from '@/utils/ethers-util';
+vi.mock('@/utils/ethers-util', () => ({ default: provider }));
+vi.mock('@/utils/bridge/eth/utils', () => ({}));
+vi.mock('@/utils/bridge/evm/utils', () => ({}));
+vi.mock('@/utils/bridge/sub/utils', () => ({}));
 
-// Mock wallet api used by getTransactionEvents
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock();
+const receipt = { fee: 777n, from: '0xabc', blockNumber: 321, blockHash: '0xblock', status: 1 };
+const metadata = { externalNetworkFee: '777', externalBlockHeight: 321, externalBlockId: '0xblock' };
+const update = vi.fn();
+
+/** Return a replaceable transfer with a controllable receipt or wait failure. */
+function transaction(wait = vi.fn().mockResolvedValue(receipt), overrides: Partial<TransactionResponse> = {}) {
+  return {
+    hash: '0xoriginal',
+    to: '0xbridge',
+    data: '0xabcdef',
+    value: 0n,
+    gasPrice: 2n,
+    gasLimit: 3n,
+    blockNumber: 10,
+    replaceableTransaction: vi.fn(() => ({ wait })),
+    ...overrides,
+  } as TransactionResponse;
+}
+
+/** Ethers reports a replacement by rejecting the original wait with the replacement response. */
+function replacedBy(replacement: TransactionResponse, cancelled = false) {
+  const error = Object.assign(new Error('replaced'), {
+    code: 'TRANSACTION_REPLACED',
+    reason: cancelled ? 'cancelled' : 'repriced',
+    cancelled,
+    replacement,
+  });
+  return transaction(vi.fn().mockRejectedValue(error), { blockNumber: null });
+}
+
+/** Track only the external hash, keeping all history writes observable. */
+function pending(externalHash: string | undefined) {
+  return onEvmTransactionPending('tx-id', () => ({ externalHash }) as IBridgeTransaction, update);
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
 });
 
-// Mock ethers.isError behavior
-vi.mock('ethers', () => ({
-  ethers: {
-    isError: (e: any, code: string) => e && e.code === code,
-  },
-}));
-
-// Avoid pulling in the SDK and its polkadot deps in tests
-vi.mock('@sora-substrate/sdk', () => ({
-  isEthOperation: () => false,
-  isEvmOperation: () => false,
-  isSubstrateOperation: () => false,
-  api: {
-    setStorage: vi.fn(),
-    shouldPairBeLocked: false,
-    initKeyring: vi.fn(),
-  },
-  connection: {},
-  Operation: {
-    SwapAndSend: 'SwapAndSend',
-    Transfer: 'Transfer',
-    VestedTransfer: 'VestedTransfer',
-    SwapTransferBatch: 'SwapTransferBatch',
-    Mint: 'Mint',
-  },
-  TransactionStatus: {
-    Finalized: 'Finalized',
-    Pending: 'Pending',
-    Failed: 'Failed',
-  },
-}));
-vi.mock('@sora-substrate/sdk/build/assets/consts', () => ({
-  XOR: { address: 'xor' },
-  TBCD: { address: 'tbcd' },
-  XSTUSD: { address: 'xstusd' },
-  VXOR: { address: 'vxor' },
-  BalanceType: {
-    Transferable: 'Transferable',
-    Total: 'Total',
-    Locked: 'Locked',
-  },
-}));
-vi.mock('@sora-substrate/sdk/build/bridgeProxy/consts', () => ({
-  BridgeNetworkType: { Eth: 'Eth', Evm: 'Evm', Sub: 'Sub' },
-  BridgeTxDirection: { Outgoing: 'Outgoing', Incoming: 'Incoming' },
-  BridgeTxStatus: { Pending: 'Pending', Ready: 'Ready', Failed: 'Failed' },
-}));
-vi.mock('@sora-substrate/sdk/build/bridgeProxy/eth/consts', () => ({}));
-vi.mock('@/consts/evm', () => ({
-  KnownEthBridgeAsset: { Other: 'Other', XOR: 'XOR', VAL: 'VAL' },
-  SmartContractType: { EthBridge: 'ETH_BRIDGE', ERC20: 'ERC20' },
-  SmartContracts: { ETH_BRIDGE: {}, ERC20: {} },
-}));
-vi.mock('@/utils', () => ({}));
-
-describe('evm flow helpers', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+describe('EVM receipt metadata', () => {
+  it('calculates mined fees from gas used and pending fees from the limit', () => {
+    expect(getEvmTransactionFee({ gasPrice: 123n, gasUsed: 456n } as TransactionReceipt)).toBe('fee(123,456)');
+    expect(provider.calcEvmFee).toHaveBeenCalledWith(123n, 456n);
+    expect(getEvmTransactionFee(transaction(undefined, { gasPrice: 123n, gasLimit: 21000n }))).toBe('fee(123,21000)');
+    expect(provider.calcEvmFee).toHaveBeenCalledWith(123n, 21000n);
   });
 
-  it('waitForEvmTransactionMined resolves with receipt', async () => {
-    const getBlockNumberMock = vi.mocked(
-      ((ethersUtil as any).getBlockNumber ?? (ethersUtil as any).default?.getBlockNumber) as any
-    );
-    getBlockNumberMock.mockResolvedValueOnce(100);
-    const receipt = { fee: 1n, status: 1 } as any;
-    const tx: any = {
-      blockNumber: undefined,
-      replaceableTransaction: vi.fn(() => ({ wait: vi.fn(async () => receipt) })),
-    };
-
-    const res = await utils.waitForEvmTransactionMined(tx, () => {});
-    expect(res).toBe(receipt);
-  });
-
-  it('waitForEvmTransactionMined handles replaced tx', async () => {
-    // First wait throws TRANSACTION_REPLACED, then the replaced tx wait resolves
-    const replacedReceipt = { fee: 2n, status: 1 } as any;
-    const replacedTx: any = {
-      replaceableTransaction: () => ({ wait: vi.fn(async () => replacedReceipt) }),
-    };
-    const error: any = new Error('replaced');
-    error.code = 'TRANSACTION_REPLACED';
-    error.replacement = replacedTx;
-
-    const tx: any = {
-      blockNumber: 50,
-      replaceableTransaction: () => ({
-        wait: vi.fn(async () => {
-          throw error;
-        }),
-      }),
-    };
-
-    const cb = vi.fn();
-    const res = await utils.waitForEvmTransactionMined(tx, cb);
-    expect(cb).toHaveBeenCalledWith(replacedTx);
-    expect(res).toBe(replacedReceipt);
-  });
-
-  it('waitForEvmTransactionMined rejects on empty transaction payload', async () => {
-    await expect(utils.waitForEvmTransactionMined(null as any)).rejects.toThrow(
-      '[waitForEvmTransactionMined]: tx cannot be empty!'
-    );
-  });
-
-  it('onEvmTransactionPending updates transaction with fee and block info', async () => {
-    const id = 'tx-id';
-    const getTx = vi.fn(() => ({ id, externalHash: '0xhash' }) as any);
-    const updates: any[] = [];
-    const updateTx = vi.fn((_id: string, u: any) => updates.push(u));
-
-    // Mock EVM tx and mined receipt path
-    const mined: any = { fee: 777n, blockNumber: 99, blockHash: '0xB', status: 1 };
-    const mockTxResponse: any = {
-      gasPrice: 1n,
-      gasLimit: 2n,
-      replaceableTransaction: () => ({ wait: vi.fn(async () => mined) }),
-    };
-    const getEvmTransactionMock = vi.mocked(
-      ((ethersUtil as any).getEvmTransaction ?? (ethersUtil as any).default?.getEvmTransaction) as any
-    );
-    getEvmTransactionMock.mockResolvedValueOnce(mockTxResponse);
-
-    await utils.onEvmTransactionPending(id, getTx as any, updateTx as any);
-
-    // Should record external fee + block data
-    expect(updates.some((u) => u.externalNetworkFee === '777')).toBe(true);
-    expect(updates.some((u) => u.externalBlockHeight === 99 && u.externalBlockId === '0xB')).toBe(true);
-  });
-
-  it('onEvmTransactionPending throws when transaction hash is absent', async () => {
-    const id = 'missing-hash';
-    const getTx = vi.fn(() => ({ id, externalHash: undefined }) as any);
-    const updateTx = vi.fn();
-    const getEvmTransactionMock = vi.mocked(
-      ((ethersUtil as any).getEvmTransaction ?? (ethersUtil as any).default?.getEvmTransaction) as any
-    );
-
-    await expect(utils.onEvmTransactionPending(id, getTx as any, updateTx as any)).rejects.toThrow(
-      '[onEvmTransactionPending] Evm transaction hash is empty'
-    );
-    expect(updateTx).not.toHaveBeenCalled();
-    expect(getEvmTransactionMock).not.toHaveBeenCalled();
-  });
-
-  it('onEvmTransactionPending preserves external hash when the receipt is missing', async () => {
-    const id = 'missing-receipt';
-    const externalHash = '0xdead';
-    const getTx = vi.fn(() => ({ id, externalHash }) as any);
-    const updateTx = vi.fn();
-    const getEvmTransactionMock = vi.mocked(
-      ((ethersUtil as any).getEvmTransaction ?? (ethersUtil as any).default?.getEvmTransaction) as any
-    );
-    const txResponse: any = {
-      blockNumber: 42,
-      replaceableTransaction: () => ({ wait: vi.fn(async () => null) }),
-    };
-    getEvmTransactionMock.mockResolvedValueOnce(txResponse);
-    const getEvmTransactionReceiptMock = vi.mocked(
-      ((ethersUtil as any).getEvmTransactionReceipt ?? (ethersUtil as any).default?.getEvmTransactionReceipt) as any
-    );
-    getEvmTransactionReceiptMock.mockResolvedValueOnce(null);
-
-    await expect(utils.onEvmTransactionPending(id, getTx as any, updateTx as any)).rejects.toThrow(
-      /Ethereum transaction receipt not found/
-    );
-
-    expect(updateTx).not.toHaveBeenCalledWith(id, expect.objectContaining({ externalHash: undefined }));
-  });
-
-  it('onEvmTransactionPending surfaces failed status while preserving updates', async () => {
-    const id = 'failed-status';
-    const getTx = vi.fn(() => ({ id, externalHash: '0xhash' }) as any);
-    const updateTx = vi.fn();
-    const mined: any = { fee: 777n, blockNumber: 99, blockHash: '0xB', status: 0 };
-    const mockTxResponse: any = {
-      gasPrice: 1n,
-      gasLimit: 2n,
-      replaceableTransaction: () => ({ wait: vi.fn(async () => mined) }),
-    };
-    const getEvmTransactionMock = vi.mocked(
-      ((ethersUtil as any).getEvmTransaction ?? (ethersUtil as any).default?.getEvmTransaction) as any
-    );
-    getEvmTransactionMock.mockResolvedValueOnce(mockTxResponse);
-
-    await expect(utils.onEvmTransactionPending(id, getTx as any, updateTx as any)).rejects.toThrow(/has failed status/);
-
-    expect(updateTx).toHaveBeenCalledWith(id, {
-      externalNetworkFee: '777',
-      externalBlockHeight: 99,
-      externalBlockId: '0xB',
+  it('converts a receipt fee to exact decimal text and tolerates an absent status', async () => {
+    provider.getEvmTransactionReceipt.mockResolvedValue({ ...receipt, status: undefined });
+    await expect(getEvmTransactionReceiptByHash('0xhash')).resolves.toEqual({
+      fee: '777',
+      from: '0xabc',
+      blockNumber: 321,
+      blockHash: '0xblock',
     });
   });
 
-  it('getTransactionEvents finds events for a specific extrinsic', async () => {
-    const blockHash = '0xBLOCK';
-    const txHash = '0xTX';
-    // 2 extrinsics, second matches
-    const getExtrinsicsFromBlockMock = vi.mocked(walletApi.system.getExtrinsicsFromBlock as any);
-    const getBlockEventsMock = vi.mocked(walletApi.system.getBlockEvents as any);
-    getExtrinsicsFromBlockMock.mockResolvedValueOnce([
-      { hash: { toString: () => '0xOTHER' } },
-      { hash: { toString: () => txHash } },
-    ]);
+  it('returns null after a failed receipt lookup', async () => {
+    provider.getEvmTransactionReceipt.mockRejectedValue(new Error('missing receipt'));
+    await expect(getEvmTransactionReceiptByHash('0xmissing')).resolves.toBeNull();
+  });
 
-    const targetIndex = 1;
-    const event = {
-      phase: {
-        isApplyExtrinsic: true,
-        asApplyExtrinsic: { toNumber: () => targetIndex },
-      },
-    };
-    getBlockEventsMock.mockResolvedValueOnce([event, { phase: { isApplyExtrinsic: false } }]);
+  it.each([{ fee: null }, { blockNumber: null }, { blockHash: '' }])(
+    'rejects an incomplete receipt with %o',
+    async (invalid) => {
+      provider.getEvmTransactionReceipt.mockResolvedValue({ ...receipt, ...invalid });
+      await expect(getEvmTransactionReceiptByHash('0xhash')).resolves.toBeNull();
+    }
+  );
+});
 
-    const result = await utils.getTransactionEvents(blockHash, txHash, {} as any);
-    expect(result).toEqual([event]);
+describe('waiting for EVM transactions', () => {
+  it('rejects an empty transaction', async () => {
+    await expect(waitForEvmTransactionMined(null)).rejects.toThrow('[waitForEvmTransactionMined]: tx cannot be empty!');
+  });
+
+  it.each([55, null, 0])('waits from block %s or the current height when absent', async (blockNumber) => {
+    const wait = vi.fn().mockResolvedValue(receipt);
+    const tx = transaction(wait, { blockNumber });
+    await expect(waitForEvmTransactionMined(tx)).resolves.toBe(receipt);
+    expect(tx.replaceableTransaction).toHaveBeenCalledWith(blockNumber ?? 100);
+    expect(provider.getBlockNumber).toHaveBeenCalledTimes(blockNumber === null ? 1 : 0);
+    expect(wait).toHaveBeenCalledOnce();
+  });
+
+  it('follows a repriced transaction and reports the replacement', async () => {
+    const replacement = transaction(undefined, {
+      hash: '0xreplacement',
+      blockNumber: 77,
+      to: '0xBRIDGE',
+      data: '0xABCDEF',
+    });
+    const original = replacedBy(replacement);
+    const callback = vi.fn();
+    await expect(waitForEvmTransactionMined(original, callback)).resolves.toBe(receipt);
+    expect(provider.getBlockNumber).toHaveBeenCalledOnce();
+    expect(original.replaceableTransaction).toHaveBeenCalledWith(100);
+    expect(callback).toHaveBeenCalledWith(replacement);
+    expect(replacement.replaceableTransaction).toHaveBeenCalledWith(77);
+  });
+
+  it.each([
+    ['cancellation', {}, true],
+    ['recipient', { to: '0xuser' }, false],
+    ['calldata', { data: '0xdifferent' }, false],
+    ['value', { value: 1n }, false],
+  ] as const)('rejects a changed %s before following a replacement', async (_, changes, cancelled) => {
+    const replacement = transaction(undefined, { hash: '0xreplacement', ...changes });
+    const callback = vi.fn();
+    await expect(waitForEvmTransactionMined(replacedBy(replacement, cancelled), callback)).rejects.toThrow(
+      '[waitForEvmTransactionMined]: EVM transaction 0xoriginal was replaced by a different transaction'
+    );
+    expect(callback).not.toHaveBeenCalled();
+    expect(replacement.replaceableTransaction).not.toHaveBeenCalled();
+  });
+
+  it('rethrows unrelated wait failures', async () => {
+    const timeout = new Error('rpc timeout');
+    await expect(waitForEvmTransactionMined(transaction(vi.fn().mockRejectedValue(timeout)))).rejects.toBe(timeout);
+  });
+});
+
+describe('pending EVM transactions', () => {
+  it.each(['', undefined])('rejects a missing hash %o before accessing the provider', async (hash) => {
+    await expect(pending(hash)).rejects.toThrow('[onEvmTransactionPending] Evm transaction hash is empty');
+    expect(update).not.toHaveBeenCalled();
+    expect(provider.getEvmTransaction).not.toHaveBeenCalled();
+  });
+
+  it('records mined metadata without requesting the receipt again', async () => {
+    provider.getEvmTransaction.mockResolvedValue(transaction());
+    await pending('0xoriginal');
+    expect(provider.getEvmTransaction).toHaveBeenCalledWith('0xoriginal');
+    expect(provider.getEvmTransactionReceipt).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledWith('tx-id', metadata);
+  });
+
+  it.each([true, false])(
+    'persists the replacement hash before receipt metadata with direct receipt %s',
+    async (direct) => {
+      const replacement = transaction(vi.fn().mockResolvedValue(direct ? receipt : null), { hash: '0xreplacement' });
+      provider.getEvmTransaction.mockResolvedValue(replacedBy(replacement));
+      provider.getEvmTransactionReceipt.mockResolvedValue(receipt);
+      await pending('0xoriginal');
+      if (direct) expect(provider.getEvmTransactionReceipt).not.toHaveBeenCalled();
+      else expect(provider.getEvmTransactionReceipt).toHaveBeenCalledWith('0xreplacement');
+      expect(update).toHaveBeenNthCalledWith(1, 'tx-id', {
+        externalHash: '0xreplacement',
+        externalNetworkFee: 'fee(2,3)',
+      });
+      expect(update).toHaveBeenNthCalledWith(2, 'tx-id', metadata);
+    }
+  );
+
+  it('does not persist a replacement with different bridge calldata', async () => {
+    const replacement = transaction(undefined, { hash: '0xreplacement', data: '0xdifferent' });
+    provider.getEvmTransaction.mockResolvedValue(replacedBy(replacement));
+    await expect(pending('0xoriginal')).rejects.toThrow(
+      'EVM transaction 0xoriginal was replaced by a different transaction'
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the receipt when the transaction response is unavailable', async () => {
+    provider.getEvmTransaction.mockResolvedValue(null);
+    provider.getEvmTransactionReceipt.mockResolvedValue(receipt);
+    await pending('0xmined');
+    expect(provider.getEvmTransactionReceipt).toHaveBeenCalledWith('0xmined');
+    expect(update).toHaveBeenCalledWith('tx-id', metadata);
+  });
+
+  it('preserves the external hash when no receipt can be found', async () => {
+    provider.getEvmTransaction.mockResolvedValue(transaction(vi.fn().mockResolvedValue(null)));
+    provider.getEvmTransactionReceipt.mockResolvedValue(null);
+    await expect(pending('0xmissing')).rejects.toThrow(
+      '[onEvmTransactionPending]: Ethereum transaction receipt not found, hash: 0xmissing.'
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('records failed receipt metadata before surfacing the failure', async () => {
+    provider.getEvmTransaction.mockResolvedValue(transaction(vi.fn().mockResolvedValue({ ...receipt, status: 0 })));
+    await expect(pending('0xfailed')).rejects.toThrow(
+      '[onEvmTransactionPending]: Ethereum transaction has failed status, hash: 0xfailed.'
+    );
+    expect(update).toHaveBeenCalledWith('tx-id', metadata);
   });
 });

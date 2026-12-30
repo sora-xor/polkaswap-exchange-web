@@ -1,52 +1,36 @@
-import { FPNumber, type CodecString } from '@sora-substrate/math';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber, type CodecString } from '@/lib/substrate/math';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import debounce from 'lodash/debounce';
 import { watch } from 'vue';
 
-import type { Asset, AccountAsset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { Currency, CurrencyFields } from '@/lib/soraneo-wallet/src/types/currency';
-
-type AssetWithBalance = AccountAsset | RegisteredAccountAsset;
-
 import { ExplorerType, type ExplorerLink, SoraNetwork } from '@/consts';
+import { SORA_NATIVE_MAX_FEE_MARGIN_CODEC } from '@/consts/networkFee';
 import { getExplorerLinks } from '@/lib/soraneo-wallet/src/util';
 import pinia from '@/plugins/pinia';
 import { useWalletStore } from '@/stores/wallet';
 import getScrollbarWidth from '@/utils/scrollbar-width';
+import { asZeroValue, getAssetBalance, getAssetDecimals } from './asset-formatting';
+import { toPrecision } from './fp';
 import { delay } from './timing';
-import {
-  asZeroValue,
-  getAssetBalance,
-  getAssetDecimals,
-  formatAssetBalance as formatAssetBalanceInternal,
-  formatAmountWithSuffix as formatAmountWithSuffixInternal,
-  isAmountValueIntegerOnly as isAmountValueIntegerOnlyInternal,
-} from './asset-formatting';
-import { sortAssets as sortAssetsInternal, sortPools as sortPoolsInternal } from './asset-sort';
-import { toPrecision as toPrecisionInternal } from './fp';
 
-const SORA_NATIVE_MAX_FEE_MARGIN_CODEC = '1000000000000';
+import type { Asset, AccountAsset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
+import type { Currency, CurrencyFields } from '@/lib/soraneo-wallet/src/types/currency';
 
+type AssetWithBalance = AccountAsset | RegisteredAccountAsset;
+
+export { asZeroValue, getAssetBalance, getAssetDecimals, toPrecision, delay };
+export { formatAssetBalance, formatAmountWithSuffix, isAmountValueIntegerOnly } from './asset-formatting';
+export { sortAssets, sortPools } from './asset-sort';
 export { getMobileCssClasses } from './device';
 export { registerDocumentTitleResolver, updateDocumentTitle } from './documentTitle';
 export { updateFpNumberLocale } from './fp-locale';
 export { updatePipTheme } from './pipTheme';
-export { delay } from './timing';
 export { waitForAccountPair } from './walletReady';
 
-export { asZeroValue, getAssetBalance, getAssetDecimals };
-export const formatAssetBalance = formatAssetBalanceInternal;
-export const formatAmountWithSuffix = formatAmountWithSuffixInternal;
-export const isAmountValueIntegerOnly = isAmountValueIntegerOnlyInternal;
-export const sortAssets = sortAssetsInternal;
-export const sortPools = sortPoolsInternal;
-export const toPrecision = toPrecisionInternal;
-
+/** Poll the condition every 250 ms without retaining a growing chain of promises. */
 export async function waitUntil(condition: () => boolean): Promise<void> {
-  if (condition()) return;
-  await delay(250);
-  await waitUntil(condition);
+  while (!condition()) await delay(250);
 }
 
 export async function waitForSoraNetworkFromEnv(): Promise<SoraNetwork> {

@@ -1,0 +1,1470 @@
+{
+ "test": "pairs-pairs",
+ "run": 4,
+ "instance": 92,
+ "endpoint": "ws://127.0.0.1:29144",
+ "node": "SORA 4.8.15-20815e43b-aarch64-apple-darwin",
+ "chain": "SORA-local Testnet",
+ "genesis": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+ "runtime": {
+  "name": "sora-substrate",
+  "version": 142,
+  "transactionVersion": 134
+ },
+ "app": {
+  "source": "pairs",
+  "commit": "bd22c4f6fa1af277a0123f70fec350e6545d9c23",
+  "builtAt": "2026-12-24T10:44:34.274Z",
+  "bundleSha256": "73dea781bdc2f5bd56b2842a01f0b66dd578e9107a1471d34147b997d05f17f2",
+  "files": {
+   "src/features/agent-trading/assets.ts": "e182684962e31da77661765dec573185bb4bfd6f99ee2ae705e20c233f97b812",
+   "src/features/agent-trading/errors.ts": "f535c1041549f41fa0f4cb41db25f43cca45042cbd3f18addd00bb7d14c8d50c",
+   "src/features/agent-trading/goal-execution-session.ts": "247bb9fe7b60fca5f48ee296c47092521a08a4644f4ed0eacd009e2646d7e459",
+   "src/features/agent-trading/goal-preparation.ts": "15e0217d5459fb10ba046449c2c7a6abab474b69632d408d9dc45929e30f8069",
+   "src/features/agent-trading/goal-rpc.ts": "dc2e97e2a056083500b00f81db037195c2e84fbc546584a217745f0197c3d574",
+   "src/features/agent-trading/goal-swap.ts": "99eff61aed1b39eacda71ca0d463492ab5e1cc67ea3180631c807a9ee7c62578",
+   "src/features/agent-trading/index.ts": "a50bc82c5168d793b94653eb02bdbe91bd75b140e6382a0c1c0af9cfa3bdb4a6",
+   "src/features/agent-trading/install.ts": "2f03e8b3cb8142f88e96876b0833cc108e62db395242eef0d1757447ae8e8b65",
+   "src/features/agent-trading/intent.ts": "09dc56b0f0dd6b92adbccc3ce4f279d7a51038caba728f273e5c52ee76a1b534",
+   "src/features/agent-trading/service.ts": "11bf197d3f961b4b7f1f124b0f9a8c389e135003b92cb13cf74347009b4d1bb2",
+   "src/features/agent-trading/swap-call.ts": "2cd07a76e4cbd4ee4922e8e216c6e1dd13dffbb7d0888aa024b4e0c96619ff05",
+   "src/features/agent-trading/types.ts": "3ae71c92424bd949c1ddce9f89caf5baf183728fd6028e03fa9cdeff2b183259",
+   "src/features/agent-trading/validation.ts": "5c6b4ceaf0478ecfde122779e3ef555aef87bdfaca5192f4c7fca77a3042e32a",
+   "src/features/agent-trading/webmcp.ts": "c65cddc88332f2c9a47d3397bcf2b01d2d10c63b95e49edf92beaff9e106c9ae",
+   "src/features/bot-trading/account-identity.ts": "3f5d05ec5a4907a7b44ca9c8c68fe57d6240b2279cc36bfe32a412e160267b98",
+   "src/features/bot-trading/adaptive-entry.ts": "d35f32a24eb7a3d4cda51c9302db993a8c76715c4992a8f346c0cd1ccd8ce944",
+   "src/features/bot-trading/ai-models.ts": "1c7af853e4599c48ac26ca912ce4938b96b9e173a986330de827413d01990054",
+   "src/features/bot-trading/ai-provider-http.ts": "40ec779f75f43017f69f6e0db084b408615d29a95215a68e17d04520e5926aab",
+   "src/features/bot-trading/ai-research.ts": "cffd260e7509efd8823c218d2404f7cc3e74611b51f93fc41ccc1bb1e2c1151e",
+   "src/features/bot-trading/ai.ts": "1f7e8258d431ee0146ee0c6f0c5a96cbfb44a064810626a868402e420b99495b",
+   "src/features/bot-trading/allocation.ts": "5669711464e66f4fe253da20c102129fda75f3f2b8cab6532ec63440ccf57811",
+   "src/features/bot-trading/amounts.ts": "d00d87dc8a68340fedbb3fa1ba91ae73dbe5bd9b07697d762829cfe4fee8cf1a",
+   "src/features/bot-trading/archive-history.ts": "52aeae2eea828a90c249bb771d369a24da021a181f2690f80f479001d57a56eb",
+   "src/features/bot-trading/archive-rpc.ts": "17f1c0ff78481b7564a2cc0b2cf4a68a3fb93f9a7a2b875453ceeef6542514b8",
+   "src/features/bot-trading/campaign-mark.ts": "ad7badc0e0842134f759a81eecfb0eff100f97358860db4c8bf4780c0ae622fa",
+   "src/features/bot-trading/campaign.ts": "7c19df5ed8b53d91baacc82fe3f3803dd1b1335180e4b0782909853a4139696a",
+   "src/features/bot-trading/controller.ts": "fd5882b24b34674508049b6944784658c4fd885649d2e697543822ee6f849627",
+   "src/features/bot-trading/crowd-risk.ts": "95b4a302ef93be07c77d75ba4de63bf4a6663e9b58cc00313a8b36628132c046",
+   "src/features/bot-trading/discovery-storage.ts": "cb3066d16e5880736935675509a806e2da7c4ee1ccf74a0bad2903ddbb55b12c",
+   "src/features/bot-trading/discovery.ts": "9c44f4382205cb62c7ce5c73458162cc6da114d1ec62ca571a8b704b0846d800",
+   "src/features/bot-trading/drawdown-budget.ts": "f4dec8a74dd06250e1f85510cfbc23f05b153dfb36fa42da1b68e32fec9a8c3e",
+   "src/features/bot-trading/eligible-assets.ts": "0fe7c1757ed9578ad8a3284a4ce2b01ecb6101c4d05b3c627940eeba6f4dbe3e",
+   "src/features/bot-trading/engine.ts": "6dc8b8b938331a229baea17a4e1c1266bec7665ef5251fb685f4f75399822747",
+   "src/features/bot-trading/execution-codecs/execution.ts": "b13868bc8a483127fc3783e4033a0450b2e88cd567a69e71435c683b105350e5",
+   "src/features/bot-trading/execution-codecs/fee.ts": "f683c89b580fa103822d47a26fefefc56613285c0c8987bd81ea772e23a45170",
+   "src/features/bot-trading/execution-codecs/pool.ts": "ebbb8886da8ed3cee6abea3696cd8ce153dc562b1309f71bbbfc3c2dbf694ade",
+   "src/features/bot-trading/execution-faults.ts": "3fc5df6a305e9940d92d509f8a61197197b6c070dc9b1fbafbca72f721b889c8",
+   "src/features/bot-trading/execution-state.ts": "5ca888d9a1e4a39f886a946a72d0ff3603005c6fdbd98dc89e77101da3b3dce9",
+   "src/features/bot-trading/experiments.ts": "3a33cdb1b37489540083ba78be908baaa241069d4a8db6d360ecba8fb4e292aa",
+   "src/features/bot-trading/frontier-order.ts": "fa30be2be9d2b3a2a0f45b9f180b2d6af2dc8b2361b615420ce2065c49accee4",
+   "src/features/bot-trading/goal-application.ts": "945fe934cc58f81ef4ec977366999eafde875e16729dce74f6b5ed402fde08cb",
+   "src/features/bot-trading/goal-bundle-transport.ts": "e702a3ba9da35f5fb02f8979d99b1c1d60459a4414b92036ecd17d4e71ba390a",
+   "src/features/bot-trading/goal-config.ts": "ddea170486b15d1f62aef3c0c900289fb695a01d3f38dd97fccbe0f7f750dafd",
+   "src/features/bot-trading/goal-exact-ledger.ts": "3a86de8df7fd8193ad08c6cabab3407c094cc196d06ba06ff88edd94cd836894",
+   "src/features/bot-trading/goal-execution-types.ts": "c9f456628e7acb64415db5339be7f1bfeb739aa8f4cb8c6ac89d2d87ed14156d",
+   "src/features/bot-trading/goal-expiry.ts": "74b91089c292cc9d4be4961ed01d5b907f1c4823f792e6829d848e9b6c2ca86d",
+   "src/features/bot-trading/goal-funding.ts": "28a8af8cc5b0a7c62cefbc10b6bb7efc69b8179f5a66ddd43e88a8e1f1a0a2b1",
+   "src/features/bot-trading/goal-history.ts": "481084a118bcd8c078165b2ba800c2772d563919145f5c939d49a2c4daae5518",
+   "src/features/bot-trading/goal-live-clock.ts": "c99d185ca0352c862731faac39bf6398be8d8cc3a16367a0b52d94905a6cd15e",
+   "src/features/bot-trading/goal-live.ts": "0ccc3af335d9fbaa3918656104e380e64a9681adbd680a76d3e2e8309c7e1328",
+   "src/features/bot-trading/goal-mortality.ts": "158629cc384732907f211a2a5ad2ea72ce23982807a2910a4a930f00dccee444",
+   "src/features/bot-trading/goal-policy.ts": "222ddcb3a02fdc57ec923ce7d0230d4345c8ba11754d27ca45a492fd53e78766",
+   "src/features/bot-trading/goal-qualification-clock-v2.ts": "f9d13ae1a4d3cd7f67c67dc63389c111c4154eb3835e25046c2a774ce9e67ce1",
+   "src/features/bot-trading/goal-qualification-clock.ts": "c5731df7854f5640f074bc0f40f0a37088ea18dd91bc96d663a2cb7579fefd88",
+   "src/features/bot-trading/goal-qualification.ts": "28e60e5539399faa3a8bdbca63cf5072bf61a30372f1e5470b9f830322be3863",
+   "src/features/bot-trading/goal-raw-envelope.ts": "3878ce1bc3812ce31d794f014c38f0dd8353dfc94f610e304ba79f7e9c4677a8",
+   "src/features/bot-trading/goal-receipt.ts": "379b48ee550eb3c9d1dc462cefd08cb397e1fd7a4f65a39c686b3a9b64aae1a2",
+   "src/features/bot-trading/goal-recovery.ts": "3ce7653d7d684f5dcc4cd4fa774c790847e346df76ddf28c56cf7855d947aef6",
+   "src/features/bot-trading/goal-release.ts": "b94a9c8ce2feea485c3ea01fa64a1471e2a0c907fc08a5236a3da1a17d51cf9c",
+   "src/features/bot-trading/goal-research.ts": "bb67d27e84a8e002736a60d913d99098c6da80d732a7db01245bbc28a6afe20f",
+   "src/features/bot-trading/goal-runtime.ts": "0003d9570c1ffe561498d604f602f48650701e5861eb93fae2269cdf17656cab",
+   "src/features/bot-trading/goal-signals.ts": "a2fe2e12c55086b5c8a18cbb8ae10a80f7b93b52b047d77c951ac3db2a2de460",
+   "src/features/bot-trading/goal-signing-record.ts": "74cbacab9865aaf90dab8cc31dbf78cfd47a9a4a6c69de947a8b268a369dfa45",
+   "src/features/bot-trading/goal-signing.ts": "25497e1cb0f3768b16341782d3d67a059e21ed48b8d92684db188a98d6ab4949",
+   "src/features/bot-trading/goal-storage.ts": "aab9186fbf5f62bdd4c4182139d89ea2de63d0843d3cfd4db2c0cdeb707b1792",
+   "src/features/bot-trading/goal-target-model.ts": "d0fbb1b4c6acc6da6476c7c7a583cd7f722d6a8f496eb6c2ccfef922b9c72442",
+   "src/features/bot-trading/goal-terminal.ts": "805fbe557e3d809b0d310d504f5a2d8080063267e4b1c5c7528a692f55e2d3bf",
+   "src/features/bot-trading/goalAdmission.ts": "7239857a6eaea3d5984b18a18a63c6897b68118242680977914cae94dc541e25",
+   "src/features/bot-trading/goals.ts": "578a06bfd24ef6cd98da559da68888efcb39f5e80a98ca57b0eeb7aca568d12c",
+   "src/features/bot-trading/guarded-order.ts": "8f424702bfc1f243d2bb35ab544152d94ba665651ee7b9d414d54ec6c8a98e51",
+   "src/features/bot-trading/history.ts": "55a0f25c0a9fb4c71b35fcfc95dee76ee225d07bbd49e20676d8dd74721f0ed9",
+   "src/features/bot-trading/impact-budget.ts": "e774a88d1cfa158f7284a4e4fef73f2aa63631c6ceac17d8ca07af88c3cc8146",
+   "src/features/bot-trading/jev.ts": "8789f5a805dfe9f1be8193e8c60a4d618da861aededcd35e4130ba3cc36b8b78",
+   "src/features/bot-trading/liquidation.ts": "8bc0fbd9223e43ddaf83c46a575da7f6f15c0ef77463f49b998929df90cc4387",
+   "src/features/bot-trading/liquidity-budget.ts": "1d57d47702b72df02e95aaf80a4ceeb86c450f78d1ea8268f59010853f49ba16",
+   "src/features/bot-trading/live.ts": "1130fd8abb9e46b1071e96ddc4fdcb7149225da19245896c9b1f91e68c784af6",
+   "src/features/bot-trading/market.ts": "7a12e4186c403f19ebb30410ac8167b9f7562de1561b55daed9a30737233de02",
+   "src/features/bot-trading/order-expiry.ts": "0f05b0452c186b856339214904c816822ea0bc946193f98b8b22ff4b70195710",
+   "src/features/bot-trading/pair-policy.ts": "d7b0e8d811a10e7e296e52bf51dfb0e871fd40504dc83ea0f1fd656ed2747e6f",
+   "src/features/bot-trading/pair-replay.ts": "5fdea32067d805701ff0c82df07ba214acd587363e0f7710d63ae4f21f0e9249",
+   "src/features/bot-trading/pair-rule.ts": "57c0f76957d3c1694d1c42afe989856bed2d3e30b829752c8d3c42e3bf2d045b",
+   "src/features/bot-trading/playground-history.ts": "24857b3875148b6f33ae55e5df3c821c3f6b94f96898fa87818db174b33dc327",
+   "src/features/bot-trading/playground.ts": "a0962b58f66459c67d891e328eb77532509f6dc5a73c52f192cfff1260866ac8",
+   "src/features/bot-trading/policy.ts": "2ce1bb0cf1a1d3865ce8a569200576aabacccee622a93ae1c1406f2491cf2b80",
+   "src/features/bot-trading/pool-history.ts": "c01fab3d39a010c3e34591f1571d2ab3e39c93e80d67a345c67fae8e952961eb",
+   "src/features/bot-trading/quant-deploy.ts": "866be4abfe8a85725d1b269dc3dcb29d12cab07e160c6bb093a7808545ec3666",
+   "src/features/bot-trading/quant-loop.ts": "ce30c34fbbba6742d3967c82c7479d5728246c39828045a2995913bfb771047b",
+   "src/features/bot-trading/quant-practice-paper.ts": "977141f100625fb8c40cb210d6400959fcb96527d00bc9f3d571d873958c4f89",
+   "src/features/bot-trading/quant-practice-route.ts": "282e8a2238387ff904c62620f28f50969a906c01cbd67534415358853dfbe1f8",
+   "src/features/bot-trading/quant-practice.ts": "3ea546bd24343bde146e5dcda8b53b22d70b9dd67e0a604473a664fdc404a066",
+   "src/features/bot-trading/quant-refresh.ts": "1787be97240d724f569af031b6609eef2291d6bc01eb804d48fa2f5bb5faa99c",
+   "src/features/bot-trading/quant-studio.ts": "3dd2dab8090119a30e777d617607ab7126dbcfc7c90b2340f33d065864fbde8c",
+   "src/features/bot-trading/quote-impact.ts": "716f852725754c4778b17a9585472797c1adce23fef4667a44943facb302b122",
+   "src/features/bot-trading/quote-target.ts": "86d487be5d71e857dca68045b5048d7843cbf9525520f1e3ff53947cc36ac3c4",
+   "src/features/bot-trading/research-fees.ts": "a99fcf2e1c5d5b9c92c40c2b87e70d8fdf89275ce0a7fab3f7848fa5e95c8347",
+   "src/features/bot-trading/research-runner.ts": "60bd8aeca6da66f57f85e54ac470fd336024e9d6a058d2b06abbc6de8c15f4e7",
+   "src/features/bot-trading/research.ts": "760d6ff4bf55151cd4963509473c6fdca5e8350cc44c43d7862c436511f74330",
+   "src/features/bot-trading/resilient-order.ts": "35b8c760ce16c61ae406bd9939e57f2f50fa485ac630a0d2792845e8d45b3d13",
+   "src/features/bot-trading/run-continuity.ts": "2e3b3ae58d2f111b5878400b8a034fd9a3fed2f776520646c896574a73af0acb",
+   "src/features/bot-trading/run-hint.ts": "a892fee22912114f2531a75687b4c6fd562f9b7f09741b25eb385687f2364c3b",
+   "src/features/bot-trading/run-lock.ts": "21d334134e83940b2e7e5f476fd9f30de67ad807c0ab517b4153663c3ed35044",
+   "src/features/bot-trading/runs.ts": "9f447acedfc654970bfae38d3165b293de0e3f64ca59e78d870f640008e672c9",
+   "src/features/bot-trading/smart-launch.ts": "654dec2ba12bd087ae423a316cba73669d58cebf8cda4e53a6684a463046822e",
+   "src/features/bot-trading/storage.ts": "36c4ff7647c3e26d22177375fd1a8a92b4bd67c317e03555461a0ed27e43c512",
+   "src/features/bot-trading/strategy-rules.ts": "686ea8ce73df1b99dc7c0c4a1fa9877315f1063e602cf5b2f687edd25e8d373e",
+   "src/lib/substrate/connection/index.ts": "819f15b396a860d3c97bdbb86c127d19a9bf8113f594294ea0266b25d59fe7a0",
+   "src/lib/substrate/connection/metadata.ts": "2f93d335827e572245c134f9654d83bb18ccfc5df7520bdaaf60167a37df9db0"
+  },
+  "genesis": {
+   "src/features/bot-trading/smart-launch.ts": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+   "src/features/bot-trading/engine.ts": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597"
+  }
+ },
+ "startedAt": "2026-12-24T11:05:01.688Z",
+ "finishedAt": "2026-12-24T12:02:43.814Z",
+ "completed": true,
+ "failure": null,
+ "summary": {
+  "as expected": 1,
+  "deviates": 0,
+  "not arranged": 0
+ },
+ "falsified": false,
+ "falsificationChecks": [],
+ "notes": [],
+ "steps": [
+  {
+   "timeline": [
+    {
+     "step": "chain ready",
+     "at": "2026-12-24T11:08:36.799Z",
+     "block": 0,
+     "bots": [],
+     "denominator": "1",
+     "madeUpHours": 384
+    },
+    {
+     "step": "app open",
+     "at": "2026-12-24T11:08:38.042Z",
+     "block": 37,
+     "bots": [],
+     "snapshot": {
+      "connected": true,
+      "block": 39,
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assets": [
+       "XOR",
+       "DAI",
+       "ETH",
+       "KUSD",
+       "VAL"
+      ],
+      "assetsError": "",
+      "error": "",
+      "activeIds": [],
+      "runs": []
+     }
+    },
+    {
+     "step": "Smart started on XOR/DAI",
+     "at": "2026-12-24T11:08:38.097Z",
+     "block": 37,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      }
+     ],
+     "review": {
+      "id": "3ced6deb-5e50-4c0e-badf-f95e4dabb040",
+      "networkFeeXor": "0.100020612589707326",
+      "sellNetworkFeeXor": "0.100020612589707326",
+      "swapFeePercent": "0.600000000000000000",
+      "replayTrades": 0,
+      "replayReturnPercent": "0"
+     }
+    },
+    {
+     "step": "Smart started on XOR/KUSD",
+     "at": "2026-12-24T11:08:38.133Z",
+     "block": 37,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      }
+     ],
+     "review": {
+      "id": "3f05cdbe-16e8-4cf3-bcb9-1acaa284a7ed",
+      "networkFeeXor": "0.100020612589707326",
+      "sellNetworkFeeXor": "0.100020612589707326",
+      "swapFeePercent": "0.600000000000000000",
+      "replayTrades": 0,
+      "replayReturnPercent": "0"
+     }
+    },
+    {
+     "step": "Smart started on XOR/VAL",
+     "at": "2026-12-24T11:08:38.167Z",
+     "block": 37,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      }
+     ],
+     "review": {
+      "id": "c7446b80-575c-43d3-a74d-f759fd6f0318",
+      "networkFeeXor": "0.100020612589707326",
+      "sellNetworkFeeXor": "0.100020612589707326",
+      "swapFeePercent": "0.600000000000000000",
+      "replayTrades": 0,
+      "replayReturnPercent": "0"
+     }
+    },
+    {
+     "step": "Smart started on XOR/ETH",
+     "at": "2026-12-24T11:08:38.200Z",
+     "block": 37,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 0,
+       "xor": "10000000000000000000",
+       "token": "0",
+       "fees": "0"
+      }
+     ],
+     "review": {
+      "id": "9b314641-fa5d-4d6e-ba0d-9af49d578b6f",
+      "networkFeeXor": "0.100020612589707326",
+      "sellNetworkFeeXor": "0.100020612589707326",
+      "swapFeePercent": "0.600000000000000000",
+      "replayTrades": 0,
+      "replayReturnPercent": "0"
+     }
+    },
+    {
+     "step": "app process killed",
+     "at": "2026-12-24T11:09:55.874Z",
+     "block": 50,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      }
+     ]
+    },
+    {
+     "step": "app open",
+     "at": "2026-12-24T11:10:02.120Z",
+     "block": 51,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      }
+     ],
+     "snapshot": {
+      "connected": true,
+      "block": 53,
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assets": [
+       "XOR",
+       "DAI",
+       "ETH",
+       "KUSD",
+       "VAL"
+      ],
+      "assetsError": "",
+      "error": "",
+      "activeIds": [
+       "3ced6deb-5e50-4c0e-badf-f95e4dabb040",
+       "3f05cdbe-16e8-4cf3-bcb9-1acaa284a7ed",
+       "c7446b80-575c-43d3-a74d-f759fd6f0318",
+       "9b314641-fa5d-4d6e-ba0d-9af49d578b6f"
+      ],
+      "runs": [
+       {
+        "id": "3ced6deb-5e50-4c0e-badf-f95e4dabb040",
+        "name": "Smart · XOR/DAI",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "id": "3f05cdbe-16e8-4cf3-bcb9-1acaa284a7ed",
+        "name": "Smart · XOR/KUSD",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "id": "c7446b80-575c-43d3-a74d-f759fd6f0318",
+        "name": "Smart · XOR/VAL",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "id": "9b314641-fa5d-4d6e-ba0d-9af49d578b6f",
+        "name": "Smart · XOR/ETH",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "step": "bots after the reload",
+     "at": "2026-12-24T11:10:02.122Z",
+     "block": 51,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.confirmed"
+      }
+     ],
+     "active": 4
+    },
+    {
+     "step": "price of DAI moved to 129% of the start",
+     "at": "2026-12-24T11:10:19.813Z",
+     "block": 54,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      }
+     ],
+     "swap": {
+      "side": "buy",
+      "amount": "10172153218517672633"
+     }
+    },
+    {
+     "step": "price of KUSD moved to 129% of the start",
+     "at": "2026-12-24T11:10:37.109Z",
+     "block": 57,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      }
+     ],
+     "swap": {
+      "side": "buy",
+      "amount": "7634114913888254476"
+     }
+    },
+    {
+     "step": "price of VAL moved to 129% of the start",
+     "at": "2026-12-24T11:10:56.019Z",
+     "block": 60,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      }
+     ],
+     "swap": {
+      "side": "buy",
+      "amount": "12710191523147090836"
+     }
+    },
+    {
+     "step": "price of ETH moved to 129% of the start",
+     "at": "2026-12-24T11:11:13.324Z",
+     "block": 63,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      }
+     ],
+     "swap": {
+      "side": "buy",
+      "amount": "19320255364196121104"
+     }
+    },
+    {
+     "step": "waiting for the full hour",
+     "at": "2026-12-24T11:11:13.326Z",
+     "block": 63,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      }
+     ],
+     "until": "2026-12-24T12:00:00.000Z"
+    },
+    {
+     "step": "close of the hour published",
+     "at": "2026-12-24T12:00:15.086Z",
+     "block": 553,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 1,
+       "xor": "3679979287410292674",
+       "token": "23518967896386413729",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 1,
+       "xor": "5239979287410292674",
+       "token": "17621245404833289021",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 1,
+       "xor": "2119979287410292674",
+       "token": "2941668887715037000425",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 1,
+       "xor": "1899979287410292674",
+       "token": "9559898438101100",
+       "fees": "100020712589707326",
+       "lastEvent": "bots.events.noSignal"
+      }
+     ],
+     "hour": {
+      "completedAt": 1798113600,
+      "closing": {
+       "height": 552,
+       "hash": "0xb969285d1ea2e6e4fc21de881448e1581ecc7479522df9eea7ee92563d8f6ec1",
+       "timestamp": 1798113594
+      },
+      "next": {
+       "height": 553,
+       "hash": "0xcda873cb2a8ec8de250915b04961825f73a25546c6a21bc11684a4e01b17005c",
+       "timestamp": 1798113600
+      },
+      "pools": {
+       "0x0200060000000000000000000000000000000000000000000000000000000000": [
+        "136293800299206566597",
+        "422616435036299431709"
+       ],
+       "0x02000c0000000000000000000000000000000000000000000000000000000000": [
+        "102220350224404924949",
+        "316962326277224573778"
+       ],
+       "0x0200040000000000000000000000000000000000000000000000000000000000": [
+        "170704110495769157649",
+        "52722807751152904357845"
+       ],
+       "0x0200070000000000000000000000000000000000000000000000000000000000": [
+        "227156333832010944377",
+        "220112726581405955"
+       ]
+      },
+      "source": "chain"
+     }
+    },
+    {
+     "step": "final state",
+     "at": "2026-12-24T12:02:43.812Z",
+     "block": 578,
+     "bots": [
+      {
+       "name": "Smart · XOR/DAI",
+       "status": "running",
+       "trades": 2,
+       "xor": "10721863377009104495",
+       "token": "0",
+       "fees": "200041425179414652",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/KUSD",
+       "status": "running",
+       "trades": 2,
+       "xor": "10491214670303961558",
+       "token": "0",
+       "fees": "200041425179414652",
+       "lastEvent": "bots.events.noSignal"
+      },
+      {
+       "name": "Smart · XOR/VAL",
+       "status": "running",
+       "trades": 2,
+       "xor": "10986934843431422862",
+       "token": "0",
+       "fees": "200041425179414652",
+       "lastEvent": "bots.events.confirmed"
+      },
+      {
+       "name": "Smart · XOR/ETH",
+       "status": "running",
+       "trades": 2,
+       "xor": "11198387891052963183",
+       "token": "0",
+       "fees": "200041425179414652",
+       "lastEvent": "bots.events.confirmed"
+      }
+     ],
+     "account": {
+      "xorBefore": "42000000000000000000",
+      "xorAfter": "45398400781797452098",
+      "tokens": {
+       "0x0200060000000000000000000000000000000000000000000000000000000000": "0",
+       "0x02000c0000000000000000000000000000000000000000000000000000000000": "0",
+       "0x0200040000000000000000000000000000000000000000000000000000000000": "0",
+       "0x0200070000000000000000000000000000000000000000000000000000000000": "0"
+      }
+     },
+     "chainOrders": [
+      {
+       "dexId": 0,
+       "input": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200060000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "6220000000000000000",
+       "minimumOut": "23401373056904481661",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0x1b5545cf8ea6059321e428c47a1adc17eaf0870c9c9b8379ff5b884f7448e336",
+       "height": 41,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "6220000000000000000",
+        "amountOut": "23518967896386413729",
+        "sources": [
+         "XYKPool",
+         "MulticollateralBondingCurvePool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "output": "0x02000c0000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "4660000000000000000",
+       "minimumOut": "17533139177809122576",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0xac2ccd8749d319659ececbb35263b1b301f9d0a2687fa5f897a064ff83b6ce98",
+       "height": 44,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "4660000000000000000",
+        "amountOut": "17621245404833289021",
+        "sources": [
+         "XYKPool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200040000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "7780000000000000000",
+       "minimumOut": "2926960543276461815423",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0xaa562ace4f494c75ba02fa4bd111475621a17623240b9434b07e498408eb7839",
+       "height": 47,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "7780000000000000000",
+        "amountOut": "2941668887715037000425",
+        "sources": [
+         "XYKPool",
+         "MulticollateralBondingCurvePool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200070000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "8000000000000000000",
+       "minimumOut": "9512098945910595",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0xeac18993c77735a9e4c240c341e87f9b30ec4102f0f6238f79a85ab6a1e9002a",
+       "height": 50,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "8000000000000000000",
+        "amountOut": "9559898438101100",
+        "sources": [
+         "XYKPool",
+         "MulticollateralBondingCurvePool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x0200060000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "23518967896386413729",
+       "minimumOut": "7106195278177576552",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0x8892da030710d506034c36fb42f1c27346c4b4b4b9a214ce0acfa849c210e5bc",
+       "height": 564,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "23518967896386413729",
+        "amountOut": "7141904802188519147",
+        "sources": [
+         "XYKPool",
+         "MulticollateralBondingCurvePool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x02000c0000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "17621245404833289021",
+       "minimumOut": "5324499815005959329",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0x9c690bb909c6eda79661745b81d37f32b30d4cf36c4f757504490ccaeef07548",
+       "height": 567,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "17621245404833289021",
+        "amountOut": "5351256095483376210",
+        "sources": [
+         "XYKPool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x0200040000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "2941668887715037000425",
+       "minimumOut": "8922141387267783327",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0xf6fef9cbfd5af8cbcae82a0da7a6c747036bba7bd74269f756263a56b748c52f",
+       "height": 570,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "2941668887715037000425",
+        "amountOut": "8966976268610837514",
+        "sources": [
+         "XYKPool",
+         "MulticollateralBondingCurvePool"
+        ]
+       }
+      },
+      {
+       "dexId": 0,
+       "input": "0x0200070000000000000000000000000000000000000000000000000000000000",
+       "output": "0x0200000000000000000000000000000000000000000000000000000000000000",
+       "amountIn": "9559898438101100",
+       "minimumOut": "9351437169651215946",
+       "sources": [],
+       "filter": "Disabled",
+       "hash": "0x9795e584675f548c4174e32ce495518ae06111066471bd6bc508df6307858096",
+       "height": 573,
+       "success": true,
+       "fee": "100020712589707326",
+       "filled": {
+        "amountIn": "9559898438101100",
+        "amountOut": "9398429316232377835",
+        "sources": [
+         "XYKPool",
+         "MulticollateralBondingCurvePool"
+        ]
+       }
+      }
+     ],
+     "fills": [
+      {
+       "symbol": "DAI",
+       "side": "buy",
+       "predicted": "23518967896386413729",
+       "actual": "23518967896386413729",
+       "price": "250000000000000000000000000000000000",
+       "average": "311249999999999999762091982789220765"
+      },
+      {
+       "symbol": "KUSD",
+       "side": "buy",
+       "predicted": "17621245404833289021",
+       "actual": "17621245404833289021",
+       "price": "250000000000000000000000000000000000",
+       "average": "311249999999999999762334611693029336"
+      },
+      {
+       "symbol": "VAL",
+       "side": "buy",
+       "predicted": "2941668887715037000425",
+       "actual": "2941668887715037000425",
+       "price": "2500000000000000000000000000000000",
+       "average": "3112499999999999997618211148095902"
+      },
+      {
+       "symbol": "ETH",
+       "side": "buy",
+       "predicted": "9559898438101100",
+       "actual": "9559898438101100",
+       "price": "800000000000000000000000000000000000000",
+       "average": "996000000000000002163633010855716231780"
+      },
+      {
+       "symbol": "DAI",
+       "side": "sell",
+       "predicted": "7141904802188519147",
+       "actual": "7141904802188519147",
+       "price": "322499999999999999694397829112095901",
+       "average": "311406249999999999763611983106282211"
+      },
+      {
+       "symbol": "KUSD",
+       "side": "sell",
+       "predicted": "5351256095483376210",
+       "actual": "5351256095483376210",
+       "price": "322499999999999999702157032008180650",
+       "average": "311406249999999999764016262070425881"
+      },
+      {
+       "symbol": "VAL",
+       "side": "sell",
+       "predicted": "8966976268610837514",
+       "actual": "8966976268610837514",
+       "price": "3237765926683529543292286136285154",
+       "average": "3114328456805906863182406667522576"
+      },
+      {
+       "symbol": "ETH",
+       "side": "sell",
+       "predicted": "9398429316232377839",
+       "actual": "9398429316232377835",
+       "price": "1031999999999999994625481141534621081252",
+       "average": "996500000000000002041935558765408590027"
+      }
+     ]
+    }
+   ],
+   "orders": [
+    {
+     "id": "552f9f62-fe45-4ca8-9429-d4e4154d705b",
+     "botId": "3ced6deb-5e50-4c0e-badf-f95e4dabb040",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:3510697a00948807baf6194e4e2da31f11f5fc3369b038a8b90718e4b1a8f96e",
+     "status": "confirmed",
+     "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "6220000000000000000",
+     "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "23401373056904481661",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798110523468,
+     "txHash": "0x1b5545cf8ea6059321e428c47a1adc17eaf0870c9c9b8379ff5b884f7448e336",
+     "signedAtBlock": 40,
+     "signedEnvelopeDigest": "3627c3212d63c978b31be1ff0265f0021c9bb723c89e1b46fa99a6de689cfd82",
+     "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000ee860be1515600000000000000007d4b3039cf60c24401000000000000000000",
+     "expiresAtBlock": 102,
+     "outputCodec": "23518967896386413729",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0xce3c2e7f7146cf8edfd055748de279ec7c1f7ca0f5b05f553219ddfc987323c0",
+      "blockNumber": 41,
+      "extrinsicIndex": 1,
+      "blockTimestamp": 1798110528009
+     }
+    },
+    {
+     "id": "46779dcb-609e-424a-97ca-2dbb01b1993a",
+     "botId": "3f05cdbe-16e8-4cf3-bcb9-1acaa284a7ed",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:74bdacf74bdc5cc5f0b1c282525fa6832ec2184c217f3cf90ae2982d0977f6f1",
+     "status": "confirmed",
+     "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "4660000000000000000",
+     "outputAsset": "0x02000c0000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "17533139177809122576",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798110540855,
+     "txHash": "0xac2ccd8749d319659ececbb35263b1b301f9d0a2687fa5f897a064ff83b6ce98",
+     "signedAtBlock": 43,
+     "signedEnvelopeDigest": "5df360d095fcaaf8e69c314a25addd4c62de06f638bab0b7ffde866be9a633c9",
+     "signedCallHex": "0x1a0000000000020000000000000000000000000000000000000000000000000000000000000002000c0000000000000000000000000000000000000000000000000000000000000000526d4fa5ab4000000000000000001015cc0a303952f300000000000000000000",
+     "expiresAtBlock": 105,
+     "outputCodec": "17621245404833289021",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0x47248f579dc790a431e7b4d478671563d97819c33e06ba5138eec062b2d5d1f8",
+      "blockNumber": 44,
+      "extrinsicIndex": 1,
+      "blockTimestamp": 1798110546002
+     }
+    },
+    {
+     "id": "d5079fe0-1dea-4bfe-aaa8-d4e7a2ac0ab1",
+     "botId": "c7446b80-575c-43d3-a74d-f759fd6f0318",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:2d56b32d845cc93417a9de3e1e8ecd22d46355813bc1b94456d99da582f0f501",
+     "status": "confirmed",
+     "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "7780000000000000000",
+     "outputAsset": "0x0200040000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "2926960543276461815423",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798110559582,
+     "txHash": "0xaa562ace4f494c75ba02fa4bd111475621a17623240b9434b07e498408eb7839",
+     "signedAtBlock": 46,
+     "signedEnvelopeDigest": "33fb5df358d50897135559bd96bd0de04e4722b18fce498c15b1850353617b58",
+     "signedCallHex": "0x1a0000000000020000000000000000000000000000000000000000000000000000000000000002000400000000000000000000000000000000000000000000000000000000000000008aa0c71cf86b00000000000000007f76dd8968c2bcab9e000000000000000000",
+     "expiresAtBlock": 108,
+     "outputCodec": "2941668887715037000425",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0xcc05eb405587ed12a251ea5f8ae9b6aba0cfc251033a1e40609398fb0ae6c216",
+      "blockNumber": 47,
+      "extrinsicIndex": 1,
+      "blockTimestamp": 1798110564002
+     }
+    },
+    {
+     "id": "41a1447f-e915-45be-8672-0447a41356d9",
+     "botId": "9b314641-fa5d-4d6e-ba0d-9af49d578b6f",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:626e5f672d9ec9ab0166232caab727351332922a5d7718abeba5b0e2ff0ea739",
+     "status": "confirmed",
+     "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "8000000000000000000",
+     "outputAsset": "0x0200070000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "9512098945910595",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798110576961,
+     "txHash": "0xeac18993c77735a9e4c240c341e87f9b30ec4102f0f6238f79a85ab6a1e9002a",
+     "signedAtBlock": 49,
+     "signedEnvelopeDigest": "53d871b55bf95efc57f5db8d9c162efc26b60d0160e4b81c03cd5dfdf8627c7e",
+     "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200070000000000000000000000000000000000000000000000000000000000000000203b9db5056f00000000000000004347bd1e34cb210000000000000000000000",
+     "expiresAtBlock": 111,
+     "outputCodec": "9559898438101100",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0x8ae2859b8841862f8552a8adb5ea25fc4d3417a2672ae0b4b74766aec6319fd9",
+      "blockNumber": 50,
+      "extrinsicIndex": 1,
+      "blockTimestamp": 1798110582008
+     }
+    },
+    {
+     "id": "79bc5293-5289-4222-a2db-444850b8dff6",
+     "botId": "3ced6deb-5e50-4c0e-badf-f95e4dabb040",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:0e14502c31061ce1f1de7da513af04143331f9bd51955627b1c4c9fa667137ec",
+     "status": "confirmed",
+     "inputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "23518967896386413729",
+     "outputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "7106195278177576552",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798113662106,
+     "txHash": "0x8892da030710d506034c36fb42f1c27346c4b4b4b9a214ce0acfa849c210e5bc",
+     "signedAtBlock": 563,
+     "signedEnvelopeDigest": "5b8b71c47c0bbe0e40289201dc8c793a649dfa6ec524ec305a81015f0664982c",
+     "signedCallHex": "0x1a00000000000200060000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000a1a4ed63b128644601000000000000006826558cf4469e6200000000000000000000",
+     "expiresAtBlock": 625,
+     "outputCodec": "7141904802188519147",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0x0832bd4954d3e1e3370b0be9eb67649121e5c491441edbff82b2c6da2fdb5cd1",
+      "blockNumber": 564,
+      "extrinsicIndex": 1
+     }
+    },
+    {
+     "id": "736eb6d0-978b-40dd-9ceb-6ec762a0ea4c",
+     "botId": "3f05cdbe-16e8-4cf3-bcb9-1acaa284a7ed",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:9c91216f1e6161adea7b7feb2da393258488b14559fbbd35506f581a60947ab2",
+     "status": "confirmed",
+     "inputAsset": "0x02000c0000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "17621245404833289021",
+     "outputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "5324499815005959329",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798113679501,
+     "txHash": "0x9c690bb909c6eda79661745b81d37f32b30d4cf36c4f757504490ccaeef07548",
+     "signedAtBlock": 566,
+     "signedEnvelopeDigest": "4dc259f487150cc9030ca8c22440adb538f22189aa96cc1649aac84db387f79f",
+     "signedCallHex": "0x1a000000000002000c00000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003d931297553d8bf40000000000000000a13410105f6ce44900000000000000000000",
+     "expiresAtBlock": 628,
+     "outputCodec": "5351256095483376210",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0x4a349cac08aef2b358c0beb8e80be99e729bcfec8f622f86f42302aaa568264c",
+      "blockNumber": 567,
+      "extrinsicIndex": 1
+     }
+    },
+    {
+     "id": "7f42d218-1034-4280-9876-03745986baf4",
+     "botId": "c7446b80-575c-43d3-a74d-f759fd6f0318",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:4de49da62ae4ef72dab41aeb1fd3720d456e17f61e6b6850264a3057099e70d8",
+     "status": "confirmed",
+     "inputAsset": "0x0200040000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "2941668887715037000425",
+     "outputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "8922141387267783327",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798113698255,
+     "txHash": "0xf6fef9cbfd5af8cbcae82a0da7a6c747036bba7bd74269f756263a56b748c52f",
+     "signedAtBlock": 569,
+     "signedEnvelopeDigest": "3454a87ac5eaca3b2ba6de0616ee1add62520d862c6bded6f0dc9ba806de5dfd",
+     "signedCallHex": "0x1a00000000000200040000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000e9323b41bf4bdb779f000000000000009f3ae8f751d0d17b00000000000000000000",
+     "expiresAtBlock": 631,
+     "outputCodec": "8966976268610837514",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0xa4c07ca19374e56653a8d1f945bc1cd71d011b6453dff4717a8acb9e000e5307",
+      "blockNumber": 570,
+      "extrinsicIndex": 1
+     }
+    },
+    {
+     "id": "e583a789-97aa-483b-be6e-c231bf5d35fc",
+     "botId": "9b314641-fa5d-4d6e-ba0d-9af49d578b6f",
+     "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+     "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+     "intentId": "polkaswap:swap:sha256:749e4823274a440733fad4516afb49c198d6078c2ac4e22fedd9c7bf1c44c799",
+     "status": "confirmed",
+     "inputAsset": "0x0200070000000000000000000000000000000000000000000000000000000000",
+     "inputCodec": "9559898438101100",
+     "outputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "minOutputCodec": "9351437169651215946",
+     "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+     "feeCodec": "100020712589707326",
+     "createdAt": 1798113715591,
+     "txHash": "0x9795e584675f548c4174e32ce495518ae06111066471bd6bc508df6307858096",
+     "signedAtBlock": 572,
+     "signedEnvelopeDigest": "5f7deb347cfb6b0fd45d78d304278602a1cfa8b6e7b12afe6a136940d35e9b1b",
+     "signedCallHex": "0x1a000000000002000700000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000006ce87d4eadf6210000000000000000004aee714c8ffac68100000000000000000000",
+     "expiresAtBlock": 634,
+     "outputCodec": "9398429316232377835",
+     "actualFeeCodec": "100020712589707326",
+     "finalized": {
+      "blockHash": "0xfbb239092322d8ee21e76d886dd4eee041bb748d159282b72c9dc9c9e91634ce",
+      "blockNumber": 573,
+      "extrinsicIndex": 1
+     }
+    }
+   ],
+   "hours": [
+    {
+     "completedAt": 1798113600,
+     "closing": {
+      "height": 552,
+      "hash": "0xb969285d1ea2e6e4fc21de881448e1581ecc7479522df9eea7ee92563d8f6ec1",
+      "timestamp": 1798113594
+     },
+     "next": {
+      "height": 553,
+      "hash": "0xcda873cb2a8ec8de250915b04961825f73a25546c6a21bc11684a4e01b17005c",
+      "timestamp": 1798113600
+     },
+     "pools": {
+      "0x0200060000000000000000000000000000000000000000000000000000000000": [
+       "136293800299206566597",
+       "422616435036299431709"
+      ],
+      "0x02000c0000000000000000000000000000000000000000000000000000000000": [
+       "102220350224404924949",
+       "316962326277224573778"
+      ],
+      "0x0200040000000000000000000000000000000000000000000000000000000000": [
+       "170704110495769157649",
+       "52722807751152904357845"
+      ],
+      "0x0200070000000000000000000000000000000000000000000000000000000000": [
+       "227156333832010944377",
+       "220112726581405955"
+      ]
+     },
+     "source": "chain"
+    }
+   ],
+   "priceRequests": 176,
+   "signatures": 8,
+   "id": "pairs",
+   "title": "Smart pairs: pairs",
+   "expected": "Four purchases of the size that the rule gives, a reload, and four sales of the whole positions with a gain.",
+   "observed": "as expected",
+   "checks": [
+    {
+     "what": "every order swaps its pair directly, by the best route and with a minimum",
+     "expected": "0 others",
+     "observed": "0 others of 8",
+     "ok": true
+    },
+    {
+     "what": "ledger has every order with the amounts and fee of its block",
+     "expected": "no difference",
+     "observed": "0 differ, 0 without a block",
+     "ok": true
+    },
+    {
+     "what": "one order per bot and hour at most",
+     "expected": "0 repeated",
+     "observed": "0 repeated",
+     "ok": true
+    },
+    {
+     "what": "no fill is worse than what the rule calculates for the pool, to one part in a billion",
+     "expected": "0 worse",
+     "observed": "0 worse and 7 equal of 8",
+     "ok": true
+    },
+    {
+     "what": "bought below the average and sold at or above it",
+     "expected": "0 others",
+     "observed": "0 others of 8",
+     "ok": true
+    },
+    {
+     "what": "every bot stayed running",
+     "expected": "running",
+     "observed": "DAI: running; KUSD: running; VAL: running; ETH: running",
+     "ok": true
+    },
+    {
+     "what": "account changed by exactly what the bots booked",
+     "expected": "3398400781797452098 XOR, tokens equal",
+     "observed": "3398400781797452098 XOR, tokens equal",
+     "ok": true
+    },
+    {
+     "what": "orders of the bot, in order",
+     "expected": "buy, sell",
+     "observed": "buy, sell",
+     "ok": true
+    },
+    {
+     "what": "DAI: size of the first purchase",
+     "expected": "6220000000000000000",
+     "observed": "6220000000000000000",
+     "ok": true
+    },
+    {
+     "what": "DAI: whole position sold for at least 3% more than it cost",
+     "expected": "sells 23518967896386413729, promises at least 6509621333967398546",
+     "observed": "sells 23518967896386413729, promises 7006174565587869226, receives 7041884089598811821 for 6320020712589707326",
+     "ok": true
+    },
+    {
+     "what": "orders of the bot, in order",
+     "expected": "buy, sell",
+     "observed": "buy, sell",
+     "ok": true
+    },
+    {
+     "what": "KUSD: size of the first purchase",
+     "expected": "4660000000000000000",
+     "observed": "4660000000000000000",
+     "ok": true
+    },
+    {
+     "what": "KUSD: whole position sold for at least 3% more than it cost",
+     "expected": "sells 17621245404833289021, promises at least 4902821333967398546",
+     "observed": "sells 17621245404833289021, promises 5224479102416252003, receives 5251235382893668884 for 4760020712589707326",
+     "ok": true
+    },
+    {
+     "what": "orders of the bot, in order",
+     "expected": "buy, sell",
+     "observed": "buy, sell",
+     "ok": true
+    },
+    {
+     "what": "VAL: size of the first purchase",
+     "expected": "7780000000000000000",
+     "observed": "7780000000000000000",
+     "ok": true
+    },
+    {
+     "what": "VAL: whole position sold for at least 3% more than it cost",
+     "expected": "sells 2941668887715037000425, promises at least 8116421333967398546",
+     "observed": "sells 2941668887715037000425, promises 8822120674678076001, receives 8866955556021130188 for 7880020712589707326",
+     "ok": true
+    },
+    {
+     "what": "orders of the bot, in order",
+     "expected": "buy, sell",
+     "observed": "buy, sell",
+     "ok": true
+    },
+    {
+     "what": "ETH: size of the first purchase",
+     "expected": "8000000000000000000",
+     "observed": "8000000000000000000",
+     "ok": true
+    },
+    {
+     "what": "ETH: whole position sold for at least 3% more than it cost",
+     "expected": "sells 9559898438101100, promises at least 8343021333967398546",
+     "observed": "sells 9559898438101100, promises 9251416457061508620, receives 9298408603642670509 for 8100020712589707326",
+     "ok": true
+    }
+   ],
+   "verdict": "as expected"
+  }
+ ]
+}

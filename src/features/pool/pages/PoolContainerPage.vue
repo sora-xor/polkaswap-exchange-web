@@ -1,10 +1,8 @@
 <template>
-  <router-view v-bind="forwardedAttrs"></router-view>
+  <router-view v-bind="{ parentLoading: subscriptionsDataLoading, ...$attrs }" />
 </template>
 
 <script lang="ts" setup>
-import { computed, useAttrs } from 'vue';
-
 import { useSubscriptions } from '@/composables/useSubscriptions';
 import { usePoolStore } from '@/stores/pool';
 
@@ -13,7 +11,6 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const attrs = useAttrs();
 const poolStore = usePoolStore();
 
 const { subscriptionsDataLoading } = useSubscriptions({
@@ -25,9 +22,4 @@ const { subscriptionsDataLoading } = useSubscriptions({
   ],
   resetSubscriptions: [() => poolStore.unsubscribeAccountLiquidityListAndUpdates()],
 });
-
-const forwardedAttrs = computed(() => ({
-  parentLoading: subscriptionsDataLoading.value,
-  ...attrs,
-}));
 </script>

@@ -2,29 +2,25 @@
   <div :class="['amount-table', source ? `amount-table--${source}` : '']">
     <div class="amount-table-title">{{ title }}</div>
     <div v-if="showTable" class="amount-table-items">
-      <div v-for="(formatted, index) in formattedItems" :key="index" class="amount-table-item">
+      <div v-for="(row, index) in rows" :key="index" class="amount-table-item">
         <s-divider v-if="index !== 0" :class="['amount-table-divider', theme]"></s-divider>
-        <div v-if="formatted.subtitle" class="amount-table-item__subtitle">{{ formatted.subtitle }}</div>
+        <div v-if="row.title" class="amount-table-item__subtitle">{{ row.title }}</div>
         <label
-          :class="[
-            'amount-table-item-group',
-            'rw-check',
-            { 'is-checked': isChecked(formatted), 'is-disabled': isDisabledRewardItem(formatted) },
-          ]"
+          :class="['amount-table-item-group', 'rw-check', { 'is-checked': row.checked, 'is-disabled': row.disabled }]"
         >
           <input
             class="rw-check__input"
             type="checkbox"
-            :checked="isChecked(formatted)"
-            :disabled="isDisabledRewardItem(formatted)"
-            @change="handleToggle(formatted, $event)"
+            :checked="row.checked"
+            :disabled="row.disabled"
+            @change="handleToggle(row.tag, $event)"
           />
           <span class="rw-check__box" aria-hidden="true">
             <svg viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-7" /></svg>
           </span>
           <div class="amount-table-item-content">
             <div class="amount-table-item-content__header">
-              <div v-for="(limitItem, index) in formatted.limit" class="amount-table-item__amount" :key="index">
+              <div v-for="(limitItem, index) in row.limit" class="amount-table-item__amount" :key="index">
                 <formatted-amount-with-fiat-value
                   value-class="amount-table-value"
                   with-left-shift
@@ -43,13 +39,7 @@
                   "
                   :fiat-font-size-rate="FontSizeRate.MEDIUM"
                 >
-                  <span v-if="formatted.total && index === 0" class="amount-table-info" @click.prevent>
-                    <rewards-item-tooltip
-                      :value="formatted.total.amount"
-                      :asset="formatted.total.asset"
-                    ></rewards-item-tooltip>
-                  </span>
-                  <span v-else-if="limitItem.total" class="amount-table-info" @click.prevent>
+                  <span v-if="limitItem.total" class="amount-table-info" @click.prevent>
                     <rewards-item-tooltip
                       :value="limitItem.total.amount"
                       :asset="limitItem.total.asset"
@@ -58,34 +48,30 @@
                 </formatted-amount-with-fiat-value>
               </div>
             </div>
-            <div v-if="formatted.rewards && formatted.rewards.length !== 0" class="amount-table-item-content__body">
-              <div v-for="(rewardItem, index) in formatted.rewards" :key="index" class="amount-table-subitem">
+            <div v-if="row.rewards?.length" class="amount-table-item-content__body">
+              <div v-for="(rewardItem, index) in row.rewards" :key="index" class="amount-table-subitem">
                 <s-divider v-if="!simpleGroup || index === 0" :class="['amount-table-divider', theme]"></s-divider>
                 <div class="amount-table-subitem__title">
                   <template v-if="simpleGroup">—</template>
-                  <template v-else-if="formatted.total">
-                    {{ t('rewards.totalVested') }} {{ t('rewards.forText') }}
-                  </template>
+                  <template v-else-if="row.total"> {{ t('rewards.totalVested') }} {{ t('rewards.forText') }} </template>
                   {{ rewardItem.title }}
                 </div>
-                <template v-if="!simpleGroup && rewardItem.limit">
-                  <div v-for="(limitItem, index) in rewardItem.limit" :key="index" class="amount-table-subitem__row">
-                    <formatted-amount-with-fiat-value
-                      value-class="amount-table-value"
-                      with-left-shift
-                      value-can-be-hidden
-                      :value="formatCodecNumber(limitItem.amount)"
-                      :font-size-rate="FontSizeRate.MEDIUM"
-                      :asset-symbol="limitItem.asset.symbol"
-                      :fiat-value="getFiatAmountByCodecString(limitItem.amount, limitItem.asset)"
-                      :fiat-font-size-rate="FontSizeRate.MEDIUM"
-                    >
-                      <span v-if="limitItem.total" class="amount-table-info" @click.prevent>
-                        <rewards-item-tooltip :value="limitItem.total" :asset="limitItem.asset"></rewards-item-tooltip>
-                      </span>
-                    </formatted-amount-with-fiat-value>
-                  </div>
-                </template>
+                <div v-if="!simpleGroup" class="amount-table-subitem__row">
+                  <formatted-amount-with-fiat-value
+                    value-class="amount-table-value"
+                    with-left-shift
+                    value-can-be-hidden
+                    :value="formatCodecNumber(rewardItem.amount)"
+                    :font-size-rate="FontSizeRate.MEDIUM"
+                    :asset-symbol="rewardItem.asset.symbol"
+                    :fiat-value="getFiatAmountByCodecString(rewardItem.amount, rewardItem.asset)"
+                    :fiat-font-size-rate="FontSizeRate.MEDIUM"
+                  >
+                    <span v-if="rewardItem.total" class="amount-table-info" @click.prevent>
+                      <rewards-item-tooltip :value="rewardItem.total" :asset="rewardItem.asset" />
+                    </span>
+                  </formatted-amount-with-fiat-value>
+                </div>
               </div>
             </div>
           </div>
@@ -97,10 +83,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRefs } from 'vue';
+import { computed } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { useTranslation } from '@/composables/useTranslation';
 import { Theme } from '@/consts/theme';
 import type { RewardSourceId } from '@/features/rewards/utils/analytics';
@@ -110,34 +95,10 @@ import { asZeroValue } from '@/utils';
 
 import RewardsItemTooltip from './ItemTooltip.vue';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { RewardInfo, RewardTypedEvent } from '@sora-substrate/sdk/build/rewards/types';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentFormattedAmountWithFiatValue from '@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue';
+import type { RewardInfo } from '@/lib/substrate/sdk/rewards/types';
+import FormattedAmountWithFiatValue from '@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue';
 
-interface RewardsAmountTableItem {
-  type?: RewardTypedEvent;
-  title?: string;
-  subtitle?: string;
-  total?: string | RewardsAmountHeaderItem;
-  limit?: Array<RewardsAmountHeaderItem>;
-  rewards?: Array<RewardsAmountTableItem>;
-}
-
-const toLimit = (asset: Asset, amount: string, total?: string): { asset: Asset; amount: string; total?: string } => ({
-  amount,
-  asset,
-  total,
-});
-
-defineOptions({
-  name: 'RewardsAmountTable',
-  components: {
-    FormattedAmount: WalletComponentFormattedAmount,
-    FormattedAmountWithFiatValue: WalletComponentFormattedAmountWithFiatValue,
-    RewardsItemTooltip,
-  },
-});
+defineOptions({ name: 'RewardsAmountTable' });
 
 const props = withDefaults(
   defineProps<{
@@ -167,86 +128,53 @@ const emit = defineEmits<{
   (event: 'update:modelValue', value: boolean | string[]): void;
 }>();
 
-const { items, showTable, simpleGroup, isCodecString, theme } = toRefs(props);
-
-const innerModel = computed({
-  get: () => props.modelValue ?? false,
-  set: (value: boolean | string[]) => {
-    emit('update:modelValue', value);
-  },
-});
-
 const { t, te } = useTranslation();
-const { formatCodecNumber, getFPNumberFromCodec, getFiatAmountByCodecString, getFiatAmountByString, getFPNumber } =
+const { formatCodecNumber, getFPNumberFromCodec, getFiatAmountByCodecString, getFiatAmountByString } =
   useFormattedAmount();
-const { formatStringValue } = useNumberFormatter();
 
-const formattedItems = computed<RewardsAmountTableItem[]>(() => items.value.map((item) => formatItem(item)));
+type Limit = RewardsAmountHeaderItem & { total?: RewardsAmountHeaderItem };
 
-function formatItem(item: RewardInfoGroup | RewardInfo): RewardsAmountTableItem {
-  const isGroup = 'limit' in item && Array.isArray(item.limit);
-  const [, rewardEvent] = item.type;
-  const key = `rewards.events.${rewardEvent}`;
-  const title = te(key) ? t(key) : '';
-  const subtitle = 'title' in item ? (item.title ?? '') : '';
-  const total = 'total' in item ? item.total : undefined;
-  const rewards = isGroup ? item.rewards?.map(formatItem) : [];
-  const limit =
-    'limit' in item && Array.isArray((item as RewardInfoGroup).limit)
-      ? (item as RewardInfoGroup).limit
-      : [
-          toLimit(
-            (item as RewardInfo).asset,
-            (item as RewardInfo).amount,
-            (item as RewardInfo).total as string | undefined
-          ),
-        ];
+/** One checkbox represents either a single source or a tagged group with one or more tokens. */
+const rows = computed(() =>
+  props.items.map((item) => {
+    const group: RewardInfoGroup =
+      'asset' in item ? { type: item.type, limit: [{ asset: item.asset, amount: item.amount }] } : item;
+    const tag = group.type[1];
+    const disabled = asZeroValue(group.limit?.[0]?.amount ?? 0);
+    const selected = Array.isArray(props.modelValue) ? props.modelValue.includes(tag) : props.modelValue;
 
-  return {
-    type: item.type,
-    title,
-    subtitle,
-    limit,
-    total,
-    rewards,
-  };
-}
+    return {
+      tag,
+      disabled,
+      checked: !disabled && !!selected,
+      title: group.title,
+      total: group.total,
+      // Strategic rewards have a shared total. Crowdloans have a separate total for each token.
+      limit: group.limit?.map((entry: Limit, index) => ({
+        ...entry,
+        total: index === 0 && group.total ? group.total : entry.total,
+      })),
+      rewards: group.rewards?.map((reward) => {
+        const key = `rewards.events.${reward.type[1]}`;
+        return { ...reward, title: te(key) ? t(key) : '' };
+      }),
+    };
+  })
+);
 
-function isDisabledRewardItem(item: RewardsAmountTableItem): boolean {
-  return asZeroValue(item.limit?.[0]?.amount ?? 0);
-}
-
-/** A group is ticked when its tag is in the list (several groups) or when the single flag is on. */
-function isChecked(item: RewardsAmountTableItem): boolean {
-  if (isDisabledRewardItem(item)) return false;
-
-  const model = innerModel.value;
-
-  return Array.isArray(model) ? model.includes(item.type?.[1] ?? '') : Boolean(model);
-}
-
-/** Ticks or unticks a group: adds or removes its tag from the list, or sets the single flag. */
-function handleToggle(item: RewardsAmountTableItem, event: Event): void {
+/** Emit the checked flag for a source or replace the selected crowdloan tags. */
+function handleToggle(tag: string, event: Event): void {
   const checked = (event.target as HTMLInputElement).checked;
-  const model = innerModel.value;
-
+  const model = props.modelValue;
   if (!Array.isArray(model)) {
-    innerModel.value = checked;
+    emit('update:modelValue', checked);
     return;
   }
-
-  const tag = item.type?.[1] ?? '';
-
-  innerModel.value = checked ? [...new Set([...model, tag])] : model.filter((value) => value !== tag);
+  const tags = new Set(model);
+  if (checked) tags.add(tag);
+  else tags.delete(tag);
+  emit('update:modelValue', [...tags]);
 }
-
-defineExpose({
-  formattedItems,
-  innerModel,
-  isDisabledRewardItem,
-  isChecked,
-  handleToggle,
-});
 </script>
 
 <style lang="scss">

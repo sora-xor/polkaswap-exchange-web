@@ -1,0 +1,16 @@
+764321b6a6ea0a2696040d9ef02fe4d80bd979ee4683a6fc604af62463f5818e  docs/reports/smart-slot-value/README.md
+a5aec9fc185ed32559af0dfebc6f0477ae4a40572e4e1f20f5bcb0765242c6ba  docs/reports/smart-slot-value/protocol.md
+c29aee90e6f8d4ff3ea8570f3d44468d141e45974f3659f59168f08c4109a4b8  docs/reports/smart-slot-value/protocol.sha256
+388562cb3b741c9e85bf6702aad794b12c26821dc0c35672850cb9497d28c010  docs/reports/smart-slot-value/replay.ndjson.gz
+11419d1863f14ecab6419b6593d25051fd64cdd3702f3cb819ca04ba96047c9a  docs/reports/smart-slot-value/summary.json
+8d8b734f8fdc6b33a436a05aa310b2ba52f70ef8a761655d946b86ffb7203fde  scripts/bots/smart-slot-value-audit.ts
+181691fd6b74fdcefb5d68f65cb15a3936992a734cbe8e074984cba3fbe2f0c5  scripts/bots/smart-slot-value-model.ts
+d7f7c8fbacb1caef1e624bf8c020dd4dba543a9b970ce73ea437f7055873ec22  scripts/bots/smart-slot-value-pairs.ts
+f4042f2ceef072bbae9ce3b4a844d32becefa58ff1eddad55f8c33bb238fa44a  scripts/bots/smart-slot-value-report.ts
+1fb260e61b44d7694ea576f70c6443618e7b0a1b17eb6c75a3af7f26a3e524a4  scripts/bots/smart-slot-value-scores.ts
+5d66542e15a904af1ab594c8385f96ea0a15feb402cf62b4c9d1a9079ed1c481  scripts/bots/smart-slot-value-study.ts
+055794bbf80531ff43c8e2e26f694c6fd3e2258b39a74f2e53e6a4c3334df97c  tests/unit/scripts/bots/fixtures/smart-slot-value-replay.ts
+fab3b42b685a2191bfab473e814c78d33924dd759f86ff2a2cb5e44b3c9f7c6c  tests/unit/scripts/bots/smart-slot-value-model.spec.ts
+404bba5b5ac1f2761d14c738490de330cc7e562a28d19bfbc70e5253d20786a5  tests/unit/scripts/bots/smart-slot-value-pairs.spec.ts
+e086dc9dc2cbc07265d74067111d44d9d875fb08f19f781ed1781d7661e8f0f5  tests/unit/scripts/bots/smart-slot-value-report.spec.ts
+fbdeebd7c92a57b56bbea89ee105ce443fa71aaccc0a4bf1a2ac0498e0aa09dc  tests/unit/scripts/bots/smart-slot-value-study.spec.ts

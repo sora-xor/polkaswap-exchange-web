@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { defineStore } from 'pinia';
 
 import { api } from '@/lib/soraneo-wallet/src/api';
@@ -7,37 +7,17 @@ import { useWalletStore } from '@/stores/wallet';
 import { waitForAccountPair } from '@/utils';
 import { subscribeAndWaitForFirst } from '@/utils/subscriptions';
 
-import type {
-  DemeterAccountPool,
-  DemeterPool,
-  DemeterRewardToken,
-} from '@sora-substrate/sdk/build/demeterFarming/types';
-import type { Subscription } from 'rxjs';
+import type { DemeterAccountPool, DemeterPool } from '@/lib/substrate/sdk/demeterFarming/types';
+import type { Observable, Unsubscribable } from 'rxjs';
+import type { UnwrapRef } from 'vue';
 
 const INITIAL_EMISSION_TIMEOUT_MS = 8_000;
+const EMPTY_ROWS: readonly never[] = Object.freeze([]);
 
-const EMPTY_POOLS: readonly DemeterPool[] = [];
-const EMPTY_TOKENS: readonly DemeterRewardToken[] = [];
-const EMPTY_ACCOUNT_POOLS: readonly DemeterAccountPool[] = [];
-
-type DemeterSubscriptionKind = 'pools' | 'tokens' | 'accountPools';
-
-const subscriptionGenerations: Record<DemeterSubscriptionKind, WeakMap<object, number>> = {
-  pools: new WeakMap(),
-  tokens: new WeakMap(),
-  accountPools: new WeakMap(),
-};
-
-/** Invalidates an in-flight subscription initializer and returns its replacement generation. */
-const invalidateSubscription = (store: object, kind: DemeterSubscriptionKind): number => {
-  const generations = subscriptionGenerations[kind];
-  const generation = (generations.get(store) ?? 0) + 1;
-  generations.set(store, generation);
-  return generation;
-};
-
-const isCurrentSubscription = (store: object, kind: DemeterSubscriptionKind, generation: number): boolean => {
-  return subscriptionGenerations[kind].get(store) === generation;
+const subscriptions = {
+  pools: { action: 'subscribeOnPools', owners: new WeakMap<object, symbol>() },
+  tokens: { action: 'subscribeOnTokens', owners: new WeakMap<object, symbol>() },
+  accountPools: { action: 'subscribeOnAccountPools', owners: new WeakMap<object, symbol>() },
 };
 
 const initialState = (): DemeterFarmingState => ({
@@ -49,13 +29,66 @@ const initialState = (): DemeterFarmingState => ({
   accountPoolsUpdates: null,
 });
 
-const resetSubscription = (subscription: Nullable<Subscription>): null => {
+const resetSubscription = (subscription: Nullable<Unsubscribable>): null => {
   subscription?.unsubscribe();
   return null;
 };
 
+/**
+ * Replace one list without affecting the others. A first emission can arrive
+ * after a replacement or reset, before the subscription handle is available.
+ */
+async function subscribeList<T>(
+  store: UnwrapRef<DemeterFarmingState>,
+  kind: keyof typeof subscriptions,
+  load: (isCurrent: () => boolean) => Promise<Observable<T[]> | null> | null,
+  publish: (rows: readonly T[]) => void
+): Promise<void> {
+  const { owners, action } = subscriptions[kind];
+  const owner = Symbol(kind);
+  owners.set(store, owner);
+  const isCurrent = () => owners.get(store) === owner;
+  const handle = `${kind}Updates` as const;
+  store[handle] = resetSubscription(store[handle]);
+
+  try {
+    const pending = load(isCurrent);
+    const source = pending && (await pending);
+    if (!isCurrent()) return;
+    if (!source) {
+      publish(EMPTY_ROWS);
+      return;
+    }
+
+    const subscription = await subscribeAndWaitForFirst(
+      source,
+      (rows) => {
+        if (isCurrent()) publish(Object.freeze([...rows]));
+      },
+      INITIAL_EMISSION_TIMEOUT_MS
+    );
+
+    if (isCurrent()) store[handle] = subscription;
+    else subscription.unsubscribe();
+  } catch (error) {
+    if (!isCurrent()) return;
+    console.warn(`[demeterFarming] ${action} skipped`, error);
+    publish(EMPTY_ROWS);
+  }
+}
+
+/** Look up all three pool assets from the active wallet at transaction time. */
+function resolvePoolAssets(pool: DemeterPool | DemeterAccountPool) {
+  const table = useWalletStore().assetsDataTable;
+  return {
+    baseAsset: table[pool.baseAsset],
+    poolAsset: table[pool.poolAsset],
+    rewardAsset: table[pool.rewardAsset],
+  };
+}
+
 export const useDemeterFarmingStore = defineStore('demeter-farming', {
-  state: (): DemeterFarmingState => initialState(),
+  state: initialState,
   getters: {
     getLockedAmount(state): (baseAsset: string, poolAsset: string, isFarm: boolean) => FPNumber {
       return (baseAsset: string, poolAsset: string, isFarm = true) => {
@@ -65,7 +98,7 @@ export const useDemeterFarmingStore = defineStore('demeter-farming', {
             accountPool.poolAsset === poolAsset &&
             accountPool.isFarm === isFarm
           ) {
-            return FPNumber.max(value, accountPool.pooledTokens) as FPNumber;
+            return FPNumber.max(value, accountPool.pooledTokens as FPNumber);
           }
 
           return value;
@@ -74,184 +107,68 @@ export const useDemeterFarmingStore = defineStore('demeter-farming', {
     },
   },
   actions: {
-    async subscribeOnPools(): Promise<void> {
-      const generation = invalidateSubscription(this, 'pools');
-      const isCurrent = (): boolean => isCurrentSubscription(this, 'pools', generation);
-      this.poolsUpdates = resetSubscription(this.poolsUpdates);
-
-      try {
-        const observable = await api.demeterFarming.getPoolsObservable();
-
-        if (!isCurrent()) return;
-
-        if (!observable) {
-          this.pools = EMPTY_POOLS;
-          return;
+    subscribeOnPools(): Promise<void> {
+      return subscribeList(
+        this,
+        'pools',
+        () => api.demeterFarming.getPoolsObservable(),
+        (rows) => {
+          this.pools = rows;
         }
-
-        const subscription = await subscribeAndWaitForFirst(
-          observable,
-          (pools) => {
-            if (isCurrent()) this.pools = Object.freeze([...pools]);
-          },
-          INITIAL_EMISSION_TIMEOUT_MS
-        );
-
-        if (!isCurrent()) {
-          subscription.unsubscribe();
-          return;
-        }
-
-        this.poolsUpdates = subscription;
-      } catch (error) {
-        if (!isCurrent()) return;
-        console.warn('[demeterFarming] subscribeOnPools skipped', error);
-        this.pools = EMPTY_POOLS;
-      }
+      );
     },
-    async subscribeOnTokens(): Promise<void> {
-      const generation = invalidateSubscription(this, 'tokens');
-      const isCurrent = (): boolean => isCurrentSubscription(this, 'tokens', generation);
-      this.tokensUpdates = resetSubscription(this.tokensUpdates);
-
-      try {
-        const observable = await api.demeterFarming.getTokenInfosObservable();
-
-        if (!isCurrent()) return;
-
-        if (!observable) {
-          this.tokens = EMPTY_TOKENS;
-          return;
+    subscribeOnTokens(): Promise<void> {
+      return subscribeList(
+        this,
+        'tokens',
+        () => api.demeterFarming.getTokenInfosObservable(),
+        (rows) => {
+          this.tokens = rows;
         }
-
-        const subscription = await subscribeAndWaitForFirst(
-          observable,
-          (tokens) => {
-            if (isCurrent()) this.tokens = Object.freeze([...tokens]);
-          },
-          INITIAL_EMISSION_TIMEOUT_MS
-        );
-
-        if (!isCurrent()) {
-          subscription.unsubscribe();
-          return;
-        }
-
-        this.tokensUpdates = subscription;
-      } catch (error) {
-        if (!isCurrent()) return;
-        console.warn('[demeterFarming] subscribeOnTokens skipped', error);
-        this.tokens = EMPTY_TOKENS;
-      }
+      );
     },
-    async subscribeOnAccountPools(): Promise<void> {
+    subscribeOnAccountPools(): Promise<void> {
       const walletStore = useWalletStore();
-      const generation = invalidateSubscription(this, 'accountPools');
-      const isCurrent = (): boolean => isCurrentSubscription(this, 'accountPools', generation);
-
-      this.accountPoolsUpdates = resetSubscription(this.accountPoolsUpdates);
-
-      if (!walletStore.isLoggedIn) {
-        this.accountPools = EMPTY_ACCOUNT_POOLS;
-        return;
-      }
-
-      try {
-        await waitForAccountPair();
-
-        if (!isCurrent()) return;
-
-        const observable = api.demeterFarming.getAccountPoolsObservable();
-
-        const subscription = await subscribeAndWaitForFirst(
-          observable,
-          (accountPools) => {
-            if (isCurrent()) this.accountPools = Object.freeze([...accountPools]);
-          },
-          INITIAL_EMISSION_TIMEOUT_MS
-        );
-
-        if (!isCurrent()) {
-          subscription.unsubscribe();
-          return;
+      return subscribeList<DemeterAccountPool>(
+        this,
+        'accountPools',
+        (isCurrent) => {
+          if (!walletStore.isLoggedIn) return null;
+          return waitForAccountPair().then(() => (isCurrent() ? api.demeterFarming.getAccountPoolsObservable() : null));
+        },
+        (rows) => {
+          this.accountPools = rows;
         }
-
-        this.accountPoolsUpdates = subscription;
-      } catch (error) {
-        if (!isCurrent()) return;
-        console.warn('[demeterFarming] subscribeOnAccountPools skipped', error);
-        this.accountPools = EMPTY_ACCOUNT_POOLS;
-      }
+      );
     },
     async unsubscribeUpdates(): Promise<void> {
-      invalidateSubscription(this, 'pools');
-      invalidateSubscription(this, 'tokens');
-      invalidateSubscription(this, 'accountPools');
+      for (const { owners } of Object.values(subscriptions)) owners.delete(this);
       this.poolsUpdates = resetSubscription(this.poolsUpdates);
       this.tokensUpdates = resetSubscription(this.tokensUpdates);
       this.accountPoolsUpdates = resetSubscription(this.accountPoolsUpdates);
-      this.pools = EMPTY_POOLS;
-      this.tokens = EMPTY_TOKENS;
-      this.accountPools = EMPTY_ACCOUNT_POOLS;
+      this.pools = EMPTY_ROWS;
+      this.tokens = EMPTY_ROWS;
+      this.accountPools = EMPTY_ROWS;
     },
-    async deposit(params: DemeterLiquidityParams): Promise<void> {
-      const walletStore = useWalletStore();
-      const table = walletStore.assetsDataTable;
-      const {
-        baseAsset: baseAssetAddress,
-        poolAsset: poolAssetAddress,
-        rewardAsset: rewardAssetAddress,
-        isFarm,
-      } = params.pool;
-
-      const baseAsset = table[baseAssetAddress];
-      const poolAsset = table[poolAssetAddress];
-      const rewardAsset = table[rewardAssetAddress];
-      const desiredAmount = params.value.toString();
-
-      if (isFarm) {
-        await api.demeterFarming.depositLiquidity(desiredAmount, poolAsset, rewardAsset, baseAsset);
+    async deposit({ pool, value }: DemeterLiquidityParams): Promise<void> {
+      const { baseAsset, poolAsset, rewardAsset } = resolvePoolAssets(pool);
+      if (pool.isFarm) {
+        await api.demeterFarming.depositLiquidity(value.toString(), poolAsset, rewardAsset, baseAsset);
       } else {
-        await api.demeterFarming.stake(poolAsset, rewardAsset, desiredAmount);
+        await api.demeterFarming.stake(poolAsset, rewardAsset, value.toString());
       }
     },
-    async withdraw(params: DemeterLiquidityParams): Promise<void> {
-      const walletStore = useWalletStore();
-      const table = walletStore.assetsDataTable;
-      const {
-        baseAsset: baseAssetAddress,
-        poolAsset: poolAssetAddress,
-        rewardAsset: rewardAssetAddress,
-        isFarm,
-      } = params.pool;
-
-      const baseAsset = table[baseAssetAddress];
-      const poolAsset = table[poolAssetAddress];
-      const rewardAsset = table[rewardAssetAddress];
-      const desiredAmount = params.value.toString();
-
-      if (isFarm) {
-        await api.demeterFarming.withdrawLiquidity(desiredAmount, poolAsset, rewardAsset, baseAsset);
+    async withdraw({ pool, value }: DemeterLiquidityParams): Promise<void> {
+      const { baseAsset, poolAsset, rewardAsset } = resolvePoolAssets(pool);
+      if (pool.isFarm) {
+        await api.demeterFarming.withdrawLiquidity(value.toString(), poolAsset, rewardAsset, baseAsset);
       } else {
-        await api.demeterFarming.unstake(poolAsset, rewardAsset, desiredAmount);
+        await api.demeterFarming.unstake(poolAsset, rewardAsset, value.toString());
       }
     },
     async claimRewards(pool: DemeterAccountPool): Promise<void> {
-      const walletStore = useWalletStore();
-      const table = walletStore.assetsDataTable;
-      const {
-        baseAsset: baseAssetAddress,
-        poolAsset: poolAssetAddress,
-        rewardAsset: rewardAssetAddress,
-        isFarm,
-        rewards,
-      } = pool;
-
-      const baseAsset = table[baseAssetAddress];
-      const poolAsset = table[poolAssetAddress];
-      const rewardAsset = table[rewardAssetAddress];
-
-      await api.demeterFarming.getRewards(isFarm, poolAsset, rewardAsset, baseAsset, rewards.toString());
+      const { baseAsset, poolAsset, rewardAsset } = resolvePoolAssets(pool);
+      await api.demeterFarming.getRewards(pool.isFarm, poolAsset, rewardAsset, baseAsset, pool.rewards.toString());
     },
   },
 });

@@ -1,0 +1,164 @@
+// @vitest-environment node
+/** Synthetic paired ledgers. No scored accounts or observations are loaded. */
+import { expect, it } from 'vitest';
+import { nextVerdict } from '../../../../scripts/bots/smart-next-verdict';
+
+/** Three frozen references share identical synthetic metrics while Next makes one extra round. */
+function study() {
+  const rows = ['direct', 'delay', 'delayHalf'].flatMap((scenario) =>
+    [false, true].map((daily) => {
+      const accepted = daily ? 117 : 10,
+        scheduled = daily ? 177 : 14;
+      const side = (proposed: boolean) => {
+        const n = proposed ? 3 : 2,
+          fills = 2 * n,
+          idle = accepted - n;
+        const failures = Number(!proposed && scenario !== 'direct');
+        const attempts = fills + failures,
+          worstBps = proposed ? 200 : 300;
+        const cash = proposed ? '0.000000000000000001' : '0';
+        const common = { idle, fills, filledStarts: n, failures, feeOnly: 0, pending: 0 };
+        return {
+          opening: {
+            idle,
+            failedFirst: 0,
+            filledFirst: n,
+            settledFirst: n,
+            failedHours: 0,
+            allFills: fills,
+            allFailures: failures,
+            allSettled: attempts,
+            worstBps,
+            cashXor: '0',
+            markedXor: '0',
+          },
+          total: {
+            ...common,
+            attempts,
+            worstBps,
+            open: 0,
+            losingTrips: 0,
+            totalFeesXor: '1',
+            totalCashXor: cash,
+            totalMarkedXor: cash,
+            meanCashXor: '0',
+            meanMarkedXor: '0',
+          },
+          summary: {
+            ...common,
+            failedFirst: 0,
+            failedBuys: 0,
+            failedSales: failures,
+            unsold: 0,
+            pendingSales: 0,
+            saleSubmissions: n + failures,
+            settledSaleAttempts: n + failures,
+            completedCycles: n,
+            losingCycles: 0,
+            partialSales: 0,
+            worstDrawdownBps: worstBps,
+            cashXor: cash,
+            markedXor: cash,
+            feesXor: '1',
+            networkFeesXor: '0.9',
+            poolFeesXor: '0.1',
+            holdingHours: 8,
+            postFailureHours: failures,
+          },
+        };
+      };
+      const b = side(false),
+        c = side(true);
+      return {
+        opening: { scenario, daily, accepted, baseline: b.opening, candidate: c.opening },
+        paired: { scenario, daily, accepted, scheduled, baseline: b.total, candidate: c.total },
+        audit: {
+          scenario,
+          daily,
+          accepted,
+          scheduled,
+          summary: {
+            defer: { ...b.summary },
+            screen: b.summary,
+            nextEntry: { ...b.summary },
+            nextRisk: { ...b.summary },
+            next: c.summary,
+            recheck: { ...b.summary },
+          },
+        },
+      };
+    })
+  );
+  const criteria = {
+    directCash: true,
+    directFills: true,
+    directIdle: true,
+    moreFills: true,
+    moreCash: true,
+    moreMarked: true,
+    fewerFailures: true,
+    feeOnly: true,
+    drawdown: true,
+    unsold: true,
+  };
+  const score = {
+    criteria: { ...criteria, fewerIdle: true, fewerFailedFirst: false, lowerDrawdown: true, directFailures: true },
+    passed: false,
+    rows: rows.map((r) => r.opening),
+  };
+  const comparison = { criteria, passed: true, rows: rows.map((r) => r.paired) };
+  const audit = rows.map((r) => r.audit);
+  const files = new Map<string, unknown>([
+    ['study/next/scorecard.json', { wait: score, screen: score, recheck: score }],
+    ['study/next/comparison.json', { wait: comparison, screen: comparison, recheck: comparison, v22: {} }],
+    ['study/attribution.json', audit],
+  ]);
+  const run = () =>
+    nextVerdict('study', (file) => {
+      expect(files.has(file)).toBe(true);
+      return JSON.stringify(files.get(file));
+    });
+  return { audit, run };
+}
+
+it('passes only Next into all three unchanged decisions and pairs by calendar', () => {
+  const { audit, run } = study();
+  audit.reverse();
+  const result = run();
+  expect(result).toMatchObject({
+    candidate: 'next',
+    passed: true,
+    riskOnly: { disjointCashGain: true, disjointSaleFailureReduction: true, passed: true },
+    activityOnly: { disjointActivityGain: true, passed: true },
+  });
+  expect(result.inventory).toHaveLength(12);
+  expect(result.benchmarks.map((b) => b.reference)).toEqual(['wait', 'screen', 'recheck']);
+  expect(result.benchmarks[0].publishedFailed).toEqual(['fewerFailedFirst']);
+});
+
+it('keeps duration and post-failure exposure gates separate from activity', () => {
+  const { audit, run } = study();
+  audit[2].summary.next.holdingHours++;
+  expect(run()).toMatchObject({ passed: true, riskOnly: { passed: false }, activityOnly: { passed: true } });
+  audit[2].summary.next.postFailureHours = 2;
+  expect(run().passed).toBe(false);
+});
+
+it('rejects stale or missing inputs even when another candidate is available', () => {
+  const { audit, run } = study();
+  audit[2].summary.recheck.networkFeesXor = '1';
+  expect(run).toThrow(/fees/);
+  Reflect.deleteProperty(audit[2].summary, 'next');
+  expect(run).toThrow(/Expected Next/);
+});
+
+it('keeps archived Defer and the two isolated treatments out of the promotion decision', () => {
+  const { audit, run } = study();
+  const before = run();
+  for (const { summary } of audit) {
+    summary.defer.cashXor = '100';
+    summary.nextRisk.holdingHours = 100;
+    summary.nextEntry.postFailureHours = 100;
+  }
+  expect(run()).toEqual(before);
+});

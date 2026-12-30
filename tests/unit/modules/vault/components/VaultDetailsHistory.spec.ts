@@ -133,6 +133,27 @@ describe('VaultDetailsHistory.vue polling', () => {
     wrapper.unmount();
   });
 
+  it('requests the selected offset and polls only while the first page is visible', async () => {
+    fetchVaultEventsMock.mockResolvedValue({ items: [createEvent('item')], totalCount: 12 });
+    const wrapper = mountComponent();
+    await flushPromises();
+    const pagination = wrapper.getComponent(HistoryPaginationStub);
+    pagination.vm.$emit('pagination-click', 'last');
+    await flushPromises();
+    expect(fetchVaultEventsMock).toHaveBeenLastCalledWith({ id: 42, first: 5, offset: 10 });
+    expect(wrapper.findAll('.history-item')).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(UPDATE_INTERVAL);
+    expect(fetchVaultEventsMock).toHaveBeenCalledTimes(2);
+
+    pagination.vm.$emit('pagination-click', 'first');
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(UPDATE_INTERVAL);
+    expect(fetchVaultEventsMock).toHaveBeenCalledTimes(4);
+    expect(fetchVaultEventsMock).toHaveBeenLastCalledWith({ id: 42, first: 5, offset: 0 });
+    wrapper.unmount();
+  });
+
   it('ignores a stale page response after the vault changes', async () => {
     const staleRequest = createDeferred<{ items: VaultEvent[]; totalCount: number }>();
     fetchVaultEventsMock

@@ -1,0 +1,48 @@
+--- a/smart-first-group-study.ts
++++ b/smart-first-group-study.ts
+@@ -157,5 +157,12 @@
+   design: QueueCase,
+   labels: readonly Label[],
+-  mode: Mode
++  mode: Mode,
++  decide?: (
++    quote: {startMs: number; at: number; panel: string; phase: number},
++    bid: {input: bigint; minimum: bigint; floor: bigint; estimateMs: number; elapsedMs: number},
++    xs: readonly bigint[],
++    ts: readonly bigint[],
++    terms: Parameters<typeof screenOpening>[3]
++  ) => boolean
+ ) {
+   const { schedule: s } = design;
+@@ -243,5 +250,12 @@
+       group.hour = hour;
+       const forecast = firstForecast(next, groupChance(pastGroups, group.history, at), costs.sellFee);
+-      const added = mode === 'first' || (mode === 'model' && forecast.enter);
++      const added = decide
++        ? decide(
++            { startMs, at, panel, phase },
++            { input: BigInt(input), minimum: BigInt(minimum), floor: BigInt(offer.floor),
++              estimateMs, elapsedMs: offer.elapsedMs },
++            xs, ts, terms
++          )
++        : mode === 'first' || (mode === 'model' && forecast.enter);
+       probes.push({ ...quote, action, estimateMs, forecast, added });
+       if (added) {
+--- a/smart-first-group-audit.ts
++++ b/smart-first-group-audit.ts
+@@ -62,5 +62,7 @@
+  * treatment and the original one-slot rule. No later quote may be scored
+  * after a paid miss, fill or pending first purchase. */
+-export function auditFirst(record: Result, control: Trial, labels: readonly Label[]) {
++export function auditFirst(record: Result, control: Trial, labels: readonly Label[],
++  admitProbe: (probe: FirstProbe) => boolean
++) {
+   const { kind, observed, model, first } = record;
+   assert.equal(!!first, kind === 'primary');
+@@ -109,5 +111,5 @@
+         assert.equal(at, startMs + hour * HOUR + ((log.firstMs + source * (900000 / r.schedule.users)) % 900000));
+         const net = verifyProbe(c, past, grant);
+-        assert.equal(added, mode === 'first' || (mode === 'model' && c.forecast.enter));
++        assert.equal(added, mode === 'first' || (mode === 'model' && admitProbe(c)));
+         assert.equal(log.watched.includes(hour), c.action === 'watch' && !added);
+         if (!changed.has(chain)) assert.deepEqual(c, { ...prior[i], added });

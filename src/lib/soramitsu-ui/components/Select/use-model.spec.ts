@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import type { Except } from 'type-fest';
 import { describe, test, expect, vi } from 'vitest';
 import type { UseSelectModelParams } from './use-model';

@@ -420,10 +420,12 @@ export async function parseRuntimePolkamarktMarket(
  * Reads Polkamarkt markets directly from the connected SORA runtime.
  */
 export async function fetchRuntimePolkamarktMarkets(api?: ApiPromiseInstance | null): Promise<PolkamarktMarket[]> {
+  if (!api) return [];
   const storage = api?.query?.polkamarkt as unknown as PolkamarktStorageApi | undefined;
-  const rpc = api?.rpc?.polkamarkt as unknown as PolkamarktRpcApi | undefined;
+  // Custom RPCs are optional and absent from the standard Polkadot RPC declaration.
+  const rpc = (api.rpc as typeof api.rpc & { polkamarkt?: PolkamarktRpcApi })?.polkamarkt;
   const dpmVirtualShares = api?.consts?.polkamarkt?.dpmVirtualShares;
-  if (!storage?.markets?.entries) return [];
+  if (!storage?.markets?.entries) throw new Error('Polkamarkt runtime storage is unavailable.');
 
   const entries = await storage.markets.entries();
   const parsed = await Promise.all(
@@ -438,39 +440,36 @@ export async function fetchRuntimePolkamarktMarkets(api?: ApiPromiseInstance | n
   return parsed.filter((market): market is PolkamarktMarket => Boolean(market));
 }
 
-const withTimeout = async <T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> => {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(message)), timeoutMs);
-  });
-
-  try {
-    return await Promise.race([promise, timeout]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-};
-
 /**
- * Opens a short-lived read-only SORA connection so fresh markets are visible before the indexer catches up.
+ * Bound both setup and storage reads on a temporary SORA connection. Retain the API from construction
+ * so even a node switch during initialization releases it. Never disconnect the app's shared API.
  */
-export async function fetchReadOnlyRuntimePolkamarktMarkets(endpoint?: string): Promise<PolkamarktMarket[]> {
-  if (!endpoint) return [];
+export async function fetchReadOnlyRuntimePolkamarktMarkets(
+  endpoint?: string,
+  signal?: AbortSignal
+): Promise<PolkamarktMarket[]> {
+  if (!endpoint || signal?.aborted) return [];
 
   const provider = new WsProvider(endpoint);
   let api: ApiPromiseInstance | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancel: (() => void) | undefined;
+  const stopped = new Promise<never>((_, reject) => {
+    cancel = () => reject(new Error('Polkamarkt runtime request cancelled.'));
+    signal?.addEventListener('abort', cancel, { once: true });
+    timer = setTimeout(
+      () => reject(new Error('Timed out loading runtime Polkamarkt markets.')),
+      READ_ONLY_RUNTIME_TIMEOUT_MS
+    );
+  });
 
   try {
-    api = await withTimeout(
-      ApiPromise.create({
-        provider,
-        noInitWarn: true,
-      }),
-      READ_ONLY_RUNTIME_TIMEOUT_MS,
-      'Timed out loading runtime Polkamarkt markets.'
-    );
-    return await fetchRuntimePolkamarktMarkets(api);
+    api = new ApiPromise({ provider, noInitWarn: true });
+    await Promise.race([api.isReadyOrError, stopped]);
+    return await Promise.race([fetchRuntimePolkamarktMarkets(api), stopped]);
   } finally {
+    clearTimeout(timer);
+    if (cancel) signal?.removeEventListener('abort', cancel);
     await api?.disconnect().catch(() => undefined);
     await provider.disconnect().catch(() => undefined);
   }

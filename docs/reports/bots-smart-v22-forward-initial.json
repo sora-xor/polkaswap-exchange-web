@@ -1,0 +1,19 @@
+{
+  "manifestSha256": "deaf5be29fdd61a534c090a11f10100c21e1789e3b4ee3b4ef0617f3cf9b6942",
+  "sources": [
+    "21ac9757fcf1af248bb5a9edc98cdbec27b18f271ca6115e9a7cf42a3fcb292d",
+    "843f8d8ffa771b798ef3e99390ca29a2cb720ddff2d9f221123bd4dbeca6f0c0",
+    "a81fedf8484e3055e3703262d30d0992b8bbbbf50b780ff181298b452c070d05",
+    "c5c5d137323432385b00b4f5aa1474841a6b18ab6dd79a4e157d1bfeefbdea85",
+    "5b401fe971fa4f4e8d6b0b8fcabb2352025468575ec8cd66c850f0e80666a9c2",
+    "8de7645e2a7691d2f455afba9122f8e3ae2b98e86c2d0c7061443078802d8b72"
+  ],
+  "evidenceSha256": "fa52fd4a25e77da659c4af6fd98813153df01c497933ea307ac9df97b9a64a4b",
+  "firstScoredClose": "2026-12-17T17:00:00.000Z",
+  "lastScoredClose": "2027-01-14T16:00:00.000Z",
+  "precedingHours": 0,
+  "warmupHours": 501,
+  "scoredHoursAvailable": 0,
+  "missingHours": 673,
+  "nextPageSeconds": null
+}

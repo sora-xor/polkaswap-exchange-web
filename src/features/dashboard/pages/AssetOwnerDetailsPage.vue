@@ -109,65 +109,10 @@
           :is-available="hasFiat"
         ></price-chart-widget>
         <s-row :gutter="20">
-          <s-col :xs="6" :sm="6" :md="6" :lg="4">
+          <s-col v-for="title in pendingStats" :key="title" :xs="6" :sm="6" :md="6" :lg="4">
             <s-card class="details-card" border-radius="small" shadow="always" size="big" primary>
               <p class="p3 asset-stats-card__title">
-                HOLDERS
-                <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
-                  <s-icon name="info-16" size="14px"></s-icon>
-                </s-tooltip>
-              </p>
-              <div class="asset-stats-card__value">N/A</div>
-            </s-card>
-          </s-col>
-          <s-col :xs="6" :sm="6" :md="6" :lg="4">
-            <s-card class="details-card" border-radius="small" shadow="always" size="big" primary>
-              <p class="p3 asset-stats-card__title">
-                TOTAL TXNS
-                <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
-                  <s-icon name="info-16" size="14px"></s-icon>
-                </s-tooltip>
-              </p>
-              <div class="asset-stats-card__value">N/A</div>
-            </s-card>
-          </s-col>
-          <s-col :xs="6" :sm="6" :md="6" :lg="4">
-            <s-card class="details-card" border-radius="small" shadow="always" size="big" primary>
-              <p class="p3 asset-stats-card__title">
-                MINTED
-                <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
-                  <s-icon name="info-16" size="14px"></s-icon>
-                </s-tooltip>
-              </p>
-              <div class="asset-stats-card__value">N/A</div>
-            </s-card>
-          </s-col>
-          <s-col :xs="6" :sm="6" :md="6" :lg="4">
-            <s-card class="details-card" border-radius="small" shadow="always" size="big" primary>
-              <p class="p3 asset-stats-card__title">
-                MINT TXNS
-                <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
-                  <s-icon name="info-16" size="14px"></s-icon>
-                </s-tooltip>
-              </p>
-              <div class="asset-stats-card__value">N/A</div>
-            </s-card>
-          </s-col>
-          <s-col :xs="6" :sm="6" :md="6" :lg="4">
-            <s-card class="details-card" border-radius="small" shadow="always" size="big" primary>
-              <p class="p3 asset-stats-card__title">
-                BURNED
-                <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
-                  <s-icon name="info-16" size="14px"></s-icon>
-                </s-tooltip>
-              </p>
-              <div class="asset-stats-card__value">N/A</div>
-            </s-card>
-          </s-col>
-          <s-col :xs="6" :sm="6" :md="6" :lg="4">
-            <s-card class="details-card" border-radius="small" shadow="always" size="big" primary>
-              <p class="p3 asset-stats-card__title">
-                BURN TXNS
+                {{ title }}
                 <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
                   <s-icon name="info-16" size="14px"></s-icon>
                 </s-tooltip>
@@ -196,21 +141,17 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue';
+import { computed, onMounted, ref, toRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import StatsSupplyChart from '@/components/shared/Widget/SupplyChart.vue';
 import { createAsyncComponent } from '@/shared/ui/async';
 import { DashboardPageNames } from '@/features/dashboard/consts';
 import type { OwnedAsset } from '@/features/dashboard/types';
 import { PageNames } from '@/consts';
-import { BreakpointClass } from '@/consts/layout';
-import {
-  FontSizeRate as WalletFontSizeRate,
-  FontWeightRate as WalletFontWeightRate,
-} from '@/lib/soraneo-wallet/src/consts';
+import { FontSizeRate, FontWeightRate } from '@/lib/soraneo-wallet/src/consts';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useInternalConnect } from '@/composables/useInternalConnect';
@@ -219,36 +160,23 @@ import { useTranslation } from '@/composables/useTranslation';
 import { useSettingsStore } from '@/stores/settings';
 import { waitUntil } from '@/utils';
 
-import type { CodecString } from '@sora-substrate/sdk';
+import type { CodecString } from '@/lib/substrate/sdk';
 import type { Subscription } from 'rxjs';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentTokenAddress from '@/lib/soraneo-wallet/src/components/TokenAddress.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import TokenAddress from '@/lib/soraneo-wallet/src/components/TokenAddress.vue';
 import BurnDialog from '@/modules/dashboard/components/BurnDialog.vue';
 import MintDialog from '@/modules/dashboard/components/MintDialog.vue';
 import SendDialog from '@/modules/dashboard/components/SendTokenDialog.vue';
 
-const FontSizeRate = WalletFontSizeRate;
-const FontWeightRate = WalletFontWeightRate;
+const pendingStats = ['HOLDERS', 'TOTAL TXNS', 'MINTED', 'MINT TXNS', 'BURNED', 'BURN TXNS'];
 const PriceChartWidget = createAsyncComponent(() => import('@/components/shared/Widget/PriceChart.vue'));
 
 defineOptions({
   name: 'AssetOwnerDetailsPage',
 });
 
-const TokenLogo = WalletComponentTokenLogo;
-const FormattedAmount = WalletComponentFormattedAmount;
-const TokenAddress = WalletComponentTokenAddress;
-
-const props = withDefaults(
-  defineProps<{
-    parentLoading?: boolean;
-  }>(),
-  {
-    parentLoading: false,
-  }
-);
-
+const props = withDefaults(defineProps<{ parentLoading?: boolean }>(), { parentLoading: false });
 const parentLoading = toRef(props, 'parentLoading');
 
 const route = useRoute();
@@ -259,23 +187,20 @@ const { isLoggedIn, soraAddress } = useInternalConnect();
 const dashboardStore = useDashboardStore();
 const settingsStore = useSettingsStore();
 
-const responsiveClass = computed(() => settingsStore.screenBreakpointClass as BreakpointClass);
-const assets = computed(() => dashboardStore.ownedAssets as OwnedAsset[]);
-
-const balance = ref<Nullable<CodecString>>(null);
-const supply = ref<Nullable<CodecString>>(null);
+const balance = ref<CodecString | null>(null);
+const supply = ref<CodecString | null>(null);
 let subscriptionGeneration = 0;
 const showSendDialog = ref(false);
 const showBurnDialog = ref(false);
 const showMintDialog = ref(false);
 
-const balanceSubscription = ref<Nullable<Subscription>>(null);
-const supplySubscription = ref<Nullable<Subscription>>(null);
+let balanceSubscription: Subscription | undefined;
+let supplySubscription: Subscription | undefined;
 
 const asset = computed<Nullable<OwnedAsset>>(() => {
-  const assetId = route.params.asset as string | undefined;
+  const assetId = route.params.asset;
   if (!assetId) return null;
-  return assets.value.find(({ address }) => address === assetId) ?? null;
+  return dashboardStore.ownedAssets.find(({ address }) => address === assetId) ?? null;
 });
 
 const formattedBalance = computed(() =>
@@ -297,7 +222,7 @@ const isAddLiquidityDisabled = computed(() => !asset.value?.decimals);
 const hasFixedSupply = computed(() => !asset.value?.isMintable);
 
 function getForceRerenderKey(name: string): string {
-  return `${name}-${responsiveClass.value}`;
+  return `${name}-${settingsStore.screenBreakpointClass}`;
 }
 
 function handleBack(): void {
@@ -329,10 +254,10 @@ function stopAssetSubscriptions(): void {
   showSendDialog.value = false;
   showMintDialog.value = false;
   showBurnDialog.value = false;
-  balanceSubscription.value?.unsubscribe?.();
-  supplySubscription.value?.unsubscribe?.();
-  balanceSubscription.value = null;
-  supplySubscription.value = null;
+  balanceSubscription?.unsubscribe();
+  supplySubscription?.unsubscribe();
+  balanceSubscription = undefined;
+  supplySubscription = undefined;
 }
 
 /** Binds balance and supply callbacks to this account, asset, and subscription generation. */
@@ -349,20 +274,16 @@ async function subscribeToCurrentAsset(): Promise<void> {
     target?.address === asset.value?.address;
   if (!target || !isLoggedIn.value || !address) return;
 
-  balanceSubscription.value = api.assets.getAssetBalanceObservable(target).subscribe((result) => {
+  balanceSubscription = api.assets.getAssetBalanceObservable(target).subscribe((result) => {
     if (isCurrent()) balance.value = result.transferable;
   });
 
-  supplySubscription.value = api.apiRx.query.tokens.totalIssuance(target.address).subscribe((result) => {
+  supplySubscription = api.apiRx.query.tokens.totalIssuance(target.address).subscribe((result) => {
     if (isCurrent()) supply.value = result.toString();
   });
 }
 
-const {
-  withApi,
-  updateSubscriptions,
-  resetSubscriptions: resetTrackedSubscriptions,
-} = useSubscriptions({
+const { withApi, updateSubscriptions } = useSubscriptions({
   parentLoading,
   loginSource: isLoggedIn,
   trackConnection: false,
@@ -370,14 +291,9 @@ const {
   resetSubscriptions: [stopAssetSubscriptions],
 });
 
-watch(asset, async (next, previous) => {
-  if (next === previous) return;
-  if (!next) {
-    stopAssetSubscriptions();
-    return;
-  }
-
-  await updateSubscriptions();
+watch(asset, (next) => {
+  if (next) return updateSubscriptions();
+  stopAssetSubscriptions();
 });
 
 onMounted(async () => {
@@ -396,11 +312,6 @@ onMounted(async () => {
 
     await updateSubscriptions();
   });
-});
-
-onBeforeUnmount(() => {
-  stopAssetSubscriptions();
-  resetTrackedSubscriptions();
 });
 
 defineExpose({
@@ -422,29 +333,6 @@ defineExpose({
   goToAddLiquidity,
   getForceRerenderKey,
 });
-
-const instance = getCurrentInstance();
-if (instance?.proxy) {
-  Object.defineProperties(instance.proxy, {
-    asset: { get: () => asset.value },
-    formattedBalance: { get: () => formattedBalance.value },
-    fiatBalance: { get: () => fiatBalance.value },
-    formattedSupply: { get: () => formattedSupply.value },
-    fiatSupply: { get: () => fiatSupply.value },
-    hasFiat: { get: () => hasFiat.value },
-    isAddLiquidityDisabled: { get: () => isAddLiquidityDisabled.value },
-    hasFixedSupply: { get: () => hasFixedSupply.value },
-    showSendDialog: { get: () => showSendDialog.value },
-    showBurnDialog: { get: () => showBurnDialog.value },
-    showMintDialog: { get: () => showMintDialog.value },
-    handleBack: { value: handleBack },
-    openSendDialog: { value: openSendDialog },
-    openMintDialog: { value: openMintDialog },
-    openBurnDialog: { value: openBurnDialog },
-    goToAddLiquidity: { value: goToAddLiquidity },
-    getForceRerenderKey: { value: getForceRerenderKey },
-  });
-}
 </script>
 
 <style lang="scss" scoped>

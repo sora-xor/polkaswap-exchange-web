@@ -1,7 +1,7 @@
 <template>
   <dialog-base v-model:visible="visibility" class="moonpay-dialog">
     <template #title>
-      <moonpay-logo :theme="libraryTheme"></moonpay-logo>
+      <moonpay-logo :theme="settingsStore.libraryTheme"></moonpay-logo>
     </template>
     <simple-notification :success="success" @submit.prevent="close">
       <template #title>{{ title }}</template>
@@ -22,16 +22,8 @@ import { useSettingsStore } from '@/stores/settings';
 import { sanitizeHtml } from '@/utils/sanitize';
 
 import { MoonpayNotifications } from './consts';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentSimpleNotification from '@/lib/soraneo-wallet/src/components/SimpleNotification.vue';
-
-defineOptions({
-  components: {
-    MoonpayLogo,
-    DialogBase: WalletComponentDialogBase,
-    SimpleNotification: WalletComponentSimpleNotification,
-  },
-});
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import SimpleNotification from '@/lib/soraneo-wallet/src/components/SimpleNotification.vue';
 
 const { t } = useTranslation();
 const moonpayStore = useMoonpayStore();
@@ -44,20 +36,15 @@ const visibility = computed({
   },
 });
 
-const notificationKey = computed(() => moonpayStore.notificationKey as MoonpayNotifications | '');
-const libraryTheme = computed(() => settingsStore.libraryTheme);
+const success = computed(() => moonpayStore.notificationKey === MoonpayNotifications.Success);
+const title = computed(() => notificationMessage('title'));
+const text = computed(() => notificationMessage('text'));
 
-const success = computed(() => notificationKey.value === MoonpayNotifications.Success);
-
-const title = computed(() => {
-  if (!notificationKey.value) return '';
-  return t(`moonpay.notifications.${notificationKey.value}.title`);
-});
-
-const text = computed(() => {
-  if (!notificationKey.value) return '';
-  return t(`moonpay.notifications.${notificationKey.value}.text`);
-});
+/** Resolve only the active notification's translated fields. */
+function notificationMessage(field: 'title' | 'text') {
+  const key = moonpayStore.notificationKey;
+  return key ? t(`moonpay.notifications.${key}.${field}`) : '';
+}
 
 const sanitizedText = computed(() =>
   sanitizeHtml(text.value, {

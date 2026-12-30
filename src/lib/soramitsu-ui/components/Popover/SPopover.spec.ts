@@ -1,55 +1,42 @@
-import { test, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, expect, test, vi } from 'vitest';
+import { h } from 'vue';
+
 import SPopover from './SPopover';
 
-function expectMountToThrow(template: string, message: string) {
-  const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-  const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  try {
-    expect(() =>
-      mount({
-        components: { SPopover },
-        template,
-      })
-    ).toThrowError(message);
-  } finally {
-    warnSpy.mockRestore();
-    errorSpy.mockRestore();
-  }
-}
+afterEach(() => vi.restoreAllMocks());
 
-test('Throws an error if no trigger slot', () => {
-  expectMountToThrow(`<SPopover />`, '"trigger" slot is required');
+test('skips rendering without a trigger and explains the missing slot', () => {
+  const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+  const wrapper = mount(SPopover);
+
+  expect(wrapper.element.nodeType).toBe(Node.COMMENT_NODE);
+  expect(debug).toHaveBeenCalledWith(expect.stringContaining('"trigger" slot is required'));
+  wrapper.unmount();
 });
 
-test('Throws an error if trigger slot is not a single element', () => {
-  expectMountToThrow(
-    `
-      <SPopover>
-        <template #trigger>
-          <span>A</span>
-          <span>B</span>
-        </template>
-      </SPopover>
-    `,
-    '"trigger" slot should render exact 1 element'
-  );
+test('keeps only the first trigger when the slot returns multiple nodes', () => {
+  const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+  const wrapper = mount(SPopover, {
+    slots: { trigger: () => [h('button', 'First'), h('button', 'Second')] },
+  });
+
+  expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['First']);
+  expect(debug).toHaveBeenCalledWith(expect.stringContaining('"trigger" slot should render exactly 1 element'));
+  wrapper.unmount();
 });
 
-test('Throws an error if popper slot renders more than 1 element', () => {
-  expectMountToThrow(
-    `
-      <SPopover>
-        <template #trigger>
-          <span>A</span>
-        </template>
+test('keeps the trigger and only the first node of a multi-node popper slot', () => {
+  const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+  const wrapper = mount(SPopover, {
+    slots: {
+      trigger: () => h('button', 'Trigger'),
+      popper: () => [h('span', 'First'), h('span', 'Second')],
+    },
+  });
 
-        <template #popper>
-          <span>A</span>
-          <span>B</span>
-        </template>
-      </SPopover>
-    `,
-    '"popper" slot should return either nothing or the only 1 element'
-  );
+  expect(wrapper.get('button').text()).toBe('Trigger');
+  expect(wrapper.findAll('span').map((span) => span.text())).toEqual(['First']);
+  expect(debug).toHaveBeenCalledWith(expect.stringContaining('"popper" slot should return a single element'));
+  wrapper.unmount();
 });

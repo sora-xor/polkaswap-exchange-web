@@ -1,108 +1,42 @@
-import { shallowMount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
 
-vi.mock('@/features/rewards/components/point-system/ProgressCard.vue', () => ({
-  __esModule: true,
-  __isTeleport: false,
-  default: {
-    name: 'ProgressCardStub',
-    props: ['imageName', 'progressPercentage'],
-    template: '<div class="progress-card-stub" />',
-  },
-}));
-
-vi.mock('@/features/rewards/components/point-system/TaskDialog.vue', () => ({
-  __esModule: true,
-  __isTeleport: false,
-  default: {
-    name: 'TaskDialogStub',
-    props: {
-      visible: {
-        type: Boolean,
-        default: false,
-      },
-    },
-    emits: ['update:visible'],
-    template: '<task-dialog :visible="visible" />',
-  },
-}));
-
+import { cardProps } from './cardFixtures';
 import PointCard from '@/features/rewards/components/point-system/PointCard.vue';
-import type { CalculateCategoryPointResult } from '@/types/pointSystem';
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
-vi.mock('@/consts/pointSystem', () => ({
-  MAX_LEVEL: 6,
-  getImageSrc: (name: string) => name,
-  isTokenImage: () => false,
-}));
-
-function buildCategory(overrides: Partial<CalculateCategoryPointResult> = {}): CalculateCategoryPointResult {
-  return {
-    levelCurrent: 1,
-    threshold: 100,
-    points: 10,
-    nextLevelRewardPoints: 20,
-    currentProgress: 5,
-    minimumAmountForNextLevel: 10,
-    titleProgress: 'progress',
-    titleTask: 'task',
-    descriptionTask: 'description',
-    imageName: 'liquidity',
-    ...overrides,
-  };
-}
+import ProgressCard from '@/features/rewards/components/point-system/ProgressCard.vue';
+import TaskDialog from '@/features/rewards/components/point-system/TaskDialog.vue';
 
 describe('PointCard.vue', () => {
-  it('opens the task dialog when the card is clickable', async () => {
-    const wrapper = shallowMount(PointCard, {
-      props: {
-        pointsForCategory: buildCategory(),
-        categoryName: 'liquidityProvision',
-      },
-      global: {
-        stubs: {
-          's-divider': true,
-          TokenLogo: {
-            template: '<div class="token-logo-stub" />',
-          },
-        },
-      },
-    });
-
-    (wrapper.vm as any).handleClick();
+  it('opens the task dialog for the displayed category and accepts its close event', async () => {
+    const props = cardProps();
+    const wrapper = mount(PointCard, { props });
+    const dialog = wrapper.getComponent(TaskDialog);
+    await wrapper.get('.point-card__name').trigger('click');
+    expect(dialog.props()).toMatchObject({ ...props, visible: true });
+    dialog.vm.$emit('update:visible', false);
     await wrapper.vm.$nextTick();
-
-    expect((wrapper.vm as { isDialogVisible: boolean }).isDialogVisible).toBe(true);
+    expect(dialog.props('visible')).toBe(false);
   });
 
   it('does not open the dialog when no next level is available', async () => {
-    const wrapper = shallowMount(PointCard, {
-      props: {
-        pointsForCategory: buildCategory({
-          minimumAmountForNextLevel: null,
-          nextLevelRewardPoints: null,
-        }),
-        categoryName: 'liquidityProvision',
-      },
-      global: {
-        stubs: {
-          's-divider': true,
-          TokenLogo: {
-            template: '<div class="token-logo-stub" />',
-          },
-        },
-      },
-    });
+    const props = cardProps({ minimumAmountForNextLevel: null, nextLevelRewardPoints: null });
+    const wrapper = mount(PointCard, { props });
+    await wrapper.get('.point-card__name.disabled').trigger('click');
+    expect(wrapper.get('.max-level').text()).toBe('points.maxLvl');
+    expect(wrapper.getComponent(TaskDialog).props('visible')).toBe(false);
+  });
 
-    (wrapper.vm as any).handleClick();
-    await wrapper.vm.$nextTick();
-
-    expect((wrapper.vm as { isDialogVisible: boolean }).isDialogVisible).toBe(false);
+  it('updates the ring and dialog bar together, capping progress and skipping zero thresholds', async () => {
+    const wrapper = mount(PointCard, { props: cardProps() });
+    for (const [minimumAmountForNextLevel, expected] of [
+      [100, 50],
+      [25, 100],
+      [0, 0],
+      [null, 0],
+    ] as const) {
+      await wrapper.setProps(cardProps({ minimumAmountForNextLevel }));
+      expect(wrapper.getComponent(ProgressCard).props('progressPercentage')).toBe(expected);
+      expect(wrapper.get('.progress-bar').attributes('style')).toContain(`width: ${expected}%`);
+    }
   });
 });

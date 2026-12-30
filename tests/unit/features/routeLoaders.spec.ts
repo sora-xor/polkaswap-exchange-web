@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PageNames } from '@/consts';
 
 const loadAsyncImportWithRetryMock = vi.hoisted(() => vi.fn((loader: () => Promise<unknown>) => loader()));
@@ -6,6 +6,9 @@ const loadAsyncImportWithRetryMock = vi.hoisted(() => vi.fn((loader: () => Promi
 vi.mock('@/shared/ui/async', () => ({
   loadAsyncImportWithRetry: loadAsyncImportWithRetryMock,
 }));
+
+vi.mock('@/features/bot-trading/pages/BotsPage.vue', () => ({ default: { name: 'BotsPage' } }));
+vi.mock('@/features/store/pages/StorePage.vue', () => ({ default: { name: 'StorePage' } }));
 
 vi.mock('@/features/bridge/pages/BridgeContainerPage.vue', () => ({ default: { name: 'BridgeContainerPage' } }));
 vi.mock('@/features/bridge/pages/BridgePage.vue', () => ({ default: { name: 'BridgePage' } }));
@@ -28,11 +31,7 @@ vi.mock('@/features/deposit/pages/CedeStorePage.vue', () => ({ default: { name: 
 
 vi.mock('@/features/explore/pages/ExploreContainerPage.vue', () => ({ default: { name: 'ExploreContainerPage' } }));
 vi.mock('@/features/explore/pages/ExploreTokensPage.vue', () => ({ default: { name: 'ExploreTokensPage' } }));
-vi.mock('@/features/explore/pages/DemeterDataContainerPage.vue', () => ({
-  default: { name: 'ExploreDemeterDataContainerPage' },
-}));
 vi.mock('@/features/explore/pages/ExploreDemeterPage.vue', () => ({ default: { name: 'ExploreDemeterPage' } }));
-vi.mock('@/features/explore/pages/PoolContainerPage.vue', () => ({ default: { name: 'ExplorePoolContainerPage' } }));
 vi.mock('@/features/explore/pages/ExplorePoolsPage.vue', () => ({ default: { name: 'ExplorePoolsPage' } }));
 vi.mock('@/features/explore/pages/ExploreBooksPage.vue', () => ({ default: { name: 'ExploreBooksPage' } }));
 
@@ -46,7 +45,7 @@ vi.mock('@/features/misc/pages/ForAgentsPage.vue', () => ({ default: { name: 'Fo
 vi.mock('@/features/polkamarkt/pages/PolkamarktPage.vue', () => ({ default: { name: 'PolkamarktPage' } }));
 
 vi.mock('@/features/pool/pages/DemeterDataContainerPage.vue', () => ({
-  default: { name: 'PoolDemeterDataContainerPage' },
+  default: { name: 'DemeterDataContainerPage' },
 }));
 vi.mock('@/features/pool/pages/PoolContainerPage.vue', () => ({ default: { name: 'PoolContainerPage' } }));
 vi.mock('@/features/pool/pages/DemeterPoolPage.vue', () => ({ default: { name: 'DemeterPoolPage' } }));
@@ -56,7 +55,6 @@ vi.mock('@/features/referrals/pages/ReferralBondingPage.vue', () => ({ default: 
 
 vi.mock('@/features/rewards/pages/RewardsTabsPage.vue', () => ({ default: { name: 'RewardsTabsPage' } }));
 vi.mock('@/features/rewards/pages/PointSystemWrapperPage.vue', () => ({ default: { name: 'PointSystemWrapperPage' } }));
-vi.mock('@/features/rewards/pages/PointSystemV2Page.vue', () => ({ default: { name: 'PointSystemV2Page' } }));
 vi.mock('@/features/rewards/pages/RewardsPage.vue', () => ({ default: { name: 'RewardsPage' } }));
 vi.mock('@/features/rewards/pages/ReferralProgramPage.vue', () => ({ default: { name: 'ReferralProgramPage' } }));
 
@@ -79,6 +77,7 @@ vi.mock('@/features/vault/pages/VaultDetailsPage.vue', () => ({ default: { name:
 
 vi.mock('@/features/wallet/pages/WalletPage.vue', () => ({ default: { name: 'WalletPage' } }));
 
+import { botTradingRoutes } from '@/features/bot-trading/routes';
 import { bridgeRoutes } from '@/features/bridge/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
 import { depositRoutes } from '@/features/deposit/routes';
@@ -89,215 +88,144 @@ import { poolRoutes } from '@/features/pool/routes';
 import { referralRoutes } from '@/features/referrals/routes';
 import { rewardsRoutes } from '@/features/rewards/routes';
 import { stakingRoutes } from '@/features/staking/routes';
+import { storeRoutes } from '@/features/store/routes';
 import { swapRoutes } from '@/features/swap/routes';
 import { vaultRoutes } from '@/features/vault/routes';
 import { walletRoutes } from '@/features/wallet/routes';
 
 import type { RouteRecordRaw } from 'vue-router';
 
-type LazyRoute = RouteRecordRaw & {
-  component?: () => Promise<{ default: { name: string } }>;
-  children?: LazyRoute[];
-};
-
-const resolveComponent = async (route: LazyRoute) => {
-  expect(typeof route.component).toBe('function');
-  return (route.component as NonNullable<LazyRoute['component']>)();
-};
+/** Verify the component and retry boundary for each lazy route independently. */
+async function expectPage(route: RouteRecordRaw, name: string): Promise<void> {
+  loadAsyncImportWithRetryMock.mockClear();
+  const load = route.component as () => Promise<unknown>;
+  expect(load).toBeTypeOf('function');
+  await expect(load()).resolves.toMatchObject({ default: { name } });
+  expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(1);
+}
 
 describe('feature route loaders', () => {
-  beforeEach(() => {
-    loadAsyncImportWithRetryMock.mockClear();
-  });
-
   it('loads the bridge feature route components through the async import helper', async () => {
-    const [bridgeRoot] = bridgeRoutes as LazyRoute[];
+    const [bridgeRoot] = bridgeRoutes;
     const [bridgeIndex, bridgeHistory, bridgeTransaction] = bridgeRoot.children ?? [];
 
-    await expect(resolveComponent(bridgeRoot)).resolves.toMatchObject({ default: { name: 'BridgeContainerPage' } });
-    await expect(resolveComponent(bridgeIndex)).resolves.toMatchObject({ default: { name: 'BridgePage' } });
-    await expect(resolveComponent(bridgeHistory)).resolves.toMatchObject({
-      default: { name: 'BridgeTransactionsHistoryPage' },
-    });
-    await expect(resolveComponent(bridgeTransaction)).resolves.toMatchObject({
-      default: { name: 'BridgeTransactionPage' },
-    });
+    await expectPage(bridgeRoot, 'BridgeContainerPage');
+    await expectPage(bridgeIndex, 'BridgePage');
+    await expectPage(bridgeHistory, 'BridgeTransactionsHistoryPage');
+    await expectPage(bridgeTransaction, 'BridgeTransactionPage');
     expect(bridgeHistory.meta).toEqual({ requiresAuth: true });
     expect(bridgeTransaction.meta).toEqual({ requiresAuth: true });
-    expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(4);
   });
 
   it('loads the dashboard, deposit, and wallet route components through the async import helper', async () => {
-    const [dashboardOwner, dashboardRedirect] = dashboardRoutes as LazyRoute[];
+    const [dashboardOwner, dashboardRedirect] = dashboardRoutes;
     const [dashboardIndex, dashboardDetails] = dashboardOwner.children ?? [];
-    const [depositOptions, depositHistory, cedeStore] = depositRoutes as LazyRoute[];
-    const [walletRoute] = walletRoutes as LazyRoute[];
+    const [depositOptions, depositHistory, cedeStore] = depositRoutes;
+    const [walletRoute] = walletRoutes;
 
-    await expect(resolveComponent(dashboardOwner)).resolves.toMatchObject({
-      default: { name: 'AssetOwnerContainerPage' },
-    });
-    await expect(resolveComponent(dashboardIndex)).resolves.toMatchObject({ default: { name: 'AssetOwnerPage' } });
-    await expect(resolveComponent(dashboardDetails)).resolves.toMatchObject({
-      default: { name: 'AssetOwnerDetailsPage' },
-    });
+    await expectPage(dashboardOwner, 'AssetOwnerContainerPage');
+    await expectPage(dashboardIndex, 'AssetOwnerPage');
+    await expectPage(dashboardDetails, 'AssetOwnerDetailsPage');
     expect(dashboardRedirect.redirect).toBe('/wallet');
     expect(dashboardDetails.meta).toEqual({ requiresAuth: true });
 
-    await expect(resolveComponent(depositOptions)).resolves.toMatchObject({
-      default: { name: 'DepositOptionsPage' },
-    });
-    await expect(resolveComponent(depositHistory)).resolves.toMatchObject({
-      default: { name: 'DepositTxHistoryPage' },
-    });
-    await expect(resolveComponent(cedeStore)).resolves.toMatchObject({ default: { name: 'CedeStorePage' } });
+    await expectPage(depositOptions, 'DepositOptionsPage');
+    await expectPage(depositHistory, 'DepositTxHistoryPage');
+    await expectPage(cedeStore, 'CedeStorePage');
     expect(depositHistory.meta).toEqual({ requiresAuth: true });
 
-    await expect(resolveComponent(walletRoute)).resolves.toMatchObject({ default: { name: 'WalletPage' } });
-    expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(7);
+    await expectPage(walletRoute, 'WalletPage');
   });
 
   it('loads the explore and misc route components through the async import helper', async () => {
-    const [exploreRoot] = exploreRoutes as LazyRoute[];
+    const [exploreRoot] = exploreRoutes;
     const [exploreTokens, exploreDemeterRoot, explorePoolsRoot, exploreBooks] = exploreRoot.children ?? [];
     const [exploreStaking, exploreFarming] = exploreDemeterRoot.children ?? [];
     const [explorePoolsIndex] = explorePoolsRoot.children ?? [];
-    const [statsRoute, orderBookRoute, burnRoute, buyXorRoute, getTsRoute, forAgentsRoute, catchAllRoute] =
-      miscRoutes as LazyRoute[];
+    const [statsRoute, orderBookRoute, burnRoute, buyXorRoute, getTsRoute, forAgentsRoute, catchAllRoute] = miscRoutes;
 
-    await expect(resolveComponent(exploreRoot)).resolves.toMatchObject({
-      default: { name: 'ExploreContainerPage' },
-    });
-    await expect(resolveComponent(exploreTokens)).resolves.toMatchObject({
-      default: { name: 'ExploreTokensPage' },
-    });
-    await expect(resolveComponent(exploreDemeterRoot)).resolves.toMatchObject({
-      default: { name: 'ExploreDemeterDataContainerPage' },
-    });
-    await expect(resolveComponent(exploreStaking)).resolves.toMatchObject({
-      default: { name: 'ExploreDemeterPage' },
-    });
-    await expect(resolveComponent(exploreFarming)).resolves.toMatchObject({
-      default: { name: 'ExploreDemeterPage' },
-    });
-    await expect(resolveComponent(explorePoolsRoot)).resolves.toMatchObject({
-      default: { name: 'ExplorePoolContainerPage' },
-    });
-    await expect(resolveComponent(explorePoolsIndex)).resolves.toMatchObject({
-      default: { name: 'ExplorePoolsPage' },
-    });
-    await expect(resolveComponent(exploreBooks)).resolves.toMatchObject({
-      default: { name: 'ExploreBooksPage' },
-    });
+    await expectPage(exploreRoot, 'ExploreContainerPage');
+    await expectPage(exploreTokens, 'ExploreTokensPage');
+    await expectPage(exploreDemeterRoot, 'DemeterDataContainerPage');
+    await expectPage(exploreStaking, 'ExploreDemeterPage');
+    await expectPage(exploreFarming, 'ExploreDemeterPage');
+    await expectPage(explorePoolsRoot, 'PoolContainerPage');
+    await expectPage(explorePoolsIndex, 'ExplorePoolsPage');
+    await expectPage(exploreBooks, 'ExploreBooksPage');
     expect(exploreRoot.redirect).toEqual({ name: PageNames.ExploreTokens });
     expect(exploreStaking.props).toEqual({ isFarmingPage: false });
     expect(exploreFarming.props).toEqual({ isFarmingPage: true });
 
-    await expect(resolveComponent(statsRoute)).resolves.toMatchObject({ default: { name: 'StatsPage' } });
-    await expect(resolveComponent(orderBookRoute)).resolves.toMatchObject({ default: { name: 'OrderBookPage' } });
-    await expect(resolveComponent(burnRoute)).resolves.toMatchObject({ default: { name: 'BurnPage' } });
-    await expect(resolveComponent(buyXorRoute)).resolves.toMatchObject({ default: { name: 'BuyXorPage' } });
+    await expectPage(statsRoute, 'StatsPage');
+    await expectPage(orderBookRoute, 'OrderBookPage');
+    await expectPage(burnRoute, 'BurnPage');
+    await expectPage(buyXorRoute, 'BuyXorPage');
     expect(buyXorRoute.name).toBe(PageNames.BuyXor);
-    await expect(resolveComponent(getTsRoute)).resolves.toMatchObject({ default: { name: 'GetTsPage' } });
+    await expectPage(getTsRoute, 'GetTsPage');
     expect(getTsRoute.name).toBe(PageNames.GetTs);
-    await expect(resolveComponent(forAgentsRoute)).resolves.toMatchObject({ default: { name: 'ForAgentsPage' } });
+    await expectPage(forAgentsRoute, 'ForAgentsPage');
     expect(catchAllRoute.redirect).toBe('/swap');
-    expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(14);
   });
 
-  it('loads the polkamarkt route component through the async import helper', async () => {
-    const [polkamarktRoute] = polkamarktRoutes as LazyRoute[];
-
-    await expect(resolveComponent(polkamarktRoute)).resolves.toMatchObject({ default: { name: 'PolkamarktPage' } });
-    expect(polkamarktRoute.name).toBe(PageNames.Polkamarkt);
-    expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(1);
+  it.each([
+    { route: botTradingRoutes[0], page: 'BotsPage', name: PageNames.Bots },
+    { route: storeRoutes[0], page: 'StorePage', name: PageNames.Store },
+    { route: polkamarktRoutes[0], page: 'PolkamarktPage', name: PageNames.Polkamarkt },
+  ])('loads $page through the async import helper', async ({ route, page, name }) => {
+    await expectPage(route, page);
+    expect(route.name).toBe(name);
   });
 
   it('loads the pool, referral, rewards, and swap route components through the async import helper', async () => {
-    const [poolRoot] = poolRoutes as LazyRoute[];
+    const [poolRoot] = poolRoutes;
     const [poolContainerRoute] = poolRoot.children ?? [];
     const [poolIndex, addLiquidity] = poolContainerRoute.children ?? [];
-    const [referralBonding, referralUnbonding] = referralRoutes as LazyRoute[];
-    const [rewardsRoot] = rewardsRoutes as LazyRoute[];
+    const [referralBonding, referralUnbonding] = referralRoutes;
+    const [rewardsRoot] = rewardsRoutes;
     const [pointsRoute, rewardsRoute, referralProgramRoute] = rewardsRoot.children ?? [];
-    const [, swapRoute] = swapRoutes as LazyRoute[];
+    const [, swapRoute] = swapRoutes;
 
-    await expect(resolveComponent(poolRoot)).resolves.toMatchObject({
-      default: { name: 'PoolDemeterDataContainerPage' },
-    });
-    await expect(resolveComponent(poolContainerRoute)).resolves.toMatchObject({
-      default: { name: 'PoolContainerPage' },
-    });
-    await expect(resolveComponent(poolIndex)).resolves.toMatchObject({
-      default: { name: 'DemeterPoolPage' },
-    });
-    await expect(resolveComponent(addLiquidity)).resolves.toMatchObject({
-      default: { name: 'AddLiquidityPage' },
-    });
+    await expectPage(poolRoot, 'DemeterDataContainerPage');
+    await expectPage(poolContainerRoute, 'PoolContainerPage');
+    await expectPage(poolIndex, 'DemeterPoolPage');
+    await expectPage(addLiquidity, 'AddLiquidityPage');
     expect(poolIndex.props).toEqual({ isFarmingPage: true });
     expect(addLiquidity.meta).toEqual({ requiresAuth: true });
 
-    await expect(resolveComponent(referralBonding)).resolves.toMatchObject({
-      default: { name: 'ReferralBondingPage' },
-    });
-    await expect(resolveComponent(referralUnbonding)).resolves.toMatchObject({
-      default: { name: 'ReferralBondingPage' },
-    });
+    await expectPage(referralBonding, 'ReferralBondingPage');
+    await expectPage(referralUnbonding, 'ReferralBondingPage');
     expect(referralBonding.meta).toEqual({ requiresAuth: true });
     expect(referralUnbonding.meta).toEqual({ requiresAuth: true });
 
-    await expect(resolveComponent(rewardsRoot)).resolves.toMatchObject({
-      default: { name: 'RewardsTabsPage' },
-    });
-    await expect(resolveComponent(pointsRoute)).resolves.toMatchObject({
-      default: { name: 'PointSystemWrapperPage' },
-    });
-    await expect(resolveComponent(rewardsRoute)).resolves.toMatchObject({
-      default: { name: 'RewardsPage' },
-    });
-    await expect(resolveComponent(referralProgramRoute)).resolves.toMatchObject({
-      default: { name: 'ReferralProgramPage' },
-    });
+    await expectPage(rewardsRoot, 'RewardsTabsPage');
+    await expectPage(pointsRoute, 'PointSystemWrapperPage');
+    await expectPage(rewardsRoute, 'RewardsPage');
+    await expectPage(referralProgramRoute, 'ReferralProgramPage');
     expect(referralProgramRoute.meta).toEqual({ isInvitationRoute: true });
 
     expect(swapRoutes[0]?.redirect).toBe('/swap');
-    await expect(resolveComponent(swapRoute)).resolves.toMatchObject({ default: { name: 'SwapPage' } });
-    expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(11);
+    await expectPage(swapRoute, 'SwapPage');
   });
 
   it('loads the staking and vault route components through the async import helper', async () => {
-    const [stakingRoot, soraRoot] = stakingRoutes as LazyRoute[];
+    const [stakingRoot, soraRoot] = stakingRoutes;
     const [stakingList] = stakingRoot.children ?? [];
     const [soraOverview, soraValidatorsType, soraSelectValidators] = soraRoot.children ?? [];
-    const [vaultRoot] = vaultRoutes as LazyRoute[];
+    const [vaultRoot] = vaultRoutes;
     const [vaultIndex, vaultDetails] = vaultRoot.children ?? [];
 
-    await expect(resolveComponent(stakingRoot)).resolves.toMatchObject({
-      default: { name: 'StakingContainerPage' },
-    });
-    await expect(resolveComponent(stakingList)).resolves.toMatchObject({ default: { name: 'StakingPage' } });
-    await expect(resolveComponent(soraRoot)).resolves.toMatchObject({
-      default: { name: 'SoraDataContainerPage' },
-    });
-    await expect(resolveComponent(soraOverview)).resolves.toMatchObject({
-      default: { name: 'SoraOverviewPage' },
-    });
-    await expect(resolveComponent(soraValidatorsType)).resolves.toMatchObject({
-      default: { name: 'SoraValidatorsTypePage' },
-    });
-    await expect(resolveComponent(soraSelectValidators)).resolves.toMatchObject({
-      default: { name: 'SoraSelectValidatorsPage' },
-    });
+    await expectPage(stakingRoot, 'StakingContainerPage');
+    await expectPage(stakingList, 'StakingPage');
+    await expectPage(soraRoot, 'SoraDataContainerPage');
+    await expectPage(soraOverview, 'SoraOverviewPage');
+    await expectPage(soraValidatorsType, 'SoraValidatorsTypePage');
+    await expectPage(soraSelectValidators, 'SoraSelectValidatorsPage');
     expect(stakingRoot.redirect).toEqual({ name: 'Staking' });
     expect(stakingList.props).toEqual({ isFarmingPage: false });
 
-    await expect(resolveComponent(vaultRoot)).resolves.toMatchObject({
-      default: { name: 'VaultsContainerPage' },
-    });
-    await expect(resolveComponent(vaultIndex)).resolves.toMatchObject({ default: { name: 'VaultsPage' } });
-    await expect(resolveComponent(vaultDetails)).resolves.toMatchObject({
-      default: { name: 'VaultDetailsPage' },
-    });
+    await expectPage(vaultRoot, 'VaultsContainerPage');
+    await expectPage(vaultIndex, 'VaultsPage');
+    await expectPage(vaultDetails, 'VaultDetailsPage');
     expect(vaultDetails.meta).toEqual({ requiresAuth: true });
-    expect(loadAsyncImportWithRetryMock).toHaveBeenCalledTimes(9);
   });
 });

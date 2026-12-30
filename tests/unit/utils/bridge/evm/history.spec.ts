@@ -1,61 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Operation, TransactionStatus } from '@sora-substrate/sdk';
-import { BridgeNetworkType, BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 
-const historyElementsFilterMock = vi.hoisted(() => vi.fn((value) => value));
-const getHistoryPagedMock = vi.hoisted(() => vi.fn());
-const parseTransactionAsHistoryItemMock = vi.hoisted(() => vi.fn());
+import {
+  bridgeApi as evmBridgeApiMock,
+  getHistoryPagedMock,
+  historyElementsFilterMock,
+  historyPage,
+  indexer,
+  parseTransactionAsHistoryItemMock,
+  resetBridgeHistory,
+} from '@stubs/bridgeHistory';
 
-const evmBridgeApiMock = vi.hoisted(() => {
-  const state = {
-    history: {} as Record<string, any>,
-    storage: {} as Record<string, string>,
-  };
-
-  return {
-    state,
-    get history() {
-      return state.history;
-    },
-    set history(value: Record<string, any>) {
-      state.history = value;
-    },
-    get historyList() {
-      return Object.values(state.history);
-    },
-    accountStorage: {
-      get: vi.fn((key: string) => state.storage[key]),
-      set: vi.fn((key: string, value: number) => {
-        state.storage[key] = String(value);
-      }),
-    },
-    saveHistory: vi.fn((item: Record<string, any>) => {
-      state.history[item.id] = item;
-    }),
-    removeHistory: vi.fn((...ids: string[]) => {
-      ids.forEach((id) => {
-        delete state.history[id];
-      });
-    }),
-  };
-});
-
-vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({
-  getCurrentIndexer: () => ({
-    historyElementsFilter: historyElementsFilterMock,
-    services: {
-      explorer: {
-        account: {
-          getHistoryPaged: getHistoryPagedMock,
-        },
-      },
-      dataParser: {
-        parseTransactionAsHistoryItem: parseTransactionAsHistoryItemMock,
-      },
-    },
-  }),
-}));
-
+vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({ getCurrentIndexer: () => indexer }));
 vi.mock('@/utils/bridge/evm/api', () => ({
   evmBridgeApi: evmBridgeApiMock,
 }));
@@ -63,24 +20,30 @@ vi.mock('@/utils/bridge/evm/api', () => ({
 import { EvmBridgeHistory, updateEvmBridgeHistory } from '@/utils/bridge/evm/classes/history';
 
 describe('EvmBridgeHistory', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    evmBridgeApiMock.history = {};
-    evmBridgeApiMock.state.storage = {};
-    getHistoryPagedMock.mockResolvedValue({
-      edges: [],
-      pageInfo: { hasNextPage: false, endCursor: '' },
+  beforeEach(resetBridgeHistory);
+
+  it('retains the saved cursor and explicit bridge state when a row has no valid timestamp', async () => {
+    evmBridgeApiMock.storage.evmBridgeHistorySyncTimestamp = '60';
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage([{ id: 'pending', timestamp: Number.MAX_SAFE_INTEGER }]));
+    parseTransactionAsHistoryItemMock.mockResolvedValueOnce({
+      id: 'pending',
+      type: Operation.EvmOutgoing,
+      externalNetwork: 111,
+      status: TransactionStatus.Finalized,
+      transactionState: BridgeTxStatus.Pending,
     });
-    parseTransactionAsHistoryItemMock.mockReset();
+
+    await new EvmBridgeHistory().updateAccountHistory('sora-address', 111);
+
+    expect(historyElementsFilterMock).toHaveBeenCalledWith(expect.objectContaining({ timestamp: 60 }));
+    expect(evmBridgeApiMock.storage.evmBridgeHistorySyncTimestamp).toBe('60');
+    expect(evmBridgeApiMock.history.pending.transactionState).toBe(BridgeTxStatus.Pending);
   });
 
   it('restores EVM bridge history from Polkaswap indexer bridgeProxy records', async () => {
     const updateCallback = vi.fn();
 
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [{ node: { id: 'tx-1', timestamp: 10 } }],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(historyPage([{ id: 'tx-1', timestamp: 10 }]));
     parseTransactionAsHistoryItemMock.mockResolvedValueOnce({
       id: 'tx-1',
       txId: 'tx-1',
@@ -112,17 +75,16 @@ describe('EvmBridgeHistory', () => {
     const updateCallback = vi.fn();
 
     getHistoryPagedMock
-      .mockResolvedValueOnce({
-        edges: [
-          { node: { id: 'tx-1', timestamp: 20 } },
-          { node: { id: 'malformed', timestamp: 19 } },
-        ],
-        pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-      })
-      .mockResolvedValueOnce({
-        edges: [{ node: { id: 'wrong-operation', timestamp: 18 } }],
-        pageInfo: { hasNextPage: false, endCursor: '' },
-      });
+      .mockResolvedValueOnce(
+        historyPage(
+          [
+            { id: 'tx-1', timestamp: 20 },
+            { id: 'malformed', timestamp: 19 },
+          ],
+          'cursor-1'
+        )
+      )
+      .mockResolvedValueOnce(historyPage([{ id: 'wrong-operation', timestamp: 18 }]));
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'tx-1',
@@ -172,10 +134,7 @@ describe('EvmBridgeHistory', () => {
 
   it('stops pagination cleanly when the indexer response disappears mid-restore', async () => {
     getHistoryPagedMock
-      .mockResolvedValueOnce({
-        edges: [{ node: { id: 'tx-1', timestamp: 15 } }],
-        pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-      })
+      .mockResolvedValueOnce(historyPage([{ id: 'tx-1', timestamp: 15 }], 'cursor-1'))
       .mockResolvedValueOnce(null);
 
     const history = await new EvmBridgeHistory().fetchHistoryElements('sora-address', 12);
@@ -194,14 +153,8 @@ describe('EvmBridgeHistory', () => {
 
   it('stops pagination when the indexer repeats a cursor', async () => {
     getHistoryPagedMock
-      .mockResolvedValueOnce({
-        edges: [{ node: { id: 'tx-1', timestamp: 17 } }],
-        pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-      })
-      .mockResolvedValueOnce({
-        edges: [{ node: { id: 'tx-2', timestamp: 16 } }],
-        pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
-      });
+      .mockResolvedValueOnce(historyPage([{ id: 'tx-1', timestamp: 17 }], 'cursor-1'))
+      .mockResolvedValueOnce(historyPage([{ id: 'tx-2', timestamp: 16 }], 'cursor-1'));
 
     const history = await new EvmBridgeHistory().fetchHistoryElements('sora-address');
 
@@ -233,15 +186,14 @@ describe('EvmBridgeHistory', () => {
         transactionState: BridgeTxStatus.Done,
       },
     };
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'other-network', timestamp: 31 } },
-        { node: { id: 'pending-indexer', timestamp: 30 } },
-        { node: { id: 'done-indexer', timestamp: 29 } },
-        { node: { id: 'fresh', timestamp: 28 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'other-network', timestamp: 31 },
+        { id: 'pending-indexer', timestamp: 30 },
+        { id: 'done-indexer', timestamp: 29 },
+        { id: 'fresh', timestamp: 28 },
+      ])
+    );
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'other-network',
@@ -270,12 +222,7 @@ describe('EvmBridgeHistory', () => {
         externalNetwork: 111,
       });
 
-    await new EvmBridgeHistory().updateAccountHistory(
-      'sora-address',
-      111,
-      { pendingLocal: true },
-      updateCallback
-    );
+    await new EvmBridgeHistory().updateAccountHistory('sora-address', 111, { pendingLocal: true }, updateCallback);
 
     expect(evmBridgeApiMock.saveHistory).toHaveBeenCalledTimes(1);
     expect(evmBridgeApiMock.saveHistory).toHaveBeenCalledWith(
@@ -314,13 +261,12 @@ describe('EvmBridgeHistory', () => {
         externalNetwork: 222,
       },
     };
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'selected-done-hash', timestamp: 33 } },
-        { node: { id: 'selected-pending-hash', timestamp: 32 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'selected-done-hash', timestamp: 33 },
+        { id: 'selected-pending-hash', timestamp: 32 },
+      ])
+    );
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'selected-done-hash',
@@ -359,13 +305,12 @@ describe('EvmBridgeHistory', () => {
   it('deduplicates repeated indexer records from the same restore batch', async () => {
     const updateCallback = vi.fn();
 
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'first-copy', timestamp: 41 } },
-        { node: { id: 'duplicate-copy', timestamp: 40 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'first-copy', timestamp: 41 },
+        { id: 'duplicate-copy', timestamp: 40 },
+      ])
+    );
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'first-copy',
@@ -400,21 +345,18 @@ describe('EvmBridgeHistory', () => {
   it('continues restoring later records when parsing one indexer record fails', async () => {
     const updateCallback = vi.fn();
 
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'broken-row', timestamp: 62 } },
-        { node: { id: 'valid-row', timestamp: 61 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'broken-row', timestamp: 62 },
+        { id: 'valid-row', timestamp: 61 },
+      ])
+    );
+    parseTransactionAsHistoryItemMock.mockRejectedValueOnce(new Error('bad indexer row')).mockResolvedValueOnce({
+      id: 'valid-row',
+      type: Operation.EvmIncoming,
+      status: TransactionStatus.Finalized,
+      externalNetwork: 111,
     });
-    parseTransactionAsHistoryItemMock
-      .mockRejectedValueOnce(new Error('bad indexer row'))
-      .mockResolvedValueOnce({
-        id: 'valid-row',
-        type: Operation.EvmIncoming,
-        status: TransactionStatus.Finalized,
-        externalNetwork: 111,
-      });
 
     await new EvmBridgeHistory().updateAccountHistory('sora-address', 111, {}, updateCallback);
 
@@ -431,13 +373,12 @@ describe('EvmBridgeHistory', () => {
   it('continues restoring later records when the update callback throws', async () => {
     const updateCallback = vi.fn().mockRejectedValueOnce(new Error('render failed')).mockResolvedValueOnce(undefined);
 
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'first-row', timestamp: 66 } },
-        { node: { id: 'second-row', timestamp: 65 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'first-row', timestamp: 66 },
+        { id: 'second-row', timestamp: 65 },
+      ])
+    );
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'first-row',
@@ -477,21 +418,18 @@ describe('EvmBridgeHistory', () => {
   });
 
   it('uses the first valid indexer timestamp when leading records have corrupt timestamps', async () => {
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'bad-timestamp', timestamp: 'not-a-number' } },
-        { node: { id: 'valid-timestamp', timestamp: 64 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'bad-timestamp', timestamp: 'not-a-number' },
+        { id: 'valid-timestamp', timestamp: 64 },
+      ])
+    );
+    parseTransactionAsHistoryItemMock.mockResolvedValueOnce(null).mockResolvedValueOnce({
+      id: 'valid-timestamp',
+      type: Operation.EvmIncoming,
+      status: TransactionStatus.Finalized,
+      externalNetwork: 111,
     });
-    parseTransactionAsHistoryItemMock
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({
-        id: 'valid-timestamp',
-        type: Operation.EvmIncoming,
-        status: TransactionStatus.Finalized,
-        externalNetwork: 111,
-      });
 
     await new EvmBridgeHistory().updateAccountHistory('sora-address', 111, {});
 
@@ -501,14 +439,13 @@ describe('EvmBridgeHistory', () => {
   it('does not restore EVM bridge history when the indexer cannot prove the external network', async () => {
     const updateCallback = vi.fn();
 
-    getHistoryPagedMock.mockResolvedValueOnce({
-      edges: [
-        { node: { id: 'missing-network', timestamp: 52 } },
-        { node: { id: 'null-network', timestamp: 51 } },
-        { node: { id: 'valid-network', timestamp: 50 } },
-      ],
-      pageInfo: { hasNextPage: false, endCursor: '' },
-    });
+    getHistoryPagedMock.mockResolvedValueOnce(
+      historyPage([
+        { id: 'missing-network', timestamp: 52 },
+        { id: 'null-network', timestamp: 51 },
+        { id: 'valid-network', timestamp: 50 },
+      ])
+    );
     parseTransactionAsHistoryItemMock
       .mockResolvedValueOnce({
         id: 'missing-network',
@@ -564,7 +501,7 @@ describe('EvmBridgeHistory', () => {
   it.each(['not-a-number', String(Date.now()), String(Number.MAX_SAFE_INTEGER)])(
     'normalizes an invalid sync timestamp before querying the indexer: %s',
     async (timestamp) => {
-      evmBridgeApiMock.state.storage.evmBridgeHistorySyncTimestamp = timestamp;
+      evmBridgeApiMock.storage.evmBridgeHistorySyncTimestamp = timestamp;
 
       await new EvmBridgeHistory().updateAccountHistory('sora-address', 111, {});
 

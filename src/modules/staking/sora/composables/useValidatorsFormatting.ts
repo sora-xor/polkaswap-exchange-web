@@ -1,11 +1,11 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { hexToString, isHex } from '@polkadot/util';
 import { computed } from 'vue';
 
 import { useStakingStore } from '@/stores/staking';
 import type { Nullable } from '@/types/common';
 
-import type { ValidatorInfoFull } from '@sora-substrate/sdk/build/staking/types';
+import type { ValidatorInfoFull } from '@/lib/substrate/sdk/staking/types';
 
 export function useValidatorsFormatting() {
   const stakingStore = useStakingStore();
@@ -26,7 +26,8 @@ export function useValidatorsFormatting() {
   /**
    * Rejects empty and control-character validator names from malformed identity data.
    */
-  const isPrintableIdentityName = (value: string): boolean => Boolean(value.trim()) && !/[\u0000-\u001F\u007F]/u.test(value);
+  const isPrintableIdentityName = (value: string): boolean =>
+    Boolean(value.trim()) && !/[\u0000-\u001F\u007F]/u.test(value);
 
   const decodeName = (validator: ValidatorInfoFull): string => {
     const identityName = validator.identity?.info?.display;

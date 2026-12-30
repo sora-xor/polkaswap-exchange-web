@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { sha256AsU8a } from '@polkadot/util-crypto';
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -30,6 +31,20 @@ function fixture() {
   return { value, binding, envelope, bytes: encode(envelope) };
 }
 describe('browser original raw envelope joins', () => {
+  it('matches the independent JS digest for every fresh snapshot of a mutable subarray', () => {
+    const input = new Uint8Array([99, 1, 2, 3, 88]);
+    const view = input.subarray(1, 4);
+    const expected = () => Buffer.from(sha256AsU8a(view, true)).toString('hex');
+    const before = goalRawBytesSha256(view);
+    expect(before).toBe(expected());
+    input[0] = 77;
+    expect(goalRawBytesSha256(view)).toBe(before);
+    view[1] = 4;
+    const after = goalRawBytesSha256(view);
+    expect(after).toBe(expected());
+    expect(after).not.toBe(before);
+  });
+
   it('matches independent SHA256 for exact bytes and canonical value while returning deeply frozen data', () => {
     const f = fixture();
     expect(goalRawBytesSha256(f.bytes)).toBe(createHash('sha256').update(f.bytes).digest('hex'));

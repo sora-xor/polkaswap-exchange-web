@@ -1,6 +1,7 @@
 import type { NFTStorage as NFTStorageInstance } from 'nft.storage';
 
 type NftStorageOptions = ConstructorParameters<typeof import('nft.storage').NFTStorage>[0];
+type ConfiguredNftStorageOptions = Omit<NftStorageOptions, 'token'> & { token?: string };
 type NftStorageConstructor = new (options: NftStorageOptions) => NFTStorageInstance;
 
 let nftStorageConstructorPromise: Promise<NftStorageConstructor> | null = null;
@@ -17,13 +18,14 @@ export const loadNftStorageConstructor = async (): Promise<NftStorageConstructor
  * Creates an NFT.Storage client only with explicit runtime upload credentials.
  * Missing credentials fail before importing the SDK or making an upload request.
  */
-export const createNftStorage = async (options: NftStorageOptions): Promise<NFTStorageInstance> => {
-  if (typeof options.token !== 'string' || !options.token.trim()) {
+export const createNftStorage = async (options: ConfiguredNftStorageOptions): Promise<NFTStorageInstance> => {
+  const { token } = options;
+  if (typeof token !== 'string' || !token.trim()) {
     throw new Error('unknownErrorText');
   }
 
   const NFTStorage = await loadNftStorageConstructor();
-  return new NFTStorage(options);
+  return new NFTStorage({ ...options, token });
 };
 
 /**

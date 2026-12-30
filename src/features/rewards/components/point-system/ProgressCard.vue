@@ -20,57 +20,31 @@
         :transform="'rotate(-90 ' + center + ' ' + center + ')'"
       ></circle>
     </svg>
-    <token-logo
-      v-if="tokenImage"
-      class="progress-circle__image"
-      :token="imageSrc"
-      :width="imageSize"
-      :height="imageSize"
-    ></token-logo>
-    <img
-      v-else
-      class="progress-circle__image"
-      :src="imageSrc"
-      :alt="imageName"
-      :width="imageSize"
-      :height="imageSize"
-    />
+    <PointIcon class="progress-circle__image" :image-name="imageName" :width="imageSize" :height="imageSize" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, toRefs } from 'vue';
+import { computed } from 'vue';
 
-import { getImageSrc, isTokenImage } from '@/consts/pointSystem';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import PointIcon from './PointIcon.vue';
 
-/**
- * Displays a circular progress bar with the token or badge icon used in the points dashboard.
- */
-defineOptions({
-  name: 'ProgressCard',
-  components: {
-    TokenLogo: WalletComponentTokenLogo,
-  },
-});
+/** Displays a circular progress bar with the activity icon. */
+defineOptions({ name: 'ProgressCard' });
 
 const props = defineProps<{
   imageName: string;
   progressPercentage: number;
 }>();
 
-const { imageName } = toRefs(props);
-
 const svgSize = 72;
 const strokeWidth = 3;
 const imageSize = 27;
 const center = svgSize / 2;
 
-const radius = computed(() => (svgSize - strokeWidth) / 2);
-const circumference = computed(() => 2 * Math.PI * radius.value);
-const progressDashOffset = computed(() => circumference.value * (1 - props.progressPercentage / 100));
-const tokenImage = computed(() => isTokenImage(imageName.value));
-const imageSrc = computed(() => getImageSrc(imageName.value));
+const radius = (svgSize - strokeWidth) / 2;
+const circumference = 2 * Math.PI * radius;
+const progressDashOffset = computed(() => circumference * (1 - props.progressPercentage / 100));
 </script>
 
 <style lang="scss" scoped>

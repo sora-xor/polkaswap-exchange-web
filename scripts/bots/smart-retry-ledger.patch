@@ -1,0 +1,113 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -29,7 +29,8 @@
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+ import { selectMargin } from '@/../scripts/bots/smart-margin-rule';
+-import { waitOpening, waitTiming } from '@/../scripts/bots/smart-wait-rule';
++import { retryTiming } from '@/../scripts/bots/smart-retry-opening';
++import { exitProjection, retryBid } from '@/../scripts/bots/smart-retry-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+ import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+@@ -1824,7 +1825,8 @@
+   const patience = enabled && scenario?.patience;
+   let option: FailedOpening | undefined;
+   let previousOffer: SaleOffer | undefined;
+-  let purchaseDelay = 0;
++  let saleFailures = 0;
++  let deferredAt = 0;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+   let pendingSwap = false;
+@@ -1961,7 +1963,10 @@
+       xor -= fee;
+       fees += fee;
+       failedFees += fee;
+-      if (side === 'sell') failedSinceSale += fee;
++      if (side === 'sell') {
++        failedSinceSale += fee;
++        saleFailures++;
++      }
+       failedFills.push({
+         timestamp,
+         decisionAt,
+@@ -2307,13 +2312,13 @@
+           const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint) => {
+             const smart = priced.smart;
+             if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint' || !clockRisk) return;
+-            return waitOpening({
++            return retryBid({
+               at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap: sizeLimit,
+               costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+-            }, xs, trailing, clockRisk);
++            }, xs, trailing, clockRisk, terms.available);
+           };
+-          let opening: ReturnType<typeof waitOpening>;
+-          let reference: ReturnType<typeof waitOpening>;
++          let opening: ReturnType<typeof retryBid>;
++          let reference: ReturnType<typeof retryBid>;
+           if (explore && clockRisk && cap < normalCap) {
+             const uncut = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, normalCap);
+             for (const q of uncut) {
+@@ -2360,7 +2365,7 @@
+             }
+           }
+           if (explore && checked && opening?.admitted) {
+-            opening = waitTiming(opening, xs, trailing, terms);
++            opening = retryTiming(opening, xs, trailing, terms);
+             if (!opening.admitted) checked = undefined;
+           }
+           if (opening) scenario?.observePatience?.(opening);
+@@ -2391,7 +2396,8 @@
+           }
+           if (!clock || result) {
+             if (patience) {
+-              purchaseDelay = history!.lastMs;
++              saleFailures = 0;
++              deferredAt = 0;
+               // This fee was already paid at failure. Carry it only as a hurdle and realized P&L cost.
+               if (option) failedSinceSale += option.fee;
+               option = undefined;
+@@ -2514,18 +2520,33 @@
+         const blocked = exceedsImpact || !allowed || (clock && tokens > lotCap);
+         const originalTarget = minimum + failedSinceSale;
+         let hurdle = originalTarget;
+-        if (patience && purchaseDelay && !blocked && !protectedExit && lot === tokens && lot > 0n && out > 0n) {
++        let postpone = false;
++        // A failed sale reveals its own latency. Never withhold staged, protective or end-of-grant exits.
++        if (patience && history?.lastMs && state && !blocked && !protectedExit && lot === tokens && lot > 0n && out > 0n) {
+           const current = { at: quoteTime, held: lot, minimum: out, cost: costBasis + failedSinceSale, fee };
+-          hurdle = profitableHurdle(originalTarget, current, previousOffer, purchaseDelay, lastReceipt,
++          const lagMs = history.lastMs;
++          hurdle = profitableHurdle(originalTarget, current, previousOffer, lagMs, lastReceipt,
+             capacityRate(exact.slippage), state);
+-          if (out < originalTarget && out > current.cost + fee) scenario?.observePatience?.({
+-            at: quoteTime, action: 'advance', admitted: out >= hurdle, lagMs: purchaseDelay,
+-            input: String(lot), fee: String(fee), minimum: String(out), target: String(originalTarget),
+-            floor: String(current.cost + fee), ...(previousOffer && { prior: String(previousOffer.minimum) }),
+-          });
++          const floor = current.cost + fee;
++          if (out > floor && originalTarget > floor) {
++            const projection = exitProjection({
++              ...book, ...current, hurdle, available: budget - fees, sellRate: capacityRate(exact.sellSwap),
++              lagMs: state.lagMs, lastReceipt, failures: saleFailures, remainingMs: expiresAt - timestamp,
++              previouslyDeferred: deferredAt === quoteTime - HOUR_MS,
++            }, previousOffer, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1));
++            if (projection.action === 'advance') hurdle = out;
++            postpone = projection.action === 'defer';
++            if (postpone) deferredAt = quoteTime;
++            const decision = {
++              at: quoteTime, action: 'advance' as const, admitted: !postpone && out >= hurdle, lagMs, projection,
++              input: String(lot), fee: String(fee), minimum: String(out), target: String(originalTarget),
++              floor: String(floor), ...(previousOffer && { prior: String(previousOffer.minimum) }),
++            };
++            scenario?.observePatience?.(decision);
++          }
+           previousOffer = current;
+         } else previousOffer = undefined;
+-        if (blocked || out < hurdle) skippedQuotes++;
++        if (blocked || postpone || out < hurdle) skippedQuotes++;
+         else if (lot > 0n && defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle))
+           skippedQuotes++;
+         else if (lot > 0n) {

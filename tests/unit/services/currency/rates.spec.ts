@@ -47,8 +47,39 @@ describe('static DAI reference rates', () => {
     });
   });
 
+  it('validates stored quotes before returning a new snapshot and preserves legacy USD caches', async () => {
+    const { parseCachedCurrencyRates } = await import('@/services/currency/rates');
+    const timestamp = NOW.getTime();
+    const sourceTimestamp = Date.parse(snapshot.date);
+    const valid = { ...snapshot.dai, sourceTimestamp, timestamp };
+    const saved = { ...valid, bad: -4, foo: 0, gbp: '3', ABC: 1, extra: 2, constructor: 1 };
+    expect(parseCachedCurrencyRates(JSON.stringify(saved))).toEqual(valid);
+    const legacy = { usd: 0.99, timestamp };
+    expect(parseCachedCurrencyRates(JSON.stringify(legacy))).toEqual(legacy);
+  });
+
+  it.each([
+    { dai: 0.5, usd: 1 },
+    { dai: 1, usd: '1' },
+    { usd: 0, eur: 1 },
+    { eur: 0.97 },
+    { usd: 1, sourceTimestamp: Date.parse(snapshot.date) },
+    { dai: 1, usd: 1, sourceTimestamp: Date.parse('2026-09-16') },
+    { dai: 1, usd: 1, sourceTimestamp: 'invalid' },
+    { usd: 1, timestamp: 1.5 },
+  ])('rejects invalid stored reference rates %j', async (values) => {
+    const { parseCachedCurrencyRates } = await import('@/services/currency/rates');
+    expect(parseCachedCurrencyRates(JSON.stringify({ timestamp: NOW.getTime(), ...values }))).toBeNull();
+  });
+
+  it('rejects oversized or malformed cache entries', async () => {
+    const { parseCachedCurrencyRates } = await import('@/services/currency/rates');
+    const oversized = JSON.stringify({ usd: 1, timestamp: NOW.getTime(), note: 'x'.repeat(256 * 1024) });
+    for (const raw of [null, '[', '[]', oversized]) expect(parseCachedCurrencyRates(raw)).toBeNull();
+  });
+
   it('shares concurrent requests and uses the public CORS-enabled endpoint without credentials', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot });
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(snapshot));
     vi.stubGlobal('fetch', fetchMock);
     const { fetchCurrencyRates, CURRENCY_RATE_ENDPOINT } = await import('@/services/currency/rates');
     const first = fetchCurrencyRates();
@@ -58,7 +89,13 @@ describe('static DAI reference rates', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
       CURRENCY_RATE_ENDPOINT,
-      expect.objectContaining({ cache: 'no-cache', credentials: 'omit', signal: expect.any(AbortSignal) })
+      expect.objectContaining({
+        cache: 'no-cache',
+        credentials: 'omit',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
+        signal: expect.any(AbortSignal),
+      })
     );
     expect(CURRENCY_RATE_ENDPOINT).toBe(
       'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/dai.min.json'
@@ -69,12 +106,12 @@ describe('static DAI reference rates', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 503 })
-      .mockResolvedValue({ ok: true, json: async () => snapshot });
+      .mockResolvedValue(Response.json(snapshot));
     vi.stubGlobal('fetch', fetchMock);
     const { fetchCurrencyRates } = await import('@/services/currency/rates');
-    await expect(fetchCurrencyRates()).rejects.toThrow('(503)');
+    await expect(fetchCurrencyRates()).rejects.toThrow('HTTP 503');
     vi.advanceTimersByTime(15_000);
-    await expect(fetchCurrencyRates()).rejects.toThrow('(503)');
+    await expect(fetchCurrencyRates()).rejects.toThrow('HTTP 503');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(45_000);
     expect(await fetchCurrencyRates()).toEqual({
@@ -95,9 +132,46 @@ describe('static DAI reference rates', () => {
       )
     );
     const { fetchCurrencyRates } = await import('@/services/currency/rates');
-    const assertion = expect(fetchCurrencyRates()).rejects.toThrow('aborted');
+    const assertion = expect(fetchCurrencyRates()).rejects.toMatchObject({ name: 'TimeoutError' });
     await vi.advanceTimersByTimeAsync(10_000);
     await assertion;
+  });
+
+  it('rejects excessive declared or streamed bytes and keeps errors free of response text', async () => {
+    const { fetchCurrencyRates } = await import('@/services/currency/rates');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const tooLarge = ' '.repeat(256 * 1024) + JSON.stringify(snapshot);
+    for (const [body, length, message] of [
+      [JSON.stringify(snapshot), '262145', 'response length'],
+      [tooLarge, '128', 'size limit'],
+      ['invalid feed contents', '21', 'Malformed Currency rates JSON.'],
+    ]) {
+      fetchMock.mockResolvedValueOnce(new Response(body, { headers: { 'Content-Length': length } }));
+      await expect(fetchCurrencyRates()).rejects.toThrow(message);
+      vi.advanceTimersByTime(60_000);
+    }
+  });
+
+  it('releases a stalled response and lets a later refresh recover after backoff', async () => {
+    const cancel = vi.fn();
+    const stream = new ReadableStream({ cancel });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(stream))
+      .mockResolvedValueOnce(Response.json(snapshot));
+    vi.stubGlobal('fetch', fetchMock);
+    const { fetchCurrencyRates } = await import('@/services/currency/rates');
+    const rejected = expect(fetchCurrencyRates()).rejects.toMatchObject({ name: 'TimeoutError' });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await rejected;
+    expect(stream.locked).toBe(false);
+    expect(cancel).toHaveBeenCalledOnce();
+    await expect(fetchCurrencyRates()).rejects.toMatchObject({ name: 'TimeoutError' });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(60_000);
+    expect(await fetchCurrencyRates()).toMatchObject(snapshot.dai);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('clears a synchronous fetch failure before the next retry', async () => {
@@ -106,7 +180,7 @@ describe('static DAI reference rates', () => {
       .mockImplementationOnce(() => {
         throw new Error('network');
       })
-      .mockResolvedValue({ ok: true, json: async () => snapshot });
+      .mockResolvedValue(Response.json(snapshot));
     vi.stubGlobal('fetch', fetchMock);
     const { fetchCurrencyRates } = await import('@/services/currency/rates');
     await expect(fetchCurrencyRates()).rejects.toThrow('network');

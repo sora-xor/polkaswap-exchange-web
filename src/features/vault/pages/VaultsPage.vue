@@ -99,7 +99,7 @@
                       value-can-be-hidden
                       :integer-only="isIntegerAmount(vault.lockedAmount)"
                       :value="format(vault.lockedAmount)"
-                      :asset-symbol="getLockedSymbol(vault.lockedAsset)"
+                      :asset-symbol="vault.lockedAsset.symbol ?? ''"
                     ></formatted-amount>
                     <formatted-amount
                       value-can-be-hidden
@@ -126,7 +126,7 @@
                       value-can-be-hidden
                       :integer-only="isIntegerAmount(vault.debt)"
                       :value="format(vault.debt)"
-                      :asset-symbol="getDebtSymbol(vault.debtAsset)"
+                      :asset-symbol="vault.debtAsset.symbol ?? ''"
                     ></formatted-amount>
                     <formatted-amount
                       value-can-be-hidden
@@ -153,7 +153,7 @@
                       value-can-be-hidden
                       :integer-only="isIntegerAmount(vault.available)"
                       :value="format(vault.available)"
-                      :asset-symbol="getDebtSymbol(vault.debtAsset)"
+                      :asset-symbol="vault.debtAsset.symbol ?? ''"
                     ></formatted-amount>
                     <formatted-amount
                       value-can-be-hidden
@@ -212,7 +212,7 @@
                     value-can-be-hidden
                     :integer-only="isIntegerAmount(vault.returned)"
                     :value="format(vault.returned)"
-                    :asset-symbol="getLockedSymbol(vault.lockedAsset)"
+                    :asset-symbol="vault.lockedAsset.symbol ?? ''"
                   ></formatted-amount>
                   <formatted-amount
                     value-can-be-hidden
@@ -236,7 +236,6 @@
         class="vaults-pagination"
         :current-page="currentPage"
         :page-amount="pageAmount"
-        :loading="loading"
         :total="total"
         :last-page="lastPage"
         @pagination-click="handlePaginationClick"
@@ -247,7 +246,7 @@
     <explore-collaterals
       class="vaults-stats"
       :explore-query="exploreQuery"
-      @update-search="updateSearch"
+      @update-search="exploreQuery = $event"
       @open="handleCreateSelectedVault"
     ></explore-collaterals>
     <div class="vaults-disclaimer s-flex">
@@ -271,25 +270,27 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '@/lib/soraneo-wallet/src/api';
 
-import { HundredNumber, PaginationButton, ZeroStringValue } from '@/consts';
+import { ZeroStringValue } from '@/consts';
 import { DsBreakpoints, BreakpointClass } from '@/consts/layout';
 import { useInternalConnect } from '@/composables/useInternalConnect';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { useTablePagination } from '@/composables/useTablePagination';
 import { useTranslation } from '@/composables/useTranslation';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useVaultStore } from '@/stores/vault';
+import { calculateVaultMetrics, type VaultMetrics } from '@/modules/vault/utils/metrics';
 import { isAmountValueIntegerOnly } from '@/utils';
 
+import type { VaultState } from '@/stores/vault/types';
 import type { Nullable } from '@/types/common';
 import type { ResponsiveTab } from '@/types/tabs';
-import type { FPNumber } from '@sora-substrate/math';
-import type { RegisteredAccountAsset, Asset, AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Collateral, Vault } from '@sora-substrate/sdk/build/kensetsu/types';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentExternalLink from '@/lib/soraneo-wallet/src/components/shared/ExternalLink.vue';
-import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
+import type { FPNumber } from '@/lib/substrate/math';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { Vault } from '@/lib/substrate/sdk/kensetsu/types';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import ExternalLink from '@/lib/soraneo-wallet/src/components/shared/ExternalLink.vue';
+import HistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 import CreateVaultDialog from '@/modules/vault/components/CreateVaultDialog.vue';
 import ExploreCollaterals from '@/modules/vault/components/ExploreCollaterals.vue';
 import ExploreOverallStats from '@/modules/vault/components/ExploreOverallStats.vue';
@@ -301,233 +302,108 @@ import { LtvTranslations, VaultPageNames, VaultStatuses } from '@/modules/vault/
 import { getLtvStatus } from '@/modules/vault/util';
 import type { ClosedVault, VaultStatus } from '@/modules/vault/types';
 
-defineOptions({
-  name: 'VaultsPage',
-  components: {
-    TokenLogo: WalletComponentTokenLogo,
-    FormattedAmount: WalletComponentFormattedAmount,
-    ExternalLink: WalletComponentExternalLink,
-    HistoryPagination: WalletComponentHistoryPagination,
-    CreateVaultDialog,
-    PairTokenLogo,
-    ValueStatus,
-    ResponsiveTabs,
-    ExploreOverallStats,
-    ExploreCollaterals,
-    PositionStatus,
-  },
-});
+defineOptions({ name: 'VaultsPage' });
 
-type OpenedVaultData = Vault & {
-  lockedAsset: Nullable<RegisteredAccountAsset>;
-  debtAsset: Nullable<RegisteredAccountAsset>;
-  ltv: Nullable<FPNumber>;
-  adjustedLtv: Nullable<FPNumber>;
-  available: FPNumber;
-};
-
-type ClosedVaultData = ClosedVault & {
+type VaultAssets = {
   lockedAsset: Nullable<RegisteredAccountAsset>;
   debtAsset: Nullable<RegisteredAccountAsset>;
 };
 
+type OpenedVaultData = Vault & VaultAssets & Pick<VaultMetrics, 'ltv' | 'adjustedLtv' | 'available'>;
+type ClosedVaultData = ClosedVault & VaultAssets;
 type VaultData = OpenedVaultData | ClosedVaultData;
 
 const link = 'https://medium.com/@shibarimoto/kensetsu-ken-356077ebee78';
 
 const { t, TranslationConsts } = useTranslation();
 const { connectSoraWallet, isLoggedIn } = useInternalConnect();
-const { formatCodecNumber, formatStringValue, getFiatAmountByFPNumber, getFiatAmountByCodecString, Zero } =
-  useFormattedAmount();
+const { getFiatAmountByFPNumber, Zero } = useFormattedAmount();
 const router = useRouter();
 const settingsStore = useSettingsStore();
 const assetsStore = useAssetsStore();
-const vaultStore = useVaultStore();
 
-const loading = ref(false);
+// Pinia's deeply unwrapped type omits private fields from SDK numbers.
+const vaultStore = useVaultStore() as VaultState & ReturnType<typeof useVaultStore>;
 const showCreateVaultDialog = ref(false);
 const selectedTab = ref<VaultStatus>(VaultStatuses.Opened);
 const exploreQuery = ref('');
-const activeCollapseItems = ref<string[]>([]);
 
-const currentPage = ref(1);
-const pageAmount = ref(6);
-const isLtrDirection = ref(true);
+const hasVaults = computed(
+  () => isLoggedIn.value && Boolean(vaultStore.accountVaults.length || vaultStore.closedAccountVaults.length)
+);
+const showDropdown = computed(() =>
+  [BreakpointClass.Mobile, BreakpointClass.LargeMobile].includes(settingsStore.screenBreakpointClass as BreakpointClass)
+);
 
-const windowWidth = computed(() => settingsStore.windowWidth);
-const screenBreakpointClass = computed(() => settingsStore.screenBreakpointClass as BreakpointClass);
+/** Resolve both symbols from the same asset catalog for active and historical cards. */
+function vaultAssets(vault: Vault | ClosedVault): VaultAssets {
+  return {
+    lockedAsset: assetsStore.assetDataByAddress(vault.lockedAssetId),
+    debtAsset: assetsStore.assetDataByAddress(vault.debtAssetId),
+  };
+}
 
-const openedVaults = computed(() => vaultStore.accountVaults);
-const closedAccountVaults = computed(() => vaultStore.closedAccountVaults);
-const collaterals = computed(() => vaultStore.collaterals);
-const averageCollateralPrices = computed(() => vaultStore.averageCollateralPrices);
+const closedVaultsData = computed<ClosedVaultData[]>(() =>
+  vaultStore.closedAccountVaults.map((vault) => ({ ...vault, ...vaultAssets(vault) }))
+);
+const openedVaultsData = computed<OpenedVaultData[]>(() =>
+  vaultStore.accountVaults.map((vault) => {
+    const id = api.kensetsu.serializeKey(vault.lockedAssetId, vault.debtAssetId);
+    const { ltv, adjustedLtv, available } = calculateVaultMetrics({
+      vault,
+      collateral: vaultStore.collaterals[id],
+      averageCollateralPrice: vaultStore.averageCollateralPrices[id] ?? Zero,
+      borrowTax: vaultStore.getBorrowTax(vault.debtAssetId),
+    });
+    return { ...vault, ...vaultAssets(vault), ltv, adjustedLtv, available };
+  })
+);
 
-const getAsset = assetsStore.assetDataByAddress as (addr?: string) => Nullable<RegisteredAccountAsset>;
-const getBorrowTax = vaultStore.getBorrowTax as (debtAsset: Asset | AccountAsset | string) => number;
+const byStatus = {
+  [VaultStatuses.Opened]: openedVaultsData,
+  [VaultStatuses.Closed]: computed(() =>
+    closedVaultsData.value.filter((vault) => vault.status === VaultStatuses.Closed)
+  ),
+  [VaultStatuses.Liquidated]: computed(() =>
+    closedVaultsData.value.filter((vault) => vault.status === VaultStatuses.Liquidated)
+  ),
+};
+const tabs = computed<ResponsiveTab[]>(() =>
+  Object.values(VaultStatuses).map((status) => ({
+    name: status,
+    label: `${t(`kensetsu.status.${status}`)} (${byStatus[status].value.length})`,
+  }))
+);
+const vaultsData = computed<VaultData[]>(() => byStatus[selectedTab.value]?.value ?? openedVaultsData.value);
+const total = computed(() => vaultsData.value.length);
+const { currentPage, pageAmount, lastPage, startIndex, handlePaginationClick } = useTablePagination(total, 6);
+const filteredVaultsData = computed(() =>
+  vaultsData.value.slice(startIndex.value, startIndex.value + pageAmount.value)
+);
 
-const selectCollateral = (address?: string) => vaultStore.setCollateralTokenAddress(address);
-const selectDebt = (address?: string) => vaultStore.setDebtTokenAddress(address);
-
-const resolvePageAmount = (width: number): number => {
+/** Keep two card rows per page and reset only on a size boundary or a change in count. */
+const pageSize = computed(() => {
+  const width = settingsStore.windowWidth;
   if (width <= DsBreakpoints.sm) return 2;
   if (width <= DsBreakpoints.lg) return 4;
   if (width <= DsBreakpoints.xl) return 6;
   return 8;
-};
+});
 
 watch(
-  windowWidth,
-  (width) => {
-    const next = resolvePageAmount(width);
-    if (next !== pageAmount.value) {
-      pageAmount.value = next;
-      currentPage.value = 1;
-      isLtrDirection.value = true;
-    }
+  [pageSize, total],
+  ([size]) => {
+    pageAmount.value = size;
+    currentPage.value = 1;
   },
   { immediate: true }
 );
 
-const closedVaultsData = computed<ClosedVaultData[]>(() =>
-  closedAccountVaults.value.map((item) => ({
-    ...item,
-    lockedAsset: getAsset(item.lockedAssetId),
-    debtAsset: getAsset(item.debtAssetId),
-  }))
-);
-
-const closedVaults = computed(() => closedVaultsData.value.filter((vault) => vault.status === VaultStatuses.Closed));
-const liquidatedVaults = computed(() =>
-  closedVaultsData.value.filter((vault) => vault.status === VaultStatuses.Liquidated)
-);
-
-const openedVaultsData = computed<OpenedVaultData[]>(() =>
-  openedVaults.value.map((vault) => {
-    const lockedAsset = getAsset(vault.lockedAssetId);
-    const debtAsset = getAsset(vault.debtAssetId);
-    const borrowTax = getBorrowTax(vault.debtAssetId);
-    const collateralId = api.kensetsu.serializeKey(vault.lockedAssetId, vault.debtAssetId);
-    const collateral = collaterals.value[collateralId];
-    const averagePrice = averageCollateralPrices.value[collateralId] ?? Zero;
-    const collateralVolume = averagePrice.mul(vault.lockedAmount);
-    const ratio = collateral?.riskParams.liquidationRatioReversed ?? 0;
-    const maxSafeDebt = collateralVolume.mul(ratio).div(HundredNumber);
-    const maxSafeDebtWithoutTax = maxSafeDebt.sub(maxSafeDebt.mul(borrowTax));
-    const ltvCoeff = vault.debt.div(maxSafeDebt);
-    const ltv = ltvCoeff.isFinity() ? ltvCoeff.mul(HundredNumber) : null;
-    const adjustedLtv = ltv ? ltvCoeff.mul(ratio) : null;
-    const availableCoeff = maxSafeDebtWithoutTax.sub(vault.debt);
-    let totalAvailable = collateral?.riskParams.hardCap.sub(collateral.debtSupply) ?? Zero;
-    totalAvailable = totalAvailable.sub(totalAvailable.mul(borrowTax));
-    let available = totalAvailable.lt(availableCoeff) ? totalAvailable : availableCoeff;
-    available = !available.isFinity() || available.isLteZero() ? Zero : available.dp(2);
-
-    return { ...vault, lockedAsset, debtAsset, ltv, adjustedLtv, available };
-  })
-);
-
-const openedVaultsLength = computed(() => openedVaults.value.length);
-const closedVaultsLength = computed(() => closedVaults.value.length);
-const liquidatedVaultsLength = computed(() => liquidatedVaults.value.length);
-
-const hasVaults = computed(
-  () => isLoggedIn.value && Boolean(openedVaultsLength.value + closedAccountVaults.value.length)
-);
-
-const showDropdown = computed(() =>
-  [BreakpointClass.Mobile, BreakpointClass.LargeMobile].includes(screenBreakpointClass.value)
-);
-
-const getVaultsLength = (status: VaultStatus): number => {
-  switch (status) {
-    case VaultStatuses.Closed:
-      return closedVaultsLength.value;
-    case VaultStatuses.Liquidated:
-      return liquidatedVaultsLength.value;
-    case VaultStatuses.Opened:
-      return openedVaultsLength.value;
-    default:
-      return 0;
-  }
-};
-
-const tabs = computed<ResponsiveTab[]>(() =>
-  Object.values(VaultStatuses).map((status) => ({
-    name: status,
-    label: `${t(`kensetsu.status.${status}`)} (${getVaultsLength(status)})`,
-  }))
-);
-
-const vaultsData = computed<VaultData[]>(() => {
-  switch (selectedTab.value) {
-    case VaultStatuses.Opened:
-      return openedVaultsData.value;
-    case VaultStatuses.Closed:
-      return closedVaults.value;
-    case VaultStatuses.Liquidated:
-      return liquidatedVaults.value;
-    default:
-      return openedVaultsData.value;
-  }
-});
-
-const total = computed(() => vaultsData.value.length);
-const lastPage = computed(() => Math.max(1, Math.ceil(total.value / pageAmount.value) || 1));
-
-const getPageItems = (items: VaultData[]): VaultData[] => {
-  const start = (currentPage.value - 1) * pageAmount.value;
-  const end = start + pageAmount.value;
-  return items.slice(start, end);
-};
-
-const filteredVaultsData = computed(() => getPageItems(vaultsData.value));
-
-watch(total, () => {
-  currentPage.value = 1;
-  isLtrDirection.value = true;
-});
-
-const handleTabChange = (tab: VaultStatus) => {
+/** Even tabs with the same number of vaults start at the first card. */
+function handleTabChange(tab: VaultStatus): void {
   selectedTab.value = tab;
   currentPage.value = 1;
-  isLtrDirection.value = true;
-};
-
-const handlePaginationClick = (button: PaginationButton) => {
-  let next = currentPage.value;
-
-  switch (button) {
-    case PaginationButton.Prev:
-      next -= 1;
-      break;
-    case PaginationButton.Next:
-      next += 1;
-      if (next === lastPage.value) {
-        isLtrDirection.value = false;
-      }
-      break;
-    case PaginationButton.First:
-      next = 1;
-      isLtrDirection.value = true;
-      break;
-    case PaginationButton.Last:
-      next = lastPage.value;
-      isLtrDirection.value = false;
-      break;
-    default:
-      next = 1;
-  }
-
-  currentPage.value = Math.min(Math.max(next, 1), lastPage.value);
-};
-
-const updateSearch = (search: string) => {
-  exploreQuery.value = search;
-};
-
-const updateActiveCollapseItems = (items: string[]) => {
-  activeCollapseItems.value = items;
-};
+}
 
 /** Identifies active Kensetsu vaults that still expose live collateral and debt amounts. */
 const isOpenedVault = (vault: VaultData): vault is OpenedVaultData =>
@@ -540,9 +416,6 @@ const getVaultTitle = (
   if (!(debtAsset && lockedAsset)) return '';
   return `${debtAsset.symbol} / ${lockedAsset.symbol}`;
 };
-
-const getLockedSymbol = (lockedAsset?: RegisteredAccountAsset): string => lockedAsset?.symbol ?? '';
-const getDebtSymbol = (debtAsset?: RegisteredAccountAsset): string => debtAsset?.symbol ?? '';
 
 const format = (value?: FPNumber): string => value?.toLocaleString(2) ?? ZeroStringValue;
 const isIntegerAmount = (value?: FPNumber): boolean => isAmountValueIntegerOnly(format(value));
@@ -560,8 +433,8 @@ const handleCreateVault = () => {
 };
 
 const handleCreateSelectedVault = async (lockedAsset: RegisteredAccountAsset, debtAsset: RegisteredAccountAsset) => {
-  await selectCollateral(lockedAsset.address);
-  await selectDebt(debtAsset.address);
+  await vaultStore.setCollateralTokenAddress(lockedAsset.address);
+  await vaultStore.setDebtTokenAddress(debtAsset.address);
   showCreateVaultDialog.value = true;
 };
 
@@ -650,6 +523,7 @@ defineExpose({
       align-items: center;
       &__title {
         align-items: center;
+        gap: $inner-spacing-mini;
         margin-bottom: $inner-spacing-medium;
 
         h4 {
@@ -666,7 +540,6 @@ defineExpose({
         background-color: var(--s-color-status-info);
         padding: 6px $inner-spacing-mini;
         box-shadow: var(--s-shadow-element-pressed);
-        margin-right: $inner-spacing-mini;
       }
       &__description {
         font-size: var(--s-font-size-mini);

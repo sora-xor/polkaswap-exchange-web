@@ -1,0 +1,140 @@
+--- a/smart-cohort-book.ts
++++ b/smart-cohort-book.ts
+@@ -6,5 +6,6 @@
+ 
+ type Pool = Readonly<{ x: bigint; t: bigint }>;
+-export type TimedBook = Pool & { at: number };
++/** A lapsed order returns its closing time and an empty pool that cannot be priced. */
++export type TimedBook = Pool & { at: number; lapsed?: true };
+ type Order = {
+   kind: 'order';
+@@ -29,4 +30,5 @@
+   priority: number;
+   due: number;
++  lateMs: number | undefined;
+ };
+ const HOUR = 3600000;
+@@ -73,6 +75,8 @@
+  * one snapshot, then same-time new submissions settle by seeded priority.
+  * Return only the observed book to each wallet. No pending order can
+- * observe a future price or update another wallet's fee/latency history. */
+-export function shareBook<T>(wallets: Participant<T>[], tape: Tape, clock: Clock) {
++ * observe a future price or update another wallet's fee/latency history.
++ * An order drawn beyond lifeMs closes at that limit without touching the pool. */
++export function shareBook<T>(wallets: Participant<T>[], tape: Tape, clock: Clock, lifeMs = HOUR) {
++  assert(Number.isSafeInteger(lifeMs) && lifeMs > 0 && lifeMs <= HOUR, 'Invalid order lifetime');
+   const { start, step, books } = tape;
+   assert(wallets.length > 0 && wallets.length <= 10 && Number.isSafeInteger(start) && start > 0 && start % HOUR === 0);
+@@ -97,7 +101,8 @@
+     inclusionT: string;
+     output: string | null;
+-    status: 'filled' | 'failed' | 'pending';
++    status: 'filled' | 'failed' | 'pending' | 'expired';
+     collision: boolean;
+     collisionMiss: boolean;
++    delayMs?: number;
+   }[] = [];
+   let sequence = 0,
+@@ -118,4 +123,28 @@
+     pending.delete(wallet);
+     const expired = due > last;
++    if (s.lateMs !== undefined && !expired) {
++      const { side, input, minimum, fee, sold } = order;
++      receipts.push({
++        wallet,
++        quotedAt: order.at,
++        due,
++        side,
++        input: String(input),
++        minimum: String(minimum),
++        fee: String(fee),
++        sold: String(sold),
++        quoteX: String(quoted.x),
++        quoteT: String(quoted.t),
++        inclusionX: '',
++        inclusionT: '',
++        output: null,
++        status: 'expired',
++        collision: false,
++        collisionMiss: false,
++        delayMs: s.lateMs,
++      });
++      next(wallet, wallets[wallet].next(Object.freeze({ at: due, x: 0n, t: 0n, lapsed: true })), due);
++      return;
++    }
+     const current = expired ? undefined : pool;
+     const result = current && priceCohortOrder(current, order, tape);
+@@ -181,5 +210,15 @@
+           priority >= 0
+       );
+-      pending.set(wallet, { wallet, order, quoted: pool, bucket, sequence, priority, due: at + delayMs });
++      const late = delayMs > lifeMs;
++      pending.set(wallet, {
++        wallet,
++        order,
++        quoted: pool,
++        bucket,
++        sequence,
++        priority,
++        due: at + (late ? lifeMs : delayMs),
++        lateMs: late ? delayMs : undefined,
++      });
+     }
+     for (const s of dueAt(at)) settle(s);
+--- a/smart-cohort-phase.ts
++++ b/smart-cohort-phase.ts
+@@ -28,6 +28,7 @@
+ 
+ /** Record the policy's own watch comparisons and confirmation labels.
+- * The wrapped account cannot see the inclusion clock or other accounts. */
+-export function phaseReplay(run: WalletLedger, data: Data, s: Schedule, mode: Mode) {
++ * The wrapped account cannot see the inclusion clock or other accounts.
++ * lifeMs limits every signed order. */
++export function phaseReplay(run: WalletLedger, data: Data, s: Schedule, mode: Mode, lifeMs = HOUR) {
+   const history = new GrantHistory();
+   const grants =
+@@ -54,5 +55,5 @@
+       return run(m, c, from, to, r, p, v, options);
+     };
+-    const result = cohortGrant(capture, data, g, s, mode === 'sync' ? 'sync' : 'spread', history);
++    const result = cohortGrant(capture, data, g, s, mode === 'sync' ? 'sync' : 'spread', history, lifeMs);
+     if (mode === 'fixed') for (const w of result.rows) w.arm = 'fixed';
+     return result;
+--- a/smart-cohort-study.ts
++++ b/smart-cohort-study.ts
+@@ -94,5 +94,11 @@
+ /** Independently reconcile all included and pending orders to signed terms,
+  * fee debits, net pool inputs, actual credit, outstanding inventory and cash. */
+-export function reconcileWallet(a: QuantReplay, orders: readonly Receipt[], last: number) {
++export function reconcileWallet(a: QuantReplay, signed: readonly Receipt[], last: number) {
++  // A lapsed order has no receipt to match, but it must close before the next signature.
++  for (const [i, o] of signed.entries()) {
++    assert(!i || o.quotedAt > signed[i - 1].due);
++    if (o.status === 'expired') assert(o.due > o.quotedAt && o.due <= last && o.output === null && !o.inclusionX);
++  }
++  const orders = signed.filter((o) => o.status !== 'expired');
+   const rows = [...a.fills, ...(a.failedFills ?? [])].sort((x, y) => x.timestamp - y.timestamp);
+   const result = executionResult(a);
+@@ -157,5 +163,13 @@
+ /** Run all wallets concurrently for one grant. A separate history belongs
+  * to each wallet, calendar phase, arm and schedule. Keep refusals in cash. */
+-export function cohortGrant(run: WalletLedger, data: Data, g: Grant, s: Schedule, arm: Arm, history: GrantHistory) {
++export function cohortGrant(
++  run: WalletLedger,
++  data: Data,
++  g: Grant,
++  s: Schedule,
++  arm: Arm,
++  history: GrantHistory,
++  lifeMs = HOUR
++) {
+   const { startMs, panel, phase, market, check } = g;
+   const wallets = Array.from({ length: s.users }, (_, i) => i);
+@@ -224,5 +238,6 @@
+       group.map((w) => actors[w]),
+       tape,
+-      (w, close) => timing(group[w], close)
++      (w, close) => timing(group[w], close),
++      lifeMs
+     );
+     traces.push(...receipts.map((r) => ({ ...r, wallet: group[r.wallet] })));

@@ -1447,6 +1447,20 @@ describe('BotAutopilot', () => {
     expect(wrapper.emitted('start')).toBeUndefined();
   });
 
+  it('keeps each token chip a labelled native select and excludes the starting token from the target', async () => {
+    const wrapper = render({ assets: [XOR, VAL, KUSD] });
+    const chips = wrapper.findAll('.autopilot-field .dropdown-chip--token');
+    expect(chips).toHaveLength(2);
+    for (const chip of chips) {
+      const select = chip.get<HTMLSelectElement>('select').element;
+      expect(select.labels).toHaveLength(1);
+      expect(select.required).toBe(true);
+      expect(chip.get('.dropdown-chip__icon').attributes('aria-hidden')).toBe('true');
+    }
+    await chips[0].get('select').setValue(KUSD.address);
+    expect(chips[1].findAll('option').map((option) => option.text())).toEqual(['XOR', 'VAL']);
+  });
+
   it('shows a plain budget label until an input token is selected', async () => {
     const wrapper = render({ assets: [], walletConnected: false });
     const budgetLabel = () =>
@@ -2176,6 +2190,7 @@ describe('BotAutopilot', () => {
     const wrapper = render({ stage: 'running', selectedBot: bot, activeIds: [bot.id] });
     expect(wrapper.text()).toContain('bots.status.running');
     expect(wrapper.text()).toContain('bots.swaps');
+    expect(wrapper.find('[data-testid="autopilot-campaign-note"]').exists()).toBe(false);
     await wrapper.get('[data-testid="autopilot-pause"]').trigger('click');
     await wrapper.get('[data-testid="autopilot-stop"]').trigger('click');
     expect(wrapper.emitted('pause')).toEqual([[bot.id]]);
@@ -2186,6 +2201,19 @@ describe('BotAutopilot', () => {
     await wrapper.get('[data-testid="autopilot-resume"]').trigger('click');
     expect(wrapper.emitted('resume')).toEqual([[bot.id]]);
   });
+
+  it.each([{ activeIds: [bot.id] }, { activeIds: [] }])(
+    'offers no controls of its own for a bot of a campaign, active in $activeIds',
+    ({ activeIds }) => {
+      const { goal: _goal, ...withoutGoal } = bot;
+      const member = { ...withoutGoal, discoveryCampaignId: 'campaign-1' };
+      const wrapper = render({ stage: 'running', selectedBot: member, activeIds });
+      expect(wrapper.text()).toContain(bot.name);
+      expect(wrapper.text()).toContain('bots.swaps');
+      expect(wrapper.findAll('.autopilot-running button')).toHaveLength(0);
+      expect(wrapper.get('[data-testid="autopilot-campaign-note"]').text()).toBe('bots.discovery.memberNote');
+    }
+  );
 
   it.each(['target', 'loss', 'expired'] as const)(
     'offers a new goal after %s without silently resuming or resetting the old baseline',

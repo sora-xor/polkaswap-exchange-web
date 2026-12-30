@@ -1,17 +1,17 @@
 <template>
-  <div ref="rootRef">
+  <div>
     <s-form class="el-form--actions" :show-message="false">
       <s-float-input
-        ref="removePart"
         size="medium"
         :class="['s-input--remove-part', removePartCharClass]"
         :value="removePart"
         :decimals="0"
         :disabled="liquidityLocked"
+        :min="0"
         :max="MAX_PART"
         @update:model-value="handleRemovePartChange"
-        @focus="setFocusedField(FocusedField.Percent)"
-        @blur="resetFocusedField"
+        @focus="poolStore.setRemoveLiquidityFocusedField(FocusedField.Percent)"
+        @blur="poolStore.resetRemoveLiquidityFocusedField()"
       >
         <div slot="top" class="input-title">{{ t('removeLiquidity.amount') }}</div>
         <div slot="right" class="el-buttons el-buttons--between">
@@ -45,13 +45,13 @@
 
       <TokenInput
         :disabled="liquidityLocked"
-        :max="getTokenMaxAmount(firstTokenBalance)"
+        :max="firstTokenBalance.toString()"
         :title="t('removeLiquidity.output')"
         :token="firstToken"
         :model-value="firstTokenAmount"
         @update:model-value="setFirstTokenAmount"
-        @focus="setFocusedField(FocusedField.First)"
-        @blur="resetFocusedField"
+        @focus="poolStore.setRemoveLiquidityFocusedField(FocusedField.First)"
+        @blur="poolStore.resetRemoveLiquidityFocusedField()"
       >
         <template #balance>-</template>
       </TokenInput>
@@ -60,13 +60,13 @@
 
       <TokenInput
         :disabled="liquidityLocked"
-        :max="getTokenMaxAmount(secondTokenBalance)"
+        :max="secondTokenBalance.toString()"
         :title="t('removeLiquidity.output')"
         :token="secondToken"
         :model-value="secondTokenAmount"
         @update:model-value="setSecondTokenAmount"
-        @focus="setFocusedField(FocusedField.Second)"
-        @blur="resetFocusedField"
+        @focus="poolStore.setRemoveLiquidityFocusedField(FocusedField.Second)"
+        @blur="poolStore.resetRemoveLiquidityFocusedField()"
       >
         <template #balance>-</template>
       </TokenInput>
@@ -88,7 +88,7 @@
           {{ t('insufficientBalanceText', { tokenSymbol: t('removeLiquidity.liquidity') }) }}
         </template>
         <template v-else-if="isInsufficientXorForFee">
-          {{ t('insufficientBalanceText', { tokenSymbol: XOR_SYMBOL }) }}
+          {{ t('insufficientBalanceText', { tokenSymbol: XOR.symbol }) }}
         </template>
         <template v-else>
           {{ t('removeLiquidity.remove') }}
@@ -97,7 +97,12 @@
 
       <RemoveLiquidityTransactionDetails
         class="info-line-container"
-        v-if="price || priceReversed || networkFee || shareOfPool"
+        v-if="
+          poolStore.removeLiquidityPrice ||
+          poolStore.removeLiquidityPriceReversed ||
+          networkFee ||
+          poolStore.removeLiquidityShareOfPool
+        "
         :info-only="false"
       ></RemoveLiquidityTransactionDetails>
     </s-form>
@@ -117,9 +122,9 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber, type CodecString, Operation } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { FPNumber, type CodecString, Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import NetworkFeeWarningDialog from '@/components/shared/Dialog/NetworkFeeWarning.vue';
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
@@ -135,27 +140,12 @@ import RemoveLiquidityTransactionDetails from '@/modules/pool/components/RemoveL
 import { useAssetsStore } from '@/stores/assets';
 import { usePoolStore } from '@/stores/pool';
 import { RemoveLiquidityFocusedField as FocusedField } from '@/stores/pool/types';
+import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
 import { hasInsufficientXorForFee, formatDecimalPlaces } from '@/utils';
 
-import type { Asset, AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { Nullable } from '@/types/common';
-
-const props = withDefaults(
-  defineProps<{
-    parentLoading?: boolean;
-  }>(),
-  {
-    parentLoading: false,
-  }
-);
-
-const emit = defineEmits<{ (event: 'back'): void }>();
-
-const rootRef = ref<HTMLElement | null>(null);
-const sliderInputRef = ref<HTMLInputElement | null>(null);
-const sliderDragButtonRef = ref<HTMLElement | null>(null);
+const props = withDefaults(defineProps<{ parentLoading?: boolean }>(), { parentLoading: false });
+const emit = defineEmits<{ back: [] }>();
 
 const { t } = useTranslation();
 const { formatCodecNumber, getFPNumber } = useFormattedAmount();
@@ -172,78 +162,59 @@ const {
 const assetsStore = useAssetsStore();
 const poolStore = usePoolStore();
 const walletStore = useWalletStore();
+const settingsStore = useSettingsStore();
 
 const removePart = computed(() => poolStore.removeLiquidityRemovePart);
 const liquidityAmount = computed(() => poolStore.removeLiquidityLiquidityAmount);
 const firstTokenAmount = computed(() => poolStore.removeLiquidityFirstTokenAmount);
 const secondTokenAmount = computed(() => poolStore.removeLiquiditySecondTokenAmount);
-const focusedField = computed(() => poolStore.removeLiquidityFocusedField as FocusedField | null);
-
-const liquidity = computed(() => poolStore.removeLiquidityLiquidity as Nullable<AccountLiquidity>);
-const liquidityBalanceFull = computed(() => poolStore.removeLiquidityLiquidityBalanceFull as FPNumber);
 const liquidityBalance = computed(() => poolStore.removeLiquidityLiquidityBalance as FPNumber);
-const demeterLockedBalance = computed(() => poolStore.removeLiquidityDemeterLockedBalance as FPNumber);
-const ceresLockedBalance = computed(() => poolStore.removeLiquidityCeresLockedBalance as FPNumber);
-const firstToken = computed(() => poolStore.removeLiquidityFirstToken as Nullable<Asset>);
-const secondToken = computed(() => poolStore.removeLiquiditySecondToken as Nullable<Asset>);
+const firstToken = computed(() => poolStore.removeLiquidityFirstToken);
+const secondToken = computed(() => poolStore.removeLiquiditySecondToken);
 const firstTokenBalance = computed(() => poolStore.removeLiquidityFirstTokenBalance as FPNumber);
 const secondTokenBalance = computed(() => poolStore.removeLiquiditySecondTokenBalance as FPNumber);
-const shareOfPool = computed(() => poolStore.removeLiquidityShareOfPool);
-const price = computed(() => poolStore.removeLiquidityPrice);
-const priceReversed = computed(() => poolStore.removeLiquidityPriceReversed);
-const xor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-const isConfirmTxDisabled = computed(() => walletStore.isConfirmTxDialogDisabled as boolean);
-const shouldBalanceBeHidden = computed(() => Boolean(walletStore.shouldBalanceBeHidden));
 const combinedParentLoading = computed(() => Boolean(props.parentLoading) || loading.value);
 
 const confirmDialogVisible = ref(false);
 
-const XOR_SYMBOL = XOR.symbol;
 const MAX_PART = 100;
 
 const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.RemoveLiquidity] ?? '0');
 const formattedFee = computed(() => formatCodecNumber(networkFee.value));
 
-const sliderValue = computed<Nullable<number>>(() => {
-  const value = removePart.value;
-  return value ? Number(value) : undefined;
-});
+const sliderValue = computed(() => (removePart.value ? Number(removePart.value) : undefined));
 
 const isEmptyAmount = computed(() => {
-  return !Number(liquidityAmount.value) || !firstTokenAmount.value || !secondTokenAmount.value;
+  return (
+    !firstToken.value?.decimals ||
+    !secondToken.value?.decimals ||
+    [liquidityAmount.value, firstTokenAmount.value, secondTokenAmount.value].some(
+      (value) => !value || !new FPNumber(value).isGtZero()
+    ) ||
+    poolStore.removeLiquidityOutputs.some((value) => !value.isGtZero())
+  );
 });
 
 const liquidityLocked = computed(() => liquidityBalance.value.isZero());
 
 const locks = computed(() =>
   [
-    { balance: demeterLockedBalance.value, lock: 'Demeter Farming' },
-    { balance: ceresLockedBalance.value, lock: 'Ceres Liquidity Locker' },
-  ].reduce<{ percent: string; lock: string }[]>((acc, { balance, lock }) => {
-    if (!balance.isZero()) {
-      acc.push({
-        lock,
-        percent: getLockedPercent(balance),
-      });
-    }
-    return acc;
-  }, [])
+    { balance: poolStore.removeLiquidityDemeterLockedBalance, lock: 'Demeter Farming' },
+    { balance: poolStore.removeLiquidityCeresLockedBalance, lock: 'Ceres Liquidity Locker' },
+  ]
+    .filter(({ balance }) => !balance.isZero())
+    .map(({ balance, lock }) => ({ lock, percent: getLockedPercent(balance) }))
 );
 
-const isInsufficientBalance = computed(() => {
-  const liquidityAmountValue = getFPNumber(liquidityAmount.value || '0');
-  const firstAmountValue = getFPNumber(firstTokenAmount.value || '0');
-  const secondAmountValue = getFPNumber(secondTokenAmount.value || '0');
-
-  return (
-    FPNumber.gt(liquidityAmountValue, liquidityBalance.value) ||
-    FPNumber.gt(firstAmountValue, firstTokenBalance.value) ||
-    FPNumber.gt(secondAmountValue, secondTokenBalance.value)
-  );
-});
+const isInsufficientBalance = computed(
+  () =>
+    FPNumber.gt(getFPNumber(liquidityAmount.value || '0'), liquidityBalance.value) ||
+    FPNumber.gt(getFPNumber(firstTokenAmount.value || '0'), firstTokenBalance.value) ||
+    FPNumber.gt(getFPNumber(secondTokenAmount.value || '0'), secondTokenBalance.value)
+);
 
 const isInsufficientXorForFee = computed(
-  () => Boolean(xor.value) && hasInsufficientXorForFee(xor.value as AccountAsset, networkFee.value)
+  () => !!assetsStore.xor && hasInsufficientXorForFee(assetsStore.xor, networkFee.value)
 );
 
 const removePartCharClass = computed(() => {
@@ -252,60 +223,38 @@ const removePartCharClass = computed(() => {
   return `${charClassName}-char`;
 });
 
-const isMaxButtonAvailable = computed(() => {
-  if (shouldBalanceBeHidden.value) return false;
-  return !liquidityLocked.value && Number(removePart.value || 0) !== MAX_PART;
-});
+const isMaxButtonAvailable = computed(
+  () => !walletStore.shouldBalanceBeHidden && !liquidityLocked.value && sliderValue.value !== MAX_PART
+);
 
-const setFocusedField = (field: FocusedField) => {
-  poolStore.setRemoveLiquidityFocusedField(field);
-};
-
-const resetFocusedField = () => {
-  poolStore.resetRemoveLiquidityFocusedField();
-};
-
+// Focus can move away while a pool update is pending. Preserve the last edited unit.
+let editedField: FocusedField | undefined;
 const setRemovePart = async (value: string) => {
+  editedField = FocusedField.Percent;
   await poolStore.setRemoveLiquidityPart(value);
 };
 
 const setFirstTokenAmount = async (value: string | number) => {
+  editedField = FocusedField.First;
   await poolStore.setRemoveLiquidityFirstTokenAmount(String(value));
 };
 
 const setSecondTokenAmount = async (value: string | number) => {
+  editedField = FocusedField.Second;
   await poolStore.setRemoveLiquiditySecondTokenAmount(String(value));
 };
 
-const removeLiquidityAction = async () => {
-  await poolStore.submitRemoveLiquidity();
-};
-
-const getTokenMaxAmount = (tokenBalance: FPNumber): string => tokenBalance.toString();
-
 const getLockedPercent = (lockedBalance: FPNumber): string => {
-  if (liquidityBalanceFull.value.isZero()) return '0';
+  const fullBalance = poolStore.removeLiquidityLiquidityBalanceFull;
+  if (fullBalance.isZero()) return '0';
 
-  const percent = lockedBalance.div(liquidityBalanceFull.value).mul(FPNumber.HUNDRED);
+  const percent = lockedBalance.div(fullBalance).mul(FPNumber.HUNDRED);
   return formatDecimalPlaces(percent, true);
 };
 
 const handleRemovePartChange = async (value: string | number) => {
-  if (Number(value) !== Number(removePart.value)) {
+  if (editedField !== FocusedField.Percent || String(value) !== removePart.value) {
     await setRemovePart(String(value));
-  }
-};
-
-const focusSliderInput = () => {
-  setFocusedField(FocusedField.Percent);
-  sliderInputRef.value?.focus();
-};
-
-const confirmOrExecute = async (handler: () => Promise<void> | void) => {
-  if (isConfirmTxDisabled.value) {
-    await handler();
-  } else {
-    confirmDialogVisible.value = true;
   }
 };
 
@@ -320,73 +269,125 @@ const isXorSufficientForNextOperation = () => {
   return isXorSufficientForNextTx(params);
 };
 
+// The same wallet and quote must still be active after fee approval and signer preparation.
+const quoteKey = computed(() =>
+  JSON.stringify([
+    walletStore.address,
+    walletStore.accountSource,
+    walletStore.soraNetwork,
+    firstToken.value?.address,
+    secondToken.value?.address,
+    liquidityAmount.value,
+    firstTokenAmount.value,
+    secondTokenAmount.value,
+    ...poolStore.removeLiquidityOutputs.map((value) => value.toString()),
+    networkFee.value,
+    settingsStore.slippageTolerance,
+  ])
+);
+let reviewedQuote: string | undefined;
+let submitting = false;
+let reviewing = false;
+
+/** Close stale reviews even if a subsequent update restores the same values. */
+const invalidateReview = () => {
+  reviewedQuote = undefined;
+  confirmDialogVisible.value = false;
+};
+watch(quoteKey, invalidateReview, { flush: 'sync' });
+watch(
+  confirmDialogVisible,
+  (visible) => {
+    if (!visible && !submitting) reviewedQuote = undefined;
+  },
+  { flush: 'sync' }
+);
+onBeforeUnmount(invalidateReview);
+
+/** Recheck the review after the asynchronous wallet unlock, before dispatching a withdrawal. */
 const withdrawLiquidity = async () => {
-  const result = await withNotifications(async () => {
-    await removeLiquidityAction();
-    emit('back');
-  });
+  if (
+    submitting ||
+    !reviewedQuote ||
+    reviewedQuote !== quoteKey.value ||
+    isEmptyAmount.value ||
+    isInsufficientBalance.value
+  )
+    return;
+  submitting = true;
+  try {
+    const result = await withNotifications(async () => {
+      if (
+        reviewedQuote !== quoteKey.value ||
+        isEmptyAmount.value ||
+        isInsufficientBalance.value ||
+        isInsufficientXorForFee.value
+      )
+        throw new Error('Liquidity review changed');
+      await poolStore.submitRemoveLiquidity();
+      emit('back');
+    });
 
-  if (result.submitted) {
-    confirmDialogVisible.value = false;
-  }
-};
-
-const handleRemoveLiquidity = async () => {
-  if (allowFeePopup.value && !isXorSufficientForNextOperation()) {
-    openWarningFeeDialog();
-    await waitOnFeeWarningConfirmation();
-    if (!isWarningFeeDialogConfirmed.value) {
-      closeWarningFeeDialog();
-      return;
+    if (result.submitted) {
+      confirmDialogVisible.value = false;
+      reviewedQuote = undefined;
     }
-    isWarningFeeDialogConfirmed.value = false;
-    closeWarningFeeDialog();
+  } finally {
+    submitting = false;
   }
-
-  await confirmOrExecute(withdrawLiquidity);
 };
 
-const addListenerToSliderDragButton = async () => {
-  await nextTick();
-  const root = rootRef.value;
-  if (!root) return;
+/** Bind fee approval and confirmation to the amounts on screen at the first click. */
+const handleRemoveLiquidity = async () => {
+  if (
+    reviewing ||
+    submitting ||
+    combinedParentLoading.value ||
+    isEmptyAmount.value ||
+    isInsufficientBalance.value ||
+    isInsufficientXorForFee.value
+  )
+    return;
+  reviewing = true;
+  reviewedQuote = quoteKey.value;
+  try {
+    if (allowFeePopup.value && !isXorSufficientForNextOperation()) {
+      openWarningFeeDialog();
+      await waitOnFeeWarningConfirmation();
+      const approved = isWarningFeeDialogConfirmed.value;
+      isWarningFeeDialogConfirmed.value = false;
+      closeWarningFeeDialog();
+      if (!approved) {
+        invalidateReview();
+        return;
+      }
+    }
 
-  sliderDragButtonRef.value = root.querySelector('.slider-container .el-slider__button') as HTMLElement | null;
-  sliderInputRef.value = root.querySelector('.s-input--remove-part .el-input__inner') as HTMLInputElement | null;
-
-  sliderDragButtonRef.value?.addEventListener('mousedown', focusSliderInput);
-};
-
-const removeListenerFromSliderDragButton = () => {
-  sliderDragButtonRef.value?.removeEventListener('mousedown', focusSliderInput);
+    if (reviewedQuote !== quoteKey.value) return;
+    if (walletStore.isConfirmTxDialogDisabled) await withdrawLiquidity();
+    else confirmDialogVisible.value = true;
+  } finally {
+    reviewing = false;
+  }
 };
 
 watch(
-  liquidity,
+  [() => poolStore.removeLiquidityLiquidity, liquidityBalance],
   async () => {
-    const field = focusedField.value;
-    if (!field) {
+    const field = editedField ?? poolStore.removeLiquidityFocusedField;
+    if (field !== FocusedField.First && field !== FocusedField.Second) {
       await setRemovePart(removePart.value || '');
       return;
     }
 
-    if (field === FocusedField.First || field === FocusedField.Second) {
-      const isFirstToken = field === FocusedField.First;
-      const balance = Number(getTokenMaxAmount(isFirstToken ? firstTokenBalance.value : secondTokenBalance.value));
-      const amount = Number(isFirstToken ? firstTokenAmount.value : secondTokenAmount.value);
-      const setValue = isFirstToken ? setFirstTokenAmount : setSecondTokenAmount;
-      const value = String(Number.isFinite(balance) ? Math.min(balance, amount) : amount);
-      await setValue(value);
-      return;
-    }
-
-    await setRemovePart(removePart.value || '');
+    const first = field === FocusedField.First;
+    const balance = first ? firstTokenBalance.value : secondTokenBalance.value;
+    const amount = first ? firstTokenAmount.value : secondTokenAmount.value;
+    const setValue = first ? setFirstTokenAmount : setSecondTokenAmount;
+    await setValue(amount && FPNumber.gt(new FPNumber(amount), balance) ? balance.toString() : amount);
   },
   { deep: true }
 );
-
-onMounted(addListenerToSliderDragButton);
-onBeforeUnmount(removeListenerFromSliderDragButton);
 
 defineExpose({
   handleRemoveLiquidity,

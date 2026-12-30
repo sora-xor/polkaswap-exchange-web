@@ -2,9 +2,9 @@
   <DialogBase v-model:visible="isVisible" :title="t('removeLiquidity.confirmTitle')" append-to-body>
     <div class="tokens">
       <div class="tokens-info-container">
-        <span class="token-value">{{ formattedFromValue }}</span>
+        <span class="token-value">{{ outputs[0] }}</span>
         <s-icon class="icon-divider" name="plus-16"></s-icon>
-        <span class="token-value">{{ formattedToValue }}</span>
+        <span class="token-value">{{ outputs[1] }}</span>
       </div>
       <div class="tokens-info-container">
         <div v-if="firstToken" class="token">
@@ -18,7 +18,9 @@
       </div>
     </div>
     <p class="transaction-message">
-      {{ t('removeLiquidity.outputMessage', { slippageTolerance: formatStringValue(slippageTolerance) }) }}
+      {{
+        t('removeLiquidity.outputMessage', { slippageTolerance: formatStringValue(settingsStore.slippageTolerance) })
+      }}
     </p>
     <s-divider></s-divider>
     <RemoveLiquidityTransactionDetails></RemoveLiquidityTransactionDetails>
@@ -45,25 +47,12 @@ import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { usePoolStore } from '@/stores/pool';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { Nullable } from '@/types/common';
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentAccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import AccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
 
-const props = withDefaults(
-  defineProps<{
-    parentLoading?: boolean;
-  }>(),
-  {
-    parentLoading: false,
-  }
-);
-
-const emit = defineEmits<{
-  (event: 'close'): void;
-  (event: 'confirm'): void;
-}>();
+const props = withDefaults(defineProps<{ parentLoading?: boolean }>(), { parentLoading: false });
+const emit = defineEmits<{ confirm: [] }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useI18n();
@@ -71,27 +60,16 @@ const { formatStringValue } = useNumberFormatter();
 const poolStore = usePoolStore();
 const settingsStore = useSettingsStore();
 
-const firstTokenAmount = computed(() => poolStore.removeLiquidityFirstTokenAmount);
-const secondTokenAmount = computed(() => poolStore.removeLiquiditySecondTokenAmount);
-const slippageTolerance = computed(() => settingsStore.slippageTolerance as string);
+const firstToken = computed(() => poolStore.removeLiquidityFirstToken);
+const secondToken = computed(() => poolStore.removeLiquiditySecondToken);
+const outputs = computed(() =>
+  poolStore.removeLiquidityOutputs.map((amount) => amount.toLocaleString(amount.precision))
+);
 
-const firstToken = computed<Nullable<Asset>>(() => poolStore.removeLiquidityFirstToken as Nullable<Asset>);
-const secondToken = computed<Nullable<Asset>>(() => poolStore.removeLiquiditySecondToken as Nullable<Asset>);
-
-const formattedFromValue = computed(() => formatStringValue(firstTokenAmount.value));
-const formattedToValue = computed(() => formatStringValue(secondTokenAmount.value));
-const closeDialog = (): void => {
-  emit('close');
-  isVisible.value = false;
-};
+/** The parent owns dismissal so a cancelled signing request can be retried. */
 const handleConfirmRemoveLiquidity = () => {
-  emit('confirm');
-  closeDialog();
+  if (isVisible.value && !props.parentLoading) emit('confirm');
 };
-
-const DialogBase = WalletComponentDialogBase;
-const TokenLogo = WalletComponentTokenLogo;
-const AccountConfirmationOption = WalletComponentAccountConfirmationOption;
 </script>
 
 <style lang="scss" scoped>
@@ -101,6 +79,8 @@ const AccountConfirmationOption = WalletComponentAccountConfirmationOption;
   font-size: var(--s-heading2-font-size);
   line-height: var(--s-line-height-small);
   &-info-container {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

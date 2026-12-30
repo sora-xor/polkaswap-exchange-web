@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { evaluateStrategyRules, parseStrategyRules, requiredRuleCandles } from '@/features/bot-trading/strategy-rules';
+import {
+  evaluateStrategyRules,
+  parseStrategyRules,
+  requiredRuleCandles,
+  roundTripBand,
+} from '@/features/bot-trading/strategy-rules';
 import type { RuleCondition, StrategyRules } from '@/features/bot-trading/strategy-rules';
 
 const trend = (window = 2): RuleCondition => ({ kind: 'trend', window, direction: 'above' });
@@ -166,6 +171,49 @@ describe('strategy rule validation', () => {
     value.exit = { operator: 'all', conditions: [{ kind: 'mad', window: 200, direction: 'above', threshold: '1' }] };
     expect(requiredRuleCandles(value)).toBe(202);
     expect(requiredRuleCandles({} as StrategyRules)).toBe(0);
+  });
+});
+
+describe('roundTripBand', () => {
+  /** An entry discount and recovery above the same average, with an optional early exit. */
+  const paired = (buy: string, sell: string, exitWindow = 24): StrategyRules => ({
+    version: 1,
+    entry: {
+      operator: 'all',
+      conditions: [trend(), { kind: 'deviation', window: 24, direction: 'below', threshold: buy }],
+    },
+    exit: {
+      operator: 'any',
+      conditions: [
+        { kind: 'momentum', window: 3, direction: 'above', threshold: '10' },
+        { kind: 'deviation', window: exitWindow, direction: 'above', threshold: sell },
+      ],
+    },
+  });
+
+  it('uses exact price multiples of the shared mean even with other signals first', () => {
+    const scale = 10n ** 36n;
+    expect(roundTripBand(paired('-20.' + '0'.repeat(35) + '1', '5.25'))).toEqual({
+      buy: 80n * scale - 1n,
+      sell: 10525n * (scale / 100n),
+    });
+  });
+
+  it('returns no band without a matching pair of deviation thresholds', () => {
+    const valid = paired('-20', '0');
+    expect(roundTripBand({ ...valid, exit: null })).toBeNull();
+    expect(roundTripBand({ ...valid, entry: rules(trend()).entry })).toBeNull();
+    expect(roundTripBand(paired('-20', '0', 48))).toBeNull();
+  });
+
+  it.each([
+    ['NaN', '5'],
+    ['-10', '1e1'],
+    ['-100', '5'],
+    ['-10', '-10'],
+    ['-10', '-11'],
+  ])('rejects invalid or non-increasing price levels %s and %s', (buy, sell) => {
+    expect(() => roundTripBand(paired(buy, sell))).toThrow('bots.errors.strategy');
   });
 });
 

@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { vi } from 'vitest';
 export { WithConnectionApi, WithKeyring } from '@/lib/substrate/sdk/apiAccount';
 
@@ -17,13 +17,18 @@ const normalizeValue = (value: unknown): StorageValue => {
   return String(value);
 };
 
-class StorageNamespace<Key = string> {
-  private store = new Map<string, StorageValue>();
+/** In-memory SDK storage shared by name, with the same prefixed keys returned by all(). */
+export class Storage<Key = string> {
+  private static namespaces = new Map<string, Map<string, StorageValue>>();
+  private store: Map<string, StorageValue>;
 
-  constructor(private prefix: string) {}
+  constructor(private name = 'sora') {
+    this.store = Storage.namespaces.get(name) ?? new Map<string, StorageValue>();
+    Storage.namespaces.set(name, this.store);
+  }
 
   private makeKey(key: Key): string {
-    return `${this.prefix}:${String(key)}`;
+    return `${this.name}:${String(key)}`;
   }
 
   get(key: Key): StorageValue {
@@ -38,45 +43,12 @@ class StorageNamespace<Key = string> {
     this.store.delete(this.makeKey(key));
   }
 
-  entries(): Array<[string, StorageValue]> {
+  all(): Array<[string, StorageValue]> {
     return Array.from(this.store.entries());
   }
 
   clear(): void {
     this.store.clear();
-  }
-}
-
-export class Storage<Key = string> {
-  private static namespaces = new Map<string, StorageNamespace>();
-  private namespace: StorageNamespace<Key>;
-
-  constructor(private name = 'sora') {
-    if (!Storage.namespaces.has(name)) {
-      Storage.namespaces.set(name, new StorageNamespace<Key>(name));
-    }
-
-    this.namespace = Storage.namespaces.get(name)! as StorageNamespace<Key>;
-  }
-
-  all(): Array<Array<any>> {
-    return this.namespace.entries();
-  }
-
-  get(key: Key): StorageValue {
-    return this.namespace.get(key);
-  }
-
-  set(key: Key, value: unknown): void {
-    this.namespace.set(key, value);
-  }
-
-  remove(key: Key): void {
-    this.namespace.remove(key);
-  }
-
-  clear(): void {
-    this.namespace.clear();
   }
 }
 
@@ -101,6 +73,8 @@ export const Operation = {
   AddLiquidity: 'AddLiquidity',
   CreatePair: 'CreatePair',
   CreateVault: 'CreateVault',
+  CloseVault: 'CloseVault',
+  DepositCollateral: 'DepositCollateral',
   SwapAndSend: 'SwapAndSend',
   Transfer: 'Transfer',
   VestedTransfer: 'VestedTransfer',

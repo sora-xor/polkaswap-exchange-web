@@ -1,0 +1,2229 @@
+[
+  {
+    "depth": 25,
+    "failures": {
+      "primary": {
+        "failed": 5,
+        "buys": 0,
+        "firstSales": 3,
+        "repeated": 2,
+        "repeatHours": 2,
+        "eligible": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 2,
+          "failed": 2
+        }
+      },
+      "daily": {
+        "failed": 51,
+        "buys": 2,
+        "firstSales": 31,
+        "repeated": 18,
+        "repeatHours": 4,
+        "eligible": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 9,
+          "failed": 2
+        },
+        "partial": {
+          "quotes": 10,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 16,
+          "failed": 16
+        }
+      }
+    },
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 10,
+        "losingTrips": 1,
+        "open": 2,
+        "cashLoss": 3,
+        "markedLoss": 3,
+        "failed": 5,
+        "pending": 0,
+        "totalFeesXor": "1.558875036330220472",
+        "meanCashXor": "-0.081961331697104289",
+        "meanMarkedXor": "-0.081961331697104289",
+        "meanMarkedPerAcceptedXor": "-0.114745864375946005",
+        "meanCashPerAcceptedXor": "-0.114745864375946005",
+        "meanDrawdownBps": 312.85714285714283,
+        "worstDrawdownBps": 1376
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 10,
+        "losingTrips": 1,
+        "open": 2,
+        "cashLoss": 3,
+        "markedLoss": 3,
+        "failed": 5,
+        "pending": 0,
+        "totalFeesXor": "1.558875036330220472",
+        "meanCashXor": "-0.081961331697104289",
+        "meanMarkedXor": "-0.081961331697104289",
+        "meanMarkedPerAcceptedXor": "-0.114745864375946005",
+        "meanCashPerAcceptedXor": "-0.114745864375946005",
+        "meanDrawdownBps": 312.85714285714283,
+        "worstDrawdownBps": 1376
+      },
+      "delta": {
+        "meanCashXor": "0",
+        "meanMarkedXor": "0",
+        "cash": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 95,
+        "losingTrips": 6,
+        "open": 25,
+        "cashLoss": 33,
+        "markedLoss": 33,
+        "failed": 51,
+        "pending": 0,
+        "totalFeesXor": "15.169165422971840128",
+        "meanCashXor": "-0.103852240383968611",
+        "meanMarkedXor": "-0.0886884458254582",
+        "meanMarkedPerAcceptedXor": "-0.134169700094923944",
+        "meanCashPerAcceptedXor": "-0.157109799555234566",
+        "meanDrawdownBps": 269.1412429378531,
+        "worstDrawdownBps": 1476
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 95,
+        "losingTrips": 6,
+        "open": 25,
+        "cashLoss": 33,
+        "markedLoss": 33,
+        "failed": 51,
+        "pending": 0,
+        "totalFeesXor": "15.169165422971840128",
+        "meanCashXor": "-0.103852240383968611",
+        "meanMarkedXor": "-0.0886884458254582",
+        "meanMarkedPerAcceptedXor": "-0.134169700094923944",
+        "meanCashPerAcceptedXor": "-0.157109799555234566",
+        "meanDrawdownBps": 269.1412429378531,
+        "worstDrawdownBps": 1476
+      },
+      "delta": {
+        "meanCashXor": "0",
+        "meanMarkedXor": "0",
+        "cash": {
+          "wins": 0,
+          "ties": 177,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 177,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "detail": []
+  },
+  {
+    "depth": 33,
+    "failures": {
+      "primary": {
+        "failed": 4,
+        "buys": 0,
+        "firstSales": 3,
+        "repeated": 1,
+        "repeatHours": 1,
+        "eligible": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 2,
+          "failed": 1
+        }
+      },
+      "daily": {
+        "failed": 41,
+        "buys": 2,
+        "firstSales": 29,
+        "repeated": 10,
+        "repeatHours": 3,
+        "eligible": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 9,
+          "failed": 2
+        },
+        "partial": {
+          "quotes": 10,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 16,
+          "failed": 8
+        }
+      }
+    },
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 10,
+        "losingTrips": 1,
+        "open": 0,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 4,
+        "pending": 0,
+        "totalFeesXor": "1.467015587329254888",
+        "meanCashXor": "0.021273898061365806",
+        "meanMarkedXor": "0.021273898061365806",
+        "meanMarkedPerAcceptedXor": "0.029783457285912129",
+        "meanCashPerAcceptedXor": "0.029783457285912129",
+        "meanDrawdownBps": 234.85714285714286,
+        "worstDrawdownBps": 1376
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 10,
+        "losingTrips": 1,
+        "open": 0,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 4,
+        "pending": 0,
+        "totalFeesXor": "1.467015587329254888",
+        "meanCashXor": "0.021273898061365806",
+        "meanMarkedXor": "0.021273898061365806",
+        "meanMarkedPerAcceptedXor": "0.029783457285912129",
+        "meanCashPerAcceptedXor": "0.029783457285912129",
+        "meanDrawdownBps": 234.85714285714286,
+        "worstDrawdownBps": 1376
+      },
+      "delta": {
+        "meanCashXor": "0",
+        "meanMarkedXor": "0",
+        "cash": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 97,
+        "losingTrips": 4,
+        "open": 8,
+        "cashLoss": 14,
+        "markedLoss": 14,
+        "failed": 41,
+        "pending": 0,
+        "totalFeesXor": "14.443689896949749734",
+        "meanCashXor": "-0.029774065563381249",
+        "meanMarkedXor": "-0.01397217784966901",
+        "meanMarkedPerAcceptedXor": "-0.021137397259755682",
+        "meanCashPerAcceptedXor": "-0.045042817134345992",
+        "meanDrawdownBps": 200.0677966101695,
+        "worstDrawdownBps": 1476
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 97,
+        "losingTrips": 4,
+        "open": 8,
+        "cashLoss": 14,
+        "markedLoss": 14,
+        "failed": 41,
+        "pending": 0,
+        "totalFeesXor": "14.443689896949749734",
+        "meanCashXor": "-0.029774065563381249",
+        "meanMarkedXor": "-0.01397217784966901",
+        "meanMarkedPerAcceptedXor": "-0.021137397259755682",
+        "meanCashPerAcceptedXor": "-0.045042817134345992",
+        "meanDrawdownBps": 200.0677966101695,
+        "worstDrawdownBps": 1476
+      },
+      "delta": {
+        "meanCashXor": "0",
+        "meanMarkedXor": "0",
+        "cash": {
+          "wins": 0,
+          "ties": 177,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 177,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "detail": []
+  },
+  {
+    "depth": 50,
+    "failures": {
+      "primary": {
+        "failed": 3,
+        "buys": 0,
+        "firstSales": 2,
+        "repeated": 1,
+        "repeatHours": 1,
+        "eligible": {
+          "quotes": 3,
+          "failed": 1
+        },
+        "expiry": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 0,
+          "failed": 0
+        }
+      },
+      "daily": {
+        "failed": 30,
+        "buys": 2,
+        "firstSales": 20,
+        "repeated": 8,
+        "repeatHours": 2,
+        "eligible": {
+          "quotes": 36,
+          "failed": 8
+        },
+        "expiry": {
+          "quotes": 3,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 0,
+          "failed": 0
+        }
+      }
+    },
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 8,
+        "losingTrips": 1,
+        "open": 0,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 4,
+        "pending": 0,
+        "totalFeesXor": "1.267818541464038129",
+        "meanCashXor": "0.045502064944670953",
+        "meanMarkedXor": "0.045502064944670953",
+        "meanMarkedPerAcceptedXor": "0.063702890922539334",
+        "meanCashPerAcceptedXor": "0.063702890922539334",
+        "meanDrawdownBps": 127.28571428571429,
+        "worstDrawdownBps": 666
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 8,
+        "losingTrips": 1,
+        "open": 0,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 3,
+        "pending": 0,
+        "totalFeesXor": "1.167332599411102414",
+        "meanCashXor": "0.047167527760402753",
+        "meanMarkedXor": "0.047167527760402753",
+        "meanMarkedPerAcceptedXor": "0.066034538864563855",
+        "meanCashPerAcceptedXor": "0.066034538864563855",
+        "meanDrawdownBps": 120.21428571428571,
+        "worstDrawdownBps": 582
+      },
+      "delta": {
+        "meanCashXor": "0.0016654628157318",
+        "meanMarkedXor": "0.0016654628157318",
+        "cash": {
+          "wins": 1,
+          "ties": 13,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0.001793575340018861"
+        },
+        "marked": {
+          "wins": 1,
+          "ties": 13,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0.001793575340018861"
+        }
+      },
+      "retries": {
+        "quotes": 3,
+        "quoteHours": 3,
+        "submittedFill": 1,
+        "submittedStale": 1,
+        "skippedFill": 0,
+        "skippedStale": 1,
+        "avoidedMissFeesXor": "0.100020612589707326",
+        "perQuote": {
+          "observed": 0.3333333333333333,
+          "prior": 0.7145666666666667,
+          "calibrated": 0.7364666666666665,
+          "priorBrier": 0.3873049233333334,
+          "calibratedBrier": 0.3207487533333333,
+          "noFillBrier": 0.3333333333333333,
+          "certainFillBrier": 0.6666666666666667,
+          "observedRepeat": 0.6666666666666667,
+          "priorRepeat": 0.2854333333333333,
+          "calibratedRepeat": 0.2635333333333335,
+          "brierImprovement": 0.06655617000000008
+        },
+        "perHour": {
+          "observed": 0.3333333333333333,
+          "prior": 0.7145666666666667,
+          "calibrated": 0.7364666666666665,
+          "priorBrier": 0.3873049233333334,
+          "calibratedBrier": 0.3207487533333333,
+          "noFillBrier": 0.3333333333333333,
+          "certainFillBrier": 0.6666666666666667,
+          "observedRepeat": 0.6666666666666667,
+          "priorRepeat": 0.2854333333333333,
+          "calibratedRepeat": 0.2635333333333335,
+          "brierImprovement": 0.06655617000000008
+        },
+        "stability": {
+          "improvedHours": 2,
+          "worseHours": 1,
+          "tiedHours": 0,
+          "bestHour": 1784836800000,
+          "worstHour": 1780635600000,
+          "withoutBest": -0.030402945,
+          "withoutWorst": 0.166660015
+        }
+      },
+      "later": {
+        "quotes": 1,
+        "quoteHours": 1,
+        "submittedFill": 1,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": {
+          "observed": 1,
+          "prior": 0.6898,
+          "calibrated": 0.8471,
+          "priorBrier": 0.09622404000000002,
+          "calibratedBrier": 0.023378410000000013,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.31020000000000003,
+          "calibratedRepeat": 0.15290000000000004,
+          "brierImprovement": 0.07284563000000001
+        },
+        "perHour": {
+          "observed": 1,
+          "prior": 0.6898,
+          "calibrated": 0.8471,
+          "priorBrier": 0.09622404000000002,
+          "calibratedBrier": 0.023378410000000013,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.31020000000000003,
+          "calibratedRepeat": 0.15290000000000004,
+          "brierImprovement": 0.07284563000000001
+        },
+        "stability": {
+          "improvedHours": 1,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": 1780920000000,
+          "worstHour": 1780920000000,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 79,
+        "losingTrips": 4,
+        "open": 5,
+        "cashLoss": 11,
+        "markedLoss": 11,
+        "failed": 42,
+        "pending": 0,
+        "totalFeesXor": "12.759798406794423662",
+        "meanCashXor": "-0.004839534528543173",
+        "meanMarkedXor": "0.021910403590990753",
+        "meanMarkedPerAcceptedXor": "0.033146507996627037",
+        "meanCashPerAcceptedXor": "-0.007321347107283262",
+        "meanDrawdownBps": 108.63276836158192,
+        "worstDrawdownBps": 666
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 81,
+        "losingTrips": 2,
+        "open": 3,
+        "cashLoss": 7,
+        "markedLoss": 7,
+        "failed": 30,
+        "pending": 0,
+        "totalFeesXor": "11.776055099861138591",
+        "meanCashXor": "0.016143006521492488",
+        "meanMarkedXor": "0.029292273439120744",
+        "meanMarkedPerAcceptedXor": "0.044313952125849331",
+        "meanCashPerAcceptedXor": "0.024421471404309149",
+        "meanDrawdownBps": 102.48022598870055,
+        "worstDrawdownBps": 621
+      },
+      "delta": {
+        "meanCashXor": "0.020982541050035661",
+        "meanMarkedXor": "0.007381869848129991",
+        "cash": {
+          "wins": 6,
+          "ties": 165,
+          "losses": 6,
+          "leaveOneOutMinXor": "0.012035006406836951",
+          "leaveOneOutMaxXor": "0.021733040224694545"
+        },
+        "marked": {
+          "wins": 6,
+          "ties": 165,
+          "losses": 6,
+          "leaveOneOutMinXor": "0.004979541429782566",
+          "leaveOneOutMaxXor": "0.008055092481868956"
+        }
+      },
+      "retries": {
+        "quotes": 36,
+        "quoteHours": 6,
+        "submittedFill": 16,
+        "submittedStale": 8,
+        "skippedFill": 1,
+        "skippedStale": 11,
+        "avoidedMissFeesXor": "1.100226738486780586",
+        "perQuote": {
+          "observed": 0.4722222222222222,
+          "prior": 0.7339611111111108,
+          "calibrated": 0.7605194444444441,
+          "priorBrier": 0.3373649350000001,
+          "calibratedBrier": 0.2572851175000001,
+          "noFillBrier": 0.4722222222222222,
+          "certainFillBrier": 0.5277777777777778,
+          "observedRepeat": 0.5277777777777778,
+          "priorRepeat": 0.26603888888888916,
+          "calibratedRepeat": 0.23948055555555592,
+          "brierImprovement": 0.08007981749999998
+        },
+        "perHour": {
+          "observed": 0.5,
+          "prior": 0.7471333333333333,
+          "calibrated": 0.7615833333333333,
+          "priorBrier": 0.35137520000000005,
+          "calibratedBrier": 0.31968288499999997,
+          "noFillBrier": 0.5,
+          "certainFillBrier": 0.5,
+          "observedRepeat": 0.5,
+          "priorRepeat": 0.2528666666666667,
+          "calibratedRepeat": 0.23841666666666672,
+          "brierImprovement": 0.03169231500000008
+        },
+        "stability": {
+          "improvedHours": 4,
+          "worseHours": 2,
+          "tiedHours": 0,
+          "bestHour": 1784836800000,
+          "worstHour": 1780635600000,
+          "withoutBest": -0.014064102,
+          "withoutWorst": 0.064761082
+        }
+      },
+      "later": {
+        "quotes": 7,
+        "quoteHours": 1,
+        "submittedFill": 7,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": {
+          "observed": 1,
+          "prior": 0.6898,
+          "calibrated": 0.8471000000000001,
+          "priorBrier": 0.09622404000000004,
+          "calibratedBrier": 0.023378410000000013,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.31020000000000003,
+          "calibratedRepeat": 0.15289999999999992,
+          "brierImprovement": 0.07284563000000002
+        },
+        "perHour": {
+          "observed": 1,
+          "prior": 0.6898,
+          "calibrated": 0.8471000000000001,
+          "priorBrier": 0.09622404000000004,
+          "calibratedBrier": 0.023378410000000013,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.31020000000000003,
+          "calibratedRepeat": 0.15289999999999992,
+          "brierImprovement": 0.07284563000000002
+        },
+        "stability": {
+          "improvedHours": 1,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": 1780920000000,
+          "worstHour": 1780920000000,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "detail": [
+      {
+        "panel": "older",
+        "phase": 3,
+        "startMs": 1779930000000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 2,
+        "startMs": 1780016400000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 1,
+        "startMs": 1780102800000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 0,
+        "startMs": 1780189200000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 13,
+        "startMs": 1780275600000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 12,
+        "startMs": 1780362000000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 11,
+        "startMs": 1780448400000,
+        "quotes": [
+          {
+            "at": 1780635600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 7551,
+            "priorBps": 6607,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 374,
+            "paths": 5
+          },
+          {
+            "at": 1780920000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8471,
+            "priorBps": 6898,
+            "wait": false,
+            "survived": true,
+            "misses": 2,
+            "impactBps": 390,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 0,
+        "startMs": 1783818000000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          }
+        ],
+        "cashDeltaXor": "0.023316479420245205",
+        "markedDeltaXor": "0.023316479420245205",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 13,
+        "startMs": 1783904400000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          }
+        ],
+        "cashDeltaXor": "0.188781487139495948",
+        "markedDeltaXor": "0.188781487139495948",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 12,
+        "startMs": 1783990800000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0.227198688734172776",
+        "markedDeltaXor": "0.227198688734172776",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 11,
+        "startMs": 1784077200000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "1.595748638253008669",
+        "markedDeltaXor": "0.430191671477276784",
+        "failureDelta": -2,
+        "fillDelta": 1,
+        "nextOpen": true,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 10,
+        "startMs": 1784163600000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "0.197464068200506841",
+        "markedDeltaXor": "0.197464068200506841",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 9,
+        "startMs": 1784250000000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "1.595748638253008669",
+        "markedDeltaXor": "0.353986802291436853",
+        "failureDelta": -2,
+        "fillDelta": 1,
+        "nextOpen": true,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 8,
+        "startMs": 1784336400000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "-0.000648584090839611",
+        "markedDeltaXor": "-0.000648584090839611",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 7,
+        "startMs": 1784422800000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "-0.000648584090839611",
+        "markedDeltaXor": "-0.000648584090839611",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 6,
+        "startMs": 1784509200000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "-0.000648584090839611",
+        "markedDeltaXor": "-0.000648584090839611",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 5,
+        "startMs": 1784595600000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "-0.000648584090839611",
+        "markedDeltaXor": "-0.000648584090839611",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 4,
+        "startMs": 1784682000000,
+        "quotes": [
+          {
+            "at": 1784836800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6072,
+            "priorBps": 7932,
+            "wait": true,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 8
+          },
+          {
+            "at": 1785099600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8905,
+            "priorBps": 7381,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 384,
+            "paths": 3
+          }
+        ],
+        "cashDeltaXor": "-0.000648584090839611",
+        "markedDeltaXor": "-0.000648584090839611",
+        "failureDelta": -1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 3,
+        "startMs": 1784768400000,
+        "quotes": [
+          {
+            "at": 1785510000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 5892,
+            "priorBps": 7101,
+            "wait": true,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 368,
+            "paths": 2
+          },
+          {
+            "at": 1785513600000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8804,
+            "priorBps": 8909,
+            "wait": false,
+            "survived": false,
+            "misses": 1,
+            "impactBps": 368,
+            "paths": 1
+          }
+        ],
+        "cashDeltaXor": "-0.111105313689927928",
+        "markedDeltaXor": "-0.111105313689927928",
+        "failureDelta": 1,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      }
+    ]
+  },
+  {
+    "depth": 75,
+    "failures": {
+      "primary": {
+        "failed": 1,
+        "buys": 0,
+        "firstSales": 1,
+        "repeated": 0,
+        "repeatHours": 0,
+        "eligible": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 0,
+          "failed": 0
+        }
+      },
+      "daily": {
+        "failed": 7,
+        "buys": 2,
+        "firstSales": 5,
+        "repeated": 0,
+        "repeatHours": 0,
+        "eligible": {
+          "quotes": 2,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 0,
+          "failed": 0
+        }
+      }
+    },
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 7,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 1,
+        "pending": 0,
+        "totalFeesXor": "0.856313802239903556",
+        "meanCashXor": "-0.060408549987470635",
+        "meanMarkedXor": "0.011859295509726433",
+        "meanMarkedPerAcceptedXor": "0.016603013713617006",
+        "meanCashPerAcceptedXor": "-0.084571969982458889",
+        "meanDrawdownBps": 89.57142857142857,
+        "worstDrawdownBps": 460
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 7,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 1,
+        "pending": 0,
+        "totalFeesXor": "0.856313802239903556",
+        "meanCashXor": "-0.060408549987470635",
+        "meanMarkedXor": "0.011859295509726433",
+        "meanMarkedPerAcceptedXor": "0.016603013713617006",
+        "meanCashPerAcceptedXor": "-0.084571969982458889",
+        "meanDrawdownBps": 89.57142857142857,
+        "worstDrawdownBps": 460
+      },
+      "delta": {
+        "meanCashXor": "0",
+        "meanMarkedXor": "0",
+        "cash": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 14,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 79,
+        "losingTrips": 1,
+        "open": 5,
+        "cashLoss": 8,
+        "markedLoss": 8,
+        "failed": 7,
+        "pending": 0,
+        "totalFeesXor": "9.232609676569283722",
+        "meanCashXor": "-0.009710169909704501",
+        "meanMarkedXor": "0.015325967972383076",
+        "meanMarkedPerAcceptedXor": "0.02318543872745132",
+        "meanCashPerAcceptedXor": "-0.014689744222373477",
+        "meanDrawdownBps": 74.57062146892656,
+        "worstDrawdownBps": 615
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 79,
+        "losingTrips": 1,
+        "open": 5,
+        "cashLoss": 8,
+        "markedLoss": 8,
+        "failed": 7,
+        "pending": 0,
+        "totalFeesXor": "9.232609676569283722",
+        "meanCashXor": "-0.009710169909704501",
+        "meanMarkedXor": "0.015325967972383076",
+        "meanMarkedPerAcceptedXor": "0.02318543872745132",
+        "meanCashPerAcceptedXor": "-0.014689744222373477",
+        "meanDrawdownBps": 74.57062146892656,
+        "worstDrawdownBps": 615
+      },
+      "delta": {
+        "meanCashXor": "0",
+        "meanMarkedXor": "0",
+        "cash": {
+          "wins": 0,
+          "ties": 177,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 177,
+          "losses": 0,
+          "leaveOneOutMinXor": "0",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 2,
+        "quoteHours": 2,
+        "submittedFill": 1,
+        "submittedStale": 0,
+        "skippedFill": 1,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": {
+          "observed": 1,
+          "prior": 0.69675,
+          "calibrated": 0.81035,
+          "priorBrier": 0.09224448500000001,
+          "calibratedBrier": 0.03603192499999999,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.30325,
+          "calibratedRepeat": 0.18964999999999999,
+          "brierImprovement": 0.05621256000000002
+        },
+        "perHour": {
+          "observed": 1,
+          "prior": 0.69675,
+          "calibrated": 0.81035,
+          "priorBrier": 0.09224448500000001,
+          "calibratedBrier": 0.03603192499999999,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.30325,
+          "calibratedRepeat": 0.18964999999999999,
+          "brierImprovement": 0.05621256000000002
+        },
+        "stability": {
+          "improvedHours": 2,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": 1785506400000,
+          "worstHour": 1785510000000,
+          "withoutBest": 0.0490464,
+          "withoutWorst": 0.06337872
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "detail": [
+      {
+        "panel": "older",
+        "phase": 3,
+        "startMs": 1784768400000,
+        "quotes": [
+          {
+            "at": 1785506400000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8023,
+            "priorBps": 6799,
+            "wait": true,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 245,
+            "paths": 1
+          },
+          {
+            "at": 1785510000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8184,
+            "priorBps": 7136,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 248,
+            "paths": 1
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      }
+    ]
+  },
+  {
+    "depth": 100,
+    "failures": {
+      "primary": {
+        "failed": 1,
+        "buys": 0,
+        "firstSales": 1,
+        "repeated": 0,
+        "repeatHours": 0,
+        "eligible": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 0,
+          "failed": 0
+        }
+      },
+      "daily": {
+        "failed": 7,
+        "buys": 2,
+        "firstSales": 5,
+        "repeated": 0,
+        "repeatHours": 0,
+        "eligible": {
+          "quotes": 6,
+          "failed": 0
+        },
+        "expiry": {
+          "quotes": 1,
+          "failed": 0
+        },
+        "partial": {
+          "quotes": 0,
+          "failed": 0
+        },
+        "other": {
+          "quotes": 0,
+          "failed": 0
+        }
+      }
+    },
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 8,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 0,
+        "markedLoss": 0,
+        "failed": 1,
+        "pending": 0,
+        "totalFeesXor": "0.965458660468992189",
+        "meanCashXor": "0.039877509407518061",
+        "meanMarkedXor": "0.039877509407518061",
+        "meanMarkedPerAcceptedXor": "0.055828513170525285",
+        "meanCashPerAcceptedXor": "0.055828513170525285",
+        "meanDrawdownBps": 80.28571428571429,
+        "worstDrawdownBps": 345
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 7,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 1,
+        "pending": 0,
+        "totalFeesXor": "0.856469638710894319",
+        "meanCashXor": "-0.058573705405280215",
+        "meanMarkedXor": "0.014064247901727775",
+        "meanMarkedPerAcceptedXor": "0.019689947062418886",
+        "meanCashPerAcceptedXor": "-0.082003187567392302",
+        "meanDrawdownBps": 88.71428571428571,
+        "worstDrawdownBps": 463
+      },
+      "delta": {
+        "meanCashXor": "-0.098451214812798277",
+        "meanMarkedXor": "-0.025813261505790285",
+        "cash": {
+          "wins": 0,
+          "ties": 13,
+          "losses": 1,
+          "leaveOneOutMinXor": "-0.106024385183013529",
+          "leaveOneOutMaxXor": "0"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 13,
+          "losses": 1,
+          "leaveOneOutMinXor": "-0.027798897006235692",
+          "leaveOneOutMaxXor": "0"
+        }
+      },
+      "retries": {
+        "quotes": 1,
+        "quoteHours": 1,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 1,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": {
+          "observed": 1,
+          "prior": 0.799,
+          "calibrated": 0.8381,
+          "priorBrier": 0.040400999999999986,
+          "calibratedBrier": 0.026211610000000014,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.20099999999999996,
+          "calibratedRepeat": 0.16190000000000004,
+          "brierImprovement": 0.014189389999999972
+        },
+        "perHour": {
+          "observed": 1,
+          "prior": 0.799,
+          "calibrated": 0.8381,
+          "priorBrier": 0.040400999999999986,
+          "calibratedBrier": 0.026211610000000014,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.20099999999999996,
+          "calibratedRepeat": 0.16190000000000004,
+          "brierImprovement": 0.014189389999999972
+        },
+        "stability": {
+          "improvedHours": 1,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": 1789390800000,
+          "worstHour": 1789390800000,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 83,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 3,
+        "markedLoss": 3,
+        "failed": 7,
+        "pending": 0,
+        "totalFeesXor": "9.67101581356218204",
+        "meanCashXor": "0.023719944110578274",
+        "meanMarkedXor": "0.028663230575273947",
+        "meanMarkedPerAcceptedXor": "0.043362323177978536",
+        "meanCashPerAcceptedXor": "0.035884018013438928",
+        "meanDrawdownBps": 67.63276836158192,
+        "worstDrawdownBps": 577
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 73,
+        "fills": 82,
+        "losingTrips": 1,
+        "open": 2,
+        "cashLoss": 5,
+        "markedLoss": 5,
+        "failed": 7,
+        "pending": 0,
+        "totalFeesXor": "9.560296484846732785",
+        "meanCashXor": "0.014321424775075171",
+        "meanMarkedXor": "0.025010086077613284",
+        "meanMarkedPerAcceptedXor": "0.037835771245620096",
+        "meanCashPerAcceptedXor": "0.021665745172549617",
+        "meanDrawdownBps": 68.96610169491525,
+        "worstDrawdownBps": 577
+      },
+      "delta": {
+        "meanCashXor": "-0.009398519335503103",
+        "meanMarkedXor": "-0.003653144497660663",
+        "cash": {
+          "wins": 0,
+          "ties": 175,
+          "losses": 2,
+          "leaveOneOutMinXor": "-0.009451920013545734",
+          "leaveOneOutMaxXor": "-0.001620573380709508"
+        },
+        "marked": {
+          "wins": 0,
+          "ties": 175,
+          "losses": 2,
+          "leaveOneOutMinXor": "-0.00367390100048828",
+          "leaveOneOutMaxXor": "-0.001620573380709508"
+        }
+      },
+      "retries": {
+        "quotes": 6,
+        "quoteHours": 4,
+        "submittedFill": 2,
+        "submittedStale": 0,
+        "skippedFill": 4,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": {
+          "observed": 1,
+          "prior": 0.7828499999999999,
+          "calibrated": 0.79885,
+          "priorBrier": 0.05240258833333333,
+          "calibratedBrier": 0.044599048333333335,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.21715000000000007,
+          "calibratedRepeat": 0.20115000000000005,
+          "brierImprovement": 0.007803539999999998
+        },
+        "perHour": {
+          "observed": 1,
+          "prior": 0.774775,
+          "calibrated": 0.7792250000000001,
+          "priorBrier": 0.05840338250000001,
+          "calibratedBrier": 0.05379276749999999,
+          "noFillBrier": 1,
+          "certainFillBrier": 0,
+          "observedRepeat": 0,
+          "priorRepeat": 0.225225,
+          "calibratedRepeat": 0.22077499999999994,
+          "brierImprovement": 0.004610615000000019
+        },
+        "stability": {
+          "improvedHours": 3,
+          "worseHours": 1,
+          "tiedHours": 0,
+          "bestHour": 1785506400000,
+          "worstHour": 1789394400000,
+          "withoutBest": -0.014978753333333338,
+          "withoutWorst": 0.04220483666666667
+        }
+      },
+      "later": {
+        "quotes": 0,
+        "quoteHours": 0,
+        "submittedFill": 0,
+        "submittedStale": 0,
+        "skippedFill": 0,
+        "skippedStale": 0,
+        "avoidedMissFeesXor": "0",
+        "perQuote": null,
+        "perHour": null,
+        "stability": {
+          "improvedHours": 0,
+          "worseHours": 0,
+          "tiedHours": 0,
+          "bestHour": null,
+          "worstHour": null,
+          "withoutBest": null,
+          "withoutWorst": null
+        }
+      }
+    },
+    "detail": [
+      {
+        "panel": "older",
+        "phase": 3,
+        "startMs": 1784768400000,
+        "quotes": [
+          {
+            "at": 1785506400000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8023,
+            "priorBps": 6799,
+            "wait": true,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 185,
+            "paths": 1
+          },
+          {
+            "at": 1785510000000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8184,
+            "priorBps": 7136,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 187,
+            "paths": 1
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 2,
+        "startMs": 1788483600000,
+        "quotes": [
+          {
+            "at": 1789390800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8381,
+            "priorBps": 7990,
+            "wait": true,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 160,
+            "paths": 8
+          },
+          {
+            "at": 1789394400000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 6581,
+            "priorBps": 9066,
+            "wait": false,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 160,
+            "paths": 8
+          }
+        ],
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 1,
+        "startMs": 1788570000000,
+        "quotes": [
+          {
+            "at": 1789390800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8381,
+            "priorBps": 7990,
+            "wait": true,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 160,
+            "paths": 8
+          }
+        ],
+        "cashDeltaXor": "-0.285220915004873445",
+        "markedDeltaXor": "-0.285220915004873445",
+        "failureDelta": 0,
+        "fillDelta": 0,
+        "nextOpen": false,
+        "relapseOpen": false
+      },
+      {
+        "panel": "older",
+        "phase": 0,
+        "startMs": 1788656400000,
+        "quotes": [
+          {
+            "at": 1789390800000,
+            "feeXor": "0.100020612589707326",
+            "fillBps": 8381,
+            "priorBps": 7990,
+            "wait": true,
+            "survived": true,
+            "misses": 1,
+            "impactBps": 160,
+            "paths": 8
+          }
+        ],
+        "cashDeltaXor": "-1.378317007379175879",
+        "markedDeltaXor": "-0.361385661081063997",
+        "failureDelta": 0,
+        "fillDelta": -1,
+        "nextOpen": false,
+        "relapseOpen": true
+      }
+    ]
+  }
+]

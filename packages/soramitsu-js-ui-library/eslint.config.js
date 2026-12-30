@@ -25,7 +25,7 @@ const vueAccessibilityFlatConfig = vueAccessibility.configs['flat/recommended'].
 )
 
 const projectConfig = compat.config({
-  parser: 'vue-eslint-parser',
+  parser: require.resolve('vue-eslint-parser', { paths: [require.resolve('eslint-plugin-vue')] }),
   parserOptions: {
     parser: '@typescript-eslint/parser',
     ecmaVersion: 2021,

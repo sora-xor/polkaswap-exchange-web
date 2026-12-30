@@ -1,31 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { closeVisibleDialog, syncRouteScopedDialogVisibility } from '@/app/shell/dialogVisibility';
+import { closeVisibleDialog, resolveOverlayTeardown } from '@/app/shell/dialogVisibility';
 
-describe('app shell dialog visibility helpers', () => {
-  it('syncs route-scoped dialogs only when a route transition should close them', () => {
-    const setVisibility = vi.fn();
-
-    expect(syncRouteScopedDialogVisibility({ isVisible: false, setVisibility }, '/swap', '/assets')).toBe(false);
-    expect(syncRouteScopedDialogVisibility({ isVisible: true, setVisibility }, '/swap', '/swap')).toBe(false);
-    expect(syncRouteScopedDialogVisibility({ isVisible: true, setVisibility }, '/swap', undefined)).toBe(false);
-    expect(syncRouteScopedDialogVisibility({ isVisible: true, setVisibility }, '/swap', '/assets')).toBe(true);
-    expect(syncRouteScopedDialogVisibility({ isVisible: true, setVisibility: undefined }, '/swap', '/assets')).toBe(
-      false
-    );
-
-    expect(setVisibility).toHaveBeenCalledOnce();
-    expect(setVisibility).toHaveBeenCalledWith(false);
+describe('app shell overlay teardown', () => {
+  it.each([
+    ['/swap', 'mobile', false, false],
+    [undefined, 'mobile', false, false],
+    ['', 'mobile', false, false],
+    ['/bridge', 'mobile', true, true],
+    ['/swap', 'desktop', true, true],
+    ['/bridge', 'desktop', true, true],
+    ['/swap', undefined, false, true],
+  ] as const)('handles navigation to %s at breakpoint %s', (path, breakpoint, menu, dialogs) => {
+    expect(resolveOverlayTeardown([path, breakpoint], ['/swap', 'mobile'])).toEqual({ menu, dialogs });
   });
 
-  it('closes visible dialogs across breakpoint transitions', () => {
+  it('only calls a visibility setter for a visible dialog', () => {
     const setVisibility = vi.fn();
-
-    expect(closeVisibleDialog({ isVisible: false, setVisibility })).toBe(false);
-    expect(closeVisibleDialog({ isVisible: true, setVisibility })).toBe(true);
-    expect(closeVisibleDialog({ isVisible: true, setVisibility: undefined })).toBe(false);
-
-    expect(setVisibility).toHaveBeenCalledOnce();
-    expect(setVisibility).toHaveBeenCalledWith(false);
+    closeVisibleDialog(false, setVisibility);
+    closeVisibleDialog(true, undefined);
+    expect(setVisibility).not.toHaveBeenCalled();
+    closeVisibleDialog(true, setVisibility);
+    expect(setVisibility).toHaveBeenCalledExactlyOnceWith(false);
   });
 });

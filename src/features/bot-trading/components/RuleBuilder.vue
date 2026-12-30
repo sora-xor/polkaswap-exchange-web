@@ -158,8 +158,7 @@
         </section>
       </div>
       <div class="rule-bottom-line">
-        <span>{{ t('bots.rules.execution') }}</span
-        ><span>{{ t('bots.rules.exitPriority') }}</span>
+        <span>{{ t('bots.rules.execution') }}</span><span>{{ t('bots.rules.exitPriority') }}</span>
       </div>
       <section class="rule-method">
         <h3>{{ t('bots.rules.why') }}</h3>

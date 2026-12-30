@@ -1,0 +1,853 @@
+{
+  "sources": {
+    "docs/reports/smart-viability/comparator.json": "4a65e3df858aa718a4585afad8da66bee4f67ebef584fd1bd1ca4b5c40434972",
+    "docs/reports/smart-affordable/summary.json": "f9966980f385740a64649616eff138fe17723c490a5c78f1252a527cf9282b05",
+    "docs/reports/smart-cycle/summary.json": "0b662faf594674ae0243d3d52e052163e2d802b3c4b5f23a15b9146b79a1e52e",
+    "docs/reports/smart-hazard/summary.json": "25e544197e0b105150c826a2875dc7ef8998de895513f903fc6b7263887d9f13",
+    "docs/reports/smart-fillprice/summary.json": "80c7f0bdda9381df8c3d6d1ca387d9276380d79b9dc482b14fe4996841773b20",
+    "docs/reports/smart-lifetime/summary.json": "9e3b0a2a888353142e74a8011a696c5126cbff82535ef87b47a70098b3efa916"
+  },
+  "purpose": "Design numbers computed from published development summaries. No policy was scored.",
+  "design": {
+    "worstLossXor": 3.0804,
+    "worthwhileXor": 0.036,
+    "gainCapXor": 0.25,
+    "alphaPerClaim": 0.05,
+    "power": 0.8,
+    "simulatedStudies": 4000,
+    "simulatedStudiesForErrorRates": 20000,
+    "looksPerStudy": 3000,
+    "reservedEnd": "2027-01-14T16:00:00.000Z",
+    "firstLaunchWithoutReservedHistory": "2027-02-04T15:00:00.000Z"
+  },
+  "approval": {
+    "events": 10,
+    "trials": 14,
+    "low": 0.419,
+    "high": 0.9161,
+    "approvedStartsPerYear": 18.6
+  },
+  "sdRangeFactors": [0.6878, 1.826],
+  "effects": {
+    "referenceAgainstNothing": {
+      "note": "Also a challenger that doubles the reference and varies as much as it",
+      "hourly": {
+        "changedStarts": 7,
+        "meanXor": 0.03609,
+        "sdXor": 0.08668,
+        "largestXor": 0.1912,
+        "fixedWithoutRareLosses": {
+          "starts": 38,
+          "years": 2.04
+        }
+      },
+      "persistent": {
+        "changedStarts": 7,
+        "meanXor": 0.03728,
+        "sdXor": 0.07289,
+        "largestXor": 0.1979,
+        "fixedWithoutRareLosses": {
+          "starts": 26,
+          "years": 1.4
+        }
+      },
+      "claimInBothBooks": {
+        "median": {
+          "starts": 265,
+          "years": 14.2
+        },
+        "power80": {
+          "starts": 298,
+          "years": 16
+        }
+      },
+      "fewestForAnyTest": {
+        "starts": 239,
+        "years": 12.8
+      },
+      "meanInterval95": [-0.02591, 0.0981],
+      "fixedIfSdAtItsLimits": [
+        {
+          "starts": 19,
+          "years": 1.02
+        },
+        {
+          "starts": 121,
+          "years": 6.49
+        }
+      ]
+    },
+    "halfOfReference": {
+      "hourly": {
+        "changedStarts": 10,
+        "meanXor": 0.01805,
+        "sdXor": 0.08668,
+        "largestXor": 0.1731,
+        "fixedWithoutRareLosses": {
+          "starts": 144,
+          "years": 7.73
+        }
+      },
+      "persistent": {
+        "changedStarts": 10,
+        "meanXor": 0.01805,
+        "sdXor": 0.07289,
+        "largestXor": 0.1786,
+        "fixedWithoutRareLosses": {
+          "starts": 103,
+          "years": 5.53
+        }
+      },
+      "claimInBothBooks": {
+        "median": {
+          "starts": 542,
+          "years": 29.1
+        },
+        "power80": {
+          "starts": 635,
+          "years": 34.1
+        }
+      },
+      "fewestForAnyTest": {
+        "starts": 475,
+        "years": 25.5
+      }
+    },
+    "lifetimeReplay": {
+      "life414": {
+        "hourly": {
+          "changedStarts": 6,
+          "meanXor": 0.01317,
+          "sdXor": 0.02669,
+          "largestXor": 0.07032,
+          "fixedWithoutRareLosses": {
+            "starts": 27,
+            "years": 1.45
+          }
+        },
+        "persistent": {
+          "changedStarts": 6,
+          "meanXor": 0.01426,
+          "sdXor": 0.02937,
+          "largestXor": 0.07102,
+          "fixedWithoutRareLosses": {
+            "starts": 28,
+            "years": 1.5
+          }
+        },
+        "claimInBothBooks": {
+          "median": {
+            "starts": 709,
+            "years": 38
+          },
+          "power80": {
+            "starts": 754,
+            "years": 40.5
+          }
+        },
+        "fewestForAnyTest": {
+          "starts": 651,
+          "years": 34.9
+        }
+      },
+      "life126": {
+        "hourly": {
+          "changedStarts": 7,
+          "meanXor": 0.02999,
+          "sdXor": 0.04716,
+          "largestXor": 0.1198,
+          "fixedWithoutRareLosses": {
+            "starts": 17,
+            "years": 0.912
+          }
+        },
+        "persistent": {
+          "changedStarts": 7,
+          "meanXor": 0.02646,
+          "sdXor": 0.03946,
+          "largestXor": 0.09064,
+          "fixedWithoutRareLosses": {
+            "starts": 16,
+            "years": 0.859
+          }
+        },
+        "claimInBothBooks": {
+          "median": {
+            "starts": 354,
+            "years": 19
+          },
+          "power80": {
+            "starts": 377,
+            "years": 20.2
+          }
+        },
+        "fewestForAnyTest": {
+          "starts": 325,
+          "years": 17.4
+        }
+      }
+    },
+    "pricesInsideTheOrderLife": {
+      "purchasesPerApprovedSession": 0.3539,
+      "floorToLimit": {
+        "meanXor": 0.0188,
+        "sdXor": 0.02085,
+        "fixedWithoutRareLosses": {
+          "starts": 10,
+          "years": 0.537
+        },
+        "claim": {
+          "median": {
+            "starts": 495,
+            "years": 26.6
+          },
+          "power80": {
+            "starts": 514,
+            "years": 27.6
+          }
+        },
+        "fewestForAnyTest": {
+          "starts": 456,
+          "years": 24.5
+        }
+      },
+      "floorToCeiling": {
+        "meanXor": 0.1311,
+        "sdXor": 0.1454,
+        "fixedWithoutRareLosses": {
+          "starts": 10,
+          "years": 0.537
+        },
+        "claim": {
+          "median": {
+            "starts": 74,
+            "years": 3.97
+          },
+          "power80": {
+            "starts": 82,
+            "years": 4.4
+          }
+        },
+        "fewestForAnyTest": {
+          "starts": 67,
+          "years": 3.6
+        }
+      }
+    },
+    "likeEarlierChallengers": {
+      "affordable": {
+        "hourly": {
+          "changedStarts": 2,
+          "meanXor": 0.000544,
+          "sdXor": 0.002014,
+          "largestXor": 0.006231,
+          "fixedWithoutRareLosses": {
+            "starts": 87,
+            "years": 4.67
+          }
+        },
+        "persistent": {
+          "changedStarts": 2,
+          "meanXor": 0.0005996,
+          "sdXor": 0.00198,
+          "largestXor": 0.006231,
+          "fixedWithoutRareLosses": {
+            "starts": 69,
+            "years": 3.7
+          }
+        },
+        "claimInBothBooks": {
+          "median": "more than 3000 starts",
+          "power80": "more than 3000 starts"
+        },
+        "fewestForAnyTest": {
+          "starts": 15703,
+          "years": 843
+        }
+      },
+      "cycle": {
+        "hourly": {
+          "changedStarts": 1,
+          "meanXor": 0.002136,
+          "sdXor": 0.006755,
+          "largestXor": 0.02136,
+          "fixedWithoutRareLosses": {
+            "starts": 64,
+            "years": 3.43
+          }
+        },
+        "persistent": {
+          "changedStarts": 2,
+          "meanXor": 0.006164,
+          "sdXor": 0.02188,
+          "largestXor": 0.06816,
+          "fixedWithoutRareLosses": {
+            "starts": 80,
+            "years": 4.29
+          }
+        },
+        "claimInBothBooks": {
+          "median": "more than 3000 starts",
+          "power80": "more than 3000 starts"
+        },
+        "fewestForAnyTest": {
+          "starts": 4000,
+          "years": 215
+        }
+      }
+    }
+  },
+  "sensitivity": {
+    "note": "Fewest starts: 80% power, 5% error, at this gain and this largest loss",
+    "firstCorrection": {
+      "worstLossXor": 3.28,
+      "gainXor": 0.03609,
+      "power80": {
+        "starts": 317,
+        "years": 17
+      },
+      "fewestForAnyTest": {
+        "starts": 254,
+        "years": 13.6
+      }
+    },
+    "failedSalesCostNothing": {
+      "worstLossXor": 1.28,
+      "gainXor": 0.03609,
+      "power80": {
+        "starts": 138,
+        "years": 7.41
+      },
+      "fewestForAnyTest": {
+        "starts": 100,
+        "years": 5.37
+      }
+    },
+    "markedWealth": {
+      "worstLossXor": 3.0804,
+      "gainXor": 0.04768,
+      "power80": {
+        "starts": 214,
+        "years": 11.5
+      },
+      "fewestForAnyTest": {
+        "starts": 181,
+        "years": 9.71
+      }
+    }
+  },
+  "withinYears": [
+    {
+      "years": 1,
+      "approvedStarts": 18,
+      "detectableWithoutRareLossesXor": 0.05295
+    },
+    {
+      "years": 2,
+      "approvedStarts": 37,
+      "detectableWithoutRareLossesXor": 0.03612
+    },
+    {
+      "years": 3,
+      "approvedStarts": 55,
+      "detectableWithoutRareLossesXor": 0.02943
+    }
+  ],
+  "claimWithin57Starts": 0,
+  "evidenceAfterTenPublishedStarts": [1.12, 1.125],
+  "dismissal": {
+    "challengerNeverDiffers": {
+      "starts": 26,
+      "years": 1.4
+    },
+    "noTrueGain": {
+      "median": {
+        "starts": 34,
+        "years": 1.82
+      },
+      "power80": {
+        "starts": 54,
+        "years": 2.9
+      }
+    },
+    "losesAsMuchAsWorthwhile": {
+      "median": {
+        "starts": 15,
+        "years": 0.805
+      },
+      "power80": {
+        "starts": 20,
+        "years": 1.07
+      }
+    },
+    "withLostStarts": {
+      "one": {
+        "challengerNeverDiffers": {
+          "starts": 47,
+          "years": 2.52
+        },
+        "noTrueGainPower80": {
+          "starts": 80,
+          "years": 4.29
+        }
+      },
+      "two": {
+        "challengerNeverDiffers": {
+          "starts": 59,
+          "years": 3.17
+        },
+        "noTrueGainPower80": {
+          "starts": 94,
+          "years": 5.04
+        }
+      }
+    },
+    "chanceWithin": [
+      {
+        "starts": 13,
+        "years": 0.698,
+        "noTrueGain": 0.017,
+        "losesAsMuchAsWorthwhile": 0.337
+      },
+      {
+        "starts": 19,
+        "years": 1.02,
+        "noTrueGain": 0.126,
+        "losesAsMuchAsWorthwhile": 0.779
+      },
+      {
+        "starts": 26,
+        "years": 1.4,
+        "noTrueGain": 0.306,
+        "losesAsMuchAsWorthwhile": 0.96
+      },
+      {
+        "starts": 38,
+        "years": 2.04,
+        "noTrueGain": 0.581,
+        "losesAsMuchAsWorthwhile": 0.998
+      },
+      {
+        "starts": 54,
+        "years": 2.9,
+        "noTrueGain": 0.806,
+        "losesAsMuchAsWorthwhile": 1
+      },
+      {
+        "starts": 65,
+        "years": 3.49,
+        "noTrueGain": 0.887,
+        "losesAsMuchAsWorthwhile": 1
+      },
+      {
+        "starts": 78,
+        "years": 4.19,
+        "noTrueGain": 0.947,
+        "losesAsMuchAsWorthwhile": 1
+      }
+    ]
+  },
+  "errorRates": {
+    "gainClaimedAlthoughMeanIsZero": {
+      "gain 0.06, loss 1.14 in 5% of starts": {
+        "within57Starts": 0,
+        "within3000Starts": 0.0503
+      },
+      "gain 0.05, loss 1.2 in 4% of starts": {
+        "within57Starts": 0,
+        "within3000Starts": 0.0515
+      },
+      "gain 0.036, loss 1.164 in 3% of starts": {
+        "within57Starts": 0,
+        "within3000Starts": 0.0469
+      },
+      "gain 0.1, loss 0.9 in 10% of starts": {
+        "within57Starts": 0,
+        "within3000Starts": 0.0488
+      },
+      "gain 0.036, worst loss in 1.1% of starts": {
+        "within57Starts": 0,
+        "within3000Starts": 0.0523
+      },
+      "published starts shifted to zero, both books": {
+        "within57Starts": 0,
+        "within3000Starts": 0.00205
+      },
+      "published starts shifted to zero, hourly book": {
+        "within57Starts": 0,
+        "within3000Starts": 0.0072
+      }
+    },
+    "dismissedAlthoughBothBooksGainTheWorthwhile": {
+      "independent books": {
+        "within57Starts": 0.0266,
+        "within3000Starts": 0.0338
+      },
+      "books that share 90% of their values": {
+        "within57Starts": 0.0311,
+        "within3000Starts": 0.038
+      },
+      "published starts shifted to the worthwhile gain": {
+        "within57Starts": 0.0152,
+        "within3000Starts": 0.0442
+      }
+    }
+  },
+  "lostStarts": {
+    "note": "Gain: mean zero, starts with a bad first half are given up. Dismissal: both books gain the worthwhile amount, a tenth of the starts with a good first half is given up",
+    "gainIfLeftOut": {
+      "within57Starts": 0.985,
+      "within3000Starts": 1
+    },
+    "gainAsCounted": {
+      "within57Starts": 0.00025,
+      "within3000Starts": 0.00025
+    },
+    "dismissalIfCountedAsWorstLoss": {
+      "within57Starts": 0.622,
+      "within3000Starts": 1
+    },
+    "dismissalAsCounted": {
+      "within57Starts": 0.018,
+      "within3000Starts": 0.021
+    }
+  },
+  "mechanics": {
+    "missCosts": {
+      "cases": [
+        {
+          "case": "floor",
+          "purchaseMiss": 0,
+          "saleMissPerSaleOrder": 0,
+          "perLotXor": 0.03751,
+          "perStartXor": 0.1008
+        },
+        {
+          "case": "limit",
+          "purchaseMiss": 0.04331,
+          "saleMissPerSaleOrder": 0.05058,
+          "perLotXor": -0.01562,
+          "perStartXor": 0.05276
+        },
+        {
+          "case": "ceiling",
+          "purchaseMiss": 0.3766,
+          "saleMissPerSaleOrder": 0.4912,
+          "perLotXor": -0.3329,
+          "perStartXor": -0.2461
+        }
+      ],
+      "purchaseShareOfTheDropFromFloorToLimit": 0.1121,
+      "correlationWithinAStart": {
+        "purchase": 0.03642,
+        "sale": 0.04614,
+        "largestWithin95": 0.16
+      },
+      "clusterShape": "Beta-distributed rates, except breakEvenAtMostIfCalmOrBad: every cluster is calm or bad, with the share of bad ones that stops most often",
+      "equalWeightPerStart": {
+        "lossPerLotXor": {
+          "gainWithoutMisses": 0.1008,
+          "perMissedPurchase": 0.2008,
+          "perMissedSaleQuote": 0.6253
+        },
+        "breakEven": {
+          "purchasesOnly": 0.5019,
+          "salesOnly": 0.1612,
+          "sameRateOnBothSides": 0.122
+        },
+        "thresholdBeforeRounding": 0.253,
+        "stopAtIndex": 0.26,
+        "sameRateAtThatIndex": 0.3147,
+        "chanceToStop": {
+          "as measured, two conditions": {
+            "breakEvenAtMost": 0.0031,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.0393,
+              "badShare": 0.04
+            },
+            "floor": 0,
+            "limit": 0.0001,
+            "ceiling": 0.969,
+            "10% on both sides": 0.00095,
+            "15% on both sides": 0.009,
+            "20% on both sides": 0.05,
+            "25% on both sides": 0.185,
+            "30% on both sides": 0.401,
+            "40% on both sides": 0.855
+          },
+          "as measured, one condition": {
+            "breakEvenAtMost": 0.0152,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.0869,
+              "badShare": 0.09
+            },
+            "floor": 0,
+            "limit": 0.0005,
+            "ceiling": 0.912,
+            "10% on both sides": 0.008,
+            "15% on both sides": 0.0334,
+            "20% on both sides": 0.108,
+            "25% on both sides": 0.24,
+            "30% on both sides": 0.418,
+            "40% on both sides": 0.781
+          },
+          "correlation 0.08, two conditions": {
+            "breakEvenAtMost": 0.0144,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.0661,
+              "badShare": 0.07
+            },
+            "floor": 0,
+            "limit": 0.00095,
+            "ceiling": 0.915,
+            "10% on both sides": 0.00695,
+            "15% on both sides": 0.0323,
+            "20% on both sides": 0.104,
+            "25% on both sides": 0.237,
+            "30% on both sides": 0.415,
+            "40% on both sides": 0.775
+          },
+          "correlation 0.08, one condition": {
+            "breakEvenAtMost": 0.0452,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.142,
+              "badShare": 0.15
+            },
+            "floor": 0,
+            "limit": 0.0063,
+            "ceiling": 0.84,
+            "10% on both sides": 0.0283,
+            "15% on both sides": 0.0759,
+            "20% on both sides": 0.158,
+            "25% on both sides": 0.277,
+            "30% on both sides": 0.424,
+            "40% on both sides": 0.709
+          },
+          "correlation 0.15, one condition": {
+            "breakEvenAtMost": 0.0903,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.236,
+              "badShare": 0.25
+            },
+            "floor": 0,
+            "limit": 0.0243,
+            "ceiling": 0.755,
+            "10% on both sides": 0.0691,
+            "15% on both sides": 0.13,
+            "20% on both sides": 0.213,
+            "25% on both sides": 0.314,
+            "30% on both sides": 0.424,
+            "40% on both sides": 0.636
+          }
+        }
+      },
+      "equalWeightPerLot": {
+        "lossPerLotXor": {
+          "gainWithoutMisses": 0.03751,
+          "perMissedPurchase": 0.1375,
+          "perMissedSaleQuote": 0.9325
+        },
+        "breakEven": {
+          "purchasesOnly": 0.2727,
+          "salesOnly": 0.04022,
+          "sameRateOnBothSides": 0.03505
+        },
+        "thresholdBeforeRounding": 0.1544,
+        "stopAtIndex": 0.16,
+        "sameRateAtThatIndex": 0.1495,
+        "chanceToStop": {
+          "as measured, two conditions": {
+            "breakEvenAtMost": 0.0074,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.0326,
+              "badShare": 0.04
+            },
+            "floor": 0,
+            "limit": 0.0182,
+            "ceiling": 1,
+            "10% on both sides": 0.147,
+            "15% on both sides": 0.455,
+            "20% on both sides": 0.767,
+            "25% on both sides": 0.932,
+            "30% on both sides": 0.986,
+            "40% on both sides": 1
+          },
+          "as measured, one condition": {
+            "breakEvenAtMost": 0.0213,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.0725,
+              "badShare": 0.08
+            },
+            "floor": 0,
+            "limit": 0.0452,
+            "ceiling": 0.999,
+            "10% on both sides": 0.205,
+            "15% on both sides": 0.439,
+            "20% on both sides": 0.694,
+            "25% on both sides": 0.859,
+            "30% on both sides": 0.946,
+            "40% on both sides": 0.996
+          },
+          "correlation 0.08, two conditions": {
+            "breakEvenAtMost": 0.0228,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.0549,
+              "badShare": 0.06
+            },
+            "floor": 0,
+            "limit": 0.0427,
+            "ceiling": 1,
+            "10% on both sides": 0.192,
+            "15% on both sides": 0.438,
+            "20% on both sides": 0.69,
+            "25% on both sides": 0.86,
+            "30% on both sides": 0.951,
+            "40% on both sides": 0.997
+          },
+          "correlation 0.08, one condition": {
+            "breakEvenAtMost": 0.0475,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.119,
+              "badShare": 0.13
+            },
+            "floor": 0,
+            "limit": 0.078,
+            "ceiling": 0.994,
+            "10% on both sides": 0.229,
+            "15% on both sides": 0.425,
+            "20% on both sides": 0.613,
+            "25% on both sides": 0.767,
+            "30% on both sides": 0.879,
+            "40% on both sides": 0.976
+          },
+          "correlation 0.15, one condition": {
+            "breakEvenAtMost": 0.071,
+            "breakEvenAtMostIfCalmOrBad": {
+              "chance": 0.179,
+              "badShare": 0.18
+            },
+            "floor": 0,
+            "limit": 0.106,
+            "ceiling": 0.959,
+            "10% on both sides": 0.241,
+            "15% on both sides": 0.395,
+            "20% on both sides": 0.532,
+            "25% on both sides": 0.656,
+            "30% on both sides": 0.772,
+            "40% on both sides": 0.908
+          }
+        }
+      }
+    },
+    "withdrawnRules": {
+      "note": "Chance to stop at a true rate of missed purchases, with clusters of one start",
+      "24 of 502 hourly quotes": {
+        "0.02": 0.101,
+        "0.025": 0.147,
+        "0.0306": 0.208
+      },
+      "4 of 21 eligible hours": {
+        "0.0306": 0.0134,
+        "0.05": 0.0393,
+        "0.1": 0.179
+      }
+    },
+    "lateOrders": {
+      "note": "Shares of delays that the lifetime replay draws beyond the order life, and clean orders that refute them",
+      "beyond414s": {
+        "share": 0.2,
+        "twoSided": 17,
+        "oneSided": 14,
+        "twoSidedIfClustered": 27
+      },
+      "beyond126s": {
+        "share": 0.3,
+        "twoSided": 11,
+        "oneSided": 9,
+        "twoSidedIfClustered": 14
+      }
+    },
+    "cleanTrials": {
+      "0.01": {
+        "twoSided": 368,
+        "oneSided": 299
+      },
+      "0.02": {
+        "twoSided": 183,
+        "oneSided": 149
+      },
+      "0.03": {
+        "twoSided": 122,
+        "oneSided": 99
+      },
+      "0.05": {
+        "twoSided": 72,
+        "oneSided": 59
+      },
+      "0.1": {
+        "twoSided": 36,
+        "oneSided": 29
+      }
+    },
+    "trialsForRate": [
+      {
+        "rate": 0.01,
+        "within1Point": null,
+        "within2Points": 292,
+        "within5Points": 100
+      },
+      {
+        "rate": 0.02,
+        "within1Point": 1148,
+        "within2Points": 391,
+        "within5Points": 102
+      },
+      {
+        "rate": 0.03,
+        "within1Point": 1530,
+        "within2Points": 475,
+        "within5Points": 108
+      },
+      {
+        "rate": 0.05,
+        "within1Point": 2268,
+        "within2Points": 658,
+        "within5Points": 144
+      },
+      {
+        "rate": 0.1,
+        "within1Point": 3844,
+        "within2Points": 1064,
+        "within5Points": 214
+      }
+    ],
+    "delayQuantiles": {
+      "medianWithin10Points": 112,
+      "ninetiethWithin5Points": 214
+    },
+    "clustering": {
+      "note": "Hourly adverse moves by start, share of the hour ends. Factor for 335 hours of one start",
+      "purchase": {
+        "meanRate": 0.2015,
+        "factorPerStart": 13.16
+      },
+      "sale": {
+        "meanRate": 0.2166,
+        "factorPerStart": 16.41
+      }
+    },
+    "quarterHour": {
+      "events": 44,
+      "trials": 1340,
+      "low": 0.02396,
+      "high": 0.04383
+    },
+    "eligibleOffers": {
+      "offers": 150,
+      "distinctHours": 107,
+      "signed": 77,
+      "signedDistinctHours": 38,
+      "distinctHoursPerApprovedStart": 10.7
+    }
+  }
+}

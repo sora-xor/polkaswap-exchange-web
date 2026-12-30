@@ -2,101 +2,17 @@ import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const tableMocks = vi.hoisted(() => ({
-  register: vi.fn(),
-  nextId: 0,
-  typeValues: ['default', 'selection', 'expand', 'details'] as const,
-  alignValues: ['left', 'center', 'right'] as const,
-}));
-
-vi.mock('@soramitsu-ui/ui/components', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  const { computed } = await import('vue');
-  const usePropTypeFilter =
-    <T extends Record<string, unknown>>(props: T) =>
-    <K extends keyof T>(key: K, values: readonly unknown[], fallback: T[K]) =>
-      computed(() => (values.includes(props[key]) ? props[key] : fallback));
-
-  return {
-    ...actual,
-    TABLE_COLUMN_TYPE_VALUES: tableMocks.typeValues,
-    TABLE_COLUMN_ALIGN_VALUES: tableMocks.alignValues,
-    uniqueElementId: () => `table-column-${++tableMocks.nextId}`,
-    usePropTypeFilter,
-    useTableApi: () => ({
-      register: tableMocks.register,
-    }),
-  };
-});
-
-vi.mock('@soramitsu-ui/ui/components/Table/consts', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  const { computed } = await import('vue');
-  const usePropTypeFilter =
-    <T extends Record<string, unknown>>(props: T) =>
-    <K extends keyof T>(key: K, values: readonly unknown[], fallback: T[K]) =>
-      computed(() => (values.includes(props[key]) ? props[key] : fallback));
-
-  return {
-    ...actual,
-    TABLE_COLUMN_TYPE_VALUES: tableMocks.typeValues,
-    TABLE_COLUMN_ALIGN_VALUES: tableMocks.alignValues,
-    uniqueElementId: () => `table-column-${++tableMocks.nextId}`,
-    usePropTypeFilter,
-    useTableApi: () => ({
-      register: tableMocks.register,
-    }),
-  };
-});
-
-vi.mock('@soramitsu-ui/ui/composables/prop-type-filter', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  const { computed } = await import('vue');
-  const usePropTypeFilter =
-    <T extends Record<string, unknown>>(props: T) =>
-    <K extends keyof T>(key: K, values: readonly unknown[], fallback: T[K]) =>
-      computed(() => (values.includes(props[key]) ? props[key] : fallback));
-
-  return {
-    ...actual,
-    TABLE_COLUMN_TYPE_VALUES: tableMocks.typeValues,
-    TABLE_COLUMN_ALIGN_VALUES: tableMocks.alignValues,
-    uniqueElementId: () => `table-column-${++tableMocks.nextId}`,
-    usePropTypeFilter,
-    useTableApi: () => ({
-      register: tableMocks.register,
-    }),
-  };
-});
-
-vi.mock('@soramitsu-ui/ui/util', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  const { computed } = await import('vue');
-  const usePropTypeFilter =
-    <T extends Record<string, unknown>>(props: T) =>
-    <K extends keyof T>(key: K, values: readonly unknown[], fallback: T[K]) =>
-      computed(() => (values.includes(props[key]) ? props[key] : fallback));
-
-  return {
-    ...actual,
-    TABLE_COLUMN_TYPE_VALUES: tableMocks.typeValues,
-    TABLE_COLUMN_ALIGN_VALUES: tableMocks.alignValues,
-    uniqueElementId: () => `table-column-${++tableMocks.nextId}`,
-    usePropTypeFilter,
-    useTableApi: () => ({
-      register: tableMocks.register,
-    }),
-  };
-});
-
+import { TABLE_API_KEY, type TableApi } from '@/lib/soramitsu-ui/components/Table/api';
+import type { TableColumnAlign, TableColumnType } from '@/lib/soramitsu-ui/components/Table/types';
 import STableColumn from '@/lib/soramitsu-ui/components/Table/STableColumn';
 
-const registeredColumn = () => tableMocks.register.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+const register = vi.fn<TableApi['register']>();
+const global = { provide: { [TABLE_API_KEY]: { register } } };
+const registeredColumn = () => register.mock.calls.at(-1)![0];
 
 describe('STableColumn', () => {
   beforeEach(() => {
-    tableMocks.register.mockClear();
-    tableMocks.nextId = 0;
+    register.mockClear();
   });
 
   it('registers a default column with width, sorting, classes, and slots', async () => {
@@ -105,6 +21,7 @@ describe('STableColumn', () => {
     const selectable = vi.fn();
 
     mount(STableColumn, {
+      global,
       props: {
         type: 'default',
         label: 'Amount',
@@ -131,9 +48,9 @@ describe('STableColumn', () => {
     });
     await nextTick();
 
-    expect(tableMocks.register).toHaveBeenCalledTimes(1);
+    expect(register).toHaveBeenCalledTimes(1);
     expect(registeredColumn()).toMatchObject({
-      id: 'table-column-1',
+      id: expect.any(String),
       type: 'default',
       label: 'Amount',
       prop: 'amount.value',
@@ -158,6 +75,7 @@ describe('STableColumn', () => {
 
   it('updates the registered api object when props change', async () => {
     const wrapper = mount(STableColumn, {
+      global,
       props: {
         label: 'Initial',
         prop: 'initial',
@@ -187,6 +105,7 @@ describe('STableColumn', () => {
 
   it('uses fixed width presets for action columns and falls back invalid prop values', async () => {
     mount(STableColumn, {
+      global,
       props: {
         type: 'selection',
         width: '300',
@@ -196,11 +115,13 @@ describe('STableColumn', () => {
     await nextTick();
     expect(registeredColumn()).toMatchObject({ type: 'selection', width: 52, minWidth: 52 });
 
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mount(STableColumn, {
+      global,
       props: {
         type: 'details',
-        align: 'not-valid',
-        headerAlign: 'also-invalid',
+        align: 'not-valid' as TableColumnAlign,
+        headerAlign: 'also-invalid' as TableColumnAlign,
         width: 'not-a-number',
         minWidth: 'not-a-number',
       },
@@ -213,12 +134,16 @@ describe('STableColumn', () => {
       align: 'left',
       headerAlign: 'left',
     });
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 
   it('falls back default column widths when numeric props are omitted or invalid', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mount(STableColumn, {
+      global,
       props: {
-        type: 'not-valid',
+        type: 'not-valid' as TableColumnType,
         width: '',
         minWidth: '',
       },
@@ -230,5 +155,7 @@ describe('STableColumn', () => {
       width: null,
       minWidth: 80,
     });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('not-valid'));
+    warn.mockRestore();
   });
 });

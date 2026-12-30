@@ -1,13 +1,16 @@
 <template>
   <div class="point-card">
     <div class="point-card__progress">
-      <progress-card :image-name="imageName" :progress-percentage="progressPercentage"></progress-card>
+      <ProgressCard
+        :image-name="pointsForCategory.imageName"
+        :progress-percentage="progressPercentage(pointsForCategory)"
+      />
       <p>
-        {{ t('points.lvl').toUpperCase() }} {{ levelCurrent }}
-        <span>/ {{ t('points.lvl').toUpperCase() }} {{ maxLevel }}</span>
+        {{ t('points.lvl').toUpperCase() }} {{ pointsForCategory.levelCurrent }}
+        <span>/ {{ t('points.lvl').toUpperCase() }} {{ MAX_LEVEL }}</span>
       </p>
     </div>
-    <div class="point-card__name" :class="{ disabled: noNextLevel }" @click="handleClick">
+    <div class="point-card__name" :class="{ disabled: noNextLevel }" @click="openDialog">
       <p>{{ t(`points.${categoryName}.titleProgress`) }}</p>
       <i v-if="!noNextLevel" class="icontype s-icon-arrows-chevron-right-rounded-24"></i>
     </div>
@@ -25,61 +28,26 @@
         <p class="max-level">{{ t('points.maxLvl') }}</p>
       </template>
     </div>
-    <task-dialog
-      v-model:visible="isDialogVisible"
-      :points-for-category="pointsForCategory"
-      :category-name="categoryName"
-    ></task-dialog>
+    <TaskDialog v-model:visible="isDialogVisible" v-bind="props" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
 import { MAX_LEVEL } from '@/consts/pointSystem';
-import type { CalculateCategoryPointResult } from '@/types/pointSystem';
 
+import { progressPercentage, useTaskDialog, type CategoryProps } from './categoryProgress';
 import ProgressCard from './ProgressCard.vue';
 import TaskDialog from './TaskDialog.vue';
 
-defineOptions({
-  name: 'PointCard',
-  components: {
-    TaskDialog,
-    ProgressCard,
-  },
-});
+defineOptions({ name: 'PointCard' });
 
-const props = defineProps<{
-  pointsForCategory: CalculateCategoryPointResult;
-  categoryName: string;
-}>();
-
+const props = defineProps<CategoryProps>();
 const { t } = useTranslation();
-
-const isDialogVisible = ref(false);
-const maxLevel = MAX_LEVEL;
-
-const points = computed(() => props.pointsForCategory);
-
-const levelCurrent = computed(() => points.value.levelCurrent);
-const minimumAmountForNextLevel = computed(() => points.value.minimumAmountForNextLevel);
-const imageName = computed(() => points.value.imageName);
-const noNextLevel = computed(() => points.value.nextLevelRewardPoints === null);
-const progressPercentage = computed(() => {
-  const minimum = minimumAmountForNextLevel.value;
-  if (!minimum || minimum === 0) {
-    return 0;
-  }
-  return Math.min((points.value.currentProgress / minimum) * 100, 100);
-});
-
-function handleClick(): void {
-  if (minimumAmountForNextLevel.value) {
-    isDialogVisible.value = true;
-  }
-}
+const { isDialogVisible, openDialog } = useTaskDialog(props);
+const noNextLevel = computed(() => props.pointsForCategory.nextLevelRewardPoints === null);
 </script>
 
 <style lang="scss" scoped>
@@ -95,7 +63,10 @@ function handleClick(): void {
   padding: $inner-spacing-medium;
   position: relative;
   text-align: left;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     border-color: var(--s-color-theme-accent);

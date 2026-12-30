@@ -125,6 +125,11 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    /** Allow a hover tooltip to open on keyboard focus without another tab stop. */
+    showOnFocus: {
+      type: Boolean,
+      default: false,
+    },
     trigger: {
       type: String as PropType<PopoverTrigger>,
       default: 'click',
@@ -226,7 +231,13 @@ export default defineComponent({
     );
 
     const placement = computed(() => (SUPPORTED_PLACEMENTS.has(props.placement) ? props.placement : 'bottom'));
-    const resolvedTeleportTo = useResolvedOverlayTarget(computed(() => props.teleportTo));
+    const overlayTarget = useResolvedOverlayTarget(computed(() => props.teleportTo));
+    // A body-level popover sits behind a modal and outside its focus trap.
+    const resolvedTeleportTo = computed(() => {
+      const target = overlayTarget.value;
+      if (target !== 'body') return target;
+      return referenceEl.value?.closest<HTMLElement>('.s-modal__modal[role="dialog"]') ?? target;
+    });
 
     const getReferenceWindow = (): Window => {
       return referenceEl.value?.ownerDocument?.defaultView ?? window;
@@ -467,12 +478,17 @@ export default defineComponent({
     const handleReferenceFocusIn = (): void => {
       if (props.disabled) return;
       syncWindowListeners();
-      if (normalizedTrigger.value === 'focus') {
+      if (normalizedTrigger.value === 'focus' || (props.showOnFocus && normalizedTrigger.value === 'hover')) {
+        clearTimers();
         show();
       }
     };
 
     const handleReferenceFocusOut = (event: FocusEvent): void => {
+      if (props.showOnFocus && normalizedTrigger.value === 'hover') {
+        scheduleHide();
+        return;
+      }
       if (normalizedTrigger.value !== 'focus') return;
       const related = event.relatedTarget as Node | null;
       const popper = popperEl.value;

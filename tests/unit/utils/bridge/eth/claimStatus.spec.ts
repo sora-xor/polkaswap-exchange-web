@@ -9,7 +9,7 @@ const requestHash = '0xe78b866e8b983a4a0b69b0ed5266f7e4a2675bca4ecff8ff06b42e935
 const abi = new Interface(['function used(bytes32) view returns (bool)']);
 
 const createProvider = () => {
-  const state = { chain: '0x1', mined: '0xa', pending: ['0xa'], used: false };
+  const state = { chain: '0x1' as unknown, mined: '0xa', pending: ['0xa'], used: false };
   const send = vi.fn(async (method: string, params: readonly unknown[]) => {
     if (method === 'eth_chainId') return state.chain;
     if (method === 'eth_blockNumber') return '0x4d2';
@@ -55,6 +55,14 @@ describe('getOutgoingClaimStatus', () => {
     const provider = createProvider();
     provider.state.used = true;
     expect(await check(provider)).toBe('consumed');
+  });
+
+  it('checks a claim over WalletConnect, which reports the chain as a number', async () => {
+    const provider = createProvider();
+    provider.state.chain = 1;
+    expect(await check(provider)).toBe('unclaimed');
+    provider.state.chain = 56;
+    expect(await check(provider)).toBe('inconclusive');
   });
 
   it('rejects a wallet network mismatch before reading claim state', async () => {

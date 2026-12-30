@@ -1,0 +1,29 @@
+--- a/smart-queue-audit.ts
++++ b/smart-queue-audit.ts
+@@ -97,5 +97,5 @@
+     until = r.due;
+     assert.equal(r.fee, FEE);
+-    if (r.status === 'pending') continue;
++    if (r.status === 'pending' || r.status === 'expired') continue;
+     network += BigInt(FEE);
+     if (r.status === 'failed') continue;
+--- a/smart-rotate-audit.ts
++++ b/smart-rotate-audit.ts
+@@ -42,5 +42,7 @@
+   const close = at - (at % HOUR);
+   assert.equal(r.quotedAt, at);
+-  assert.equal(r.due, at + cohortTime(s.profile, 'spread', s.seed, r.wallet, close).delayMs);
++  const { delayMs } = cohortTime(s.profile, 'spread', s.seed, r.wallet, close);
++  const lapsed = r.status === 'expired';
++  assert(lapsed ? r.delayMs === delayMs && r.due > at && r.due < at + delayMs : r.due === at + delayMs);
+   const amount = (n: string) => {
+     assert(typeof n === 'string' && /^(0|[1-9]\d{0,38})$/.test(n), 'Invalid order amount');
+@@ -59,6 +61,6 @@
+   const quote = priceCohortOrder({ x: amount(r.quoteX), t: amount(r.quoteT) }, order, { ...rates, haircut: 50 });
+   assert.equal(order.minimum, quote.output, 'Changed signed minimum');
+-  if (r.due > last) {
+-    assert(r.status === 'pending' && r.output === null && r.inclusionX === '' && r.inclusionT === '');
++  if (lapsed || r.due > last) {
++    assert(r.status === (r.due > last ? 'pending' : 'expired') && r.output === null && r.inclusionX === '' && r.inclusionT === '');
+   } else {
+     const actual = priceCohortOrder({ x: amount(r.inclusionX), t: amount(r.inclusionT) }, order, {

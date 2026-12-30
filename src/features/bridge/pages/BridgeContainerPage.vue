@@ -3,6 +3,9 @@
     <p v-if="fundingAsset && funding.error.value" role="alert">
       {{ t(fundingPurpose === 'xor' ? 'buyXor.bridgePreparationError' : 'getTs.bridgePreparationError') }}
     </p>
+    <p v-if="unavailableWalletAsset" role="status">
+      {{ t('bridge.notRegisteredAsset', { assetSymbol: unavailableWalletAsset }) }}
+    </p>
     <router-view v-bind="forwardedAttrs"></router-view>
     <confirm-dialog
       :chain-api="chainApi"
@@ -17,8 +20,8 @@
 
 <script lang="ts" setup>
 import isEqual from 'lodash/fp/isEqual';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { computed, onBeforeUnmount, useAttrs, watch } from 'vue';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { computed, onBeforeUnmount, ref, useAttrs, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRoute } from 'vue-router';
 
@@ -30,7 +33,7 @@ import { useWeb3Connection } from '@/composables/useWeb3Connection';
 import { useAssetsStore } from '@/stores/assets';
 import { useBridgeStore } from '@/stores/bridge';
 import { useWeb3Store } from '@/stores/web3';
-import { delay } from '@/utils/promise';
+import { delay } from '@/utils/timing';
 import { useTranslation } from '@/composables/useTranslation';
 import { parseGetTsFundingPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
@@ -140,11 +143,37 @@ const scheduleRestoreSelectedNetwork = (): Promise<void> => {
   return restoreSelectedNetworkTask;
 };
 
+/** Wallet passes only a SORA v2 asset ID. Campaign routes own their own selection. */
+const walletAsset = computed(() => {
+  const id = route.query?.assetId;
+  return route.path === '/bridge' && !fundingPurpose.value && typeof id === 'string' && /^0x[\da-f]{64}$/i.test(id)
+    ? id.toLowerCase()
+    : null;
+});
+const unavailableWalletAsset = ref('');
+let walletAssetApplied = false;
+watch([walletAsset, selectedNetwork], () => {
+  unavailableWalletAsset.value = '';
+});
+let disposed = false;
+
+/** Apply the wallet selection once, after restoration has loaded the current network's registry. */
 const updateBridgeApps = async () => {
+  const requested = walletAsset.value;
   await waitForBridgeApiConnection();
   await getSupportedApps();
-  if (fundingAsset.value) await prepareFundingRequest();
-  else await scheduleRestoreSelectedNetwork();
+  if (fundingAsset.value) return prepareFundingRequest();
+  await scheduleRestoreSelectedNetwork();
+  if (disposed || !requested || requested !== walletAsset.value || walletAssetApplied) return;
+
+  const registered = Object.hasOwn(assetsStore.registeredAssets, requested);
+  walletAssetApplied = true;
+  bridgeStore.updateForm({ isSoraToEvm: true, amountSend: '', amountReceived: '', focusedField: null });
+  if (!registered) {
+    unavailableWalletAsset.value =
+      assetsStore.assetDataByAddress(requested)?.symbol ?? `${requested.slice(0, 10)}…${requested.slice(-6)}`;
+  }
+  await bridgeStore.setAssetAddress(registered ? requested : undefined);
 };
 
 let fundingContext = '';
@@ -203,6 +232,7 @@ watch(isSelectedSubNetworkReady, (ready, wasReady) => {
 });
 
 onBeforeUnmount(() => {
+  disposed = true;
   funding.cancelPreparation();
   disconnectExternalNetwork();
 });

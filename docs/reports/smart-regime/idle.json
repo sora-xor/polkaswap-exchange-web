@@ -1,0 +1,74 @@
+[
+  {
+    "scenario": "delay",
+    "daily": false,
+    "idle": 5,
+    "statuses": {
+      "absent": 1,
+      "stale": 1,
+      "belowCost": 0,
+      "reversed": 1,
+      "possible": 2
+    },
+    "recorded": 44,
+    "matchedEntries": 36,
+    "staleVetoes": 5,
+    "uniqueBidHours": 44,
+    "possibleBidHours": 7,
+    "uniqueFirstExitHours": 2
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "idle": 62,
+    "statuses": {
+      "absent": 5,
+      "stale": 20,
+      "belowCost": 5,
+      "reversed": 10,
+      "possible": 22
+    },
+    "recorded": 728,
+    "matchedEntries": 644,
+    "staleVetoes": 27,
+    "uniqueBidHours": 121,
+    "possibleBidHours": 35,
+    "uniqueFirstExitHours": 7
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "idle": 5,
+    "statuses": {
+      "absent": 1,
+      "stale": 1,
+      "belowCost": 0,
+      "reversed": 2,
+      "possible": 1
+    },
+    "recorded": 44,
+    "matchedEntries": 36,
+    "staleVetoes": 5,
+    "uniqueBidHours": 44,
+    "possibleBidHours": 4,
+    "uniqueFirstExitHours": 1
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "idle": 62,
+    "statuses": {
+      "absent": 5,
+      "stale": 20,
+      "belowCost": 7,
+      "reversed": 15,
+      "possible": 15
+    },
+    "recorded": 728,
+    "matchedEntries": 644,
+    "staleVetoes": 27,
+    "uniqueBidHours": 121,
+    "possibleBidHours": 33,
+    "uniqueFirstExitHours": 6
+  }
+]

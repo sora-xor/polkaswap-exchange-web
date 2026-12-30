@@ -44,15 +44,6 @@ vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmount.vue', () => ({
   }),
 }));
 
-vi.mock('@/modules/staking/demeter/router', () => ({
-  demeterStakingLazyComponent: () =>
-    defineComponent({
-      name: 'DialogTitleStub',
-      props: ['baseAsset', 'poolAsset', 'isFarm'],
-      template: `<div class="dialog-title-stub"></div>`,
-    }),
-}));
-
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, payload?: Record<string, unknown>) => (payload ? `${key}:${JSON.stringify(payload)}` : key),

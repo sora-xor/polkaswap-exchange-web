@@ -1,4 +1,4 @@
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 
 import { normalizeRealtimeProfile } from '@/services/realtime';
 import { syncExternalBlockNumberCompat } from '@/stores/bridge/stateMutations';
@@ -13,7 +13,10 @@ import type { RealtimeProfile } from '@/services/realtime';
 
 export type BridgeRealtimeStoreLike = BridgeStateStoreLike &
   Pick<BridgeState, 'connector'> & {
-    $subscribe: (callback: (mutation: unknown, state: BridgeState) => void, options?: unknown) => () => void;
+    $subscribe: (
+      callback: (mutation: unknown, state: BridgeState) => void,
+      options?: { detached?: boolean; flush?: 'pre' | 'post' | 'sync' }
+    ) => () => void;
     setSignTxDialogVisibility: (visible: boolean) => void;
     updateExternalBalance: () => Promise<void>;
     updateExternalMinBalance: () => Promise<void>;
@@ -40,7 +43,12 @@ let lastEvmBlockPollTs = 0;
  * Creates the bridge-owned sign dialog controller expected by wallet signing utilities.
  */
 export const createBridgeSignDialogController = (
-  store: BridgeRealtimeStoreLike
+  store: Pick<BridgeRealtimeStoreLike, 'flags' | 'setSignTxDialogVisibility'> & {
+    $subscribe: (
+      callback: (mutation: unknown, state: Pick<BridgeState, 'flags'>) => void,
+      options: { detached: boolean; flush: 'sync' }
+    ) => () => void;
+  }
 ): TransactionSignVisibilityController => {
   return {
     setVisibility: (visible: boolean) => {

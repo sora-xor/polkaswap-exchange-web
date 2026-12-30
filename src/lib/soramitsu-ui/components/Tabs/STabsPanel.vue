@@ -152,6 +152,8 @@ export default {
       type: String as PropType<string>,
       default: '',
     },
+    /** Allow a custom value outside the list to leave every preset unselected. */
+    allowEmpty: Boolean,
     type: {
       type: String as PropType<string>,
       default: '',
@@ -169,9 +171,11 @@ export default {
     const activeBarTransitionsEnabled = ref(false);
     let metricsObserver: ResizeObserver | null = null;
     const refreshTimeouts = new Set<number>();
+    let disposed = false;
     let lastRenderedLayoutSignature = '';
     let lastScheduledLayoutSignature = '';
     let lastRenderedActiveTab = '';
+    let lastScheduledActiveTab = '';
 
     const handleResize = (): void => {
       viewportTick.value += 1;
@@ -208,11 +212,12 @@ export default {
     };
 
     const scheduleActiveBarRefresh = (activeTabName: string): void => {
-      if (typeof window === 'undefined') return;
+      if (disposed || typeof window === 'undefined') return;
 
       clearScheduledRefreshes();
 
       window.requestAnimationFrame(() => {
+        if (disposed || activeTabName !== lastRenderedActiveTab) return;
         handleResize();
         observeActiveTabMetrics(activeTabName);
         activeBarTransitionsEnabled.value = true;
@@ -255,6 +260,8 @@ export default {
     };
 
     const resolveActiveBarStyle = (parsedTabs: Array<TabItem>, activeTabName: string): CSSProperties => {
+      if (!activeTabName) return { width: '0px' };
+
       // Recompute metrics on viewport changes to keep active-bar alignment in sync.
       viewportTick.value;
 
@@ -264,6 +271,13 @@ export default {
       if (navElement && activeElement) {
         const navRect = navElement.getBoundingClientRect();
         const activeRect = activeElement.getBoundingClientRect();
+        // Rounded selections span the entire hit area. Underlines follow just the label.
+        if (props.type === 'rounded') {
+          return {
+            width: `${activeRect.width}px`,
+            transform: `translateX(${activeRect.left - navRect.left}px)`,
+          };
+        }
         const styles = getComputedStyle(activeElement);
         const leftPadding = parseFloat(styles.paddingLeft) || 0;
         const rightPadding = parseFloat(styles.paddingRight) || 0;
@@ -292,11 +306,7 @@ export default {
       if (typeof window === 'undefined') return;
 
       window.addEventListener('resize', handleResize);
-      void nextTick(() => {
-        if (lastRenderedLayoutSignature) {
-          scheduleActiveBarRefresh(lastRenderedActiveTab);
-        }
-      });
+      refreshTabLayout();
 
       void document.fonts?.ready?.then(() => {
         if (lastRenderedLayoutSignature) {
@@ -305,17 +315,24 @@ export default {
       });
     });
 
-    onUpdated(() => {
-      if (!lastRenderedLayoutSignature || lastRenderedLayoutSignature === lastScheduledLayoutSignature) return;
-
-      activeBarTransitionsEnabled.value = false;
+    /** Keep the bar in motion between selections, but snap to a new set of labels or presets. */
+    const refreshTabLayout = (): void => {
+      const geometryChanged = lastRenderedLayoutSignature !== lastScheduledLayoutSignature;
+      if (!geometryChanged && lastRenderedActiveTab === lastScheduledActiveTab) return;
+      if (geometryChanged || !lastRenderedActiveTab || !lastScheduledActiveTab) {
+        activeBarTransitionsEnabled.value = false;
+      }
       lastScheduledLayoutSignature = lastRenderedLayoutSignature;
+      lastScheduledActiveTab = lastRenderedActiveTab;
       void nextTick(() => {
         scheduleActiveBarRefresh(lastRenderedActiveTab);
       });
-    });
+    };
+
+    onUpdated(refreshTabLayout);
 
     onBeforeUnmount(() => {
+      disposed = true;
       if (typeof window === 'undefined') return;
 
       window.removeEventListener('resize', handleResize);
@@ -326,13 +343,13 @@ export default {
     return () => {
       const defaultNodes = flattenVNodes(slots.default?.() ?? []);
       const parsedTabs = parseTabs(defaultNodes);
-      const activeTab = resolveActiveTab(parsedTabs, props.modelValue || props.value);
+      const requestedTab = props.modelValue || props.value;
+      const activeTab = props.allowEmpty && !requestedTab ? '' : resolveActiveTab(parsedTabs, requestedTab);
       const contentNodes = buildContentNodes(defaultNodes, activeTab);
       const roundedTypeClass = props.type ? `s-${props.type}` : null;
       const activeBarStyle = resolveActiveBarStyle(parsedTabs, activeTab);
-      const layoutSignature = `${parsedTabs
-        .map((tab) => `${tab.name}:${tab.label}:${tab.disabled ? '1' : '0'}`)
-        .join('|')}::${activeTab}`;
+      const barReady = activeBarTransitionsEnabled.value && activeBarStyle.width !== '0px';
+      const layoutSignature = parsedTabs.map((tab) => `${tab.name}:${tab.label}:${tab.disabled ? '1' : '0'}`).join('|');
 
       lastRenderedLayoutSignature = layoutSignature;
       lastRenderedActiveTab = activeTab;
@@ -355,7 +372,7 @@ export default {
                   },
                   [
                     h('div', {
-                      class: ['el-tabs__active-bar', 'is-top', { 'is-ready': activeBarTransitionsEnabled.value }],
+                      class: ['el-tabs__active-bar', 'is-top', { 'is-ready': barReady }],
                       style: activeBarStyle,
                     }),
                     ...parsedTabs.map((tab) =>
@@ -374,6 +391,7 @@ export default {
                             },
                           ],
                           'aria-selected': tab.name === activeTab,
+                          'aria-disabled': tab.disabled,
                           tabindex: tab.disabled ? -1 : 0,
                           onClick: () => emitSelection(tab.name, tab.disabled),
                           onKeydown: (event: KeyboardEvent) => activateByKeyboard(event, tab.name, tab.disabled),
@@ -425,7 +443,7 @@ export default {
 
 .s-tabs .el-tabs__active-bar.is-ready {
   transition:
-    transform 0.3s ease,
-    width 0.3s ease;
+    transform var(--ps-motion-panel) var(--ps-motion-ease),
+    width var(--ps-motion-panel) var(--ps-motion-ease);
 }
 </style>

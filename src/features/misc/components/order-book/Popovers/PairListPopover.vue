@@ -9,58 +9,38 @@
     <s-table
       class="orderbook-whitelist-table"
       :data="tableItems"
+      :adapt-breakpoint="0"
       :highlight-current-row="false"
       @row-click="chooseBook"
     >
-      <s-table-column width="184">
-        <template #header>
-          <span>{{ t('orderBook.tokenPair') }}</span>
-        </template>
+      <s-table-column width="184" :label="t('orderBook.tokenPair')">
         <template #default="{ row }">
           <pair-token-logo :first-token="row.baseAsset" :second-token="row.targetAsset" size="small"></pair-token-logo>
-          <div class="book-pair">
-            <div>{{ row.pair }}</div>
-          </div>
+          <span class="book-pair">{{ row.pair }}</span>
         </template>
       </s-table-column>
-      <s-table-column width="130">
-        <template #header>
-          <span>{{ t('priceText') }}</span>
-        </template>
+      <s-table-column width="130" :label="t('priceText')">
         <template #default="{ row }">
-          <formatted-amount :value="row.price" fiat-sign=""></formatted-amount>
+          <formatted-amount v-if="row.price != null" :value="row.price" fiat-sign=""></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
-      <s-table-column width="110">
-        <template #header>
-          <span>{{ t('orderBook.tradingPair.volume') }}</span>
-        </template>
+      <s-table-column width="110" :label="t('orderBook.tradingPair.volume')">
         <template #default="{ row }">
-          <formatted-amount :value="row.volume" is-fiat-value></formatted-amount>
+          <formatted-amount :value="row.volume.toLocaleString()" is-fiat-value></formatted-amount>
         </template>
       </s-table-column>
-      <s-table-column width="100">
-        <template #header>
-          <span>1D %</span>
-        </template>
+      <s-table-column width="100" label="1D %">
         <template #default="{ row }">
-          <price-change :value="row.priceChange"></price-change>
+          <price-change v-if="row.priceChange != null" :value="row.priceChange"></price-change>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
-      <s-table-column width="176">
-        <template #header>
-          <span>{{ t('orderBook.tradingPair.status') }}</span>
-        </template>
+      <s-table-column width="176" :label="t('orderBook.tradingPair.status')">
         <template #default="{ row }">
-          <span :class="calculateColor(row.status)">{{ mapBookStatus(row.status) }}</span>
-          <s-tooltip
-            border-radius="mini"
-            :content="getTooltipText(row.status)"
-            placement="top"
-            tabindex="-1"
-            class="status-tooltip"
-          >
-            <button class="status-tooltip__trigger" type="button" @click="handleClickStatusTooltip">
+          <span :class="row.color">{{ row.label }}</span>
+          <s-tooltip border-radius="mini" :content="row.tooltip" placement="top" tabindex="-1" class="status-tooltip">
+            <button class="status-tooltip__trigger" type="button" @click.stop>
               <s-icon name="info-16" size="14px"></s-icon>
             </button>
           </s-tooltip>
@@ -71,204 +51,79 @@
 </template>
 
 <script setup lang="ts">
-import { OrderBookStatus } from '@sora-substrate/liquidity-proxy';
-import { FPNumber } from '@sora-substrate/sdk';
-import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
-import PriceChange from '@/components/shared/PriceChange.vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { useOrderBookPairList } from '@/composables/useOrderBookPairList';
+import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
+import PriceChange from '@/components/shared/PriceChange.vue';
+import { orderBookPrecision } from '@/composables/useOrderBook.utils';
 import { useTranslation } from '@/composables/useTranslation';
 import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import { OrderBookStatus, type OrderBookId } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 import { useAssetsStore } from '@/stores/assets';
-import { getBookDecimals } from '@/utils/orderBook';
+import { useOrderBookStore } from '@/stores/orderBook';
 
-import type { OrderBookId } from '@sora-substrate/liquidity-proxy';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Nullable } from '@/types/common';
-
-interface BookFields {
-  id: OrderBookId;
-  pair: string;
-  baseAsset?: Nullable<AccountAsset>;
-  targetAsset?: Nullable<AccountAsset>;
-  price: string;
-  priceChange: FPNumber;
-  volumeNumber: number;
-  volume: string;
-  status: string;
-}
-
-const emit = defineEmits<{ (event: 'close'): void }>();
-
+const emit = defineEmits<{ close: [] }>();
 const { t } = useTranslation();
 const route = useRoute();
 const router = useRouter();
-const assetsStore = useAssetsStore();
-const { orderBooks, orderBooksStats, selectOrderBook } = useOrderBookPairList();
+const assets = useAssetsStore();
+const book = useOrderBookStore();
 
-const getTooltipText = (status: OrderBookStatus): string => {
-  switch (status) {
-    case OrderBookStatus.Trade:
-      return t('orderBook.tooltip.bookStatus.active');
-    case OrderBookStatus.PlaceAndCancel:
-      return t('orderBook.tooltip.bookStatus.placeable');
-    case OrderBookStatus.OnlyCancel:
-      return t('orderBook.tooltip.bookStatus.cancelable');
-    case OrderBookStatus.Stop:
-      return t('orderBook.tooltip.bookStatus.inactive');
-    default:
-      return t('unknownErrorText');
-  }
+const statuses = {
+  [OrderBookStatus.Trade]: { key: 'active', color: 'status-live' },
+  [OrderBookStatus.PlaceAndCancel]: { key: 'placeable', color: 'status-live' },
+  [OrderBookStatus.OnlyCancel]: { key: 'cancelable', color: 'status-stop' },
+  [OrderBookStatus.Stop]: { key: 'inactive', color: 'status-stop' },
 };
 
-const mapBookStatus = (status: OrderBookStatus): string => {
-  switch (status) {
-    case OrderBookStatus.Trade:
-      return t('orderBook.bookStatus.active');
-    case OrderBookStatus.PlaceAndCancel:
-      return t('orderBook.bookStatus.placeable');
-    case OrderBookStatus.OnlyCancel:
-      return t('orderBook.bookStatus.cancelable');
-    case OrderBookStatus.Stop:
-      return t('orderBook.bookStatus.inactive');
-    default:
-      return t('unknownErrorText');
-  }
-};
+/** Keep the existing descending status and DEX order, comparing volumes before display rounding. */
+const tableItems = computed(() =>
+  Object.entries(book.orderBooks)
+    .filter(([key]) => key)
+    .map(([key, { orderBookId: id, status, tickSize }]) => {
+      const stats = book.orderBooksStats[key];
+      const baseAsset = assets.assetDataByAddress(id.base);
+      const targetAsset = assets.assetDataByAddress(id.quote);
+      const price = stats?.price?.toLocaleString(orderBookPrecision(tickSize)) ?? null;
+      const display = statuses[status];
 
-const calculateColor = (status: OrderBookStatus): string | undefined => {
-  if ([OrderBookStatus.Trade, OrderBookStatus.PlaceAndCancel].includes(status)) {
-    return 'status-live';
-  }
+      return {
+        id,
+        baseAsset,
+        targetAsset,
+        status,
+        pair: `${baseAsset?.symbol ?? id.base}-${targetAsset?.symbol ?? id.quote}`,
+        price,
+        priceChange: price === null ? null : stats.priceChange,
+        volume: stats?.volume ?? FPNumber.ZERO,
+        label: t(display ? `orderBook.bookStatus.${display.key}` : 'unknownErrorText'),
+        tooltip: t(display ? `orderBook.tooltip.bookStatus.${display.key}` : 'unknownErrorText'),
+        color: display?.color,
+      };
+    })
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status > b.status ? -1 : 1;
+      return b.id.dexId - a.id.dexId || b.volume.value.comparedTo(a.volume.value) || 0;
+    })
+);
 
-  if ([OrderBookStatus.OnlyCancel, OrderBookStatus.Stop].includes(status)) {
-    return 'status-stop';
-  }
-
-  return undefined;
-};
-
-/**
- * Builds the formatted list of trading pairs shown in the popover, sorted by status and volume.
- */
-const tableItems = computed<BookFields[]>(() => {
-  return Object.entries(orderBooks.value).reduce<BookFields[]>((buffer, [orderBookKey, value]) => {
-    if (!orderBookKey) return buffer;
-
-    const { base, quote } = value.orderBookId;
-    const decimals = getBookDecimals(value);
-    const stats = orderBooksStats.value[orderBookKey];
-    const price = (stats?.price ?? FPNumber.ZERO).dp(decimals);
-    const priceChange = stats?.priceChange ?? FPNumber.ZERO;
-    const volume = stats?.volume ?? FPNumber.ZERO;
-    const baseAsset = assetsStore.assetDataByAddress(base);
-    const targetAsset = assetsStore.assetDataByAddress(quote);
-
-    const row: BookFields = {
-      id: value.orderBookId,
-      baseAsset,
-      targetAsset,
-      pair: `${baseAsset?.symbol}-${targetAsset?.symbol}`,
-      status: value.status,
-      price: price.toLocaleString(),
-      priceChange,
-      volumeNumber: volume.toNumber(),
-      volume: volume.toLocaleString(),
-    };
-
-    const insertIndex = buffer.findIndex(
-      (item) =>
-        row.status > item.status ||
-        (row.status === item.status && row.id.dexId > item.id.dexId) ||
-        (row.status === item.status && row.id.dexId === item.id.dexId && row.volumeNumber > item.volumeNumber)
-    );
-
-    if (insertIndex !== -1) {
-      buffer.splice(insertIndex, 0, row);
-    } else {
-      buffer.push(row);
-    }
-
-    return buffer;
-  }, []);
-});
-
-/**
- * Selects the chosen order book and closes the popover.
- */
-const chooseBook = (row: BookFields): void => {
-  selectOrderBook(row.id);
-  const routeName = (route.name as string) || 'OrderBook';
-  void router.replace({
-    name: routeName,
-    params: {
-      first: row.id.base,
-      second: row.id.quote,
-    },
-  });
+/** Select the same market in the store and route before closing the picker. */
+function chooseBook({ id }: { id: OrderBookId }) {
+  book.setCurrentOrderBook(id);
+  void router.replace({ name: route.name || 'OrderBook', params: { first: id.base, second: id.quote } });
   emit('close');
-};
-
-const handleClickStatusTooltip = (event?: Event): void => {
-  event?.stopPropagation();
-};
-
-defineExpose({
-  tableItems,
-  chooseBook,
-  getTooltipText,
-  mapBookStatus,
-  calculateColor,
-});
+}
 </script>
 
 <style lang="scss">
-.orderbook-whitelist {
-  &-table {
-    width: 700px;
-    border-bottom-left-radius: var(--s-border-radius-small);
-    border-bottom-right-radius: var(--s-border-radius-small);
-    display: flex;
-    flex-flow: column nowrap;
-    flex: 1;
-
-    // overwrite table styles
-    .el-table__body-wrapper {
-      height: 400px;
-      background-color: var(--s-color-utility-body);
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
-
-    .el-table__header-wrapper {
-      .el-table__header thead th {
-        background-color: rgba(231, 218, 221, 0.45);
-        .cell {
-          font-weight: 400 !important;
-        }
-      }
-    }
-
-    tr.el-table__row {
-      background-color: var(--s-color-utility-body);
-    }
-  }
-}
-
-.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
-  background-color: rgba(42, 23, 31, 0.06);
-  cursor: pointer;
-}
-
 .order-book-popover {
+  $row-height: 56px;
+
   width: 700px;
-  background-color: var(--s-color-utility-body);
-  border-radius: var(--s-border-radius-small);
+  max-width: 100%;
 
   @include tablet(true) {
     width: 624px;
@@ -278,23 +133,52 @@ defineExpose({
     width: 370px;
   }
 
-  .cell {
+  &__title {
     display: flex;
     align-items: center;
-
-    .book-pair {
-      display: inline-block;
-      font-weight: 500;
-    }
+    gap: $inner-spacing-mini;
+    padding: $inner-spacing-mini $basic-spacing $inner-spacing-medium;
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 24px;
   }
 
-  .price {
-    color: var(--s-color-status-info);
+  // Fit the 48px header and seven rows when space permits. Only the table scrolls.
+  .orderbook-whitelist-table {
+    max-height: min(48px + 7 * $row-height, 70dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .s-table__header-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .s-table__th {
+    background-color: var(--s-color-base-border-secondary);
+    color: var(--s-color-base-content-secondary);
+  }
+
+  .s-table__td {
+    height: $row-height;
+    padding-block: $inner-spacing-mini;
+  }
+
+  .s-table-cell-default__content {
+    display: flex;
+    align-items: center;
+  }
+
+  .book-pair {
+    font-weight: 500;
+    word-break: normal;
   }
 
   .status-tooltip {
-    margin-left: $inner-spacing-mini;
-    margin-bottom: 3px;
+    display: flex;
+    margin-inline-start: $inner-spacing-mini;
 
     &__trigger {
       display: inline-flex;
@@ -310,19 +194,6 @@ defineExpose({
     }
   }
 
-  &__title {
-    height: 40px;
-    line-height: 40px;
-    font-weight: 500;
-    font-size: 17px;
-    margin-left: $basic-spacing;
-    color: var(--s-color-base-content-primary);
-
-    .el-tooltip {
-      margin-left: $inner-spacing-mini;
-    }
-  }
-
   .status-live {
     color: var(--status-day-success, #34ad87);
     text-transform: uppercase;
@@ -333,18 +204,6 @@ defineExpose({
     color: var(--status-day-error, #f754a3);
     text-transform: uppercase;
     font-weight: 600;
-  }
-}
-
-[design-system-theme='dark'] {
-  .orderbook-whitelist {
-    &-table {
-      .el-table__header-wrapper {
-        .el-table__header thead th {
-          background-color: #693d81;
-        }
-      }
-    }
   }
 }
 </style>

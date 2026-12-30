@@ -2,8 +2,12 @@ import { nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useDialogVisibility } from '@/composables/useDialog';
+import { useDialogVisibility as useWalletDialog } from '@/lib/soraneo-wallet/src/composables/useDialog';
 
-describe('useDialogVisibility', () => {
+describe.each([
+  ['app', useDialogVisibility],
+  ['wallet', useWalletDialog],
+] as const)('%s useDialogVisibility', (_, useDialogVisibility) => {
   it('syncs internal visibility from the prop ref and updates it on prop changes', async () => {
     const propVisible = ref(false);
     const dialog = useDialogVisibility(propVisible);
@@ -50,5 +54,19 @@ describe('useDialogVisibility', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(dialog.isVisible.value).toBe(false);
     expect(propVisible.value).toBe(false);
+  });
+
+  it('does not echo an extra change when the parent accepts the emitted value', async () => {
+    const parent = ref(false);
+    const emit = vi.fn((value: boolean) => {
+      parent.value = value;
+    });
+    const dialog = useDialogVisibility(parent, { emit });
+    dialog.setVisible(true);
+    await nextTick();
+    dialog.closeDialog();
+    await nextTick();
+    expect(emit.mock.calls).toEqual([[true], [false]]);
+    expect(parent.value).toBe(false);
   });
 });

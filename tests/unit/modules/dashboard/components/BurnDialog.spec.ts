@@ -1,272 +1,115 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import {
+  alertMock,
+  api,
+  expectFeeRequired,
+  expectPreciseSlider,
+  installAlert,
+  invalidAmounts,
+  resetDialog,
+  token,
+  wallet,
+  withNotifications,
+} from './assetDialog';
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import BurnDialog from '@/modules/dashboard/components/BurnDialog.vue';
-import { Operation } from '@sora-substrate/sdk';
 
-const walletMocks = vi.hoisted(() => ({
-  burnMock: vi.fn(),
-}));
-
-const storeStateMocks = vi.hoisted(() => ({
-  networkFees: {
-    Burn: '1',
-  } as Record<string, string>,
-  accountXor: { balance: { transferable: '10' } } as { balance: { transferable: string } } | null,
-}));
-
-const transactionMocks = vi.hoisted(() => ({
-  loading: { value: false },
-  withNotifications: vi.fn(async (handler: () => unknown | Promise<unknown>) => {
-    await handler();
-    return { submitted: true };
-  }),
-}));
-
-const formattedAmountMocks = vi.hoisted(() => {
-  const createFp = (input: string | number) => {
-    const value = Number(input);
-    return {
-      value,
-      sub(other: ReturnType<typeof createFp>) {
-        return createFp(value - other.value);
-      },
-      mul(n: number) {
-        return createFp(value * n);
-      },
-      div(other: ReturnType<typeof createFp>) {
-        return createFp(value / other.value);
-      },
-      toNumber(_precision?: number) {
-        return value;
-      },
-      toString() {
-        return String(value);
-      },
-      isLtZero() {
-        return value < 0;
-      },
-      isZero() {
-        return value === 0;
-      },
-    };
-  };
-
-  return {
-    Zero: createFp(0),
-    getFPNumber: vi.fn((input: string | number) => createFp(input)),
-    getFPNumberFromCodec: vi.fn((input: string | number) => createFp(input)),
-    formatCodecNumber: vi.fn((value: string) => `formatted-${value}`),
-    getFiatAmountByCodecString: vi.fn((value: string) => `fiat-${value}`),
-  };
-});
-
-const isMaxButtonAvailableMock = vi.hoisted(() => vi.fn(() => true));
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      DialogBase: {
-        name: 'DialogBaseStub',
-        props: {
-          visible: {
-            type: Boolean,
-            default: false,
-          },
-          title: {
-            type: String,
-            default: '',
-          },
-          tooltip: {
-            type: String,
-            default: '',
-          },
-        },
-        emits: ['update:visible'],
-        setup:
-          (_props, { slots }) =>
-          () =>
-            slots.default?.(),
-      },
-      InfoLine: {
-        name: 'InfoLineStub',
-        setup: () => () => null,
-      },
-    },
-    api: {
-      assets: {
-        burn: walletMocks.burnMock,
-      },
-    },
-    WALLET_CONSTS: {
-      HiddenValue: '***',
-    },
-  });
-});
-
-vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
-  default: {
-    name: 'TokenInputStub',
-    props: {
-      modelValue: {
-        type: String,
-        default: '',
-      },
-    },
-    emits: ['update:modelValue', 'max', 'slide'],
-    setup: () => () => null,
-  },
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get networkFees() {
-      return storeStateMocks.networkFees;
-    },
-  }),
-}));
-
-vi.mock('@/stores/assets', () => ({
-  useAssetsStore: () => ({
-    get xor() {
-      return storeStateMocks.accountXor;
-    },
-  }),
-}));
-
-vi.mock('@/composables/useTransaction', () => ({
-  useTransaction: () => ({
-    loading: transactionMocks.loading,
-    withNotifications: transactionMocks.withNotifications,
-  }),
-  __mocks: transactionMocks,
-}));
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string, params?: Record<string, string>) => {
-      if (key === 'insufficientBalanceText') {
-        return `insufficient-${params?.tokenSymbol ?? ''}`;
-      }
-      return key;
-    },
-  }),
-}));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => formattedAmountMocks,
-  __mocks: formattedAmountMocks,
-}));
-
-vi.mock('@/utils', () => ({
-  isMaxButtonAvailable: isMaxButtonAvailableMock,
-}));
-
-let burnMock: ReturnType<typeof vi.fn>;
-let wrapperStoreState: typeof storeStateMocks;
-let wrapperTransactionState: typeof transactionMocks;
-
+/** Open the burn form with ten tokens unless a case needs a different balance or precision. */
 const mountComponent = (props: Record<string, unknown> = {}) =>
   mount(BurnDialog, {
-    props: {
-      visible: true,
-      balance: '10',
-      editableFiat: false,
-      asset: {
-        address: '0x01',
-        symbol: 'TKN',
-        decimals: 18,
-      },
-      ...props,
-    },
-    global: {
-      stubs: {
-        's-button': {
-          props: {
-            disabled: { type: Boolean, default: false },
-          },
-          emits: ['click'],
-          template: '<button class="action-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
-        },
-        's-tooltip': { template: '<span><slot /></span>' },
-        's-icon': { template: '<i />' },
-      },
-    },
+    props: { visible: true, asset: token, balance: '10000000000000000000', ...props },
+    global: { plugins: [installAlert] },
   });
 
-beforeEach(() => {
-  burnMock = walletMocks.burnMock;
-  wrapperStoreState = storeStateMocks;
-  wrapperTransactionState = transactionMocks;
-
-  burnMock.mockClear();
-  wrapperTransactionState.withNotifications.mockClear();
-  wrapperTransactionState.loading.value = false;
-  wrapperStoreState.networkFees[Operation.Burn] = '1';
-  wrapperStoreState.accountXor = { balance: { transferable: '10' } };
-  isMaxButtonAvailableMock.mockClear();
-});
-
 describe('BurnDialog.vue', () => {
+  beforeEach(() => resetDialog(Operation.Burn));
+
   it('disables action button when value is empty', () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    expect(exposed.disabled.value).toBe(true);
+    expect(mountComponent().vm.disabled).toBe(true);
   });
 
   it('submits burn transaction when form is valid', async () => {
     const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
+    wrapper.vm.value = '5';
+    await wrapper.vm.handleBurn();
 
-    exposed.value.value = '5';
-    await exposed.handleBurn();
-
-    expect(wrapperTransactionState.withNotifications).toHaveBeenCalledTimes(1);
-    expect(burnMock).toHaveBeenCalledWith(expect.objectContaining({ address: '0x01' }), '5');
-    expect(exposed.isVisible.value).toBe(false);
-    expect(wrapper.emitted()['update:visible']).toBeTruthy();
+    expect(withNotifications).toHaveBeenCalledTimes(1);
+    expect(api.assets.burn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ address: '0x01' }), '5');
+    expect(wrapper.vm.isVisible).toBe(false);
+    expect(wrapper.emitted('update:visible')).toEqual([[false]]);
   });
 
   it('keeps the burn dialog open when submission is rejected', async () => {
-    wrapperTransactionState.withNotifications.mockImplementationOnce(async (handler) => {
-      await handler();
+    withNotifications.mockImplementationOnce(async (submit) => {
+      await submit();
       return { submitted: false };
     });
     const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    exposed.value.value = '5';
+    wrapper.vm.value = '5';
+    await wrapper.vm.handleBurn();
 
-    await exposed.handleBurn();
-
-    expect(burnMock).toHaveBeenCalledTimes(1);
-    expect(exposed.isVisible.value).toBe(true);
-    expect(wrapper.emitted()['update:visible']).toBeUndefined();
+    expect(api.assets.burn).toHaveBeenCalledTimes(1);
+    expect(wrapper.vm.isVisible).toBe(true);
+    expect(wrapper.emitted('update:visible')).toBeUndefined();
   });
 
   it('shows alert when balance is insufficient', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    const alertMock = vi.fn();
-    const proxy = (wrapper.vm as any).$?.proxy as { $alert?: ReturnType<typeof vi.fn> };
-    proxy.$alert = alertMock;
+    const { vm } = mountComponent();
+    vm.value = '100';
+    await vm.handleBurn();
 
-    exposed.value.value = '100';
-
-    await exposed.handleBurn();
-
-    expect(wrapperTransactionState.withNotifications).not.toHaveBeenCalled();
+    expect(withNotifications).not.toHaveBeenCalled();
     expect(alertMock).toHaveBeenCalledWith('insufficient-TKN', { title: 'errorText' });
-    expect(exposed.isVisible.value).toBe(true);
+    expect(vm.isVisible).toBe(true);
   });
 
   it('resets value using helper', () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
+    const { vm } = mountComponent();
+    vm.value = '9';
+    vm.resetForm();
+    expect(vm.value).toBe('');
+  });
 
-    exposed.value.value = '9';
-    exposed.resetForm();
+  it('blocks a missing Burn quote and permits an explicit zero', () => {
+    expectFeeRequired(Operation.Burn, () => {
+      const { vm } = mountComponent();
+      vm.value = '1';
+      return vm;
+    });
+  });
 
-    expect(exposed.value.value).toBe('');
+  it.each(invalidAmounts)('rejects inexact or invalid amounts %s', async (value) => {
+    const { vm } = mountComponent();
+    vm.value = value;
+    expect(vm.disabled).toBe(true);
+    await vm.handleBurn();
+    expect(withNotifications).not.toHaveBeenCalled();
+  });
+
+  it('keeps the XOR fee available for Max, the slider and manual amounts', () => {
+    wallet.accountAssetsAddressTable[XOR.address].balance.transferable = '1000000000010';
+    const { vm } = mountComponent({ asset: XOR, balance: '1000000000010' });
+    vm.handleMaxValue();
+    expect(vm.value).toBe('0.000000000000000009');
+    expect(vm.disabled).toBe(false);
+    vm.value = '0.00000000000000001';
+    expect(vm.disabled).toBe(true);
+    vm.handlePercentChange(50);
+    expect(vm.value).toBe('0.000000000000000004');
+  });
+
+  it('keeps the final base unit visible in the slider percentage', async () => {
+    await expectPreciseSlider(mountComponent({ balance: '100000000000000000000000' }));
+  });
+
+  it('floors a percentage only after multiplying an indivisible balance', () => {
+    const wrapper = mountComponent({ asset: { ...token, symbol: 'NFT', decimals: 0 }, balance: '7' });
+    wrapper.getComponent({ name: 'TokenInputStub' }).vm.$emit('slide', '50');
+    expect(wrapper.vm.value).toBe('3');
+    wrapper.vm.value = '3.1';
+    expect(wrapper.vm.disabled).toBe(true);
   });
 });

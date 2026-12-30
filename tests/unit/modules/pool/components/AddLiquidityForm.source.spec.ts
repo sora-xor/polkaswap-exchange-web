@@ -11,13 +11,7 @@ describe('AddLiquidity Form source', () => {
     expect(addLiquidityFormSource).not.toContain('const selectToken = async (token: AccountAsset) => {');
   });
 
-  it('uses direct local and shared imports instead of the lazy registries', () => {
-    expect(addLiquidityFormSource).not.toContain('lazyComponent(');
-    expect(addLiquidityFormSource).not.toContain('poolLazyComponent(');
-    expect(addLiquidityFormSource).not.toContain('Components.');
-    expect(addLiquidityFormSource).not.toContain('PoolComponents.');
-    expect(addLiquidityFormSource).not.toContain("from '@/router'");
-    expect(addLiquidityFormSource).not.toContain("from '@/modules/pool/router'");
+  it('imports the form controls and dialogs directly', () => {
     expect(addLiquidityFormSource).toContain(
       "import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';"
     );
@@ -41,12 +35,13 @@ describe('AddLiquidity Form source', () => {
 
   it('guards confirmation dismissal with the transaction submission result', () => {
     expect(addLiquidityFormSource).toContain('const result = await withNotifications(async () => {');
-    expect(addLiquidityFormSource).toContain('if (result.submitted) {\n    confirmDialogVisible.value = false;');
+    expect(addLiquidityFormSource).toMatch(/if \(result\.submitted\) \{\s+confirmDialogVisible\.value = false;/);
   });
 
   it('shows the fee for the current add-liquidity or create-pair operation', () => {
     expect(addLiquidityFormSource).toContain(':fee="nextOperationFormattedFee"');
-    expect(addLiquidityFormSource).toContain('formatCodecNumber(networkFee.value)');
+    expect(addLiquidityFormSource).toContain('nextOperationFormattedFee = poolTokenPair.formattedFee');
+    expect(addLiquidityFormSource).toContain(':formatted-fee="nextOperationFormattedFee"');
     expect(addLiquidityFormSource).not.toContain('removeLiquidityFormattedFee');
   });
 });

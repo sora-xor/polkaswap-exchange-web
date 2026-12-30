@@ -70,7 +70,7 @@
 </template>
 
 <script lang="ts">
-import { api, type WithKeyring } from '@sora-substrate/sdk';
+import { api, type WithKeyring } from '@/lib/substrate/sdk';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 
 import { useLoading } from '../../composables/useLoading';
@@ -170,7 +170,9 @@ export default {
   setup(props) {
     const walletStore = useWalletStore();
     const { t, withAppNotification, withAppAlert } = useNotification();
-    const { loading, withLoading, withChainApi } = useLoading();
+    const { loading, withLoading } = useLoading();
+    // Waiting for WalletConnect's chain ID must leave local account forms usable.
+    const { withChainApi } = useLoading();
 
     const step = ref<LoginStep>(LoginStep.AccountList);
     const accountLoginVisibility = ref(false);

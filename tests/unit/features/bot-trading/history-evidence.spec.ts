@@ -22,7 +22,8 @@ const GENESIS = `0x${'a'.repeat(64)}`;
 const HOUR = 3_600_000;
 const END = Date.UTC(2026, 8, 13, 12);
 const OPTIONS = { startAt: END - HOUR, endAt: END };
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
 vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({

@@ -1,33 +1,39 @@
-import { FPNumber as MathFPNumber } from '@sora-substrate/math';
-import { FPNumber as SDKFPNumber } from '@sora-substrate/sdk';
+import { FPNumber as MathFPNumber } from '@/lib/substrate/math';
+import { FPNumber as SDKFPNumber } from '@/lib/substrate/sdk';
 import { defineStore } from 'pinia';
 import { firstValueFrom } from 'rxjs';
 
 import { ZeroStringValue } from '@/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { getPoolsApyObject, createPoolsApySubscription } from '@/indexer/queries/pool/apy';
-import { normalizeSupportedPoolBasePair } from '@/modules/pool/utils/basePairs';
+import {
+  isSupportedPoolBaseAsset,
+  isSupportedPoolBasePair,
+  normalizeSupportedPoolBasePair,
+} from '@/modules/pool/utils/basePairs';
 import { useAssetsStore } from '@/stores/assets';
 import { useDemeterFarmingStore } from '@/stores/demeterFarming';
-import type {
-  AddLiquidityState,
-  AddLiquidityFocusedField,
-  LiquidityParams,
-  PoolState,
-  RemoveLiquidityFocusedField,
-  RemoveLiquidityState,
-} from '@/stores/pool/types';
+import type { AddLiquidityState, LiquidityParams, PoolState, RemoveLiquidityState } from '@/stores/pool/types';
+import { AddLiquidityFocusedField, RemoveLiquidityFocusedField } from '@/stores/pool/types';
 import { useSettingsStore } from '@/stores/settings';
+import { isBalanceCodec, parseAssetAmount } from '@/lib/soraneo-wallet/src/util/assetAmount';
+import {
+  checkedDepositQuote,
+  depositCounterpart,
+  depositUnits,
+  MIN_BASE_DEPOSIT,
+} from '@/lib/substrate/sdk/poolXyk/deposit';
+import { withdrawalOutput } from '@/lib/substrate/sdk/poolXyk/withdrawal';
 import { useWalletStore } from '@/stores/wallet';
 import type { Nullable } from '@/types/common';
 import { TokenBalanceSubscriptions } from '@/utils/subscriptions';
 import { waitForAccountPair, waitUntil } from '@/utils';
 
 import type { PoolApyObject } from '@/lib/soraneo-wallet/src/services/indexer/types';
-import type { AccountBalance, Asset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLockedPool } from '@sora-substrate/sdk/build/ceresLiquidityLocker/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { CodecString } from '@sora-substrate/sdk';
+import type { AccountBalance, Asset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { AccountLockedPool } from '@/lib/substrate/sdk/ceresLiquidityLocker/types';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
+import type { CodecString } from '@/lib/substrate/sdk';
 import type { Subscription } from 'rxjs';
 
 type PoolStoreState = PoolState & {
@@ -39,7 +45,7 @@ const EMPTY_ACCOUNT_LIQUIDITY = Object.freeze([]) as readonly AccountLiquidity[]
 const EMPTY_ACCOUNT_LOCKED_LIQUIDITY = Object.freeze([]) as readonly AccountLockedPool[];
 const EMPTY_POOL_APY_OBJECT = Object.freeze({}) as PoolApyObject;
 
-type AccountSubscriptionKind = 'list' | 'updates' | 'locked' | 'apy' | `${AddLiquidityFocusedField}`;
+type AccountSubscriptionKind = 'list' | 'updates' | 'locked' | 'apy' | 'pair' | 'route' | `${AddLiquidityFocusedField}`;
 const accountSubscriptionGenerations = new WeakMap<object, Map<AccountSubscriptionKind, number>>();
 
 /** Invalidates pending pool work before replacing an account-specific subscription. */
@@ -76,10 +82,10 @@ const buildAddLiquidityState = (): AddLiquidityState => ({
   reserve: null,
   reserveSubscription: null,
   minted: ZeroStringValue,
-  totalSupply: ZeroStringValue,
+  totalSupply: null,
   totalSupplySubscription: null,
   focusedField: null,
-  isAvailable: false,
+  isAvailable: null,
   availabilitySubscription: null,
 });
 
@@ -173,6 +179,124 @@ const normalizePoolApy = (value: Nullable<PoolApyObject>): PoolApyObject =>
 
 const toSdkFPNumber = (value: MathFPNumber | SDKFPNumber): SDKFPNumber => new SDKFPNumber(value.toString());
 
+type DepositSelection = Pick<PoolStore, 'addLiquidity' | 'addLiquidityFirstToken' | 'addLiquiditySecondToken'>;
+
+/** Use the same base-first pair for subscriptions and deposit validation. */
+function getDepositPair(store: DepositSelection): readonly [string, string] | null {
+  const first = store.addLiquidityFirstToken?.address;
+  const second = store.addLiquiditySecondToken?.address;
+  if (!first || !second || !isSupportedPoolBaseAsset(first) || !isSupportedPoolBasePair(first, second)) return null;
+  return [first, second];
+}
+
+/** Quote both price directions from the same two natural-unit inputs. */
+function getDepositPrice(store: DepositSelection, reversed: boolean): string {
+  const { addLiquidityFirstToken: first, addLiquiditySecondToken: second, addLiquidity } = store;
+  if (!first || !second) return ZeroStringValue;
+  return api.divideAssets(first, second, addLiquidity.firstTokenValue, addLiquidity.secondTokenValue, reversed);
+}
+
+/** Apply SORA v2 fixed-point product rounding before decoding the other token in its own units. */
+const getCounterDeposit = (
+  value: string,
+  input: Asset,
+  output: Asset,
+  inputReserve: CodecString,
+  outputReserve: CodecString
+): string => {
+  if (!isBalanceCodec(inputReserve) || !isBalanceCodec(outputReserve)) return '';
+  const counter = depositCounterpart(depositUnits(value, input.decimals), BigInt(inputReserve), BigInt(outputReserve));
+  return counter > 0n ? SDKFPNumber.fromCodecValue(counter, output.decimals).toString() : '';
+};
+
+/** Only existing pools have a reserve ratio. Keep both inputs editable for a new pool. */
+function updateCounterDeposit(store: PoolStore, output: AddLiquidityFocusedField): void {
+  if (!store.addLiquidityIsNotFirstLiquidityProvider) return;
+  const { addLiquidity } = store;
+  const reversed = output === AddLiquidityFocusedField.First;
+  const value = reversed ? addLiquidity.secondTokenValue : addLiquidity.firstTokenValue;
+  if (!value) {
+    addLiquidity[output] = '';
+    return;
+  }
+
+  const { addLiquidityFirstToken: first, addLiquiditySecondToken: second } = store;
+  if (!first || !second) return;
+  const { addLiquidityReserveA: reserveA, addLiquidityReserveB: reserveB } = store;
+  addLiquidity[output] = reversed
+    ? getCounterDeposit(value, second, first, reserveB, reserveA)
+    : getCounterDeposit(value, first, second, reserveA, reserveB);
+}
+
+/** Apply the same SORA v2 withdrawal rounding as the SDK, then decode each asset in its own units. */
+function removalOutputs(
+  position: Nullable<AccountLiquidity>,
+  first: Nullable<Asset>,
+  second: Nullable<Asset>,
+  burn: SDKFPNumber
+): [SDKFPNumber, SDKFPNumber] {
+  if (
+    !position ||
+    !first?.decimals ||
+    !second?.decimals ||
+    !burn.isFinity() ||
+    !burn.isGtZero() ||
+    !isBalanceCodec(position.totalSupply) ||
+    !isBalanceCodec(position.reserveA) ||
+    !isBalanceCodec(position.reserveB)
+  )
+    return [SDKFPNumber.ZERO, SDKFPNumber.ZERO];
+  const supply = BigInt(position.totalSupply);
+  const amount = BigInt(burn.toCodecString());
+  return [
+    SDKFPNumber.fromCodecValue(withdrawalOutput(amount, BigInt(position.reserveA), supply), first.decimals),
+    SDKFPNumber.fromCodecValue(withdrawalOutput(amount, BigInt(position.reserveB), supply), second.decimals),
+  ];
+}
+
+/** Use the nominal reserve ratio for a typed amount. Only exact Max can consume the full unlocked balance. */
+function removalByAmount(
+  value: string,
+  max: SDKFPNumber,
+  available: SDKFPNumber,
+  reserve: string,
+  supply: string
+): bigint {
+  const amount = parseAssetAmount(value, max.precision);
+  if (
+    !amount ||
+    !max.isGtZero() ||
+    !available.isGtZero() ||
+    SDKFPNumber.gt(amount, max) ||
+    !isBalanceCodec(reserve) ||
+    !isBalanceCodec(supply) ||
+    !BigInt(reserve)
+  )
+    return 0n;
+  const unlocked = BigInt(available.toCodecString());
+  if (SDKFPNumber.eq(amount, max)) return unlocked;
+  const share = (BigInt(amount.toCodecString()) * BigInt(supply)) / BigInt(reserve);
+  return share < unlocked ? share : 0n;
+}
+
+/** The SDK divides natural amounts, while account liquidity holds each token's codec balance. */
+const getRemovalPrice = (
+  liquidity: Nullable<AccountLiquidity>,
+  first: Nullable<Asset>,
+  second: Nullable<Asset>,
+  reversed: boolean
+): string => {
+  if (!(liquidity && first && second)) return ZeroStringValue;
+
+  return api.divideAssets(
+    first,
+    second,
+    SDKFPNumber.fromCodecValue(liquidity.firstBalance, first.decimals).toString(),
+    SDKFPNumber.fromCodecValue(liquidity.secondBalance, second.decimals).toString(),
+    reversed
+  );
+};
+
 /**
  * Pool discovery depends on DEX metadata because the SDK builds account-pool queries
  * from the known base-asset ids. On cold loads the account can restore before that
@@ -196,7 +320,7 @@ export const usePoolStore = defineStore('pool-legacy', {
       return (baseAsset: string, poolAsset: string) => {
         return state.accountLockedLiquidity.reduce((value, accountLockedPool) => {
           if (accountLockedPool.assetA === baseAsset && accountLockedPool.assetB === poolAsset) {
-            return value.add(accountLockedPool.poolTokens);
+            return value.add(accountLockedPool.poolTokens.toString());
           }
           return value;
         }, MathFPNumber.ZERO);
@@ -238,31 +362,47 @@ export const usePoolStore = defineStore('pool-legacy', {
         this.addLiquidity.secondTokenAddress
       );
     },
+    /** A pending read, stream failure or partial pool update cannot authorize pair creation. */
+    addLiquidityReady(state): boolean {
+      const { isAvailable, reserve, totalSupply } = state.addLiquidity;
+      if (
+        typeof isAvailable !== 'boolean' ||
+        reserve?.length !== 2 ||
+        !isBalanceCodec(totalSupply) ||
+        !reserve.every(isBalanceCodec)
+      )
+        return false;
+      if (!getDepositPair(this)) return false;
+      if (!BigInt(totalSupply)) return reserve.every((value) => BigInt(value) === 0n);
+      return isAvailable && this.addLiquidityIsNotFirstLiquidityProvider;
+    },
     addLiquidityIsAvailable(state): boolean {
-      return state.addLiquidity.isAvailable && !!state.addLiquidity.reserve?.length;
+      return state.addLiquidity.isAvailable === true && this.addLiquidityReady;
     },
     addLiquidityIsNotFirstLiquidityProvider(): boolean {
-      return (
-        !!this.addLiquidity.reserve?.length && +this.addLiquidityReserveA !== 0 && +this.addLiquidityReserveB !== 0
+      return [this.addLiquidityReserveA, this.addLiquidityReserveB].every(
+        (value) => isBalanceCodec(value) && BigInt(value) > 0n
       );
     },
+    /** Quote the exact deposit that could be signed with the current bounds. */
     addLiquidityMinted(): CodecString {
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return ZeroStringValue;
-
-      const [minted] = api.poolXyk.estimatePoolTokensMinted(
-        firstToken,
-        secondToken,
-        this.addLiquidity.firstTokenValue,
-        this.addLiquidity.secondTokenValue,
-        this.addLiquidityReserveA,
-        this.addLiquidityReserveB,
-        this.addLiquidityTotalSupply
+      const first = this.addLiquidityFirstToken;
+      const second = this.addLiquiditySecondToken;
+      if (!this.addLiquidityReady || !first || !second) return ZeroStringValue;
+      const base = depositUnits(this.addLiquidityFirstTokenValue, first.decimals);
+      const target = depositUnits(this.addLiquiditySecondTokenValue, second.decimals);
+      const quote = checkedDepositQuote(
+        base,
+        target,
+        BigInt(this.addLiquidityReserveA),
+        BigInt(this.addLiquidityReserveB),
+        BigInt(this.addLiquidityTotalSupply),
+        useSettingsStore().slippageTolerance
       );
-
-      return minted;
+      if (!quote) return ZeroStringValue;
+      const position = this.addLiquidityLiquidityInfo?.balance;
+      if (quote.base < MIN_BASE_DEPOSIT && (!isBalanceCodec(position) || !BigInt(position))) return ZeroStringValue;
+      return quote.minted.toString();
     },
     addLiquidityShareOfPool(): string {
       const full = SDKFPNumber.HUNDRED;
@@ -270,37 +410,16 @@ export const usePoolStore = defineStore('pool-legacy', {
       const total = SDKFPNumber.fromCodecValue(this.addLiquidityTotalSupply);
       const existed = SDKFPNumber.fromCodecValue(this.addLiquidityLiquidityInfo?.balance ?? 0);
 
-      if (total.isZero() && minted.isZero()) return full.toLocaleString();
+      if (!this.addLiquidityReady) return ZeroStringValue;
+      if (total.isZero()) return minted.isZero() ? ZeroStringValue : full.toLocaleString();
 
       return minted.add(existed).div(total.add(minted)).mul(full).toLocaleString() || ZeroStringValue;
     },
     addLiquidityPrice(): string {
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return ZeroStringValue;
-
-      return api.divideAssets(
-        firstToken,
-        secondToken,
-        this.addLiquidity.firstTokenValue,
-        this.addLiquidity.secondTokenValue,
-        false
-      );
+      return getDepositPrice(this, false);
     },
     addLiquidityPriceReversed(): string {
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return ZeroStringValue;
-
-      return api.divideAssets(
-        firstToken,
-        secondToken,
-        this.addLiquidity.firstTokenValue,
-        this.addLiquidity.secondTokenValue,
-        true
-      );
+      return getDepositPrice(this, true);
     },
     removeLiquidityRemovePart(state): string {
       return state.removeLiquidity.removePart;
@@ -334,7 +453,7 @@ export const usePoolStore = defineStore('pool-legacy', {
       return this.removeLiquidityLiquidity?.reserveB ?? ZeroStringValue;
     },
     removeLiquidityLiquidityBalanceFull(): SDKFPNumber {
-      if (!this.removeLiquidityLiquidity?.balance) return SDKFPNumber.ZERO;
+      if (!isBalanceCodec(this.removeLiquidityLiquidity?.balance)) return SDKFPNumber.ZERO;
       return SDKFPNumber.fromCodecValue(this.removeLiquidityLiquidity.balance);
     },
     removeLiquidityDemeterLockedBalance(): SDKFPNumber {
@@ -379,25 +498,31 @@ export const usePoolStore = defineStore('pool-legacy', {
       const assetsStore = useAssetsStore();
       return assetsStore.assetDataByAddress(secondAddress) ?? null;
     },
-    removeLiquidityFirstTokenBalance(): SDKFPNumber {
-      if (!this.removeLiquidityLiquidity?.firstBalance) return SDKFPNumber.ZERO;
-
-      const tokenBalance = SDKFPNumber.fromCodecValue(
-        this.removeLiquidityLiquidity.firstBalance,
-        this.removeLiquidityFirstToken?.decimals
+    removeLiquidityMaxOutputs(): [SDKFPNumber, SDKFPNumber] {
+      return removalOutputs(
+        this.removeLiquidityLiquidity,
+        this.removeLiquidityFirstToken,
+        this.removeLiquiditySecondToken,
+        this.removeLiquidityLiquidityBalance
       );
-
-      return tokenBalance.mul(this.removeLiquidityLiquidityBalance).div(this.removeLiquidityLiquidityBalanceFull);
+    },
+    removeLiquidityFirstTokenBalance(): SDKFPNumber {
+      return this.removeLiquidityMaxOutputs[0];
     },
     removeLiquiditySecondTokenBalance(): SDKFPNumber {
-      if (!this.removeLiquidityLiquidity?.secondBalance) return SDKFPNumber.ZERO;
-
-      const tokenBalance = SDKFPNumber.fromCodecValue(
-        this.removeLiquidityLiquidity.secondBalance,
-        this.removeLiquiditySecondToken?.decimals
+      return this.removeLiquidityMaxOutputs[1];
+    },
+    /** The confirmation must show the output of the actual LP amount, even when an edited amount rounds down. */
+    removeLiquidityOutputs(): [SDKFPNumber, SDKFPNumber] {
+      const amount = parseAssetAmount(this.removeLiquidityLiquidityAmount, SDKFPNumber.DEFAULT_PRECISION);
+      if (!amount || SDKFPNumber.gt(amount, this.removeLiquidityLiquidityBalance))
+        return [SDKFPNumber.ZERO, SDKFPNumber.ZERO];
+      return removalOutputs(
+        this.removeLiquidityLiquidity,
+        this.removeLiquidityFirstToken,
+        this.removeLiquiditySecondToken,
+        amount
       );
-
-      return tokenBalance.mul(this.removeLiquidityLiquidityBalance).div(this.removeLiquidityLiquidityBalanceFull);
     },
     removeLiquidityShareOfPool(): string {
       const balance = this.removeLiquidityLiquidityBalanceFull;
@@ -410,22 +535,20 @@ export const usePoolStore = defineStore('pool-legacy', {
       return balance.sub(removed).div(totalSupplyAfter).mul(SDKFPNumber.HUNDRED).toLocaleString() || ZeroStringValue;
     },
     removeLiquidityPrice(): string {
-      const liquidity = this.removeLiquidityLiquidity;
-      const firstToken = this.removeLiquidityFirstToken;
-      const secondToken = this.removeLiquiditySecondToken;
-
-      if (!(liquidity && firstToken && secondToken)) return ZeroStringValue;
-
-      return api.divideAssets(firstToken, secondToken, liquidity.firstBalance, liquidity.secondBalance, false);
+      return getRemovalPrice(
+        this.removeLiquidityLiquidity,
+        this.removeLiquidityFirstToken,
+        this.removeLiquiditySecondToken,
+        false
+      );
     },
     removeLiquidityPriceReversed(): string {
-      const liquidity = this.removeLiquidityLiquidity;
-      const firstToken = this.removeLiquidityFirstToken;
-      const secondToken = this.removeLiquiditySecondToken;
-
-      if (!(liquidity && firstToken && secondToken)) return ZeroStringValue;
-
-      return api.divideAssets(firstToken, secondToken, liquidity.firstBalance, liquidity.secondBalance, true);
+      return getRemovalPrice(
+        this.removeLiquidityLiquidity,
+        this.removeLiquidityFirstToken,
+        this.removeLiquiditySecondToken,
+        true
+      );
     },
   },
   actions: {
@@ -443,70 +566,31 @@ export const usePoolStore = defineStore('pool-legacy', {
     },
     updateAddLiquidityTokenSubscription(field: AddLiquidityFocusedField): void {
       const walletStore = useWalletStore();
-      const isFirst = field === 'firstTokenValue';
+      const isFirst = field === AddLiquidityFocusedField.First;
       const token = isFirst ? this.addLiquidityFirstToken : this.addLiquiditySecondToken;
+      const balanceField = isFirst ? 'firstTokenBalance' : 'secondTokenBalance';
 
       const isCurrent = accountSubscriptionGuard(this, field);
       balanceSubscriptions.remove(field);
-      if (isFirst) this.addLiquidity.firstTokenBalance = null;
-      else this.addLiquidity.secondTokenBalance = null;
+      this.addLiquidity[balanceField] = null;
 
       if (walletStore.isLoggedIn && token?.address && !(token.address in walletStore.accountAssetsAddressTable)) {
         balanceSubscriptions.add(field, {
           token,
           updateBalance: (balance) => {
-            if (!isCurrent()) return;
-            if (isFirst) {
-              this.addLiquidity.firstTokenBalance = balance ?? null;
-            } else {
-              this.addLiquidity.secondTokenBalance = balance ?? null;
-            }
+            if (isCurrent()) this.addLiquidity[balanceField] = balance ?? null;
           },
         });
       }
     },
     updateAddLiquidityFirstTokenValue(): void {
-      const value = this.addLiquidity.secondTokenValue;
-
-      if (!this.addLiquidityIsNotFirstLiquidityProvider) return;
-
-      if (!value) {
-        this.addLiquidity.firstTokenValue = '';
-        return;
-      }
-
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return;
-
-      this.addLiquidity.firstTokenValue = new SDKFPNumber(value, secondToken.decimals)
-        .mul(SDKFPNumber.fromCodecValue(this.addLiquidityReserveA, firstToken.decimals))
-        .div(SDKFPNumber.fromCodecValue(this.addLiquidityReserveB, secondToken.decimals))
-        .toString();
+      updateCounterDeposit(this, AddLiquidityFocusedField.First);
     },
     updateAddLiquiditySecondTokenValue(): void {
-      const value = this.addLiquidity.firstTokenValue;
-
-      if (!this.addLiquidityIsNotFirstLiquidityProvider) return;
-
-      if (!value) {
-        this.addLiquidity.secondTokenValue = '';
-        return;
-      }
-
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return;
-
-      this.addLiquidity.secondTokenValue = new SDKFPNumber(value, firstToken.decimals)
-        .mul(SDKFPNumber.fromCodecValue(this.addLiquidityReserveB, secondToken.decimals))
-        .div(SDKFPNumber.fromCodecValue(this.addLiquidityReserveA, firstToken.decimals))
-        .toString();
+      updateCounterDeposit(this, AddLiquidityFocusedField.Second);
     },
     updateAddLiquidityValues(): void {
-      if (this.addLiquidity.focusedField === 'secondTokenValue') {
+      if (this.addLiquidity.focusedField === AddLiquidityFocusedField.Second) {
         this.updateAddLiquidityFirstTokenValue();
       } else {
         this.updateAddLiquiditySecondTokenValue();
@@ -616,32 +700,29 @@ export const usePoolStore = defineStore('pool-legacy', {
       this.addLiquidity.focusedField = value;
     },
     async setAddLiquidityFirstTokenAddress(address: string): Promise<void> {
-      this.addLiquidity.firstTokenAddress = address;
-      this.addLiquidity.firstTokenValue = '';
-      this.addLiquidity.secondTokenValue = '';
-
-      this.updateAddLiquidityTokenSubscription('firstTokenValue');
-      this.subscribeOnAvailability();
-      this.subscribeOnReserves();
-      this.subscribeOnTotalSupply();
+      this.selectAddLiquidityPair(address, this.addLiquidity.secondTokenAddress);
     },
     async setAddLiquiditySecondTokenAddress(address: string): Promise<void> {
-      this.addLiquidity.secondTokenAddress = address;
+      this.selectAddLiquidityPair(this.addLiquidity.firstTokenAddress, address);
+    },
+    /** Replace both sides together so a route change never subscribes to a half-updated pair. */
+    selectAddLiquidityPair(first: string, second: string): void {
+      invalidateAccountSubscription(this, 'route');
+      this.resetAddLiquiditySubscriptions();
+      this.addLiquidity.firstTokenAddress = first;
+      this.addLiquidity.secondTokenAddress = second;
       this.addLiquidity.firstTokenValue = '';
       this.addLiquidity.secondTokenValue = '';
-
-      this.updateAddLiquidityTokenSubscription('secondTokenValue');
-      this.subscribeOnAvailability();
-      this.subscribeOnReserves();
-      this.subscribeOnTotalSupply();
+      this.addLiquidity.focusedField = null;
+      this.updateAddLiquiditySubscriptions();
     },
     async setAddLiquidityFirstTokenValue(value: string): Promise<void> {
-      this.addLiquidity.focusedField = 'firstTokenValue';
+      this.addLiquidity.focusedField = AddLiquidityFocusedField.First;
       this.addLiquidity.firstTokenValue = value;
       this.updateAddLiquidityValues();
     },
     async setAddLiquiditySecondTokenValue(value: string): Promise<void> {
-      this.addLiquidity.focusedField = 'secondTokenValue';
+      this.addLiquidity.focusedField = AddLiquidityFocusedField.Second;
       this.addLiquidity.secondTokenValue = value;
       this.updateAddLiquidityValues();
     },
@@ -649,29 +730,30 @@ export const usePoolStore = defineStore('pool-legacy', {
       const firstToken = this.addLiquidityFirstToken;
       const secondToken = this.addLiquiditySecondToken;
 
-      if (!(firstToken && secondToken)) return;
+      const wallet = useWalletStore();
+      if (
+        !wallet.isLoggedIn ||
+        !wallet.address ||
+        !firstToken ||
+        !secondToken ||
+        this.addLiquidityMinted === ZeroStringValue
+      )
+        throw new Error('Invalid liquidity deposit');
 
       const settingsStore = useSettingsStore();
 
-      if (this.addLiquidityIsAvailable) {
-        await api.poolXyk.add(
-          firstToken,
-          secondToken,
-          this.addLiquidity.firstTokenValue,
-          this.addLiquidity.secondTokenValue,
-          settingsStore.slippageTolerance
-        );
-      } else {
-        await api.poolXyk.create(
-          firstToken,
-          secondToken,
-          this.addLiquidity.firstTokenValue,
-          this.addLiquidity.secondTokenValue,
-          settingsStore.slippageTolerance
-        );
-      }
+      const action = this.addLiquidityIsAvailable ? 'add' : 'create';
+      await api.poolXyk[action](
+        firstToken,
+        secondToken,
+        this.addLiquidity.firstTokenValue,
+        this.addLiquidity.secondTokenValue,
+        settingsStore.slippageTolerance
+      );
     },
     async setAddLiquidityDataFromLiquidity({ firstAddress, secondAddress }: LiquidityParams): Promise<void> {
+      const generation = invalidateAccountSubscription(this, 'route');
+      this.resetAddLiquiditySubscriptions();
       const findAssetAddress = async (address?: string): Promise<string> => {
         if (!address) return '';
 
@@ -687,22 +769,59 @@ export const usePoolStore = defineStore('pool-legacy', {
         findAssetAddress(firstAddress),
         findAssetAddress(secondAddress),
       ]);
+      if (accountSubscriptionGenerations.get(this)?.get('route') !== generation) return;
       const { firstAddress: first, secondAddress: second } = normalizeSupportedPoolBasePair({
         firstAddress: resolvedFirst,
         secondAddress: resolvedSecond,
       });
 
-      await this.setAddLiquidityFirstTokenAddress(first);
-      await this.setAddLiquiditySecondTokenAddress(second);
+      this.selectAddLiquidityPair(first, second);
     },
-    async updateAddLiquiditySubscriptions(): Promise<void> {
-      this.updateAddLiquidityTokenSubscription('firstTokenValue');
-      this.updateAddLiquidityTokenSubscription('secondTokenValue');
-      this.subscribeOnAvailability();
-      this.subscribeOnReserves();
-      this.subscribeOnTotalSupply();
+    updateAddLiquiditySubscriptions(): void {
+      this.resetAddLiquiditySubscriptions();
+      this.updateAddLiquidityTokenSubscription(AddLiquidityFocusedField.First);
+      this.updateAddLiquidityTokenSubscription(AddLiquidityFocusedField.Second);
+      const pair = getDepositPair(this);
+      if (!pair) return;
+
+      const generation = invalidateAccountSubscription(this, 'pair');
+      const current = () => accountSubscriptionGenerations.get(this)?.get('pair') === generation;
+      const clear = () => {
+        if (current()) this.resetAddLiquiditySubscriptions();
+      };
+      try {
+        this.addLiquidity.availabilitySubscription = api.poolXyk
+          .getPoolPropertiesObservable(...pair)
+          .subscribe((result) => {
+            if (!current()) return;
+            this.addLiquidity.isAvailable =
+              result === null
+                ? false
+                : Array.isArray(result) && result.length === 2 && result.every(Boolean)
+                  ? true
+                  : null;
+          }, clear);
+        if (!current()) return;
+        this.addLiquidity.reserveSubscription = api.poolXyk.getReservesObservable(...pair).subscribe((reserves) => {
+          if (!current()) return;
+          this.addLiquidity.reserve = reserves;
+          this.updateAddLiquidityValues();
+        }, clear);
+        if (!current()) return;
+        this.addLiquidity.totalSupplySubscription = api.poolXyk
+          .getTotalSupplyObservable(...pair)
+          .subscribe((supply) => {
+            if (current()) this.addLiquidity.totalSupply = supply === null ? ZeroStringValue : supply;
+          }, clear);
+      } catch {
+        clear();
+      }
     },
-    async resetAddLiquiditySubscriptions(): Promise<void> {
+    resetAddLiquiditySubscriptions(): void {
+      invalidateAccountSubscription(this, 'pair');
+      this.addLiquidity.isAvailable = null;
+      this.addLiquidity.reserve = null;
+      this.addLiquidity.totalSupply = null;
       invalidateAccountSubscription(this, 'firstTokenValue');
       invalidateAccountSubscription(this, 'secondTokenValue');
       this.addLiquidity.firstTokenBalance = null;
@@ -714,51 +833,9 @@ export const usePoolStore = defineStore('pool-legacy', {
       this.addLiquidity.totalSupplySubscription = resetSubscription(this.addLiquidity.totalSupplySubscription);
     },
     async resetAddLiquidityData(): Promise<void> {
-      await this.resetAddLiquiditySubscriptions();
+      invalidateAccountSubscription(this, 'route');
+      this.resetAddLiquiditySubscriptions();
       this.addLiquidity = buildAddLiquidityState();
-    },
-    subscribeOnAvailability(): void {
-      this.addLiquidity.availabilitySubscription = resetSubscription(this.addLiquidity.availabilitySubscription);
-
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return;
-
-      this.addLiquidity.availabilitySubscription = api.poolXyk
-        .getPoolPropertiesObservable(firstToken.address, secondToken.address)
-        .subscribe((result) => {
-          this.addLiquidity.isAvailable = !!result;
-        });
-    },
-    subscribeOnReserves(): void {
-      this.addLiquidity.reserveSubscription = resetSubscription(this.addLiquidity.reserveSubscription);
-
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return;
-
-      this.addLiquidity.reserveSubscription = api.poolXyk
-        .getReservesObservable(firstToken.address, secondToken.address)
-        .subscribe((reserves) => {
-          this.addLiquidity.reserve = reserves;
-          this.updateAddLiquidityValues();
-        });
-    },
-    subscribeOnTotalSupply(): void {
-      this.addLiquidity.totalSupplySubscription = resetSubscription(this.addLiquidity.totalSupplySubscription);
-
-      const firstToken = this.addLiquidityFirstToken;
-      const secondToken = this.addLiquiditySecondToken;
-
-      if (!(firstToken && secondToken)) return;
-
-      this.addLiquidity.totalSupplySubscription = api.poolXyk
-        .getTotalSupplyObservable(firstToken.address, secondToken.address)
-        .subscribe((totalSupply) => {
-          this.addLiquidity.totalSupply = totalSupply ?? ZeroStringValue;
-        });
     },
     setRemoveLiquidityAddresses(value: LiquidityParams): void {
       this.removeLiquidity.firstTokenAddress = value.firstAddress;
@@ -770,67 +847,61 @@ export const usePoolStore = defineStore('pool-legacy', {
     resetRemoveLiquidityFocusedField(): void {
       this.removeLiquidity.focusedField = null;
     },
-    updateRemoveLiquidityFromSecondToken(): void {
-      const value = this.removeLiquidity.firstTokenAmount;
-
-      if (value && Number.isFinite(+value)) {
-        const part = new SDKFPNumber(value).div(this.removeLiquidityFirstTokenBalance);
-        this.removeLiquidity.removePart = Math.round(part.mul(SDKFPNumber.HUNDRED).toNumber()).toString();
-        this.removeLiquidity.liquidityAmount = part.mul(this.removeLiquidityLiquidityBalance).toString();
-        this.removeLiquidity.secondTokenAmount = part.mul(this.removeLiquiditySecondTokenBalance).toString();
-      } else {
-        this.removeLiquidity.removePart = '';
-        this.removeLiquidity.liquidityAmount = '';
-        this.removeLiquidity.secondTokenAmount = '';
-      }
-    },
-    updateRemoveLiquidityFromFirstToken(): void {
-      const value = this.removeLiquidity.secondTokenAmount;
-
-      if (value && Number.isFinite(+value)) {
-        const part = new SDKFPNumber(value).div(this.removeLiquiditySecondTokenBalance);
-        this.removeLiquidity.removePart = Math.round(part.mul(SDKFPNumber.HUNDRED).toNumber()).toString();
-        this.removeLiquidity.liquidityAmount = part.mul(this.removeLiquidityLiquidityBalance).toString();
-        this.removeLiquidity.firstTokenAmount = part.mul(this.removeLiquidityFirstTokenBalance).toString();
-      } else {
-        this.removeLiquidity.removePart = '';
-        this.removeLiquidity.liquidityAmount = '';
-        this.removeLiquidity.firstTokenAmount = '';
-      }
-    },
-    updateRemoveLiquidityPart(): void {
-      const part = new SDKFPNumber(this.removeLiquidity.removePart || '0').div(SDKFPNumber.HUNDRED);
-
-      if (!part.isZero()) {
-        this.removeLiquidity.liquidityAmount = part.mul(this.removeLiquidityLiquidityBalance).toString();
-        this.removeLiquidity.firstTokenAmount = part.mul(this.removeLiquidityFirstTokenBalance).toString();
-        this.removeLiquidity.secondTokenAmount = part.mul(this.removeLiquiditySecondTokenBalance).toString();
-      } else {
-        this.removeLiquidity.liquidityAmount = '';
-        this.removeLiquidity.firstTokenAmount = '';
-        this.removeLiquidity.secondTokenAmount = '';
-      }
+    /** Recalculate from the edited control. A rounded slider percentage never feeds back into a token quote. */
+    updateRemoval(burn: bigint, input: 'firstTokenAmount' | 'secondTokenAmount' | 'removePart'): void {
+      const available = BigInt(this.removeLiquidityLiquidityBalance.toCodecString());
+      const valid = burn > 0n && burn <= available;
+      this.removeLiquidity.liquidityAmount = valid ? SDKFPNumber.fromCodecValue(burn).toString() : '';
+      const [first, second] = this.removeLiquidityOutputs;
+      if (input !== 'removePart') this.removeLiquidity.removePart = valid ? ((100n * burn) / available).toString() : '';
+      if (input !== 'firstTokenAmount') this.removeLiquidity.firstTokenAmount = valid ? first.toString() : '';
+      if (input !== 'secondTokenAmount') this.removeLiquidity.secondTokenAmount = valid ? second.toString() : '';
     },
     async setRemoveLiquidityPart(value: string): Promise<void> {
-      this.removeLiquidity.focusedField = 'removePart';
+      this.removeLiquidity.focusedField = RemoveLiquidityFocusedField.Percent;
       this.removeLiquidity.removePart = value;
-      this.updateRemoveLiquidityPart();
+      const percent = /^(?:[1-9]\d?|100)$/.test(value) ? BigInt(value) : 0n;
+      this.updateRemoval((BigInt(this.removeLiquidityLiquidityBalance.toCodecString()) * percent) / 100n, 'removePart');
     },
     async setRemoveLiquidityFirstTokenAmount(value: string): Promise<void> {
-      this.removeLiquidity.focusedField = 'firstTokenAmount';
+      this.removeLiquidity.focusedField = RemoveLiquidityFocusedField.First;
       this.removeLiquidity.firstTokenAmount = value;
-      this.updateRemoveLiquidityFromSecondToken();
+      this.updateRemoval(
+        removalByAmount(
+          value,
+          this.removeLiquidityFirstTokenBalance,
+          this.removeLiquidityLiquidityBalance,
+          this.removeLiquidityReserveA,
+          this.removeLiquidityTotalSupply
+        ),
+        'firstTokenAmount'
+      );
     },
     async setRemoveLiquiditySecondTokenAmount(value: string): Promise<void> {
-      this.removeLiquidity.focusedField = 'secondTokenAmount';
+      this.removeLiquidity.focusedField = RemoveLiquidityFocusedField.Second;
       this.removeLiquidity.secondTokenAmount = value;
-      this.updateRemoveLiquidityFromFirstToken();
+      this.updateRemoval(
+        removalByAmount(
+          value,
+          this.removeLiquiditySecondTokenBalance,
+          this.removeLiquidityLiquidityBalance,
+          this.removeLiquidityReserveB,
+          this.removeLiquidityTotalSupply
+        ),
+        'secondTokenAmount'
+      );
     },
     async submitRemoveLiquidity(): Promise<void> {
       const firstToken = this.removeLiquidityFirstToken;
       const secondToken = this.removeLiquiditySecondToken;
 
-      if (!(firstToken && secondToken)) return;
+      if (
+        !firstToken?.decimals ||
+        !secondToken?.decimals ||
+        this.removeLiquidityOutputs.some((output) => !output.isGtZero())
+      ) {
+        throw new Error('Invalid liquidity withdrawal');
+      }
 
       const settingsStore = useSettingsStore();
 

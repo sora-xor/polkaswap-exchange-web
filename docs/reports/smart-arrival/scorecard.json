@@ -1,0 +1,412 @@
+{
+  "resilience": {
+    "criteria": {
+      "directFills": false,
+      "directCash": false,
+      "directIdle": false,
+      "moreFills": false,
+      "moreCash": true,
+      "moreMarked": true,
+      "fewerFailures": true,
+      "feeOnly": true,
+      "drawdown": true,
+      "unsold": false,
+      "fewerIdle": false,
+      "fewerFailedFirst": true
+    },
+    "passed": false,
+    "rows": [
+      {
+        "scenario": "direct",
+        "daily": false,
+        "accepted": 10,
+        "baseline": {
+          "idle": 2,
+          "failedFirst": 0,
+          "filledFirst": 8,
+          "failedHours": 0,
+          "settledFirst": 8,
+          "allFills": 34,
+          "allFailures": 0,
+          "allSettled": 34,
+          "worstBps": 421,
+          "cashXor": "0.265466357516505935",
+          "markedXor": "0.265466357516505935"
+        },
+        "candidate": {
+          "idle": 4,
+          "failedFirst": 0,
+          "filledFirst": 6,
+          "failedHours": 0,
+          "settledFirst": 6,
+          "allFills": 24,
+          "allFailures": 0,
+          "allSettled": 24,
+          "worstBps": 421,
+          "cashXor": "0.133555565896188167",
+          "markedXor": "0.133555565896188167"
+        }
+      },
+      {
+        "scenario": "direct",
+        "daily": true,
+        "accepted": 117,
+        "baseline": {
+          "idle": 18,
+          "failedFirst": 0,
+          "filledFirst": 99,
+          "failedHours": 0,
+          "settledFirst": 99,
+          "allFills": 422,
+          "allFailures": 0,
+          "allSettled": 422,
+          "worstBps": 422,
+          "cashXor": "0.252236151649375376",
+          "markedXor": "0.252236151649375376"
+        },
+        "candidate": {
+          "idle": 50,
+          "failedFirst": 0,
+          "filledFirst": 67,
+          "failedHours": 0,
+          "settledFirst": 67,
+          "allFills": 270,
+          "allFailures": 0,
+          "allSettled": 270,
+          "worstBps": 421,
+          "cashXor": "0.118230676602024933",
+          "markedXor": "0.118230676602024933"
+        }
+      },
+      {
+        "scenario": "delay",
+        "daily": false,
+        "accepted": 10,
+        "baseline": {
+          "idle": 2,
+          "failedFirst": 3,
+          "filledFirst": 5,
+          "failedHours": 3,
+          "settledFirst": 8,
+          "allFills": 9,
+          "allFailures": 4,
+          "allSettled": 13,
+          "worstBps": 593,
+          "cashXor": "-0.066804384246056514",
+          "markedXor": "0.001853805754365074"
+        },
+        "candidate": {
+          "idle": 4,
+          "failedFirst": 1,
+          "filledFirst": 5,
+          "failedHours": 1,
+          "settledFirst": 6,
+          "allFills": 9,
+          "allFailures": 3,
+          "allSettled": 12,
+          "worstBps": 593,
+          "cashXor": "-0.054769764718847794",
+          "markedXor": "0.013888425281573794"
+        }
+      },
+      {
+        "scenario": "delay",
+        "daily": true,
+        "accepted": 117,
+        "baseline": {
+          "idle": 18,
+          "failedFirst": 60,
+          "filledFirst": 39,
+          "failedHours": 11,
+          "settledFirst": 99,
+          "allFills": 72,
+          "allFailures": 67,
+          "allSettled": 139,
+          "worstBps": 593,
+          "cashXor": "-0.048818520704372373",
+          "markedXor": "-0.018325099128793648"
+        },
+        "candidate": {
+          "idle": 50,
+          "failedFirst": 16,
+          "filledFirst": 51,
+          "failedHours": 4,
+          "settledFirst": 67,
+          "allFills": 93,
+          "allFailures": 29,
+          "allSettled": 122,
+          "worstBps": 593,
+          "cashXor": "-0.041564338822194004",
+          "markedXor": "0.003718848540391326"
+        }
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": false,
+        "accepted": 10,
+        "baseline": {
+          "idle": 2,
+          "failedFirst": 3,
+          "filledFirst": 5,
+          "failedHours": 3,
+          "settledFirst": 8,
+          "allFills": 9,
+          "allFailures": 8,
+          "allSettled": 17,
+          "worstBps": 666,
+          "cashXor": "-0.068841470400119282",
+          "markedXor": "-0.001133630823505524"
+        },
+        "candidate": {
+          "idle": 4,
+          "failedFirst": 1,
+          "filledFirst": 5,
+          "failedHours": 1,
+          "settledFirst": 6,
+          "allFills": 9,
+          "allFailures": 6,
+          "allSettled": 15,
+          "worstBps": 666,
+          "cashXor": "-0.049145209181694902",
+          "markedXor": "0.018562630394918855"
+        }
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": true,
+        "accepted": 117,
+        "baseline": {
+          "idle": 18,
+          "failedFirst": 60,
+          "filledFirst": 39,
+          "failedHours": 11,
+          "settledFirst": 99,
+          "allFills": 67,
+          "allFailures": 100,
+          "allSettled": 167,
+          "worstBps": 666,
+          "cashXor": "-0.092644160278943407",
+          "markedXor": "-0.036327497331248299"
+        },
+        "candidate": {
+          "idle": 50,
+          "failedFirst": 16,
+          "filledFirst": 51,
+          "failedHours": 4,
+          "settledFirst": 67,
+          "allFills": 87,
+          "allFailures": 73,
+          "allSettled": 160,
+          "worstBps": 666,
+          "cashXor": "-0.086632735616817956",
+          "markedXor": "-0.00851603765482517"
+        }
+      }
+    ]
+  },
+  "patience": {
+    "criteria": {
+      "directFills": false,
+      "directCash": false,
+      "directIdle": false,
+      "moreFills": false,
+      "moreCash": true,
+      "moreMarked": true,
+      "fewerFailures": true,
+      "feeOnly": true,
+      "drawdown": true,
+      "unsold": true,
+      "fewerIdle": false,
+      "fewerFailedFirst": true
+    },
+    "passed": false,
+    "rows": [
+      {
+        "scenario": "direct",
+        "daily": false,
+        "accepted": 10,
+        "baseline": {
+          "idle": 1,
+          "failedFirst": 0,
+          "filledFirst": 9,
+          "failedHours": 0,
+          "settledFirst": 9,
+          "allFills": 36,
+          "allFailures": 0,
+          "allSettled": 36,
+          "worstBps": 421,
+          "cashXor": "0.267799176861173678",
+          "markedXor": "0.267799176861173678"
+        },
+        "candidate": {
+          "idle": 4,
+          "failedFirst": 0,
+          "filledFirst": 6,
+          "failedHours": 0,
+          "settledFirst": 6,
+          "allFills": 24,
+          "allFailures": 0,
+          "allSettled": 24,
+          "worstBps": 421,
+          "cashXor": "0.133555565896188167",
+          "markedXor": "0.133555565896188167"
+        }
+      },
+      {
+        "scenario": "direct",
+        "daily": true,
+        "accepted": 117,
+        "baseline": {
+          "idle": 1,
+          "failedFirst": 0,
+          "filledFirst": 116,
+          "failedHours": 0,
+          "settledFirst": 116,
+          "allFills": 454,
+          "allFailures": 0,
+          "allSettled": 454,
+          "worstBps": 422,
+          "cashXor": "0.253619821490680567",
+          "markedXor": "0.253619821490680567"
+        },
+        "candidate": {
+          "idle": 50,
+          "failedFirst": 0,
+          "filledFirst": 67,
+          "failedHours": 0,
+          "settledFirst": 67,
+          "allFills": 270,
+          "allFailures": 0,
+          "allSettled": 270,
+          "worstBps": 421,
+          "cashXor": "0.118230676602024933",
+          "markedXor": "0.118230676602024933"
+        }
+      },
+      {
+        "scenario": "delay",
+        "daily": false,
+        "accepted": 10,
+        "baseline": {
+          "idle": 1,
+          "failedFirst": 3,
+          "filledFirst": 6,
+          "failedHours": 3,
+          "settledFirst": 9,
+          "allFills": 10,
+          "allFailures": 5,
+          "allSettled": 15,
+          "worstBps": 593,
+          "cashXor": "-0.165373177116014703",
+          "markedXor": "-0.02293772267845453"
+        },
+        "candidate": {
+          "idle": 4,
+          "failedFirst": 1,
+          "filledFirst": 5,
+          "failedHours": 1,
+          "settledFirst": 6,
+          "allFills": 9,
+          "allFailures": 3,
+          "allSettled": 12,
+          "worstBps": 593,
+          "cashXor": "-0.054769764718847794",
+          "markedXor": "0.013888425281573794"
+        }
+      },
+      {
+        "scenario": "delay",
+        "daily": true,
+        "accepted": 117,
+        "baseline": {
+          "idle": 1,
+          "failedFirst": 67,
+          "filledFirst": 49,
+          "failedHours": 13,
+          "settledFirst": 116,
+          "allFills": 83,
+          "allFailures": 84,
+          "allSettled": 167,
+          "worstBps": 593,
+          "cashXor": "-0.12419656968335455",
+          "markedXor": "-0.041344094566415017"
+        },
+        "candidate": {
+          "idle": 50,
+          "failedFirst": 16,
+          "filledFirst": 51,
+          "failedHours": 4,
+          "settledFirst": 67,
+          "allFills": 93,
+          "allFailures": 29,
+          "allSettled": 122,
+          "worstBps": 593,
+          "cashXor": "-0.041564338822194004",
+          "markedXor": "0.003718848540391326"
+        }
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": false,
+        "accepted": 10,
+        "baseline": {
+          "idle": 1,
+          "failedFirst": 3,
+          "filledFirst": 6,
+          "failedHours": 3,
+          "settledFirst": 9,
+          "allFills": 10,
+          "allFailures": 7,
+          "allSettled": 17,
+          "worstBps": 666,
+          "cashXor": "-0.186829242833163143",
+          "markedXor": "-0.046471418732969897"
+        },
+        "candidate": {
+          "idle": 4,
+          "failedFirst": 1,
+          "filledFirst": 5,
+          "failedHours": 1,
+          "settledFirst": 6,
+          "allFills": 9,
+          "allFailures": 6,
+          "allSettled": 15,
+          "worstBps": 666,
+          "cashXor": "-0.049145209181694902",
+          "markedXor": "0.018562630394918855"
+        }
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": true,
+        "accepted": 117,
+        "baseline": {
+          "idle": 1,
+          "failedFirst": 67,
+          "filledFirst": 49,
+          "failedHours": 13,
+          "settledFirst": 116,
+          "allFills": 78,
+          "allFailures": 109,
+          "allSettled": 187,
+          "worstBps": 666,
+          "cashXor": "-0.174367192871408176",
+          "markedXor": "-0.066490946518583799"
+        },
+        "candidate": {
+          "idle": 50,
+          "failedFirst": 16,
+          "filledFirst": 51,
+          "failedHours": 4,
+          "settledFirst": 67,
+          "allFills": 87,
+          "allFailures": 73,
+          "allSettled": 160,
+          "worstBps": 666,
+          "cashXor": "-0.086632735616817956",
+          "markedXor": "-0.00851603765482517"
+        }
+      }
+    ]
+  }
+}

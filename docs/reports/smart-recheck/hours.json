@@ -1,0 +1,794 @@
+[
+  {
+    "scenario": "direct",
+    "daily": false,
+    "all": {
+      "pairs": 8,
+      "bothPositive": 4,
+      "onlyNowPositive": 3,
+      "onlyHourPositive": 1,
+      "neitherPositive": 0,
+      "hours": 8,
+      "nowBetterHours": 4,
+      "hourBetterHours": 2,
+      "sumDeltaXor": "-0.515553805856439249",
+      "equalHourMeanDeltaXor": "-0.064444225732054906",
+      "omitOneHourRangeXor": [
+        "-1.851922283670938222",
+        "0.641225845363516101"
+      ]
+    },
+    "byState": {
+      "continuation": {
+        "pairs": 4,
+        "bothPositive": 3,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 0,
+        "hours": 4,
+        "nowBetterHours": 2,
+        "hourBetterHours": 1,
+        "sumDeltaXor": "-1.429370440317610295",
+        "equalHourMeanDeltaXor": "-0.357342610079402573",
+        "omitOneHourRangeXor": [
+          "-1.442871204393907331",
+          "-0.272590789097654945"
+        ]
+      },
+      "quiet": {
+        "pairs": 1,
+        "bothPositive": 1,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 0,
+        "neitherPositive": 0,
+        "hours": 1,
+        "nowBetterHours": 0,
+        "hourBetterHours": 0,
+        "sumDeltaXor": "0",
+        "equalHourMeanDeltaXor": "0",
+        "omitOneHourRangeXor": null
+      },
+      "shock": {
+        "pairs": 3,
+        "bothPositive": 0,
+        "onlyNowPositive": 2,
+        "onlyHourPositive": 1,
+        "neitherPositive": 0,
+        "hours": 3,
+        "nowBetterHours": 2,
+        "hourBetterHours": 1,
+        "sumDeltaXor": "0.913816634461171046",
+        "equalHourMeanDeltaXor": "0.304605544820390348",
+        "omitOneHourRangeXor": [
+          "-0.422551843353327927",
+          "1.326739368124992698"
+        ]
+      }
+    },
+    "confirmed": {
+      "pairs": 2,
+      "bothPositive": 2,
+      "onlyNowPositive": 0,
+      "onlyHourPositive": 0,
+      "neitherPositive": 0,
+      "hours": 2,
+      "nowBetterHours": 0,
+      "hourBetterHours": 0,
+      "sumDeltaXor": "0",
+      "equalHourMeanDeltaXor": "0",
+      "omitOneHourRangeXor": [
+        "0",
+        "0"
+      ]
+    },
+    "later": {
+      "pairs": 3,
+      "bothPositive": 2,
+      "onlyNowPositive": 0,
+      "onlyHourPositive": 1,
+      "neitherPositive": 0,
+      "hours": 3,
+      "nowBetterHours": 1,
+      "hourBetterHours": 2,
+      "sumDeltaXor": "1.063777688716844028",
+      "equalHourMeanDeltaXor": "0.354592562905614676",
+      "omitOneHourRangeXor": [
+        "-0.272590789097654945",
+        "1.349869241890796009"
+      ]
+    },
+    "abandoned": {
+      "pairs": 3,
+      "bothPositive": 0,
+      "onlyNowPositive": 3,
+      "onlyHourPositive": 0,
+      "neitherPositive": 0,
+      "hours": 3,
+      "nowBetterHours": 3,
+      "hourBetterHours": 0,
+      "sumDeltaXor": "-1.579331494573283277",
+      "equalHourMeanDeltaXor": "-0.526443831524427759",
+      "omitOneHourRangeXor": [
+        "-1.569702384883777002",
+        "-0.422551843353327927"
+      ]
+    }
+  },
+  {
+    "scenario": "direct",
+    "daily": true,
+    "all": {
+      "pairs": 99,
+      "bothPositive": 49,
+      "onlyNowPositive": 37,
+      "onlyHourPositive": 9,
+      "neitherPositive": 4,
+      "hours": 30,
+      "nowBetterHours": 14,
+      "hourBetterHours": 5,
+      "sumDeltaXor": "-13.959844743991927772",
+      "equalHourMeanDeltaXor": "-0.072464687231185743",
+      "omitOneHourRangeXor": [
+        "-24.486601701543564355",
+        "-3.32806696752022531"
+      ]
+    },
+    "byState": {
+      "continuation": {
+        "pairs": 34,
+        "bothPositive": 21,
+        "onlyNowPositive": 13,
+        "onlyHourPositive": 0,
+        "neitherPositive": 0,
+        "hours": 7,
+        "nowBetterHours": 4,
+        "hourBetterHours": 2,
+        "sumDeltaXor": "-16.368802793711136985",
+        "equalHourMeanDeltaXor": "-0.28976522065182828",
+        "omitOneHourRangeXor": [
+          "-16.445345660216894745",
+          "-5.737025017239434523"
+        ]
+      },
+      "pause": {
+        "pairs": 8,
+        "bothPositive": 0,
+        "onlyNowPositive": 8,
+        "onlyHourPositive": 0,
+        "neitherPositive": 0,
+        "hours": 1,
+        "nowBetterHours": 1,
+        "hourBetterHours": 0,
+        "sumDeltaXor": "-0.597408011518809168",
+        "equalHourMeanDeltaXor": "-0.074676001439851146",
+        "omitOneHourRangeXor": null
+      },
+      "quiet": {
+        "pairs": 17,
+        "bothPositive": 14,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 0,
+        "neitherPositive": 3,
+        "hours": 8,
+        "nowBetterHours": 1,
+        "hourBetterHours": 0,
+        "sumDeltaXor": "-0.011087888036208645",
+        "equalHourMeanDeltaXor": "-0.00138598600452608",
+        "omitOneHourRangeXor": [
+          "-0.011087888036208645",
+          "0"
+        ]
+      },
+      "reversal": {
+        "pairs": 2,
+        "bothPositive": 1,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 0,
+        "neitherPositive": 1,
+        "hours": 2,
+        "nowBetterHours": 1,
+        "hourBetterHours": 0,
+        "sumDeltaXor": "-0.013875222941388565",
+        "equalHourMeanDeltaXor": "-0.006937611470694282",
+        "omitOneHourRangeXor": [
+          "-0.013875222941388565",
+          "0"
+        ]
+      },
+      "shock": {
+        "pairs": 38,
+        "bothPositive": 13,
+        "onlyNowPositive": 16,
+        "onlyHourPositive": 9,
+        "neitherPositive": 0,
+        "hours": 12,
+        "nowBetterHours": 7,
+        "hourBetterHours": 3,
+        "sumDeltaXor": "3.031329172215615591",
+        "equalHourMeanDeltaXor": "-0.003828746662943832",
+        "omitOneHourRangeXor": [
+          "-7.495427785336020992",
+          "9.328314084690437964"
+        ]
+      }
+    },
+    "confirmed": {
+      "pairs": 23,
+      "bothPositive": 22,
+      "onlyNowPositive": 0,
+      "onlyHourPositive": 0,
+      "neitherPositive": 1,
+      "hours": 9,
+      "nowBetterHours": 0,
+      "hourBetterHours": 0,
+      "sumDeltaXor": "0",
+      "equalHourMeanDeltaXor": "0",
+      "omitOneHourRangeXor": [
+        "0",
+        "0"
+      ]
+    },
+    "later": {
+      "pairs": 40,
+      "bothPositive": 27,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 9,
+      "neitherPositive": 3,
+      "hours": 17,
+      "nowBetterHours": 10,
+      "hourBetterHours": 5,
+      "sumDeltaXor": "5.429874551083475793",
+      "equalHourMeanDeltaXor": "-0.054645866501826205",
+      "omitOneHourRangeXor": [
+        "-5.09688240646816079",
+        "8.083401724447880694"
+      ]
+    },
+    "abandoned": {
+      "pairs": 36,
+      "bothPositive": 0,
+      "onlyNowPositive": 36,
+      "onlyHourPositive": 0,
+      "neitherPositive": 0,
+      "hours": 7,
+      "nowBetterHours": 7,
+      "hourBetterHours": 0,
+      "sumDeltaXor": "-19.389719295075403565",
+      "equalHourMeanDeltaXor": "-0.427907510174886161",
+      "omitOneHourRangeXor": [
+        "-19.38009018538589729",
+        "-8.757941518603701103"
+      ]
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": false,
+    "all": {
+      "pairs": 8,
+      "bothPositive": 0,
+      "onlyNowPositive": 2,
+      "onlyHourPositive": 3,
+      "neitherPositive": 3,
+      "hours": 8,
+      "nowBetterHours": 2,
+      "hourBetterHours": 5,
+      "sumDeltaXor": "0.248723194926382293",
+      "equalHourMeanDeltaXor": "0.031090399365797786",
+      "omitOneHourRangeXor": [
+        "-0.033066427921168067",
+        "0.815297566604296388"
+      ]
+    },
+    "byState": {
+      "continuation": {
+        "pairs": 4,
+        "bothPositive": 0,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 2,
+        "neitherPositive": 2,
+        "hours": 4,
+        "nowBetterHours": 0,
+        "hourBetterHours": 3,
+        "sumDeltaXor": "0.470035752350664004",
+        "equalHourMeanDeltaXor": "0.117508938087666001",
+        "omitOneHourRangeXor": [
+          "0.207067007379175879",
+          "0.470035752350664004"
+        ]
+      },
+      "quiet": {
+        "pairs": 1,
+        "bothPositive": 0,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 0,
+        "hours": 1,
+        "nowBetterHours": 1,
+        "hourBetterHours": 0,
+        "sumDeltaXor": "-0.566574371677914095",
+        "equalHourMeanDeltaXor": "-0.566574371677914095",
+        "omitOneHourRangeXor": null
+      },
+      "shock": {
+        "pairs": 3,
+        "bothPositive": 0,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 1,
+        "neitherPositive": 1,
+        "hours": 3,
+        "nowBetterHours": 1,
+        "hourBetterHours": 2,
+        "sumDeltaXor": "0.345261814253632384",
+        "equalHourMeanDeltaXor": "0.115087271417877461",
+        "omitOneHourRangeXor": [
+          "0.063472191406082024",
+          "0.381810235437257686"
+        ]
+      }
+    },
+    "confirmed": {
+      "pairs": 2,
+      "bothPositive": 0,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 0,
+      "neitherPositive": 1,
+      "hours": 2,
+      "nowBetterHours": 1,
+      "hourBetterHours": 0,
+      "sumDeltaXor": "-0.566574371677914095",
+      "equalHourMeanDeltaXor": "-0.283287185838957047",
+      "omitOneHourRangeXor": [
+        "-0.566574371677914095",
+        "0"
+      ]
+    },
+    "later": {
+      "pairs": 3,
+      "bothPositive": 0,
+      "onlyNowPositive": 0,
+      "onlyHourPositive": 3,
+      "neitherPositive": 0,
+      "hours": 3,
+      "nowBetterHours": 0,
+      "hourBetterHours": 3,
+      "sumDeltaXor": "0.651804762608507038",
+      "equalHourMeanDeltaXor": "0.217268254202835679",
+      "omitOneHourRangeXor": [
+        "0.370015139760956678",
+        "0.544758367819038485"
+      ]
+    },
+    "abandoned": {
+      "pairs": 3,
+      "bothPositive": 0,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 0,
+      "neitherPositive": 2,
+      "hours": 3,
+      "nowBetterHours": 1,
+      "hourBetterHours": 2,
+      "sumDeltaXor": "0.16349280399578935",
+      "equalHourMeanDeltaXor": "0.054497601331929783",
+      "omitOneHourRangeXor": [
+        "0.063472191406082024",
+        "0.200041225179414652"
+      ]
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "all": {
+      "pairs": 99,
+      "bothPositive": 19,
+      "onlyNowPositive": 4,
+      "onlyHourPositive": 22,
+      "neitherPositive": 54,
+      "hours": 30,
+      "nowBetterHours": 5,
+      "hourBetterHours": 20,
+      "sumDeltaXor": "5.01072636441234923",
+      "equalHourMeanDeltaXor": "0.036430889139320373",
+      "omitOneHourRangeXor": [
+        "1.055458421349341675",
+        "10.63582942736088586"
+      ]
+    },
+    "byState": {
+      "continuation": {
+        "pairs": 34,
+        "bothPositive": 3,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 12,
+        "neitherPositive": 19,
+        "hours": 7,
+        "nowBetterHours": 0,
+        "hourBetterHours": 6,
+        "sumDeltaXor": "3.495516978587802242",
+        "equalHourMeanDeltaXor": "0.100043104270998243",
+        "omitOneHourRangeXor": [
+          "2.21776634652799547",
+          "3.495516978587802242"
+        ]
+      },
+      "pause": {
+        "pairs": 9,
+        "bothPositive": 0,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 8,
+        "hours": 2,
+        "nowBetterHours": 1,
+        "hourBetterHours": 1,
+        "sumDeltaXor": "0.62569376948788652",
+        "equalHourMeanDeltaXor": "-0.037225259320032381",
+        "omitOneHourRangeXor": [
+          "-0.174471131229772088",
+          "0.800164900717658608"
+        ]
+      },
+      "quiet": {
+        "pairs": 17,
+        "bothPositive": 10,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 1,
+        "neitherPositive": 5,
+        "hours": 8,
+        "nowBetterHours": 1,
+        "hourBetterHours": 3,
+        "sumDeltaXor": "0.197358769038585969",
+        "equalHourMeanDeltaXor": "0.024669846129823246",
+        "omitOneHourRangeXor": [
+          "-0.064245536328693039",
+          "0.763933140716500064"
+        ]
+      },
+      "reversal": {
+        "pairs": 2,
+        "bothPositive": 1,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 1,
+        "neitherPositive": 0,
+        "hours": 2,
+        "nowBetterHours": 0,
+        "hourBetterHours": 2,
+        "sumDeltaXor": "0.420214265933767281",
+        "equalHourMeanDeltaXor": "0.21010713296688364",
+        "omitOneHourRangeXor": [
+          "0.162612266810776569",
+          "0.257601999122990712"
+        ]
+      },
+      "shock": {
+        "pairs": 37,
+        "bothPositive": 5,
+        "onlyNowPositive": 2,
+        "onlyHourPositive": 8,
+        "neitherPositive": 22,
+        "hours": 11,
+        "nowBetterHours": 3,
+        "hourBetterHours": 8,
+        "sumDeltaXor": "0.271942581364307218",
+        "equalHourMeanDeltaXor": "-0.013681597459060453",
+        "omitOneHourRangeXor": [
+          "-3.683325361698700337",
+          "5.897045644312843848"
+        ]
+      }
+    },
+    "confirmed": {
+      "pairs": 22,
+      "bothPositive": 11,
+      "onlyNowPositive": 2,
+      "onlyHourPositive": 0,
+      "neitherPositive": 9,
+      "hours": 8,
+      "nowBetterHours": 2,
+      "hourBetterHours": 1,
+      "sumDeltaXor": "-0.724098627101773611",
+      "equalHourMeanDeltaXor": "-0.090512328387721701",
+      "omitOneHourRangeXor": [
+        "-0.741045502907686183",
+        "-0.157524255423859516"
+      ]
+    },
+    "later": {
+      "pairs": 36,
+      "bothPositive": 8,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 22,
+      "neitherPositive": 5,
+      "hours": 14,
+      "nowBetterHours": 2,
+      "hourBetterHours": 12,
+      "sumDeltaXor": "1.455484623112403317",
+      "equalHourMeanDeltaXor": "0.061841520615748523",
+      "omitOneHourRangeXor": [
+        "-2.499783319950604238",
+        "7.080587686060939947"
+      ]
+    },
+    "abandoned": {
+      "pairs": 41,
+      "bothPositive": 0,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 0,
+      "neitherPositive": 40,
+      "hours": 10,
+      "nowBetterHours": 1,
+      "hourBetterHours": 9,
+      "sumDeltaXor": "4.279340368401719524",
+      "equalHourMeanDeltaXor": "0.117870137812079241",
+      "omitOneHourRangeXor": [
+        "3.179113629914938938",
+        "4.315888789585344826"
+      ]
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "all": {
+      "pairs": 8,
+      "bothPositive": 0,
+      "onlyNowPositive": 2,
+      "onlyHourPositive": 2,
+      "neitherPositive": 4,
+      "hours": 8,
+      "nowBetterHours": 2,
+      "hourBetterHours": 5,
+      "sumDeltaXor": "0.425788549399761803",
+      "equalHourMeanDeltaXor": "0.053223568674970225",
+      "omitOneHourRangeXor": [
+        "-0.088686711088008376",
+        "0.96797037156105703"
+      ]
+    },
+    "byState": {
+      "continuation": {
+        "pairs": 4,
+        "bothPositive": 0,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 2,
+        "neitherPositive": 2,
+        "hours": 4,
+        "nowBetterHours": 0,
+        "hourBetterHours": 3,
+        "sumDeltaXor": "0.798184056303605161",
+        "equalHourMeanDeltaXor": "0.19954601407590129",
+        "omitOneHourRangeXor": [
+          "0.283708795815834982",
+          "0.798184056303605161"
+        ]
+      },
+      "quiet": {
+        "pairs": 1,
+        "bothPositive": 0,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 0,
+        "hours": 1,
+        "nowBetterHours": 1,
+        "hourBetterHours": 0,
+        "sumDeltaXor": "-0.542181822161295227",
+        "equalHourMeanDeltaXor": "-0.542181822161295227",
+        "omitOneHourRangeXor": null
+      },
+      "shock": {
+        "pairs": 3,
+        "bothPositive": 0,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 2,
+        "hours": 3,
+        "nowBetterHours": 1,
+        "hourBetterHours": 2,
+        "sumDeltaXor": "0.169786315257451869",
+        "equalHourMeanDeltaXor": "0.056595438419150623",
+        "omitOneHourRangeXor": [
+          "0.069765702667744543",
+          "0.176275300186180555"
+        ]
+      }
+    },
+    "confirmed": {
+      "pairs": 2,
+      "bothPositive": 0,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 0,
+      "neitherPositive": 1,
+      "hours": 2,
+      "nowBetterHours": 1,
+      "hourBetterHours": 0,
+      "sumDeltaXor": "-0.542181822161295227",
+      "equalHourMeanDeltaXor": "-0.271090911080647613",
+      "omitOneHourRangeXor": [
+        "-0.542181822161295227",
+        "0"
+      ]
+    },
+    "later": {
+      "pairs": 3,
+      "bothPositive": 0,
+      "onlyNowPositive": 0,
+      "onlyHourPositive": 2,
+      "neitherPositive": 1,
+      "hours": 3,
+      "nowBetterHours": 0,
+      "hourBetterHours": 3,
+      "sumDeltaXor": "0.774418131310371064",
+      "equalHourMeanDeltaXor": "0.258139377103457021",
+      "omitOneHourRangeXor": [
+        "0.259942870822600885",
+        "0.698163443713897835"
+      ]
+    },
+    "abandoned": {
+      "pairs": 3,
+      "bothPositive": 0,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 0,
+      "neitherPositive": 2,
+      "hours": 3,
+      "nowBetterHours": 1,
+      "hourBetterHours": 2,
+      "sumDeltaXor": "0.193552240250685966",
+      "equalHourMeanDeltaXor": "0.064517413416895322",
+      "omitOneHourRangeXor": [
+        "0.09353162766097864",
+        "0.200041225179414652"
+      ]
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "all": {
+      "pairs": 99,
+      "bothPositive": 16,
+      "onlyNowPositive": 4,
+      "onlyHourPositive": 13,
+      "neitherPositive": 66,
+      "hours": 30,
+      "nowBetterHours": 8,
+      "hourBetterHours": 17,
+      "sumDeltaXor": "1.42397820603426875",
+      "equalHourMeanDeltaXor": "-0.003809957131759578",
+      "omitOneHourRangeXor": [
+        "-0.119447575429041787",
+        "7.04908126898280538"
+      ]
+    },
+    "byState": {
+      "continuation": {
+        "pairs": 34,
+        "bothPositive": 3,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 11,
+        "neitherPositive": 20,
+        "hours": 7,
+        "nowBetterHours": 2,
+        "hourBetterHours": 4,
+        "sumDeltaXor": "3.694552479185165821",
+        "equalHourMeanDeltaXor": "0.096436584350735186",
+        "omitOneHourRangeXor": [
+          "2.151126697721855284",
+          "3.901134612105788302"
+        ]
+      },
+      "pause": {
+        "pairs": 9,
+        "bothPositive": 0,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 8,
+        "hours": 2,
+        "nowBetterHours": 1,
+        "hourBetterHours": 1,
+        "sumDeltaXor": "0.673625795216809669",
+        "equalHourMeanDeltaXor": "-0.013259246455570806",
+        "omitOneHourRangeXor": [
+          "-0.126539105500848939",
+          "0.800164900717658608"
+        ]
+      },
+      "quiet": {
+        "pairs": 17,
+        "bothPositive": 7,
+        "onlyNowPositive": 1,
+        "onlyHourPositive": 0,
+        "neitherPositive": 9,
+        "hours": 8,
+        "nowBetterHours": 1,
+        "hourBetterHours": 3,
+        "sumDeltaXor": "0.005667481859058172",
+        "equalHourMeanDeltaXor": "0.000708435232382271",
+        "omitOneHourRangeXor": [
+          "-0.270165704260989886",
+          "0.547849304020353399"
+        ]
+      },
+      "reversal": {
+        "pairs": 2,
+        "bothPositive": 1,
+        "onlyNowPositive": 0,
+        "onlyHourPositive": 0,
+        "neitherPositive": 1,
+        "hours": 2,
+        "nowBetterHours": 1,
+        "hourBetterHours": 1,
+        "sumDeltaXor": "-0.253541211538049816",
+        "equalHourMeanDeltaXor": "-0.126770605769024908",
+        "omitOneHourRangeXor": [
+          "-0.262958545523549119",
+          "0.009417333985499303"
+        ]
+      },
+      "shock": {
+        "pairs": 37,
+        "bothPositive": 5,
+        "onlyNowPositive": 2,
+        "onlyHourPositive": 2,
+        "neitherPositive": 28,
+        "hours": 11,
+        "nowBetterHours": 3,
+        "hourBetterHours": 8,
+        "sumDeltaXor": "-2.696326338688715096",
+        "equalHourMeanDeltaXor": "-0.046814780165254581",
+        "omitOneHourRangeXor": [
+          "-3.980241260401623338",
+          "2.928776724259821534"
+        ]
+      }
+    },
+    "confirmed": {
+      "pairs": 22,
+      "bothPositive": 8,
+      "onlyNowPositive": 2,
+      "onlyHourPositive": 0,
+      "neitherPositive": 12,
+      "hours": 8,
+      "nowBetterHours": 2,
+      "hourBetterHours": 1,
+      "sumDeltaXor": "-0.652389026392699053",
+      "equalHourMeanDeltaXor": "-0.081548628299087381",
+      "omitOneHourRangeXor": [
+        "-0.668720927662144166",
+        "-0.110207204231403826"
+      ]
+    },
+    "later": {
+      "pairs": 36,
+      "bothPositive": 8,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 13,
+      "neitherPositive": 14,
+      "hours": 14,
+      "nowBetterHours": 5,
+      "hourBetterHours": 9,
+      "sumDeltaXor": "-2.261630537976858022",
+      "equalHourMeanDeltaXor": "-0.030490112444325897",
+      "omitOneHourRangeXor": [
+        "-3.805056319440168559",
+        "3.363472524971678608"
+      ]
+    },
+    "abandoned": {
+      "pairs": 41,
+      "bothPositive": 0,
+      "onlyNowPositive": 1,
+      "onlyHourPositive": 0,
+      "neitherPositive": 40,
+      "hours": 10,
+      "nowBetterHours": 1,
+      "hourBetterHours": 9,
+      "sumDeltaXor": "4.337997770403825825",
+      "equalHourMeanDeltaXor": "0.123735878012289871",
+      "omitOneHourRangeXor": [
+        "3.237771031917045239",
+        "4.344486755332554511"
+      ]
+    }
+  }
+]

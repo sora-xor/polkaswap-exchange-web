@@ -23,14 +23,16 @@
         <span>{{ t('explore.showOnly', { entities: t('explore.myPositions') }) }}</span>
       </div>
 
-      <router-view
-        v-bind="{
-          exploreQuery,
-          isAccountItemsOnly,
-          parentLoading,
-          ...$attrs,
-        }"
-      ></router-view>
+      <div data-route-panel>
+        <router-view
+          v-bind="{
+            exploreQuery,
+            isAccountItemsOnly,
+            parentLoading,
+            ...$attrs,
+          }"
+        ></router-view>
+      </div>
     </div>
   </div>
 </template>
@@ -88,7 +90,7 @@ const showDropdown = computed(() => {
 });
 
 const isAccountItemsOnly = computed({
-  get: () => accountItems.value,
+  get: () => isLoggedIn.value && accountItems.value,
   set: (value: boolean) => {
     storage.set(storageKey, value);
     accountItems.value = value;
@@ -132,8 +134,8 @@ const resetSearch = () => {
 $container-max: 100vw;
 $shadow-width: 30px;
 $container-shadow-paddings: 2 * $shadow-width;
-$container-max-width: calc($container-max - $container-shadow-paddings - 2 * var(--sidebar-width));
-$container-max-width--collapsed: calc($container-max - $container-shadow-paddings - 2 * $sidebar-collapsed-width);
+$container-max-width: calc($container-max - $container-shadow-paddings - var(--sidebar-width));
+$container-max-width--collapsed: calc($container-max - $container-shadow-paddings - $sidebar-collapsed-width);
 
 .container--explore {
   display: flex;
@@ -171,7 +173,8 @@ $container-max-width--collapsed: calc($container-max - $container-shadow-padding
     width: $explore-search-input-max-width;
     max-width: $explore-search-input-max-width;
     margin-left: $inner-spacing-medium;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
 
     .s-button--clear:focus {
       outline: none !important;
@@ -203,15 +206,6 @@ $container-max-width--collapsed: calc($container-max - $container-shadow-padding
   border: 0 none var(--s-color-base-content-primary);
 }
 
-:deep(.explore-search.s-input .s-input__prefix) {
-  position: absolute;
-  left: 16px;
-  top: 8px;
-  display: block;
-  height: 21px;
-  line-height: 21px;
-}
-
 :deep(.explore-search.s-input .s-input__input) {
   display: block;
   position: relative;
@@ -224,6 +218,10 @@ $container-max-width--collapsed: calc($container-max - $container-shadow-padding
   padding: 0 26px;
   line-height: 21px;
   width: 100%;
+}
+
+:deep(.explore-search.s-input .el-input__inner:placeholder-shown) {
+  padding-right: 0;
 }
 
 :deep(.container--explore .explore-table.s-table) {

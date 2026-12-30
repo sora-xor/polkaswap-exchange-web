@@ -8,14 +8,12 @@ import SCheckboxAtom from './SCheckboxAtom'
 import { usePassiveModel } from '@/composables/passive-model'
 
 interface Props {
-  modelValue?: boolean
   type?: CheckboxType
   size?: CheckboxSize
   disabled?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: false,
   type: 'default',
   size: 'md',
 })
@@ -56,7 +54,12 @@ const hover = ref(false)
     @mouseleave="hover = false"
   >
     <template #atom>
-      <SCheckboxAtom :checked="model" :size="definitelySize" :disabled="disabled" :hover="hover" />
+      <SCheckboxAtom
+        :checked="model"
+        :size="definitelySize"
+        :disabled="disabled"
+        :hover="hover"
+      />
     </template>
 
     <template #label>

@@ -1,0 +1,14 @@
+guard with SMART_GUARD_DENY only
+READ                     sh, wildcard
+READ                     sh, variable
+refused by the guard     grep -r over the parent
+READ                     python joins the path
+READ                     sh clears NODE_OPTIONS
+
+guard and kernel profile
+error Command failed: cat "$FAKE"/out*/deep/x.txt
+cat: /private/tmp/claude-501/s/93818 sh, wildcard
+refused by the kernel    sh, variable
+refused by the guard     grep -r over the parent
+refused by the kernel    python joins the path
+refused by the kernel    sh clears NODE_OPTIONS

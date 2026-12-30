@@ -2,6 +2,7 @@ import { createApp, type App as VueApp } from 'vue';
 
 import { preloadAppShellChrome } from '@/app/shell/chrome';
 import { installRuntimePlugins, installStartupPlugins } from '@/plugins';
+import { createCachedImport } from '@/shared/asyncImport';
 import { createAsyncComponent, installViteCssPreloadErrorHandler, loadAsyncImportWithRetry } from '@/shared/ui/async';
 import { shouldRenderOfflineShell } from '@/utils/env';
 import { renderOfflineShell } from '@/utils/offlineShell';
@@ -11,11 +12,9 @@ import { installConsoleWarningFilter } from '@/utils/consoleWarnings';
 import { installVueErrorHandler } from '@/utils/vueErrorHandler';
 import { updateDocumentTitle } from '@/utils/documentTitle';
 import { warmFirstPaintFonts } from '@/utils/fonts';
+import { prepareTelegramLaunch, shouldPrepareTelegramLaunch } from '@/utils/telegramLaunch';
 
-type AppShellModule = typeof import('@/app/shell/AppShell.vue');
-type AgentTradingModule = typeof import('@/features/agent-trading');
 type LangModule = typeof import('@/lang');
-type PiniaModule = typeof import('@/plugins/pinia');
 type RouterModule = typeof import('@/app/router');
 type SupportedLocale = Parameters<LangModule['setI18nLocale']>[0];
 
@@ -25,36 +24,14 @@ type PreparedRuntime = {
 
 type AgentInstallStage = 'agent-api' | 'webmcp';
 
-let appShellModulePromise: Promise<AppShellModule> | null = null;
-let agentTradingModulePromise: Promise<AgentTradingModule> | null = null;
-let langModulePromise: Promise<LangModule> | null = null;
-let piniaModulePromise: Promise<PiniaModule> | null = null;
-let routerModulePromise: Promise<RouterModule> | null = null;
+/** Preloading and mounting share one retry sequence for each startup dependency. */
+const startupImport = <T>(load: () => Promise<T>) => createCachedImport(() => loadAsyncImportWithRetry(load));
 
-const loadAppShell = (): Promise<AppShellModule> => {
-  appShellModulePromise ??= loadAsyncImportWithRetry(() => import('@/app/shell/AppShell.vue'));
-  return appShellModulePromise;
-};
-
-const loadAgentTrading = (): Promise<AgentTradingModule> => {
-  agentTradingModulePromise ??= loadAsyncImportWithRetry(() => import('@/features/agent-trading'));
-  return agentTradingModulePromise;
-};
-
-const loadLang = (): Promise<LangModule> => {
-  langModulePromise ??= loadAsyncImportWithRetry(() => import('@/lang'));
-  return langModulePromise;
-};
-
-const loadPinia = (): Promise<PiniaModule> => {
-  piniaModulePromise ??= loadAsyncImportWithRetry(() => import('@/plugins/pinia'));
-  return piniaModulePromise;
-};
-
-const loadRouter = (): Promise<RouterModule> => {
-  routerModulePromise ??= loadAsyncImportWithRetry(() => import('@/app/router'));
-  return routerModulePromise;
-};
+const loadAppShell = startupImport(() => import('@/app/shell/AppShell.vue'));
+const loadAgentTrading = startupImport(() => import('@/features/agent-trading'));
+const loadLang = startupImport(() => import('@/lang'));
+const loadPinia = startupImport(() => import('@/plugins/pinia'));
+const loadRouter = startupImport(() => import('@/app/router'));
 
 const AppShell = createAsyncComponent(loadAppShell);
 
@@ -87,13 +64,8 @@ export function bootstrapApp(): VueApp {
   return app;
 }
 
-/**
- * Loads runtime-only plugins and the app shell chunk after the tiny bootstrap
- * entry is already executing, keeping global UI and wallet code out of entry.
- * The shell chrome (header, menu, footer) is resolved in the same step so the
- * first paint already has its final layout.
- */
-export async function prepareAppRuntime(app: VueApp): Promise<PreparedRuntime> {
+/** Install providers in dependency order and start navigation while the shell downloads. */
+async function prepareProviders(app: VueApp) {
   const [{ default: pinia }, { default: router }, { default: i18n, getLocale, setI18nLocale }] = await Promise.all([
     loadPinia(),
     loadRouter(),
@@ -104,17 +76,26 @@ export async function prepareAppRuntime(app: VueApp): Promise<PreparedRuntime> {
   app.use(router);
   app.use(i18n);
 
-  // The optional agent API is fetched alongside the shell instead of after it, so its
-  // chunks do not add a second request round trip before mount. It is still installed
-  // before mount; a failure is reported below once the shell is ready.
+  // Observe early failures until the shell is ready to report them.
   const agentTradingModule = loadAgentTrading();
   agentTradingModule.catch(() => undefined);
 
-  await Promise.all([
-    installRuntimePlugins(app, { pinia }),
+  await Promise.all([installRuntimePlugins(app, { pinia }), setI18nLocale(getLocale() as SupportedLocale)]);
+  return { pinia, router, agentTradingModule };
+}
+
+/**
+ * Fetch shell dependencies alongside Pinia, the router and i18n. Mount still
+ * waits for the providers and the header, menu and footer to finish loading.
+ */
+export async function prepareAppRuntime(app: VueApp): Promise<PreparedRuntime> {
+  // Importing the shell can also create the hash router, so wait before either import.
+  if (shouldPrepareTelegramLaunch()) await prepareTelegramLaunch();
+
+  const [{ pinia, router, agentTradingModule }] = await Promise.all([
+    prepareProviders(app),
     loadAppShell(),
     preloadAppShellChrome(),
-    setI18nLocale(getLocale() as SupportedLocale),
   ]);
   try {
     const { installPolkaswapAgentApi, registerPolkaswapWebMcpTools } = await agentTradingModule;

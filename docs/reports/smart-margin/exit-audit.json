@@ -1,0 +1,1330 @@
+[
+  {
+    "scenario": "direct",
+    "daily": false,
+    "scheduled": 14,
+    "accepted": 10,
+    "baseline": {
+      "idle": 4,
+      "failed": 0,
+      "pending": 0,
+      "closed": 6,
+      "unsold": 0
+    },
+    "candidate": {
+      "idle": 4,
+      "failed": 0,
+      "pending": 0,
+      "closed": 6,
+      "unsold": 0
+    },
+    "transitions": {
+      "idle": {
+        "idle": 4,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "failed": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "pending": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "closed": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 6,
+        "unsold": 0
+      },
+      "unsold": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      }
+    },
+    "newlyUnsold": [],
+    "recovered": [],
+    "avoided": [],
+    "persistent": []
+  },
+  {
+    "scenario": "direct",
+    "daily": true,
+    "scheduled": 177,
+    "accepted": 117,
+    "baseline": {
+      "idle": 49,
+      "failed": 0,
+      "pending": 0,
+      "closed": 68,
+      "unsold": 0
+    },
+    "candidate": {
+      "idle": 49,
+      "failed": 0,
+      "pending": 0,
+      "closed": 68,
+      "unsold": 0
+    },
+    "transitions": {
+      "idle": {
+        "idle": 49,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "failed": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "pending": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "closed": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 68,
+        "unsold": 0
+      },
+      "unsold": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      }
+    },
+    "newlyUnsold": [],
+    "recovered": [],
+    "avoided": [],
+    "persistent": []
+  },
+  {
+    "scenario": "delay",
+    "daily": false,
+    "scheduled": 14,
+    "accepted": 10,
+    "baseline": {
+      "idle": 4,
+      "failed": 1,
+      "pending": 0,
+      "closed": 4,
+      "unsold": 1
+    },
+    "candidate": {
+      "idle": 4,
+      "failed": 1,
+      "pending": 0,
+      "closed": 4,
+      "unsold": 1
+    },
+    "transitions": {
+      "idle": {
+        "idle": 4,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "failed": {
+        "idle": 0,
+        "failed": 1,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "pending": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "closed": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 4,
+        "unsold": 0
+      },
+      "unsold": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 1
+      }
+    },
+    "newlyUnsold": [],
+    "recovered": [],
+    "avoided": [],
+    "persistent": [
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "panel": "older",
+        "phase": 0,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.263826565173512414",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.263826565173512414",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "scheduled": 177,
+    "accepted": 117,
+    "baseline": {
+      "idle": 53,
+      "failed": 12,
+      "pending": 0,
+      "closed": 40,
+      "unsold": 12
+    },
+    "candidate": {
+      "idle": 53,
+      "failed": 13,
+      "pending": 0,
+      "closed": 42,
+      "unsold": 9
+    },
+    "transitions": {
+      "idle": {
+        "idle": 53,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "failed": {
+        "idle": 0,
+        "failed": 12,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "pending": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "closed": {
+        "idle": 0,
+        "failed": 1,
+        "pending": 0,
+        "closed": 39,
+        "unsold": 0
+      },
+      "unsold": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 3,
+        "unsold": 9
+      }
+    },
+    "newlyUnsold": [],
+    "recovered": [
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "panel": "older",
+        "phase": 3,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "6.258811744167285539",
+          "cashXor": "-1.267598737589707326",
+          "markedXor": "-0.493422229450833518",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "closed",
+          "heldDai": "0",
+          "cashXor": "0.001309694499228417",
+          "markedXor": "0.001309694499228417",
+          "fills": 2,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": "2026-07-14T15:00:00.000Z"
+        },
+        "cashDeltaXor": "1.268908432088935743",
+        "markedDeltaXor": "0.494731923950061935"
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "panel": "older",
+        "phase": 2,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "6.258811744167285539",
+          "cashXor": "-1.267598737589707326",
+          "markedXor": "-0.561926843163353384",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "closed",
+          "heldDai": "0",
+          "cashXor": "0.001309694499228417",
+          "markedXor": "0.001309694499228417",
+          "fills": 2,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": "2026-07-14T15:00:00.000Z"
+        },
+        "cashDeltaXor": "1.268908432088935743",
+        "markedDeltaXor": "0.563236537662581801"
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "panel": "older",
+        "phase": 1,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "6.258811744167285539",
+          "cashXor": "-1.267598737589707326",
+          "markedXor": "-0.505923983180884031",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "closed",
+          "heldDai": "0",
+          "cashXor": "0.001309694499228417",
+          "markedXor": "0.001309694499228417",
+          "fills": 2,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": "2026-07-14T15:00:00.000Z"
+        },
+        "cashDeltaXor": "1.268908432088935743",
+        "markedDeltaXor": "0.507233677680112448"
+      }
+    ],
+    "avoided": [],
+    "persistent": [
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "panel": "older",
+        "phase": 6,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350079520928280521",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350079520928280521",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "panel": "older",
+        "phase": 5,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353854273242496152",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353854273242496152",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "panel": "older",
+        "phase": 4,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353401337067297976",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353401337067297976",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "panel": "older",
+        "phase": 3,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350463967351822746",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.350463967351822746",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "panel": "older",
+        "phase": 2,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.272882395584673244",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.272882395584673244",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "panel": "older",
+        "phase": 1,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354311425522339913",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.354311425522339913",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "panel": "older",
+        "phase": 0,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.263826565173512414",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.263826565173512414",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "panel": "older",
+        "phase": 13,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.357967281181337657",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.357967281181337657",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "panel": "older",
+        "phase": 12,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353460097385367672",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.353460097385367672",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "scheduled": 14,
+    "accepted": 10,
+    "baseline": {
+      "idle": 4,
+      "failed": 1,
+      "pending": 0,
+      "closed": 4,
+      "unsold": 1
+    },
+    "candidate": {
+      "idle": 4,
+      "failed": 1,
+      "pending": 0,
+      "closed": 4,
+      "unsold": 1
+    },
+    "transitions": {
+      "idle": {
+        "idle": 4,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "failed": {
+        "idle": 0,
+        "failed": 1,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "pending": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "closed": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 4,
+        "unsold": 0
+      },
+      "unsold": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 1
+      }
+    },
+    "newlyUnsold": [],
+    "recovered": [],
+    "avoided": [],
+    "persistent": [
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "panel": "older",
+        "phase": 0,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.277131471106822047",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.277131471106822047",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "scheduled": 177,
+    "accepted": 117,
+    "baseline": {
+      "idle": 53,
+      "failed": 12,
+      "pending": 0,
+      "closed": 37,
+      "unsold": 15
+    },
+    "candidate": {
+      "idle": 53,
+      "failed": 13,
+      "pending": 0,
+      "closed": 36,
+      "unsold": 15
+    },
+    "transitions": {
+      "idle": {
+        "idle": 53,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "failed": {
+        "idle": 0,
+        "failed": 12,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "pending": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 0
+      },
+      "closed": {
+        "idle": 0,
+        "failed": 1,
+        "pending": 0,
+        "closed": 36,
+        "unsold": 0
+      },
+      "unsold": {
+        "idle": 0,
+        "failed": 0,
+        "pending": 0,
+        "closed": 0,
+        "unsold": 15
+      }
+    },
+    "newlyUnsold": [],
+    "recovered": [],
+    "avoided": [],
+    "persistent": [
+      {
+        "startUtc": "2026-05-25T01:00:00.000Z",
+        "panel": "older",
+        "phase": 6,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "7.83247141851617533",
+          "cashXor": "-1.65010306294853663",
+          "markedXor": "-0.374236220976137097",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 4,
+          "failedFeesXor": "0.400082450358829304",
+          "pending": false,
+          "lastBuyUtc": "2026-06-03T03:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "7.83247141851617533",
+          "cashXor": "-1.65010306294853663",
+          "markedXor": "-0.374236220976137097",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 4,
+          "failedFeesXor": "0.400082450358829304",
+          "pending": false,
+          "lastBuyUtc": "2026-06-03T03:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-22T01:00:00.000Z",
+        "panel": "older",
+        "phase": 6,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.361804961649587728",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.361804961649587728",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-23T01:00:00.000Z",
+        "panel": "older",
+        "phase": 5,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365512093723777503",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365512093723777503",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-24T01:00:00.000Z",
+        "panel": "older",
+        "phase": 4,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365067264606589144",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365067264606589144",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "panel": "older",
+        "phase": 3,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.362182515315515186",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.362182515315515186",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "panel": "older",
+        "phase": 2,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.286018421881517122",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.286018421881517122",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "panel": "older",
+        "phase": 1,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.36596106535267691",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.36596106535267691",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "panel": "older",
+        "phase": 0,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.277131471106822047",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.277131471106822047",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "panel": "older",
+        "phase": 13,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.369551567852008865",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.369551567852008865",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "panel": "older",
+        "phase": 12,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365124973075642605",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "5.431487665063644713",
+          "cashXor": "-1.225041225179414652",
+          "markedXor": "-0.365124973075642605",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "pending": false,
+          "lastBuyUtc": "2026-07-01T00:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "panel": "older",
+        "phase": 3,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "6.258811744167285539",
+          "cashXor": "-1.267598737589707326",
+          "markedXor": "-0.504105529396764104",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "6.324031190644108819",
+          "cashXor": "-1.279942487589707326",
+          "markedXor": "-0.507673265967656517",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "-0.01234375",
+        "markedDeltaXor": "-0.003567736570892413"
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "panel": "older",
+        "phase": 2,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "6.258811744167285539",
+          "cashXor": "-1.267598737589707326",
+          "markedXor": "-0.571386260899632115",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "6.324031190644108819",
+          "cashXor": "-1.279942487589707326",
+          "markedXor": "-0.57562973741281535",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "-0.01234375",
+        "markedDeltaXor": "-0.004243476513183235"
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "panel": "older",
+        "phase": 1,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "6.258811744167285539",
+          "cashXor": "-1.267598737589707326",
+          "markedXor": "-0.516380312505964841",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "6.324031190644108819",
+          "cashXor": "-1.279942487589707326",
+          "markedXor": "-0.52007125687622488",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "failedFeesXor": "0",
+          "pending": false,
+          "lastBuyUtc": "2026-07-13T02:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "-0.01234375",
+        "markedDeltaXor": "-0.003690944370260039"
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "panel": "older",
+        "phase": 11,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "9.072215826478354089",
+          "cashXor": "-1.575082450358829304",
+          "markedXor": "-0.409525483583097419",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 3,
+          "failedFeesXor": "0.300061837769121978",
+          "pending": false,
+          "lastBuyUtc": "2026-07-22T08:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "9.072215826478354089",
+          "cashXor": "-1.575082450358829304",
+          "markedXor": "-0.409525483583097419",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 3,
+          "failedFeesXor": "0.300061837769121978",
+          "pending": false,
+          "lastBuyUtc": "2026-07-22T08:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "panel": "older",
+        "phase": 9,
+        "baseline": {
+          "status": "unsold",
+          "heldDai": "9.072215826478354089",
+          "cashXor": "-1.575082450358829304",
+          "markedXor": "-0.333320614397257488",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 3,
+          "failedFeesXor": "0.300061837769121978",
+          "pending": false,
+          "lastBuyUtc": "2026-07-22T08:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "candidate": {
+          "status": "unsold",
+          "heldDai": "9.072215826478354089",
+          "cashXor": "-1.575082450358829304",
+          "markedXor": "-0.333320614397257488",
+          "fills": 1,
+          "failedBuys": 0,
+          "failedSales": 3,
+          "failedFeesXor": "0.300061837769121978",
+          "pending": false,
+          "lastBuyUtc": "2026-07-22T08:00:00.000Z",
+          "lastSaleUtc": null
+        },
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0"
+      }
+    ]
+  }
+]

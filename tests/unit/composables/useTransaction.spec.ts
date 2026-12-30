@@ -1,284 +1,271 @@
-import { Operation, TransactionStatus } from '@/lib/substrate/sdk/types';
+import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive } from 'vue';
 
 import { useTransaction } from '@/composables/useTransaction';
-import { api } from '@/lib/soraneo-wallet/src/api';
+import { useTransaction as useWalletTransaction } from '@/lib/soraneo-wallet/src/composables/useTransaction';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk/types';
+import notificationService from '@/services/notification';
 
-const addActiveTx = vi.hoisted(() => vi.fn());
-const removeActiveTransactions = vi.hoisted(() => vi.fn());
-const addAsset = vi.hoisted(() => vi.fn(async () => undefined));
-const beforeTransactionSign = vi.hoisted(() => vi.fn(async () => undefined));
-const notificationStubs = vi.hoisted(() => {
-  const withAppNotification = vi.fn(async (handler: () => Promise<void> | void) => {
-    await handler?.();
-  });
-  const showAppNotification = vi.fn();
-
-  return {
-    notificationMock: { withAppNotification, showAppNotification },
-    withAppNotification,
-    showAppNotification,
-  };
-});
-const notificationMock = notificationStubs.notificationMock;
-const withAppNotification = notificationStubs.withAppNotification;
-const showAppNotification = notificationStubs.showAppNotification;
-const getOperationMessage = vi.hoisted(() => vi.fn(() => 'operation-message'));
-
-vi.mock('@/composables/useNotification', () => ({
-  useNotification: () => notificationMock,
+const { api, delay, getOperationMessage, translation } = vi.hoisted(() => ({
+  api: {
+    api: { isReady: Promise.resolve() },
+    accountPair: null as { isLocked: boolean; lock: () => void } | null,
+    signer: null as object | null,
+    historyList: [] as Array<{ id: string; startTime: string }>,
+  },
+  delay: vi.fn(async () => {}),
+  getOperationMessage: vi.fn(() => 'operation-message'),
+  translation: { t: vi.fn((key: string) => key), te: () => true },
 }));
 
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({ api }));
+vi.mock('@/utils/timing', () => ({ delay }));
+vi.mock('@/composables/useTranslation', () => ({ useTranslation: () => translation }));
+vi.mock('@/lib/soraneo-wallet/src/composables/useWalletTranslation', () => ({
+  useWalletTranslation: () => translation,
 }));
-
-type HistoryEntry = { id: string; startTime: string };
-const historyList = vi.hoisted(() => [] as HistoryEntry[]);
-const apiMock = vi.hoisted(() => ({
-  api: { isReady: Promise.resolve() },
-  historyList,
-  swap: { isALT: false },
-}));
-const connectionMock = vi.hoisted(() => ({
-  endpoint: 'wss://sora.example',
-}));
-const delayMock = vi.hoisted(() => vi.fn(async (): Promise<void> => undefined));
-
-vi.mock('@tests/stubs/walletRuntime', () => ({
-  api: apiMock,
-  useNotification: () => notificationMock,
-  WALLET_CONSTS: {},
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/api', () => ({
-  api: apiMock,
-  connection: connectionMock,
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/util', async () => {
-  const actual = await vi.importActual<typeof import('@/lib/soraneo-wallet/src/util')>('@/lib/soraneo-wallet/src/util');
-
-  return {
-    __esModule: true,
-    ...actual,
-    delay: delayMock,
-  };
-});
-
-vi.mock('@/composables/useOperations', () => ({
+vi.mock('@/composables/useOperations', () => ({ useOperations: () => ({ getOperationMessage }) }));
+vi.mock('@/lib/soraneo-wallet/src/composables/useOperations', () => ({
   useOperations: () => ({ getOperationMessage }),
 }));
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({ isWalletLoaded: true }) }));
 
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => ({
-    addAsset,
-    addActiveTransaction: addActiveTx,
-    removeActiveTransactions,
-    beforeTransactionSign,
-    shouldBalanceBeHidden: false,
-    accountAssetsAddressTable: {},
-  }),
-}));
+const wallet = reactive({
+  isWalletLoaded: true,
+  shouldBalanceBeHidden: false,
+  accountAssetsAddressTable: {} as Record<string, boolean>,
+  addAsset: vi.fn(async () => {}),
+  addActiveTransaction: vi.fn(),
+  removeActiveTransactions: vi.fn(),
+  beforeTransactionSign: vi.fn(async () => {}),
+});
 
-describe('useTransaction', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    delayMock.mockResolvedValue(undefined);
-    (api.historyList as unknown as Array<{ id: string; startTime: string }>).length = 0;
-    getOperationMessage.mockClear();
-  });
+const now = 1_700_000_000_000;
+const first = { id: 'tx-1', startTime: String(now) };
+const second = { id: 'tx-2', startTime: String(now + 1) };
+const submitted = { message: 'transactionSubmittedText', severity: 'info' };
+const registration = {
+  id: 'registered',
+  status: TransactionStatus.Finalized,
+  type: Operation.RegisterAsset,
+  assetAddress: 'registered-asset',
+  symbol: 'REG',
+};
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+beforeEach(() => {
+  setActivePinia(createPinia());
+  vi.clearAllMocks();
+  vi.spyOn(Date, 'now').mockReturnValue(now);
+  vi.spyOn(notificationService, 'notify').mockImplementation(() => {});
+  api.accountPair = null;
+  api.signer = null;
+  api.historyList = [];
+  wallet.shouldBalanceBeHidden = false;
+  wallet.accountAssetsAddressTable = {};
+});
 
-  it('tracks a history item inserted in the same millisecond as submission', async () => {
-    const now = 1_700_000_000_000;
-    vi.spyOn(Date, 'now').mockReturnValue(now);
-    const { withNotifications } = useTransaction();
+afterEach(() => vi.restoreAllMocks());
 
+describe.each([
+  ['app', useTransaction],
+  ['wallet', useWalletTransaction],
+] as const)('%s transaction notifications', (scope, setup) => {
+  it('tracks new history from the same millisecond and skips entries already present', async () => {
+    api.historyList.push(first);
+    const entry = { ...second, startTime: String(now) };
     const handler = vi.fn(async () => {
-      (api.historyList as unknown as Array<{ id: string; startTime: string }>).push({
-        id: 'tx-1',
-        startTime: String(now),
-      });
+      api.historyList.unshift(entry);
     });
 
-    const result = await withNotifications(handler);
-
-    expect(handler).toHaveBeenCalledTimes(1);
-    expect(withAppNotification).toHaveBeenCalledTimes(1);
-    expect(beforeTransactionSign).toHaveBeenCalledWith(api);
-    expect(addActiveTx).toHaveBeenCalledWith('tx-1');
-    expect(showAppNotification).toHaveBeenCalledWith('transactionSubmittedText', 'info');
-    expect(result).toEqual({
-      submitted: true,
-      submittedAt: now,
-      transaction: { id: 'tx-1', startTime: String(now) },
-    });
+    const { withNotifications } = setup();
+    expect(await withNotifications(handler)).toEqual({ submitted: true, submittedAt: now, transaction: entry });
+    expect(wallet.beforeTransactionSign).toHaveBeenCalledExactlyOnceWith(api);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(wallet.addActiveTransaction).toHaveBeenCalledExactlyOnceWith(entry.id);
+    expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith(submitted);
+    expect(delay).not.toHaveBeenCalled();
   });
 
-  it('reserves distinct history items for concurrent submissions', async () => {
-    const now = 1_700_000_000_000;
-    vi.spyOn(Date, 'now').mockReturnValue(now);
-    let resolveFirst!: () => void;
-    let resolveSecond!: () => void;
-    let releaseHistoryPoll: (() => void) | undefined;
-    delayMock.mockImplementationOnce(
-      () =>
-        new Promise<void>((resolve) => {
-          releaseHistoryPoll = resolve;
-        })
-    );
-
-    const { withNotifications: firstWithNotifications } = useTransaction();
-    const { withNotifications: secondWithNotifications } = useTransaction();
-    const firstResult = firstWithNotifications(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveFirst = resolve;
-        })
-    );
-    const secondResult = secondWithNotifications(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveSecond = resolve;
-        })
-    );
-
-    for (let attempt = 0; attempt < 20 && (!resolveFirst || !resolveSecond); attempt += 1) {
-      await Promise.resolve();
-    }
-
-    (api.historyList as unknown as Array<{ id: string; startTime: string }>).push({
-      id: 'tx-1',
-      startTime: String(now + 1),
+  it('announces submission before waiting for delayed history', async () => {
+    delay.mockImplementationOnce(async () => {
+      expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith(submitted);
+      expect(wallet.addActiveTransaction).not.toHaveBeenCalled();
+      api.historyList.push(second);
     });
-    resolveFirst();
-    resolveSecond();
 
-    for (let attempt = 0; attempt < 20 && !releaseHistoryPoll; attempt += 1) {
-      await Promise.resolve();
-    }
-
-    (api.historyList as unknown as Array<{ id: string; startTime: string }>).push({
-      id: 'tx-2',
-      startTime: String(now + 1),
-    });
-    releaseHistoryPoll?.();
-
-    const results = await Promise.all([firstResult, secondResult]);
-    expect(results.map((result) => result.transaction?.id).sort()).toEqual(['tx-1', 'tx-2']);
-    expect(addActiveTx.mock.calls.map(([id]) => id).sort()).toEqual(['tx-1', 'tx-2']);
+    const result = await setup().withNotifications(async () => {});
+    expect(result.transaction).toEqual(second);
+    expect(delay).toHaveBeenCalledExactlyOnceWith(50);
+    expect(wallet.addActiveTransaction).toHaveBeenCalledExactlyOnceWith(second.id);
   });
 
-  it('returns a submitted timeout result when wallet history never appears', async () => {
-    const { loading, withNotifications } = useTransaction();
-
-    const result = await withNotifications(vi.fn(async () => undefined));
-
-    expect(result).toEqual({
-      submitted: true,
-      submittedAt: expect.any(Number),
-      historyTimedOut: true,
-    });
-    expect(showAppNotification).toHaveBeenCalledWith('transactionSubmittedText', 'info');
-    expect(addActiveTx).not.toHaveBeenCalled();
-    expect(delayMock).toHaveBeenCalled();
+  it('stays submitted if history never arrives within the polling budget', async () => {
+    const { loading, withNotifications } = setup();
+    const result = await withNotifications(async () => {});
+    expect(result).toEqual({ submitted: true, submittedAt: now, historyTimedOut: true });
+    expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith(submitted);
+    expect(wallet.addActiveTransaction).not.toHaveBeenCalled();
+    expect(delay).toHaveBeenCalledTimes(300);
     expect(loading.value).toBe(false);
   });
 
-  it('returns an unsubmitted result when the wrapped handler fails', async () => {
+  it.each(['preflight', 'submission'])('relocks only the original key after a %s failure', async (stage) => {
     const error = new Error('wallet rejected');
-    withAppNotification.mockImplementationOnce(async (handler: () => Promise<void> | void) => {
-      try {
-        await handler?.();
-      } catch (err) {
-        showAppNotification('wallet rejected', 'error');
-        throw err;
-      }
+    const original = {
+      isLocked: true,
+      lock: vi.fn(() => {
+        original.isLocked = true;
+      }),
+    };
+    const replacement = { isLocked: false, lock: vi.fn() };
+    api.accountPair = original;
+    wallet.beforeTransactionSign.mockImplementationOnce(async () => {
+      original.isLocked = false;
+      if (stage === 'preflight') throw error;
+    });
+    const handler = vi.fn(async () => {
+      api.accountPair = replacement;
+      throw error;
     });
 
-    const { withNotifications } = useTransaction();
-    const result = await withNotifications(
-      vi.fn(async () => {
-        throw error;
-      })
-    );
-
-    expect(result).toEqual({ submitted: false, error });
-    expect(showAppNotification).toHaveBeenCalledWith('wallet rejected', 'error');
-    expect(addActiveTx).not.toHaveBeenCalled();
+    const { withNotifications, loading } = setup();
+    const result = await withNotifications(handler);
+    expect(result).toEqual(scope === 'app' ? { submitted: false, error } : { submitted: false });
+    expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith({ message: error.message, severity: 'error' });
+    expect(handler).toHaveBeenCalledTimes(stage === 'submission' ? 1 : 0);
+    expect(wallet.addActiveTransaction).not.toHaveBeenCalled();
+    expect(original.isLocked).toBe(true);
+    expect(original.lock).toHaveBeenCalledOnce();
+    expect(replacement.lock).not.toHaveBeenCalled();
+    expect(loading.value).toBe(false);
   });
 
-  it('shows submitted notification before waiting for wallet history', async () => {
-    let resolveDelay: () => void = () => undefined;
-    delayMock.mockImplementationOnce(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveDelay = resolve;
-        })
-    );
+  it('leaves a local pair alone when using an external signer', async () => {
+    api.signer = {};
+    api.accountPair = { isLocked: false, lock: vi.fn() };
+    const result = await setup().withNotifications(async () => {
+      api.historyList.push(first);
+    });
+    expect(result.transaction).toEqual(first);
+    expect(api.accountPair.lock).not.toHaveBeenCalled();
+  });
 
-    const { withNotifications } = useTransaction();
-    const promise = withNotifications(vi.fn(async () => undefined));
+  it.each([TransactionStatus.Finalized, TransactionStatus.Error, TransactionStatus.Invalid, TransactionStatus.Usurped])(
+    'waits for %s before announcing and clearing an included transaction',
+    (status) => {
+      const { handleChangeTransaction } = setup();
+      const included = { id: 'tx', type: Operation.Swap, status: TransactionStatus.InBlock };
+      handleChangeTransaction(included, null);
+      expect(notificationService.notify).not.toHaveBeenCalled();
+      expect(wallet.removeActiveTransactions).not.toHaveBeenCalled();
 
-    for (let i = 0; i < 5 && !delayMock.mock.calls.length; i += 1) {
-      await Promise.resolve();
+      wallet.shouldBalanceBeHidden = true;
+      const terminal = { ...included, status };
+      handleChangeTransaction(terminal, included);
+      expect(getOperationMessage).toHaveBeenCalledExactlyOnceWith(terminal, true);
+      expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith({
+        message: 'operation-message',
+        severity: status === TransactionStatus.Finalized ? 'success' : 'error',
+      });
+      expect(wallet.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith(['tx']);
     }
+  );
 
-    expect(showAppNotification).toHaveBeenCalledWith('transactionSubmittedText', 'info');
-    expect(addActiveTx).not.toHaveBeenCalled();
+  it.each([TransactionStatus.Error, TransactionStatus.Invalid, TransactionStatus.Usurped])(
+    'reports a transaction first seen as %s',
+    (status) => {
+      const tx = { id: 'failed', type: Operation.Transfer, status };
+      setup().handleChangeTransaction(tx, null);
+      expect(getOperationMessage).toHaveBeenCalledExactlyOnceWith(tx, false);
+      expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith({
+        message: 'operation-message',
+        severity: 'error',
+      });
+      expect(wallet.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith([tx.id]);
+    }
+  );
 
-    (api.historyList as unknown as Array<{ id: string; startTime: string }>).push({
-      id: 'tx-delayed',
-      startTime: String(Date.now() + 5),
-    });
-    resolveDelay();
+  it.each([false, true])(
+    'adds a missing registered asset once when the outcome was already shown = %s',
+    async (alreadyShown) => {
+      setup().handleChangeTransaction(registration, alreadyShown ? registration : null);
+      await Promise.resolve();
+      expect(wallet.addAsset).toHaveBeenCalledExactlyOnceWith(registration.assetAddress);
+      expect(translation.t).toHaveBeenCalledWith('addAsset.success', { symbol: 'REG' });
+      expect(notificationService.notify).toHaveBeenCalledTimes(alreadyShown ? 1 : 2);
+      expect(notificationService.notify).toHaveBeenLastCalledWith({ message: 'addAsset.success', severity: 'success' });
+      expect(wallet.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith([registration.id]);
+    }
+  );
 
-    await promise;
-
-    expect(addActiveTx).toHaveBeenCalledWith('tx-delayed');
-  });
-
-  it('shows error notification for failed transactions', () => {
-    const { handleChangeTransaction } = useTransaction();
-    const tx = { id: 'tx-error', status: TransactionStatus.Error } as any;
-
-    handleChangeTransaction(tx, null);
-
-    expect(getOperationMessage).toHaveBeenCalledWith(tx, false);
-    expect(showAppNotification).toHaveBeenCalledWith('operation-message', 'error');
-    expect(removeActiveTransactions).toHaveBeenCalledWith(['tx-error']);
-  });
-
-  it('shows success notification for new finalized transactions', () => {
-    const { handleChangeTransaction } = useTransaction();
-    const tx = { id: 'tx-final', status: TransactionStatus.Finalized } as any;
-    const previous = { id: 'other', status: TransactionStatus.Finalized } as any;
-
-    handleChangeTransaction(tx, previous);
-
-    expect(showAppNotification).toHaveBeenCalledWith('operation-message', 'success');
-    expect(removeActiveTransactions).toHaveBeenCalledWith(['tx-final']);
-  });
-
-  it('adds registered asset notifications when asset is missing', async () => {
-    const { handleChangeTransaction } = useTransaction();
-    const tx = {
-      id: 'tx-reg',
-      status: TransactionStatus.Finalized,
-      type: Operation.RegisterAsset,
-      assetAddress: '0x987',
-      symbol: 'REG',
-    } as any;
-
-    handleChangeTransaction(tx, { id: 'tx-reg', status: TransactionStatus.Finalized } as any);
-
-    expect(addAsset).toHaveBeenCalledWith('0x987');
+  it('retires the transaction without reporting asset success if adding the asset fails', async () => {
+    const error = new Error('unavailable');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    wallet.addAsset.mockRejectedValueOnce(error);
+    setup().handleChangeTransaction(registration, registration);
     await Promise.resolve();
-    expect(showAppNotification).toHaveBeenLastCalledWith('addAsset.success', 'success');
-    expect(removeActiveTransactions).toHaveBeenCalledWith(['tx-reg']);
+    expect(log).toHaveBeenCalledWith('Failed to add asset after registration:', error);
+    expect(notificationService.notify).not.toHaveBeenCalled();
+    expect(wallet.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith([registration.id]);
   });
+
+  it('announces a different finalized transaction without adding an existing asset again', () => {
+    const { handleChangeTransaction } = setup();
+    wallet.accountAssetsAddressTable[registration.assetAddress] = true;
+    handleChangeTransaction(registration, { ...registration, id: 'other' });
+    expect(notificationService.notify).toHaveBeenCalledExactlyOnceWith({
+      message: 'operation-message',
+      severity: 'success',
+    });
+    expect(wallet.addAsset).not.toHaveBeenCalled();
+    expect(wallet.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith([registration.id]);
+  });
+});
+
+it.each([
+  ['app', useTransaction, useTransaction],
+  ['wallet', useWalletTransaction, useWalletTransaction],
+  ['app and wallet', useTransaction, useWalletTransaction],
+] as const)('reserves distinct history entries for concurrent %s submissions', async (_, setupFirst, setupSecond) => {
+  const bothStarted = Promise.withResolvers<void>();
+  let started = 0;
+  const submit = () => {
+    if (++started === 2) {
+      api.historyList.push(first);
+      bothStarted.resolve();
+    }
+    return bothStarted.promise;
+  };
+  delay.mockImplementationOnce(async () => {
+    api.historyList.push(second);
+  });
+
+  const results = await Promise.all([setupFirst().withNotifications(submit), setupSecond().withNotifications(submit)]);
+  expect(delay).toHaveBeenCalledExactlyOnceWith(50);
+  expect(results.map((result) => result.transaction?.id).sort()).toEqual([first.id, second.id]);
+  expect(wallet.addActiveTransaction.mock.calls.map(([id]) => id).sort()).toEqual([first.id, second.id]);
+});
+
+it('propagates an unexpected wallet notification failure after relocking the key', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const error = new Error('notification failed');
+  vi.mocked(notificationService.notify).mockImplementationOnce(() => {
+    throw error;
+  });
+  const original = { isLocked: false, lock: vi.fn() };
+  api.accountPair = original;
+  const pending = useWalletTransaction().withNotifications(async () => {
+    throw new Error('changed review');
+  });
+  await expect(pending).rejects.toBe(error);
+  expect(original.lock).toHaveBeenCalledOnce();
+});
+
+it('keeps the hidden-balance flag reactive for wallet send max availability', () => {
+  const { shouldBalanceBeHidden } = useWalletTransaction();
+  expect(shouldBalanceBeHidden.value).toBe(false);
+  wallet.shouldBalanceBeHidden = true;
+  expect(shouldBalanceBeHidden.value).toBe(true);
 });

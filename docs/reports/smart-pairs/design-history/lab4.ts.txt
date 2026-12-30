@@ -1,0 +1,18 @@
+// Autumn only: decide every 60, 30, 20 or 10 minutes against the same 48-hour average of hourly closes.
+import { writeFileSync } from 'node:fs';
+import { loadRows, buildSeries, HOUR, COSTS, BUDGET, RESERVE, MAX_ORDER } from './pairs-study';
+import { decidePair, pairAverage, pairBuy, pairPrice, pairSell } from '@/features/bot-trading/pair-rule';
+const rows = (loadRows(['development-before','development-late','development-follow','development-autumn','development-lab']) as any[]).filter((r) => r.timestamp >= Date.UTC(2026, 8, 19));
+const MIN = 60_000;
+for (const n of ['DAI', 'KUSD', 'VAL', 'ETH', 'PSWAP']) { const s = buildSeries(rows, `XOR/${n}`); const avg = s.hours.map((_, i) => { const w = s.hours.slice(Math.max(0, i - 47), i + 1); return w.length < 48 || w.some((x) => !x) ? undefined : pairAverage(w.map((x) => pairPrice(x!))); });
+  const at = (t: number) => { let l = 0, h = s.samples.length; while (l < h) { const m = (l + h) >> 1; if (s.samples[m].at <= t) l = m + 1; else h = m; } return l; };
+  for (const step of [60, 30, 20, 10]) { const out: number[] = []; let buys = 0, fails = 0;
+    for (let i = 48; i + 336 <= s.hours.length; i += 12) { let cash = BUDGET, paid = 0n, lot: any = null, busy = 0, mark = BUDGET; const t0 = s.start + i * HOUR;
+      for (let t = t0; t < t0 + 336 * HOUR; t += step * MIN) { const j = at(t + 15_000); const pool = s.samples[j - 1]; if (!pool || t - pool.at > 40 * MIN) continue; const fair = avg[Math.floor((t - s.start) / HOUR)];
+        if (t >= busy && fair !== undefined) { const left = RESERVE - paid; const a = cash - left; const spend = t0 + 288 * HOUR > t ? (a < MAX_ORDER ? a : MAX_ORDER) : 0n; const ok = left >= (lot ? COSTS.sellFee : 2n * COSTS.buyFee); const d = ok ? decidePair(pool, fair, lot, spend, COSTS) : null;
+          // The fill is the next recorded state, up to ten minutes later: the same handicap for every step.
+          const fill = d && s.samples[j]; if (d && fill) { cash -= COSTS.buyFee; paid += COSTS.buyFee; busy = fill.at; if (d.side === 'buy') { const got = pairBuy(fill, d.entry.order); if (got >= d.entry.minimumTokens) { cash -= d.entry.order; lot = { tokens: got, principal: d.entry.order, buyFee: COSTS.buyFee, failedFees: 0n }; buys++; } else fails++; } else { const got = pairSell(fill, lot.tokens); if (got >= d.minimum) { cash += got; lot = null; } else { fails++; lot.failedFees += COSTS.sellFee; } } } }
+        const x = lot ? (pairSell(pool, lot.tokens) * 9950n) / 10_000n - COSTS.sellFee : 0n; mark = cash + (x > 0n ? x : 0n); }
+      out.push(Number(mark - BUDGET) / 1e18); }
+    console.log(n.padEnd(6), `every ${step} min`.padEnd(13), 'mean', (out.reduce((a, b) => a + b, 0) / out.length).toFixed(3), 'worst', Math.min(...out).toFixed(2), 'down', out.filter((x) => x < -0.001).length, '/', out.length, 'buys', buys, 'fails', fails); } }
+writeFileSync('<scratch>/pairs/needlab4.json', '[]');

@@ -6,14 +6,17 @@
  * second half shows whether the rules held up on hours the tuning did not have to see.
  *
  * Two arithmetic tiers, as in the Quant Loop:
- * - Landscapes, parameter grids and drag previews use Tier 1 Float64 screening. Those values
- *   only position marks and colours; they never become text, a bot amount or a transaction.
+ * - Landscapes, parameter grids and drag previews use Tier 1 chart coordinates. Quote
+ *   strategies run the integer ledger before converting to chart values. Pass the same
+ *   screen cache for an immutable market to share Smart landscape and grid calculations.
  * - Every number shown as text comes from `studioReplay`, the exact Tier 2 replay with
  *   constant-product fills, codec fees and the rule engine's integer comparisons.
  *
  * Every recipe builds rules the live parser accepts, so any studio strategy can run unchanged
  * in a paper bot. This module is pure and wallet-free; workers can import it.
  */
+import { FPNumber } from '@/lib/substrate/math';
+import { isDynamicPolicy, isPracticeDai, isSmartPolicy, superSmartMaximum } from './quote-target';
 import { parseStrategyRules, type RuleCondition, type StrategyRules } from './strategy-rules';
 import {
   QUANT_FOLDS,
@@ -21,6 +24,7 @@ import {
   QUANT_TRAIN_PERCENT,
   chainQuantReplays,
   createQuantScreenCache,
+  exactSignals,
   quantScreenCosts,
   quantCadence,
   quantPriceChange,
@@ -31,7 +35,7 @@ import {
   type QuantArchive,
   type QuantCadence,
   type QuantCandidate,
-  type QuantCosts,
+  type QuantReplayCosts,
   type QuantEquityPoint,
   type QuantFill,
   type QuantMarket,
@@ -49,6 +53,32 @@ export type StudioRecipeId =
   | 'rebound'
   | 'range'
   | 'elastic'
+  | 'smart'
+  | 'super-smart'
+  | 'super-smart-flex'
+  | 'recovery-range'
+  | 'recovery-swing'
+  | 'quiet-range'
+  | 'quiet-swing'
+  | 'rebound-range'
+  | 'rebound-swing'
+  | 'momentum-range'
+  | 'momentum-swing'
+  | 'reserve-range'
+  | 'reserve-swing'
+  | 'session-pulse'
+  | 'session-swing'
+  | 'swing-premium'
+  | 'swing-return'
+  | 'range-switch'
+  | 'active-range'
+  | 'two-way'
+  | 'rebound-target'
+  | 'daily'
+  | 'patient'
+  | 'exhaustion'
+  | 'turn'
+  | 'base'
   | 'trend'
   | 'breakout';
 
@@ -78,6 +108,11 @@ export interface StudioRecipe {
   group: 'dip' | 'move';
   /** True when the Quant Loop's ready-made search also tests this family. */
   readyMade: boolean;
+  /** Set only for one-position XOR round trips. */
+  positionMode?: QuantCandidate['positionMode'];
+  /** A buyback signal can wait for the current lot to cover its own cost. */
+  exitFloor?: QuantCandidate['exitFloor'];
+  quotePolicy?: QuantCandidate['quotePolicy'];
   params: readonly StudioParam[];
   defaults: Readonly<StudioValues>;
   /** Landscape axes, horizontal then depth. */
@@ -97,6 +132,10 @@ export interface StudioState {
 
 /** Order sizes in XOR; the research capital stays 10 XOR with a 2 XOR fee reserve. */
 export const STUDIO_AMOUNTS = [1, 2, 3] as const;
+/** Smart uses the existing variable-size link. Older recipes remain available for historical replays. */
+export const STUDIO_SMART_RECIPE = 'super-smart-flex';
+/** Only a fresh review adopts this policy. */
+export const STUDIO_DYNAMIC_POLICY = 'smart-v22';
 /** Upper bound on simulated rows for the parallel view; coarser grids keep it responsive. */
 export const STUDIO_GRID_BUDGET = 4_000;
 
@@ -132,11 +171,81 @@ const dipBuy: StudioLine = { param: 'buy', sign: -1, indicator: (v) => dev(v.win
 const dipSell: StudioLine = { param: 'sell', sign: 1, indicator: (v) => dev(v.window, 'above', 0) };
 const averageSell: StudioLine = { param: 'sell', sign: 1, indicator: (v) => dev(v.average, 'above', 0) };
 
+/** Only request a bid below the price ceiling. The actual offer must then clear the range policy. */
+function rangeRecipe(id: StudioRecipeId & NonNullable<QuantCandidate['quotePolicy']>): StudioRecipe {
+  return {
+    id,
+    group: 'dip',
+    readyMade: false,
+    positionMode: 'round-trip',
+    exitFloor: 'quote-target',
+    // Keep existing Studio links stable while saved sessions retain the policy they approved.
+    quotePolicy: id === STUDIO_SMART_RECIPE ? STUDIO_DYNAMIC_POLICY : id,
+    params: [
+      { key: 'window', unit: 'hours', values: [96, 120, 144, 168, 192] },
+      { key: 'ceiling', unit: 'percent', values: [0, 5, 10, 15, 25, 50] },
+      AMOUNT,
+    ],
+    defaults: { window: 168, ceiling: 50, amount: 2 },
+    axes: ['window', 'ceiling'],
+    buyLine: { param: 'ceiling', sign: 1, indicator: (v) => dev(v.window, 'below', 0) },
+    sellLine: null,
+    build: (v) => ({
+      version: 1,
+      entry: all([dev(v.window, 'below', v.ceiling)]),
+      exit: null,
+    }),
+  };
+}
+
 /**
- * Recipes in picker order. The first three and the last two are the Quant Loop's ready-made
- * families on finer grids; the rest are newer ideas built from the same live conditions.
+ * An XOR holder buys the other token at a discount and sells the entire lot back
+ * on a recovery or a rapid jump. Each variant requires different entry evidence.
+ * Only the Studio and paper comparison use these rules.
+ */
+function roundTripRecipe(
+  id: 'daily' | 'patient' | 'exhaustion' | 'turn' | 'base',
+  buy: number,
+  filters: StudioParam[],
+  defaults: StudioValues,
+  confirm: (v: StudioValues) => RuleCondition[],
+  exitFloor?: QuantCandidate['exitFloor']
+): StudioRecipe {
+  return {
+    id,
+    group: 'dip',
+    readyMade: false,
+    positionMode: 'round-trip',
+    ...(exitFloor ? { exitFloor } : {}),
+    params: [
+      { key: 'window', unit: 'hours', values: [48, 72, 96, 120, 144, 168, 192] },
+      { key: 'buy', unit: 'percent', values: [5, 7.5, 10, 12.5, 15, 17.5, 20, 25, 30] },
+      ...filters,
+      { key: 'sell', unit: 'percent', values: [5, 7.5, 10, 12.5, 15] },
+      { key: 'jump', unit: 'percent', values: [10, 15, 20, 25] },
+      AMOUNT,
+    ],
+    defaults: { window: 168, buy, sell: 10, jump: 15, amount: 2, ...defaults },
+    axes: ['window', 'buy'],
+    buyLine: dipBuy,
+    sellLine: dipSell,
+    build: (v) =>
+      rules(
+        [dev(v.window, 'below', -v.buy), ...confirm(v)],
+        [dev(v.window, 'above', v.sell), leaf('momentum', 12, 'above', v.jump)],
+        'any'
+      ),
+  };
+}
+
+const UP_SHARE: StudioParam = { key: 'level', unit: 'level', values: [10, 15, 20, 25, 30, 35, 40] };
+const ONE_WAY_SHARE: StudioParam = { key: 'choppy', unit: 'level', values: [10, 20, 30, 40, 50] };
+
+/**
+ * Recipes in picker order. Ready-made families have finer grids in Studio.
  */
 export const STUDIO_RECIPES: readonly StudioRecipe[] = [
+  rangeRecipe(STUDIO_SMART_RECIPE),
   {
     id: 'dip',
     group: 'dip',
@@ -352,9 +461,105 @@ export const STUDIO_RECIPES: readonly StudioRecipe[] = [
         [{ kind: 'breakout', window: v.exitWindow, direction: 'below' }]
       ),
   },
+  rangeRecipe('recovery-range'),
+  rangeRecipe('recovery-swing'),
+  rangeRecipe('quiet-range'),
+  rangeRecipe('quiet-swing'),
+  rangeRecipe('rebound-range'),
+  rangeRecipe('rebound-swing'),
+  rangeRecipe('momentum-range'),
+  rangeRecipe('momentum-swing'),
+  rangeRecipe('reserve-range'),
+  rangeRecipe('reserve-swing'),
+  rangeRecipe('session-pulse'),
+  rangeRecipe('session-swing'),
+  rangeRecipe('swing-premium'),
+  rangeRecipe('swing-return'),
+  rangeRecipe('active-range'),
+  rangeRecipe('range-switch'),
+  {
+    id: 'two-way',
+    group: 'dip',
+    readyMade: false,
+    positionMode: 'round-trip',
+    exitFloor: 'quote-target',
+    params: [
+      { key: 'window', unit: 'hours', values: DIP_WINDOWS },
+      { key: 'buy', unit: 'percent', values: DIP_DEPTHS },
+      ONE_WAY_SHARE,
+      AMOUNT,
+    ],
+    defaults: { window: 48, buy: 10, choppy: 50, amount: 2 },
+    axes: ['window', 'buy'],
+    buyLine: dipBuy,
+    sellLine: null,
+    build: (v) => ({
+      version: 1,
+      entry: all([
+        dev(v.window, 'below', -v.buy),
+        // A flat day has zero efficiency too. Require a real retreat from the high.
+        leaf('drawdown', 24, 'below', 0),
+        leaf('efficiency', 24, 'below', v.choppy),
+      ]),
+      // Request a fresh exit quote every completed hour while holding a lot.
+      exit: null,
+    }),
+  },
+  {
+    id: 'rebound-target',
+    group: 'dip',
+    readyMade: false,
+    positionMode: 'round-trip',
+    exitFloor: 'quote-target',
+    params: [
+      { key: 'window', unit: 'hours', values: DIP_WINDOWS },
+      { key: 'buy', unit: 'percent', values: DIP_DEPTHS },
+      { key: 'sell', unit: 'percent', values: [0, 2.5, 5, 7.5, 10] },
+      { key: 'jump', unit: 'percent', values: [10, 15, 20, 25] },
+      AMOUNT,
+    ],
+    defaults: { window: 24, buy: 10, sell: 0, jump: 15, amount: 2 },
+    axes: ['window', 'buy'],
+    buyLine: dipBuy,
+    sellLine: dipSell,
+    build: (v) =>
+      rules(
+        [dev(v.window, 'below', -v.buy)],
+        [dev(v.window, 'above', v.sell), leaf('momentum', 12, 'above', v.jump)],
+        'any'
+      ),
+  },
+  roundTripRecipe(
+    'daily',
+    10,
+    [{ key: 'rise', unit: 'percent', values: [0.5, 1, 2, 3, 5, 7.5, 10] }],
+    { rise: 1 },
+    (v) => [leaf('momentum', 24, 'above', v.rise)],
+    'lot-cost'
+  ),
+  roundTripRecipe(
+    'patient',
+    12.5,
+    [UP_SHARE],
+    { window: 192, level: 40, sell: 7.5 },
+    (v) => [leaf('rsi', 48, 'below', v.level)],
+    'lot-cost'
+  ),
+  roundTripRecipe('exhaustion', 10, [UP_SHARE], { level: 20 }, (v) => [leaf('rsi', 24, 'below', v.level)]),
+  roundTripRecipe('turn', 7.5, [ONE_WAY_SHARE], { choppy: 20 }, (v) => [
+    leaf('efficiency', 24, 'below', v.choppy),
+    leaf('momentum', 3, 'above', 1),
+  ]),
+  roundTripRecipe('base', 15, [UP_SHARE, ONE_WAY_SHARE], { level: 40, choppy: 40 }, (v) => [
+    leaf('rsi', 48, 'below', v.level),
+    leaf('efficiency', 24, 'below', v.choppy),
+  ]),
 ];
 
-const RECIPES = new Map(STUDIO_RECIPES.map((recipe) => [recipe.id, recipe]));
+// Recognize archived controls and bookmarks without offering obsolete versions in the picker.
+const RECIPES = new Map(
+  [...STUDIO_RECIPES, rangeRecipe('smart'), rangeRecipe('super-smart')].map((recipe) => [recipe.id, recipe])
+);
 
 /** Look up a recipe; unknown identifiers are rejected rather than guessed. */
 export function studioRecipe(id: string): StudioRecipe {
@@ -405,8 +610,14 @@ export function studioCandidate(input: StudioState): QuantCandidate {
   return {
     id: studioCandidateId(state),
     family: 'reversion',
-    amount: num(state.values.amount),
+    // The link stores the starting size. Quote review and consent bind the largest possible order.
+    amount: isDynamicPolicy(recipe.quotePolicy)
+      ? FPNumber.fromCodecValue(superSmartMaximum(BigInt(state.values.amount) * 10n ** 18n).toString(), 18).toString()
+      : num(state.values.amount),
     rules: parseStrategyRules(recipe.build(state.values)),
+    ...(recipe.positionMode ? { positionMode: recipe.positionMode } : {}),
+    ...(recipe.exitFloor ? { exitFloor: recipe.exitFloor } : {}),
+    ...(recipe.quotePolicy ? { quotePolicy: recipe.quotePolicy } : {}),
   };
 }
 
@@ -450,15 +661,66 @@ interface ScreenHalves {
   holding: number;
 }
 
+interface SmartScreen {
+  ceiling: bigint;
+  decisions: number[];
+  result: ScreenHalves;
+}
+
+/** Keep only the current archive and exact directional fees for each Studio view cache. */
+const smartScreens = new WeakMap<
+  QuantScreenCache,
+  { market: QuantMarket; rates: string; cells: Map<string, SmartScreen[]> }
+>();
+
+/** Group the six entry ceilings that share a window, order size and fixed Smart policy. */
+function smartScreensFor(
+  market: QuantMarket,
+  candidate: QuantCandidate,
+  costs: QuantReplayCosts,
+  cache: QuantScreenCache
+) {
+  const entry = candidate.rules.entry.conditions[0];
+  if (
+    candidate.quotePolicy !== 'smart-v22' ||
+    candidate.positionMode !== 'round-trip' ||
+    candidate.exitFloor !== 'quote-target' ||
+    !isPracticeDai(market.asset) ||
+    candidate.rules.entry.conditions.length !== 1 ||
+    candidate.rules.exit !== null ||
+    entry.kind !== 'deviation' ||
+    entry.direction !== 'below'
+  )
+    return;
+  const { networkFeeXor, sellNetworkFeeXor, swapFeePercent, sellSwapFeePercent, slippagePercent } = costs;
+  const rates = JSON.stringify({
+    networkFeeXor,
+    sellNetworkFeeXor,
+    swapFeePercent,
+    sellSwapFeePercent,
+    slippagePercent,
+  });
+  let memo = smartScreens.get(cache);
+  if (memo?.market !== market || memo.rates !== rates) {
+    memo = { market, rates, cells: new Map() };
+    smartScreens.set(cache, memo);
+  }
+  const key = `${entry.window}/${candidate.amount}`;
+  let screens = memo.cells.get(key);
+  if (!screens) memo.cells.set(key, (screens = []));
+  return { screens, ceiling: BigInt(entry.threshold), exact: exactSignals(market, candidate) };
+}
+
 /** Chain Tier 1 screens of consecutive periods; the optional trace receives relative values. */
 function screenPeriods(
   market: QuantMarket,
   signals: Int8Array,
-  amount: number,
+  candidate: QuantCandidate,
   periods: StudioPeriods,
   costs: QuantScreenCosts,
   trace?: { buys: number[]; sells: number[]; value: Float64Array }
 ) {
+  const amount = Number(candidate.amount);
   const chained = { multiplier: 1, peak: 1, mdd: 0 };
   let trades = 0;
   let held = 0;
@@ -474,7 +736,8 @@ function screenPeriods(
       to,
       costs,
       trace && values ? { buys: trace.buys, sells: trace.sells, value: values } : undefined,
-      chained
+      chained,
+      candidate
     );
     if (trace && values)
       values.forEach((value, index) => (trace.value[from + index] = (start * value) / costs.capital));
@@ -491,20 +754,35 @@ function screenHalves(
   costs: QuantScreenCosts,
   cache: QuantScreenCache
 ): ScreenHalves {
-  const signals = screenQuantSignals(market, candidate, cache);
-  const amount = Number(candidate.amount);
+  const smart = smartScreensFor(market, candidate, costs.rates, cache);
+  // In these unstressed previews rejected bids only increment skippedQuotes. Settlement
+  // sees the quoted pool and fees, so a paid failure cannot occur. Tightening the entry
+  // ceiling preserves every mark and sale if it preserves every filled buy.
+  const match = smart?.screens.find(
+    ({ ceiling, decisions }) => ceiling >= smart.ceiling && decisions.every((i) => smart.exact[i] === 1)
+  );
+  if (match) return match.result;
+  const signals = smart?.exact ?? screenQuantSignals(market, candidate, cache);
   const { first: firstPeriods, second: secondPeriods } = studioPeriods(market);
-  const first = screenPeriods(market, signals, amount, firstPeriods, costs);
-  const second = screenPeriods(market, signals, amount, secondPeriods, costs);
   const hours = market.closes.length;
+  const trace = smart ? { buys: [] as number[], sells: [] as number[], value: new Float64Array(hours) } : undefined;
+  const first = screenPeriods(market, signals, candidate, firstPeriods, costs, trace);
+  const second = screenPeriods(market, signals, candidate, secondPeriods, costs, trace);
   const split = studioSplit(market);
-  return {
+  const result = {
     first: first.ret,
     second: second.ret,
     drop: Math.max(first.mdd, second.mdd),
     trades: first.trades + second.trades,
     holding: (first.holding * split + second.holding * (hours - split)) / hours,
   };
+  if (smart && trace) {
+    // The default ledger fills at the signal close or the following close.
+    // Require both possible decision bars to retain any positive signal.
+    const decisions = trace.buys.flatMap((i) => [i - 1, i]).filter((i) => smart.exact[i] === 1);
+    smart.screens.push({ ceiling: smart.ceiling, decisions, result });
+  }
+  return result;
 }
 
 /**
@@ -547,7 +825,10 @@ export function studioLandscape(
     drop: new Float32Array(size),
     trades: new Uint16Array(size),
   };
-  ys.forEach((y, row) =>
+  // Evaluate wider ceilings first while keeping the displayed axes ascending.
+  for (let index = 0; index < ys.length; index++) {
+    const row = recipe.id === STUDIO_SMART_RECIPE ? ys.length - 1 - index : index;
+    const y = ys[row];
     xs.forEach((x, column) => {
       const cell = row * xs.length + column;
       const result = screenHalves(
@@ -560,8 +841,8 @@ export function studioLandscape(
       landscape.second[cell] = result.second;
       landscape.drop[cell] = result.drop;
       landscape.trades[cell] = Math.min(65_535, result.trades);
-    })
-  );
+    });
+  }
   return landscape;
 }
 
@@ -617,6 +898,8 @@ export function studioGridBuilder(
   const state = normalizeStudioState(input);
   const recipe = studioRecipe(state.recipe);
   const lists = studioGridValues(state, budget);
+  const reverse = recipe.id === STUDIO_SMART_RECIPE;
+  if (reverse) lists.forEach((list) => list.reverse());
   const keys = recipe.params.map((param) => param.key);
   const columns = [...keys, ...STUDIO_OUTCOMES];
   const rows = lists.reduce((total, list) => total * list.length, 1);
@@ -631,7 +914,7 @@ export function studioGridBuilder(
         const values: StudioValues = {};
         keys.forEach((key, index) => (values[key] = lists[index][indices[index]]));
         const result = screenHalves(market, studioCandidate({ recipe: recipe.id, values }), costs, cache);
-        const offset = row * columns.length;
+        const offset = (reverse ? rows - 1 - row : row) * columns.length;
         keys.forEach((key, index) => (data[offset + index] = values[key]));
         data.set([result.first, result.second, result.drop, result.holding, result.trades], offset + keys.length);
         // Advance the mixed-radix counter, last parameter fastest.
@@ -697,9 +980,8 @@ export function studioSeries(
   const candidate = studioCandidate(state);
   const signals = screenQuantSignals(market, candidate, cache);
   const trace = { buys: [] as number[], sells: [] as number[], value: new Float64Array(market.closes.length) };
-  const amount = Number(candidate.amount);
-  screenPeriods(market, signals, amount, periods.first, costs, trace);
-  screenPeriods(market, signals, amount, periods.second, costs, trace);
+  screenPeriods(market, signals, candidate, periods.first, costs, trace);
+  screenPeriods(market, signals, candidate, periods.second, costs, trace);
   return {
     recipe: recipe.id,
     startAt: market.timestamps[0],
@@ -757,7 +1039,7 @@ function exactHalf(
   market: QuantMarket,
   candidate: QuantCandidate,
   periods: StudioPeriods,
-  costs: QuantCosts
+  costs: QuantReplayCosts
 ): StudioHalf {
   const replays = periods.map(([from, to]) => replayQuantCandidate(market, candidate, from, to, costs));
   const chained = chainQuantReplays(replays);
@@ -776,7 +1058,8 @@ function exactHalf(
   };
 }
 
-export function studioReplay(market: QuantMarket, input: StudioState, costs: QuantCosts): StudioReplay {
+/** Execute both halves using the quoted cost for each swap direction when available. */
+export function studioReplay(market: QuantMarket, input: StudioState, costs: QuantReplayCosts): StudioReplay {
   const candidate = studioCandidate(input);
   const periods = studioPeriods(market);
   const first = exactHalf(market, candidate, periods.first, costs);
@@ -837,6 +1120,7 @@ export function decodeStudioLink(value: unknown): { market: string; state: Studi
   const match = /^([A-Za-z0-9]{1,12})~([a-z-]{2,16})~([-\d._]{1,100})~([123])$/.exec(value);
   if (!match || !RECIPES.has(match[2] as StudioRecipeId)) return null;
   const recipe = studioRecipe(match[2]);
+  if (isSmartPolicy(recipe.id) && match[1] !== 'DAI') return null;
   const keys = recipe.params.filter((param) => param.key !== 'amount');
   const parts = match[3].split('_').map(Number);
   if (parts.length !== keys.length || parts.some((part) => !Number.isFinite(part))) return null;
@@ -862,6 +1146,7 @@ export interface StudioMarketInfo {
 
 export interface StudioArchiveInfo {
   genesisHash: string;
+  baseAsset: string;
   denominator: string;
   startAt: number;
   endAt: number;
@@ -873,7 +1158,7 @@ export interface StudioArchiveInfo {
 interface StudioJobBase {
   market: string;
   state: StudioState;
-  costs: QuantCosts;
+  costs: QuantReplayCosts;
 }
 /** `probe` replays any state exactly for a tooltip without touching the current choice. */
 export type StudioJob =
@@ -905,11 +1190,16 @@ const RESULT_CACHE_LIMIT = 12;
 const PROBE_CACHE_LIMIT = 48;
 
 /** Reject malformed or implausible costs before any simulation uses them. */
-function checkedCosts(costs: QuantCosts): QuantCosts {
-  const fields = [costs?.networkFeeXor, costs?.swapFeePercent, costs?.slippagePercent];
-  if (!fields.every((value) => typeof value === 'string' && value.length <= 60 && DECIMAL.test(value)))
-    throw new Error('bots.errors.config');
-  if (Number(costs.swapFeePercent) >= 100 || Number(costs.slippagePercent) >= 100 || Number(costs.networkFeeXor) > 2)
+function checkedCosts(costs: QuantReplayCosts): QuantReplayCosts {
+  const fees = [costs?.networkFeeXor];
+  const rates = [costs?.swapFeePercent, costs?.slippagePercent];
+  if (costs?.sellNetworkFeeXor !== undefined) fees.push(costs.sellNetworkFeeXor);
+  if (costs?.sellSwapFeePercent !== undefined) rates.push(costs.sellSwapFeePercent);
+  if (
+    ![...fees, ...rates].every((value) => typeof value === 'string' && value.length <= 60 && DECIMAL.test(value)) ||
+    fees.some((value) => new FPNumber(value, 36).gt(new FPNumber(2))) ||
+    rates.some((value) => new FPNumber(value, 36).gte(new FPNumber(100)))
+  )
     throw new Error('bots.errors.config');
   return costs;
 }
@@ -933,6 +1223,7 @@ export function createStudioEngine(archive: QuantArchive, minDepth = QUANT_MIN_M
   const reference = archive.markets[0];
   const info: StudioArchiveInfo = {
     genesisHash: archive.genesisHash,
+    baseAsset: archive.xor.address,
     denominator: archive.denominator,
     startAt: archive.startAt,
     endAt: archive.endAt,

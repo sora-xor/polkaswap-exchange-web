@@ -20,6 +20,7 @@ import {
   type GoalTargetStateReceipt,
 } from '../../../../scripts/bots/goal-target-runtime-state';
 import { createGoalTargetRuntimeQuoteAdapter } from '../../../../scripts/bots/goal-target-runtime-quote';
+import { createGoalTargetOracleFixture } from './fixtures/goal-target-oracle-fixture';
 import {
   createHistoricalGoalMarketReader,
   createCatalogHistoricalGoalMarketReader,
@@ -78,7 +79,7 @@ const block = { hash: H(100), height: 100 };
 let binary: Uint8Array;
 let sourceMetadataHex: string;
 let codec: ReturnType<typeof createGoalTargetRuntimeStateCodec>;
-let oracle: ReturnType<typeof createGoalTargetRuntimeQuoteAdapter>;
+let expectedQuote: ReturnType<typeof createGoalTargetOracleFixture>;
 let valuation: ReturnType<typeof verifyGoalBundleValuation>;
 let model: GoalSource130TargetExecutionModel;
 const network = vi.fn(() => {
@@ -90,7 +91,7 @@ beforeAll(async () => {
   binary = readFileSync(runtimeWasmFixturePath(131));
   sourceMetadataHex = metadata(130);
   codec = createGoalTargetRuntimeStateCodec({ sourceMetadataHex, targetMetadataHex: metadata(131) });
-  oracle = createGoalTargetRuntimeQuoteAdapter(Buffer.from(binary));
+  expectedQuote = createGoalTargetOracleFixture(createGoalTargetRuntimeQuoteAdapter(Buffer.from(binary)));
   model = {
     protocol: GOAL_TARGET_MODEL_PROTOCOL,
     sourceRuntimeProfile: GOAL_TARGET_MODEL_PROFILES.source,
@@ -126,7 +127,8 @@ beforeAll(async () => {
     metadataHex: sourceMetadataHex,
     runtimeVersion: { specVersion: 130, transactionVersion: 130 },
   };
-  const poolKeys = createHistoricalExecutionPoolCodec(identity).storageKeys();
+  const sourcePool = createHistoricalExecutionPoolCodec(identity);
+  const poolKeys = sourcePool.storageKeys();
   const values = {
     timestamp: encode('timestamp', 'now', 1000000),
     denominator: encode('denomination', 'denominator', '1'),
@@ -137,7 +139,7 @@ beforeAll(async () => {
     // Cached valuation reserves are deliberately distinct from host account balances.
     reserves: encode('poolXYK', 'reserves', ['100000000000000000000', '900000000000000000000']),
   };
-  expect(createHistoricalExecutionPoolCodec(identity).decodeStorage(values).status).toBe('present');
+  expect(sourcePool.decodeStorage(values).status).toBe('present');
   const source = {
     finalizedSource: { hash: H(200), height: 200, receiptSha256: 'a'.repeat(64) },
     schemaAnchor: { hash: H(10), height: 10 },
@@ -268,9 +270,12 @@ function fixture(disabled = false, reverse = false, scenario: QuoteScenario = { 
     amountInCodec: reverse ? '250000000000000000' : '2500000000000000000',
     expectedDenominator: '1',
   };
-  const estimate = structuredClone(
-    oracle.quote({ state, assetIn: pending.assetIn, assetOut: pending.assetOut, amountInCodec: pending.amountInCodec })
-  );
+  const estimate = expectedQuote({
+    state,
+    assetIn: pending.assetIn,
+    assetOut: pending.assetOut,
+    amountInCodec: pending.amountInCodec,
+  });
   const sourceState = getGoalBundleVerifiedMarketState(valuation);
   const quote: Record<string, unknown> = {
     protocol: 'target-runtime-archive-quote-v1',
@@ -292,7 +297,7 @@ function fixture(disabled = false, reverse = false, scenario: QuoteScenario = { 
     : undefined;
   const bound = success
     ? estimate.envelope.bound
-    : oracle.quote({
+    : expectedQuote({
         state: codec.verify({ sourceBlock: block, receipts: fixtureReceipts(scenario) }),
         assetIn: KUSD,
         assetOut: XOR,

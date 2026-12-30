@@ -1,39 +1,48 @@
 <template>
-  <div class="slippage-tolerance" :class="computedClasses">
+  <div class="slippage-tolerance" :class="{ 'is-collapsed': collapsed }">
     <s-collapse @change="handleCollapseChange">
       <s-collapse-item>
         <template #title>
-          <info-line
+          <wallet-info-line
             :label="t('dexSettings.slippageTolerance')"
             :label-tooltip="t('dexSettings.slippageToleranceHint')"
-            :value="localeFormattedSlippageTolerance"
-          ></info-line>
+            :value="percentage"
+          ></wallet-info-line>
         </template>
-        <div :class="slippageToleranceClasses">
+        <div
+          class="slippage-tolerance s-flex"
+          :class="{
+            'slippage-tolerance--error': validation === 'error',
+            'slippage-tolerance--warning': validation === 'warning' || validation === 'frontrun',
+          }"
+        >
           <div class="slippage-tolerance-default">
             <settings-tabs
-              :value="selectedSlippageTab"
-              :tabs="slippageToleranceTabs"
+              allow-empty
+              :value="selectedTab"
+              :tabs="tabs"
               @update:model-value="selectTab"
             ></settings-tabs>
           </div>
           <div class="slippage-tolerance-custom">
             <s-float-input
               class="slippage-tolerance-custom_input"
+              dir="ltr"
               inputmode="decimal"
               :aria-label="t('dexSettings.slippageTolerance')"
+              :placeholder="placeholder"
               size="small"
               :decimals="2"
               has-locale-string
               :delimiters="delimiters"
               :max="slippageToleranceExtremeValues.max"
-              v-model="customSlippageTolerance"
+              v-model="customSlippage"
               @blur="handleSlippageToleranceOnBlur"
               @focus="handleSlippageToleranceOnFocus"
             ></s-float-input>
           </div>
-          <div v-if="slippageToleranceValidation" class="slippage-tolerance_validation">
-            {{ t(`dexSettings.slippageToleranceValidation.${slippageToleranceValidation}`) }}
+          <div v-if="validation" class="slippage-tolerance_validation">
+            {{ t(`dexSettings.slippageToleranceValidation.${validation}`) }}
           </div>
         </div>
       </s-collapse-item>
@@ -42,151 +51,34 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/sdk';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import SettingsTabs from '@/components/shared/Settings/Tabs.vue';
-import { UiSize } from '@/consts/theme';
-import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { useTranslation } from '@/composables/useTranslation';
-import { useSettingsStore } from '@/stores/settings';
-import type { TabItem } from '@/types/tabs';
-
-import { DEFAULT_SLIPPAGE_TABS_LIST, getTabName } from './useSlippageToleranceModel';
 import WalletInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
-defineOptions({
-  name: 'SlippageTolerance',
-  components: {
-    SettingsTabs,
-    InfoLine: WalletInfoLine,
-  },
-});
+import { slippageToleranceExtremeValues, useSlippageToleranceModel } from './useSlippageToleranceModel';
+
+defineOptions({ name: 'SlippageTolerance' });
 
 const { t } = useTranslation();
-const { formatStringValue, getFPNumber } = useNumberFormatter();
-const settingsStore = useSettingsStore();
-
-const slippageToleranceFocused = ref(false);
-const slippageToleranceOpened = ref(true);
-
-const delimiters = FPNumber.DELIMITERS_CONFIG;
-
-const slippageToleranceExtremeValues = {
-  min: 0.01,
-  max: 10,
-};
-
-const slippageTolerance = computed({
-  get: () => settingsStore.slippageTolerance,
-  set: (value: string) => {
-    settingsStore.setSlippageTolerance(value);
-  },
-});
-
-const transactionDeadline = computed({
-  get: () => settingsStore.transactionDeadline,
-  set: (value: number) => {
-    settingsStore.setTransactionDeadline(value);
-  },
-});
-
-const slippageToleranceTabs = computed<TabItem[]>(() =>
-  DEFAULT_SLIPPAGE_TABS_LIST.map((value) => ({
-    name: getTabName(value),
-    label: `${formatStringValue(value)}%`,
-  }))
-);
-
-const selectedSlippageTab = computed(() => {
-  const match = DEFAULT_SLIPPAGE_TABS_LIST.find((value) => value === slippageTolerance.value);
-  return match ? getTabName(match) : '';
-});
-
-const localeFormattedSlippageTolerance = computed(() => `${formatStringValue(slippageTolerance.value)}%`);
-
-const customSlippageTolerance = computed({
-  get: () => {
-    const suffix = slippageToleranceFocused.value ? '' : '%';
-    return `${slippageTolerance.value}${suffix}`;
-  },
-  set: (value: string) => {
-    const prepared = prepareInputValue(value);
-    slippageTolerance.value = prepared;
-  },
-});
-
-const slippageToleranceValidation = computed(() => {
-  const tolerance = Number(slippageTolerance.value);
-
-  if (tolerance >= slippageToleranceExtremeValues.min && tolerance <= 0.1) {
-    return 'warning';
-  }
-  if (tolerance >= 5 && tolerance <= slippageToleranceExtremeValues.max) {
-    return 'frontrun';
-  }
-  if (isErrorValue.value) {
-    return 'error';
-  }
-  return '';
-});
-
-const isErrorValue = computed(() => {
-  const tolerance = Number(slippageTolerance.value);
-  return tolerance < slippageToleranceExtremeValues.min || tolerance > slippageToleranceExtremeValues.max;
-});
-
-const slippageToleranceClasses = computed(() => {
-  const defaultClass = 'slippage-tolerance';
-  const classes = [defaultClass, 's-flex'];
-
-  if (slippageToleranceValidation.value) {
-    classes.push(
-      `${defaultClass}--${
-        slippageToleranceValidation.value === 'frontrun' ? 'warning' : slippageToleranceValidation.value
-      }`
-    );
-  }
-
-  return classes.join(' ');
-});
-
-const computedClasses = computed(() => (slippageToleranceOpened.value ? 'is-collapsed' : ''));
-
-function selectTab(name: string): void {
-  const match = DEFAULT_SLIPPAGE_TABS_LIST.find((value) => getTabName(value) === name);
-  if (match) {
-    slippageTolerance.value = match;
-  }
-}
-
-function prepareInputValue(value: string): string {
-  let sanitized = value.replace('%', '');
-  if (sanitized.length && sanitized.startsWith('0') && sanitized[1] === '0') {
-    sanitized = sanitized.replace(/^0+(?=\d)/, '');
-  }
-  return sanitized;
-}
-
-function handleSlippageToleranceOnBlur(): void {
-  let value = slippageTolerance.value;
-  if (FPNumber.lt(getFPNumber(value), getFPNumber(slippageToleranceExtremeValues.min))) {
-    value = `${slippageToleranceExtremeValues.min}`;
-  }
-  slippageTolerance.value = value;
-  slippageToleranceFocused.value = false;
-}
-
-function handleSlippageToleranceOnFocus(): void {
-  slippageToleranceFocused.value = true;
-}
-
-function handleSetTransactionDeadline(value: number): void {
-  transactionDeadline.value = value;
-}
+const {
+  delimiters,
+  placeholder,
+  percentage,
+  tabs,
+  selectedTab,
+  customSlippage,
+  validation,
+  selectTab,
+  handleSlippageToleranceOnBlur,
+  handleSlippageToleranceOnFocus,
+  handleSetTransactionDeadline,
+} = useSlippageToleranceModel();
+const collapsed = ref(true);
 
 function handleCollapseChange(): void {
-  slippageToleranceOpened.value = !slippageToleranceOpened.value;
+  collapsed.value = !collapsed.value;
 }
 
 defineExpose({
@@ -203,10 +95,14 @@ defineExpose({
   margin-top: 0px !important;
 }
 .slippage-tolerance {
-  &-custom_input.s-input {
+  &-default .settings-tabs.s-tabs.s-rounded .el-tabs__nav-wrap .el-tabs__item {
+    padding-inline: $inner-spacing-mini;
+  }
+
+  &-custom_input.s-float-input.s-input {
     min-height: var(--s-size-small);
     height: var(--s-size-small);
-    padding: $basic-spacing #{$inner-spacing-medium};
+    padding: 0;
     box-shadow: var(--s-shadow-element);
 
     @include focus-outline($focusWithin: true, $withOffset: true);
@@ -218,17 +114,23 @@ defineExpose({
     }
 
     .s-input__content {
-      min-height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));
+      padding: 0;
     }
 
     .el-input,
     .el-input__inner {
-      height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));
-      line-height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));
+      height: var(--s-size-small);
+      line-height: var(--s-size-small);
     }
 
     .el-input > input {
       @include slippage-tolerance-tabs;
+      padding-inline: $inner-spacing-mini;
+
+      &::placeholder {
+        color: var(--s-color-base-content-tertiary);
+        opacity: 1;
+      }
     }
   }
 
@@ -237,10 +139,6 @@ defineExpose({
     &:focus {
       border-color: var(--s-color-status-error-text);
     }
-  }
-
-  .s-placeholder {
-    display: none;
   }
 
   .el-collapse.neumorphic .el-icon-arrow-right {
@@ -265,6 +163,8 @@ defineExpose({
     font-size: 13px;
     font-weight: 500;
     line-height: 48px;
+    min-height: 36px;
+    height: auto;
   }
 
   .el-collapse-item__arrow {
@@ -285,11 +185,6 @@ defineExpose({
     color: var(--s-color-base-content-tertiary);
   }
 
-  .el-collapse-item__header {
-    min-height: 36px;
-    height: auto;
-  }
-
   .el-collapse-item__content {
     padding: 0 !important;
     line-height: inherit;
@@ -303,6 +198,10 @@ defineExpose({
     font-size: 14px !important;
     font-weight: 300;
     border: none !important;
+
+    &-content {
+      padding-inline-start: $inner-spacing-mini;
+    }
 
     &-value {
       white-space: nowrap;
@@ -325,12 +224,13 @@ defineExpose({
   gap: $inner-spacing-mini;
 
   &-default {
-    flex: 1;
+    flex: 1.6 1 156px;
+    min-width: 0;
   }
 
   &-custom {
-    flex: 1;
-    min-width: 100px;
+    flex: 1 1 100px;
+    min-width: 0;
   }
 
   &_validation {
@@ -344,29 +244,6 @@ defineExpose({
   }
   &--error {
     color: var(--s-color-status-error-text);
-  }
-
-  .value {
-    display: flex;
-    &-container {
-      flex: 1;
-      height: var(--s-size-small);
-      line-height: var(--s-size-small);
-      background-color: var(--s-color-base-background);
-      border-radius: var(--s-border-radius-mini);
-      font-size: var(--s-font-size-mini);
-      text-align: center;
-      font-weight: 700;
-      &_label {
-        color: var(--s-color-base-content-tertiary);
-      }
-      &:not(:last-child) {
-        margin-right: $inner-spacing-medium;
-      }
-    }
-    &-slider {
-      flex: 2;
-    }
   }
 }
 

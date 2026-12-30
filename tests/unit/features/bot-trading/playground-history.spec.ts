@@ -58,27 +58,23 @@ function gapHarness() {
   const bound = { genesisHash: 'genesis', denominator: '100' };
   full.identity = bound;
   const fetch = vi.fn(async () => structuredClone(full));
-  const archive = vi.fn(
-    async (): Promise<BotHistory> => ({
-      ...structuredClone(full),
-      provenance: {
-        kind: 'archive-pool-spot',
-        requestedStartAt: startAt,
-        requestedEndAt: NOW,
-        availableStartAt: startAt + HOUR,
-        availableEndAt: NOW,
-        generatedAt: NOW,
-        archiveEndpoint: 'https://mof2.sora.org/',
-      },
-    })
-  );
-  const repair = vi.fn(
-    async (): Promise<BotHistory> => ({
-      candles: [],
-      missing: 3,
-      denominationVerified: false,
-    })
-  );
+  const archive = vi.fn(async (): Promise<BotHistory> => ({
+    ...structuredClone(full),
+    provenance: {
+      kind: 'archive-pool-spot',
+      requestedStartAt: startAt,
+      requestedEndAt: NOW,
+      availableStartAt: startAt + HOUR,
+      availableEndAt: NOW,
+      generatedAt: NOW,
+      archiveEndpoint: 'https://mof2.sora.org/',
+    },
+  }));
+  const repair = vi.fn(async (): Promise<BotHistory> => ({
+    candles: [],
+    missing: 3,
+    denominationVerified: false,
+  }));
   const identity = vi.fn(async () => ({
     key: 'chain:100',
     genesisHash: bound.genesisHash,
@@ -124,6 +120,21 @@ describe('finalized history identity timestamp', () => {
     expect(h.timestamp).toHaveBeenCalledExactlyOnceWith();
     expect(h.denominator.mock.invocationCallOrder[0]).toBeLessThan(h.timestamp.mock.invocationCallOrder[0]);
     expect(() => result.assertCurrent()).not.toThrow();
+  });
+
+  it('starts the timestamp read while denomination is pending and checks the endpoint after both', async () => {
+    const h = connection();
+    let complete!: (value: string) => void;
+    h.denominator.mockReturnValueOnce(
+      new Promise<string>((resolve) => {
+        complete = resolve;
+      })
+    );
+    const reading = readHistoryIdentity();
+    await vi.waitFor(() => expect(h.timestamp).toHaveBeenCalledTimes(1));
+    h.current.endpoint = 'wss://changed';
+    complete('1000');
+    await expect(reading).rejects.toThrow('bots.errors.stale');
   });
 
   it.each(['1', String(Number.MAX_SAFE_INTEGER)])(

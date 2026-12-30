@@ -16,8 +16,10 @@
       :target="isInternalHashHref(currentAd.link) ? '_self' : '_blank'"
       :href="normalizeHashHref(currentAd.link)"
     >
-      <span class="marketing-text">{{ currentAd.title }}</span>
-      <s-icon name="arrows-arrow-top-right-24" size="14px"></s-icon>
+      <span :key="currentIndex" class="marketing-message" :class="direction">
+        <span class="marketing-text">{{ currentAd.title }}</span>
+        <s-icon name="arrows-arrow-top-right-24" size="14px"></s-icon>
+      </span>
     </a>
     <button
       v-if="hasMultipleAds"
@@ -46,15 +48,17 @@ const { t } = useTranslation();
 const adsArray = computed(() => (Array.isArray(settingsStore.adsArray) ? (settingsStore.adsArray as Ad[]) : []));
 const hasMultipleAds = computed(() => adsArray.value.length > 1);
 const currentIndex = ref(0);
+const direction = ref<'previous' | 'next'>();
 const currentAd = computed(() =>
   adsArray.value.length ? adsArray.value[currentIndex.value % adsArray.value.length] : undefined
 );
 
 /** Wrap navigation without timers or changes to configured links. */
-function move(direction: number): void {
+function move(step: -1 | 1): void {
   const count = adsArray.value.length;
   if (!count) return;
-  currentIndex.value = (currentIndex.value + direction + count) % count;
+  direction.value = step === 1 ? 'next' : 'previous';
+  currentIndex.value = (currentIndex.value + step + count) % count;
 }
 </script>
 
@@ -79,6 +83,11 @@ function move(direction: number): void {
       color 125ms ease,
       background-color 125ms ease;
 
+    // RTL flex layout swaps the buttons, so mirror only their chevrons.
+    html[dir='rtl'] & > i {
+      transform: scaleX(-1);
+    }
+
     &:hover {
       color: var(--s-color-base-content-primary);
       background: var(--s-color-base-background);
@@ -90,7 +99,6 @@ function move(direction: number): void {
     flex: 1;
     align-items: center;
     justify-content: center;
-    gap: 6px;
     min-width: 0;
     min-height: 36px;
     padding: 4px;
@@ -105,11 +113,38 @@ function move(direction: number): void {
     }
   }
 
+  &-message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &.next,
+      &.previous {
+        --entry-x: 8px;
+        animation: announcement-in var(--ps-motion-panel) var(--ps-motion-ease);
+      }
+
+      html:not([dir='rtl']) &.previous,
+      html[dir='rtl'] &.next {
+        --entry-x: -8px;
+      }
+    }
+  }
+
   &-text {
     font-size: 12px;
     line-height: 1.5;
     font-weight: 500;
     overflow-wrap: anywhere;
+  }
+}
+
+@keyframes announcement-in {
+  from {
+    opacity: 0;
+    translate: var(--entry-x) 0;
   }
 }
 </style>

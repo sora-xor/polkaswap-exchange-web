@@ -1,8 +1,29 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@polkadot/api', () => ({ ApiPromise: { create: vi.fn() }, WsProvider: vi.fn() }));
+const transport = vi.hoisted(() => ({
+  open: vi.fn(),
+  ready: vi.fn(),
+  entries: vi.fn(),
+  disconnectApi: vi.fn(),
+  disconnectProvider: vi.fn(),
+}));
+
+vi.mock('@polkadot/api', () => ({
+  WsProvider: class {
+    constructor(endpoint: string) {
+      transport.open(endpoint);
+    }
+    disconnect = transport.disconnectProvider;
+  },
+  ApiPromise: class {
+    isReadyOrError = transport.ready();
+    query = { polkamarkt: { markets: { entries: transport.entries } } };
+    disconnect = transport.disconnectApi;
+  },
+}));
 
 import {
+  fetchReadOnlyRuntimePolkamarktMarkets,
   fetchRuntimePolkamarktMarkets,
   mergePolkamarktMarkets,
   parseRuntimePolkamarktMarket,
@@ -32,6 +53,58 @@ const market = (overrides: Partial<PolkamarktMarket> = {}): PolkamarktMarket => 
   volume: 50,
   mechanism: 'DynamicPariMutuel',
   ...overrides,
+});
+
+describe('Polkamarkt temporary runtime lifecycle', () => {
+  const endpoint = 'wss://runtime-a';
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    transport.open.mockReset();
+    transport.ready.mockReset().mockResolvedValue(undefined);
+    transport.entries.mockReset().mockResolvedValue([]);
+    transport.disconnectApi.mockReset().mockResolvedValue(undefined);
+    transport.disconnectProvider.mockReset().mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('releases the temporary provider after a successful empty read', async () => {
+    await expect(fetchReadOnlyRuntimePolkamarktMarkets(endpoint)).resolves.toEqual([]);
+    expect(transport.open).toHaveBeenCalledExactlyOnceWith(endpoint);
+    expect(transport.entries).toHaveBeenCalledOnce();
+    expect(transport.disconnectApi).toHaveBeenCalledOnce();
+    expect(transport.disconnectProvider).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('cancels pending initialization without reading after an endpoint switch', async () => {
+    const ready = Promise.withResolvers<void>();
+    const controller = new AbortController();
+    transport.ready.mockReturnValue(ready.promise);
+    const request = fetchReadOnlyRuntimePolkamarktMarkets(endpoint, controller.signal);
+    controller.abort();
+    await expect(request).rejects.toThrow('cancelled');
+    ready.resolve();
+    await expect(fetchReadOnlyRuntimePolkamarktMarkets(endpoint, controller.signal)).resolves.toEqual([]);
+    expect(transport.open).toHaveBeenCalledOnce();
+    expect(transport.entries).not.toHaveBeenCalled();
+    expect(transport.disconnectApi).toHaveBeenCalledOnce();
+    expect(transport.disconnectProvider).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(['ready', 'entries'] as const)('bounds a stalled %s operation and cleans up both handles', async (stage) => {
+    transport[stage].mockReturnValue(new Promise(() => undefined));
+    const result = expect(fetchReadOnlyRuntimePolkamarktMarkets(endpoint)).rejects.toThrow('Timed out');
+    await vi.advanceTimersByTimeAsync(15_000);
+    await result;
+    expect(transport.disconnectApi).toHaveBeenCalledOnce();
+    expect(transport.disconnectProvider).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 describe('Polkamarkt runtime probability', () => {

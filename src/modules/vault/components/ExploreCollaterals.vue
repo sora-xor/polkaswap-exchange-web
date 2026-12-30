@@ -11,7 +11,6 @@
       ></search-input>
     </div>
     <s-table
-      ref="table"
       :data="tableItems"
       :highlight-current-row="false"
       size="small"
@@ -36,13 +35,7 @@
         </template>
         <template v-slot="{ $index, index, row }">
           <span class="explore-table-item-index explore-table-item-index--body">
-            {{
-              (typeof ($index ?? index) === 'number' && Number.isFinite($index ?? index)
-                ? ($index ?? index)
-                : tableItems.indexOf(row)) +
-              sliceStart +
-              1
-            }}
+            {{ rowNumber(row, $index ?? index) }}
           </span>
           <pair-token-logo
             class="explore-table-item-logo"
@@ -184,26 +177,21 @@
 
     <history-pagination
       class="explore-table-pagination"
-      :current-page="currentPage"
-      :page-amount="pageAmount"
-      :total="total"
-      :last-page="lastPage"
-      :loading="loadingState"
+      v-bind="pagination"
       @pagination-click="handlePaginationClick"
     ></history-pagination>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
-import { SortDirection } from '@soramitsu-ui/ui/types';
 import SortButton from '@/components/shared/Button/SortButton.vue';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
-import DataRowSkeleton from '@/components/shared/Skeleton/DataRow.vue';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { useExploreTable } from '@/composables/useExploreTable';
 import { useTranslation } from '@/composables/useTranslation';
-import { FontSizeRate, FontWeightRate, HundredNumber, PaginationButton } from '@/consts';
+import { FontSizeRate, HundredNumber } from '@/consts';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useVaultStore } from '@/stores/vault';
@@ -211,8 +199,7 @@ import { useWalletStore } from '@/stores/wallet';
 import { isAmountValueIntegerOnly } from '@/utils';
 import { getKensetsuAmountSortValue, getKensetsuFiatAmount } from '@/modules/vault/utils/fiat';
 
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Collateral } from '@sora-substrate/sdk/build/kensetsu/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
@@ -252,9 +239,6 @@ const emit = defineEmits<{
   (event: 'update-search', value: string): void;
 }>();
 
-const tableRef = ref<any>(null);
-const teardownScrollSync = ref<Nullable<FnWithoutArgs>>(null);
-
 const { getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
 const { t } = useTranslation();
 const settingsStore = useSettingsStore();
@@ -267,13 +251,6 @@ const percentFormat = computed(() => settingsStore.percentFormat as Nullable<Int
 const collapsed = computed(() => settingsStore.menuCollapsed);
 const isLoggedIn = computed(() => walletStore.isLoggedIn);
 const getAsset = assetsStore.assetDataByAddress as (addr?: string) => Nullable<RegisteredAccountAsset>;
-
-const order = ref<SortDirection | ''>(SortDirection.DESC);
-const property = ref<string>('totalDebtValue');
-const currentPage = ref(1);
-const pageAmount = ref(10);
-
-const loadingState = ref(false);
 
 const formatPercent = (value: number): string => {
   const percent = value / HundredNumber;
@@ -360,40 +337,19 @@ const filteredItems = computed(() => {
   });
 });
 
-const isDefaultSort = computed(() => !property.value);
-
-const preparedItems = computed(() => {
-  if (isDefaultSort.value) return filteredItems.value;
-
-  const isAscending = order.value === SortDirection.ASC;
-  const prop = property.value as keyof TableItem;
-
-  return [...filteredItems.value].sort((a, b) => {
-    const aValue = a[prop];
-    const bValue = b[prop];
-
-    if (aValue === bValue) return 0;
-
-    return (isAscending ? aValue > bValue : aValue < bValue) ? 1 : -1;
-  });
-});
-
-const total = computed(() => preparedItems.value.length);
-const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount.value) : 1));
-const startIndex = computed(() => (currentPage.value - 1) * pageAmount.value);
-const sliceStart = computed(() => {
-  if (!total.value) return 0;
-  const start = startIndex.value;
-  if (start >= total.value) {
-    return Math.max(total.value - pageAmount.value, 0);
-  }
-  return start;
-});
-
-const tableItems = computed(() => {
-  const start = sliceStart.value;
-  const end = start + pageAmount.value;
-  return preparedItems.value.slice(start, end);
+const {
+  tableItems,
+  rowNumber,
+  sortState,
+  isDefaultSort,
+  changeSort,
+  handleResetSort,
+  pagination,
+  currentPage,
+  handlePaginationClick,
+} = useExploreTable<TableItem>({
+  items: filteredItems,
+  defaultProperty: 'totalDebtValue',
 });
 
 watch(
@@ -402,42 +358,6 @@ watch(
     currentPage.value = 1;
   }
 );
-
-watch(total, () => {
-  if (currentPage.value > lastPage.value) {
-    currentPage.value = lastPage.value;
-  }
-});
-
-const changeSort = ({ order: newOrder = SortDirection.DESC, property: newProperty = '' } = {}) => {
-  order.value = newOrder;
-  property.value = newProperty;
-};
-
-const handleResetSort = () => {
-  changeSort();
-};
-
-const sortState = computed(() => ({
-  order: order.value,
-  property: property.value,
-}));
-
-const handlePaginationClick = (button: PaginationButton) => {
-  switch (button) {
-    case PaginationButton.Prev:
-      currentPage.value = Math.max(currentPage.value - 1, 1);
-      break;
-    case PaginationButton.Next:
-      currentPage.value = Math.min(currentPage.value + 1, lastPage.value);
-      break;
-    case PaginationButton.Last:
-      currentPage.value = lastPage.value;
-      break;
-    default:
-      currentPage.value = 1;
-  }
-};
 
 const openSelectedPosition = (row: TableItem) => {
   if (!(isLoggedIn.value && row.isAvailable)) return;
@@ -451,44 +371,6 @@ const updateSearch = (value: string) => {
 const resetSearch = () => {
   emit('update-search', '');
 };
-
-const initScrollbarSync = () => {
-  teardownScrollSync.value?.();
-
-  const tableComponent = tableRef.value;
-  const elTable = tableComponent?.$refs?.table;
-  const bodyWrapper = elTable?.$refs?.bodyWrapper as HTMLElement | undefined;
-  const headerWrapper = elTable?.$refs?.headerWrapper as HTMLElement | undefined;
-
-  if (!bodyWrapper || !headerWrapper) return;
-
-  const syncScroll = () => {
-    const scrollLeft = bodyWrapper.scrollLeft;
-    headerWrapper.scrollLeft = scrollLeft;
-    elTable.scrollPosition = scrollLeft === 0 ? 'left' : 'right';
-  };
-
-  bodyWrapper.addEventListener('scroll', syncScroll, { passive: true });
-  syncScroll();
-
-  teardownScrollSync.value = () => {
-    bodyWrapper.removeEventListener('scroll', syncScroll);
-  };
-};
-
-onMounted(async () => {
-  await nextTick();
-  initScrollbarSync();
-});
-
-watch(tableItems, () => {
-  nextTick().then(() => initScrollbarSync());
-});
-
-onBeforeUnmount(() => {
-  teardownScrollSync.value?.();
-  teardownScrollSync.value = null;
-});
 </script>
 
 <style lang="scss">
@@ -579,8 +461,9 @@ $min_breakpoint_large-mobile: $breakpoint_large-mobile - 1px;
 
     > :deep(.search.search-input .s-input__prefix) {
       position: absolute;
-      left: 16px;
-      top: 8px;
+      // SearchInput positions this inside the already padded content box.
+      left: 0;
+      top: 50%;
       display: block;
       height: 21px;
       line-height: 21px;

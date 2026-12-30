@@ -1,0 +1,23 @@
+;; Optional second layer for the Smart viability program, enforced by the macOS kernel.
+;; It also covers what smart-viability-guard.mjs cannot see: python, git, shells and native add-ons.
+;;
+;; It protects the contents of the files, not their existence. A listing of docs/reports still shows the
+;; protected names, sizes and times. A hard link made earlier can be read. In a second checkout only the
+;; regex rules below apply. Nothing is logged.
+;;
+;;   sandbox-exec -D REPO="$PWD" -f scripts/bots/smart-viability-guard.sb COMMAND...
+;;
+;; Every child inherits the profile. Paths are compared after links and letter case are resolved.
+;; Keep the rules in step with smart-viability-guard.mjs.
+(version 1)
+(allow default)
+(deny file-read* file-write*
+  (subpath (string-append (param "REPO") "/output"))
+  (subpath (string-append (param "REPO") "/docs/reports/smart-validation-v22"))
+  (literal (string-append (param "REPO") "/docs/bots-super-smart-forward.md"))
+  (regex #"/bots-smart-v(1[1-9]|[2-9][0-9])-[^/]*$")
+  (regex #"/bots-smart-v[0-9]+-forward-[^/]*$")
+  (regex #"/frozen-source(/|$)")
+  (regex #"[Hh][Oo][Ll][Dd][Oo][Uu][Tt]"))
+(deny network-outbound (remote ip))
+(allow network-outbound (remote ip "localhost:*"))

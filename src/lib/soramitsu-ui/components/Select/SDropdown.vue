@@ -167,7 +167,7 @@ defineExpose({
         :class="[triggerClasses, attrs.class]"
         :style="attrs.style"
         :tabindex="triggerTabIndex"
-        @keydown="handleKeyDown"
+        @keydown.self="handleKeyDown"
       >
         <slot>
           <s-icon v-if="icon" :name="icon" :size="iconSize || '16'" />

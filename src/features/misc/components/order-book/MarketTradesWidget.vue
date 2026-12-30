@@ -38,23 +38,27 @@
 </template>
 
 <script setup lang="ts">
+import dayjs from 'dayjs/esm';
+import { computed } from 'vue';
+
 import BaseWidget from '@/components/shared/Widget/Base.vue';
-import { useOrderBook } from '@/composables/useOrderBook';
-import { usePiniaTelemetry } from '@/composables/usePiniaTelemetry';
+import { orderBookPrecision } from '@/composables/useOrderBook.utils';
 import { useTranslation } from '@/composables/useTranslation';
-import { useOrderBookStore } from '@/stores/orderBook';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+
+import { useOrderBookWidget } from './useOrderBookWidget';
 
 const { t } = useTranslation();
-const { completedOrders, orderBookId, baseAsset, quoteAsset } = useOrderBook();
-const orderBookStore = useOrderBookStore();
-
-usePiniaTelemetry('order-book', [{ store: orderBookStore, storeId: 'orderBook' }], {
-  metadata: () => ({
-    widget: 'market-trades',
-    orderBookId: orderBookId.value || null,
-    baseAsset: baseAsset.value?.symbol ?? null,
-    quoteAsset: quoteAsset.value?.symbol ?? null,
-  }),
+const book = useOrderBookWidget('market-trades');
+const completedOrders = computed(() => {
+  const pricePrecision = orderBookPrecision(book.currentOrderBook?.tickSize);
+  const amountPrecision = orderBookPrecision(book.currentOrderBook?.stepLotSize);
+  return book.deals.map(({ timestamp, amount, price, side }) => ({
+    time: dayjs(timestamp ?? Date.now()).format('M/DD HH:mm:ss'),
+    amount: `${amount.toLocaleString(amountPrecision)} ${book.baseAsset?.symbol ?? ''}`,
+    price: `${price.toLocaleString(pricePrecision)} ${book.quoteAsset?.symbol ?? ''}`,
+    isBuy: side === PriceVariant.Buy,
+  }));
 });
 
 defineExpose({ completedOrders });

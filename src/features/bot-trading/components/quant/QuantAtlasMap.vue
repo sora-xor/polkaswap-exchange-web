@@ -1,6 +1,19 @@
 <template>
   <div class="atlas" data-testid="quant-atlas">
+    <QuantStrategyGraph
+      v-if="atlas && !advanced"
+      :key="atlas.market"
+      :atlas="atlas"
+      :pinned="pinned"
+      :aria-label="ariaLabel"
+      :locale="locale"
+      :paused="paused"
+      :highlight="highlight"
+      @clear-highlight="emit('clearHighlight')"
+      @pin="pinned = $event"
+    />
     <QuantParallel
+      v-if="advanced"
       :axes="axes"
       :data="packed?.data ?? null"
       :columns="COLUMNS"
@@ -14,7 +27,6 @@
       :count-label="(shown, total) => t('bots.studio.parallel.count', { shown: number(shown), total: number(total) })"
       :paused="paused"
       @select="pin"
-      @hover="hovered = $event ?? -1"
     >
       <template #tooltip="{ row }">
         <strong>{{ entryTitle(row) }}</strong>
@@ -22,6 +34,7 @@
         <em>{{ badge(row) }}</em>
       </template>
     </QuantParallel>
+    <p v-if="advanced" class="atlas-hint">{{ t('bots.quant.atlas.caption') }}</p>
     <div v-if="pinnedEntry" class="atlas-pinned" data-testid="quant-atlas-pinned" role="status">
       <div>
         <strong>{{ entryTitle(pinned) }}</strong>
@@ -32,12 +45,32 @@
         {{ t('bots.quant.atlas.edit') }} ↗
       </RouterLink>
     </div>
-    <p v-else class="atlas-hint">
-      {{ t('bots.quant.atlas.pick') }}
-      <RouterLink v-if="builderLink" class="atlas-link" data-testid="quant-atlas-builder" :to="builderLink">
+    <div v-if="atlas?.entries.length" class="atlas-actions">
+      <button
+        type="button"
+        data-testid="strategy-advanced"
+        class="atlas-mode"
+        :aria-pressed="advanced"
+        @click="advanced = !advanced"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path v-if="advanced" d="M9 2a8 8 0 1 0 9 9H9ZM12 2v6h6a8 8 0 0 0-6-6Z" />
+          <path
+            v-else
+            d="M2 6h3m4 0h9M2 14h9m4 0h3M7 4a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm6 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z"
+          />
+        </svg>
+        {{ t(advanced ? 'backText' : 'bots.advanced') }}
+      </button>
+      <RouterLink
+        v-if="builderLink && !pinnedEntry"
+        class="atlas-link"
+        data-testid="quant-atlas-builder"
+        :to="builderLink"
+      >
         {{ t('bots.studio.title') }} ↗
       </RouterLink>
-    </p>
+    </div>
   </div>
 </template>
 
@@ -52,6 +85,7 @@ import {
   studioCandidate,
   studioStateFromCandidateId,
 } from '@/features/bot-trading/quant-studio';
+import QuantStrategyGraph from './QuantStrategyGraph.vue';
 import QuantParallel from './studio/QuantParallel.vue';
 import type { ParallelAxis } from './studio/studio-types';
 import type { RuleCondition } from '@/features/bot-trading/strategy-rules';
@@ -59,23 +93,30 @@ import type { RuleCondition } from '@/features/bot-trading/strategy-rules';
 defineOptions({ name: 'QuantAtlasMap' });
 
 /**
- * Every strategy the ready-made search tested in one market, as parallel coordinates from its
- * idea and order size to its results in each half. Brushing narrows the bundle; a pinned line
- * shows its rules in words and opens in the Strategy Studio for editing. Line positions are the
- * fast estimate; this view prints no result numbers.
+ * Group tested rules by family. Advanced retains the full seven-axis filter on demand.
+ * Both views inspect the original candidate id. Fast screening estimates only position marks.
  */
 const props = defineProps<{
   atlas: QuantAtlasMarket | null;
   locale?: string;
   ariaLabel: string;
   paused?: boolean;
+  /** Original atlas rows landed in the pinned return range, independent of rule inspection. */
+  highlight?: { label: string; rows: readonly number[] } | null;
 }>();
+const emit = defineEmits<{ clearHighlight: [] }>();
 
 const COLUMNS = ['family', 'amount', 'trades', 'holding', 'maxDrop', 'first', 'second'];
 
 const { t } = useTranslation();
 const pinned = ref(-1);
-const hovered = ref(-1);
+const advanced = ref(false);
+
+/** Reveal the linked graph on explicit navigation from the board, preserving the inspected rule. */
+function showGraph(): void {
+  advanced.value = false;
+}
+defineExpose({ showGraph });
 
 const number = (value: number, digits = 0) =>
   value.toLocaleString(props.locale, { minimumFractionDigits: 0, maximumFractionDigits: digits });
@@ -207,12 +248,12 @@ const studioLink = computed(() => {
   };
 });
 
-// A different market starts unpinned.
+// A refreshed study can reorder candidates even when its market stays the same.
 watch(
-  () => props.atlas?.market,
+  () => props.atlas,
   () => {
     pinned.value = -1;
-    hovered.value = -1;
+    advanced.value = false;
   }
 );
 </script>
@@ -256,6 +297,39 @@ watch(
   &:focus-visible {
     outline: 3px solid var(--s-color-focus-ring, #ab0555);
     outline-offset: 2px;
+  }
+}
+.atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.atlas-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--q-muted);
+  cursor: pointer;
+  padding: 0;
+  min-height: 36px;
+  &:hover {
+    color: var(--q-ink);
+  }
+  svg {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    width: 16px;
+    height: 16px;
   }
 }
 .atlas-hint {

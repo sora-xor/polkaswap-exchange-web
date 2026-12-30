@@ -1,16 +1,19 @@
 // @vitest-environment node
+import { isSmartPolicy } from '@/features/bot-trading/quote-target';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   QUANT_FOLDS,
   chainQuantReplays,
   createQuantScreenCache,
+  exactSignals,
   generateQuantCandidates,
   parseQuantArchive,
   quantScreenCosts,
   replayQuantCandidate,
   runQuantLoop,
+  screenQuantReplay,
   type QuantCosts,
   type QuantMarket,
 } from '@/features/bot-trading/quant-loop';
@@ -39,6 +42,9 @@ import {
 } from '@/features/bot-trading/quant-studio';
 import { parseStrategyRules, requiredRuleCandles } from '@/features/bot-trading/strategy-rules';
 import observedFees from '../../../fixtures/bot-trading/mainnetFees20260914.json';
+
+// The archive uses the actual asset IDs checked by Smart's pair guard.
+vi.unmock('@/lib/substrate/sdk/assets/consts');
 
 const COSTS: QuantCosts = { networkFeeXor: observedFees.networkFeeXor, swapFeePercent: '0.6', slippagePercent: '0.5' };
 
@@ -134,6 +140,30 @@ describe('studio recipes', () => {
     expect(decodeStudioLink(`PSWAP~dip~${'1'.repeat(200)}~3`)).toBeNull();
     expect(decodeStudioLink(42)).toBeNull();
   });
+
+  it.each(['smart', 'super-smart', 'super-smart-flex'] as const)(
+    'opens %s with the same order, quote policy and range window as Practice',
+    (id) => {
+      const state = defaultStudioState(id);
+      expect(studioCandidate(state)).toMatchObject({
+        id: 'studio:' + id + ':168/50:2',
+        amount: id === 'super-smart-flex' ? '3' : '2',
+        positionMode: 'round-trip',
+        exitFloor: 'quote-target',
+        quotePolicy: id === 'super-smart-flex' ? 'smart-v22' : id,
+      });
+      expect(decodeStudioLink(encodeStudioLink('DAI', state))).toEqual({ market: 'DAI', state });
+      expect(decodeStudioLink(encodeStudioLink('PSWAP', state))).toBeNull();
+      if (id === 'super-smart-flex') {
+        expect(encodeStudioLink('DAI', state)).toBe('DAI~super-smart-flex~168_50~2');
+        expect(decodeStudioLink('DAI~super-smart-pulse~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-guarded~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-curve~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-orbit~168_50~2')).toBeNull();
+      }
+      expect(() => studioReplay(market('PSWAP'), state, COSTS)).toThrow('bots.errors.strategy');
+    }
+  );
 });
 
 describe('studio periods', () => {
@@ -183,11 +213,83 @@ describe('studioReplay', () => {
     expect(studioReplay(pswap, state, COSTS)).toEqual(replay);
   });
 
-  it('agrees with the Tier 1 landscape to well under a percentage point', () => {
-    const cache = createQuantScreenCache();
-    const costs = quantScreenCosts(COSTS);
-    for (const symbol of ['PSWAP', 'DAI']) {
-      for (const id of ['dip', 'oversold', 'rare-drop', 'rebound'] as const) {
+  it('keeps short-lived hourly drawdowns in both halves when chaining quote strategies', () => {
+    const dai = market('DAI');
+    const periods = studioPeriods(dai);
+    for (const id of [
+      'two-way',
+      'rebound-target',
+      'range-switch',
+      'active-range',
+      'smart',
+      'super-smart',
+      'super-smart-flex',
+      'recovery-range',
+      'recovery-swing',
+      'quiet-range',
+      'quiet-swing',
+      'rebound-range',
+      'rebound-swing',
+      'momentum-range',
+      'momentum-swing',
+      'reserve-range',
+      'reserve-swing',
+      'session-pulse',
+      'session-swing',
+      'swing-premium',
+      'swing-return',
+    ] as const) {
+      const state = defaultStudioState(id);
+      const result = studioReplay(dai, state, COSTS);
+      for (const half of ['first', 'second'] as const) {
+        for (const [start, end] of periods[half]) {
+          const fold = replayQuantCandidate(dai, result.candidate, start, end, COSTS);
+          expect(Number(result[half].drawdownPercent)).toBeGreaterThanOrEqual(Number(fold.drawdownPercent));
+        }
+      }
+    }
+  });
+
+  // A complete landscape spans dozens of exact replays. Give each market and recipe a
+  // separate assertion so one expensive combination cannot hide the other results.
+  const comparisons = [
+    'dip',
+    'oversold',
+    'rare-drop',
+    'rebound',
+    'exhaustion',
+    'turn',
+    'base',
+    'daily',
+    'patient',
+    'smart',
+    'super-smart',
+    'super-smart-flex',
+    'recovery-range',
+    'recovery-swing',
+    'quiet-range',
+    'quiet-swing',
+    'rebound-range',
+    'rebound-swing',
+    'momentum-range',
+    'momentum-swing',
+    'reserve-range',
+    'reserve-swing',
+    'session-pulse',
+    'session-swing',
+    'swing-premium',
+    'swing-return',
+    'range-switch',
+    'active-range',
+    'two-way',
+    'rebound-target',
+  ] as const;
+  for (const symbol of ['PSWAP', 'DAI']) {
+    it.each(comparisons.filter((id) => symbol === 'DAI' || !isSmartPolicy(id)))(
+      'agrees with the Tier 1 landscape for ' + symbol + ' %s to well under a percentage point',
+      (id) => {
+        const cache = createQuantScreenCache();
+        const costs = quantScreenCosts(COSTS);
         const state = defaultStudioState(id);
         const landscape = studioLandscape(market(symbol), state, costs, cache);
         const cell =
@@ -203,11 +305,96 @@ describe('studioReplay', () => {
           `${symbol} ${id}`
         ).toBeLessThan(0.5);
       }
-    }
-  });
+    );
+  }
 });
 
 describe('studio views', () => {
+  it('matches independent integer-ledger screens at each Smart ceiling', () => {
+    const source = market('DAI');
+    const dai = {
+      ...source,
+      closes: source.closes.slice(-480),
+      closeUnits: source.closeUnits.slice(-480),
+      timestamps: source.timestamps.slice(-480),
+      xorReserves: source.xorReserves.slice(-480),
+      tokenReserves: source.tokenReserves.slice(-480),
+    };
+    const costs = quantScreenCosts(COSTS);
+    const state = defaultStudioState('super-smart-flex');
+    const grid = studioGrid(dai, state, costs, createQuantScreenCache());
+    const { first, second } = studioPeriods(dai);
+    const width = grid.columns.length;
+    let trades = 0;
+    for (let offset = 0; offset < grid.data.length; offset += width) {
+      const [window, ceiling, amount] = grid.data.slice(offset, offset + 3);
+      const candidate = studioCandidate({ recipe: state.recipe, values: { window, ceiling, amount } });
+      const signals = exactSignals(dai, candidate);
+      const halves = [first, second].map((periods) => {
+        const chain = { multiplier: 1, peak: 1, mdd: 0 };
+        let held = 0;
+        let count = 0;
+        for (const [from, to] of periods) {
+          const result = screenQuantReplay(dai, signals, amount, from, to, costs, undefined, chain, candidate);
+          held += result.holding * (to - from);
+          count += result.trades;
+        }
+        return { ...chain, held, count };
+      });
+      const [a, b] = halves;
+      trades += a.count + b.count;
+      expect(grid.data.slice(offset + 3, offset + width), candidate.id).toEqual(
+        Float32Array.of(
+          a.multiplier - 1,
+          b.multiplier - 1,
+          Math.max(a.mdd, b.mdd),
+          (a.held + b.held) / dai.closes.length,
+          a.count + b.count
+        )
+      );
+    }
+    expect(trades).toBeGreaterThan(0);
+  });
+
+  it('shares Smart screens only while the tighter ceiling admits every buy and the archive and fees match', async () => {
+    const source = market('DAI');
+    const flat = { ...source, closes: new Float64Array(256).fill(1), closeUnits: Array<bigint>(256).fill(10n ** 36n) };
+    const cache = createQuantScreenCache();
+    const state = defaultStudioState('super-smart-flex');
+    const costs = quantScreenCosts(COSTS);
+    // The flat market lies exactly at the zero ceiling. A positive ceiling lets this order through.
+    const ledger = vi.spyOn(await import('@/features/bot-trading/quant-loop'), 'screenQuantReplay');
+    ledger.mockImplementation((_, signals, _amount, from, to, _costs, trace) => {
+      const buy = from <= 192 && to > 192 && signals[192] === 1;
+      if (buy) trace?.buys.push(192);
+      return { ret: 0, mdd: 0, holding: 0, trades: Number(buy) };
+    });
+    try {
+      const landscape = studioLandscape(flat, state, costs, cache);
+      expect(Array.from(landscape.trades)).toEqual([...Array(5).fill(0), ...Array(25).fill(1)]);
+      // Two outcomes per window, with four independent periods in each half.
+      expect(ledger).toHaveBeenCalledTimes(5 * 2 * 8);
+      const grid = studioGrid(flat, state, costs, cache);
+      expect(ledger).toHaveBeenCalledTimes(5 * 2 * 8 * 3);
+      const width = grid.columns.length;
+      expect(Array.from(grid.data.slice(0, 3))).toEqual([96, 0, 1]);
+      expect(Array.from(grid.data.slice(-width, -width + 3))).toEqual([192, 50, 3]);
+      for (let offset = 0; offset < grid.data.length; offset += width)
+        expect(grid.data[offset + width - 1]).toBe(Number(grid.data[offset + 1] > 0));
+
+      ledger.mockClear();
+      studioLandscape(flat, state, costs, cache);
+      expect(ledger).not.toHaveBeenCalled();
+      const directional = { ...COSTS, sellNetworkFeeXor: '0.15' };
+      studioLandscape(flat, state, quantScreenCosts(directional), cache);
+      expect(ledger).toHaveBeenCalledTimes(5 * 2 * 8);
+      studioLandscape({ ...flat }, state, quantScreenCosts(directional), cache);
+      expect(ledger).toHaveBeenCalledTimes(5 * 2 * 8 * 2);
+    } finally {
+      ledger.mockRestore();
+    }
+  });
+
   it('sweep a landscape over the recipe axes with every other value fixed', () => {
     const state = normalizeStudioState({ recipe: 'drop', values: { sell: 5 } });
     const landscape = studioLandscape(market('DAI'), state, quantScreenCosts(COSTS), createQuantScreenCache());

@@ -5,6 +5,9 @@ import { computed, defineComponent, h, nextTick, ref } from 'vue';
 import { RouterView, createMemoryHistory, createRouter } from 'vue-router';
 
 import { useSubscriptions } from '@/composables/useSubscriptions';
+import { delay } from '@/lib/soraneo-wallet/src/util';
+
+vi.mock('@/lib/soraneo-wallet/src/util', () => ({ delay: vi.fn() }));
 
 const login = ref(true);
 const connection = ref(true);
@@ -49,6 +52,7 @@ vi.mock('@/stores/wallet', () => ({
 describe('useSubscriptions', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    vi.mocked(delay).mockReset();
     login.value = true;
     connection.value = true;
     address.value = 'addr-1';
@@ -78,7 +82,10 @@ describe('useSubscriptions', () => {
 
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/', component: TestComponent }],
+      routes: [
+        { path: '/', component: TestComponent },
+        { path: '/next', component: defineComponent({ render: () => null }) },
+      ],
     });
 
     await router.push('/');
@@ -113,6 +120,49 @@ describe('useSubscriptions', () => {
     expect(startSpy).toHaveBeenCalledTimes(1);
     expect(resetSpy).not.toHaveBeenCalled();
 
+    wrapper.unmount();
+  });
+
+  it('waits for the parent before starting and ignores obsolete accounts during the wait', async () => {
+    const ready = Promise.withResolvers<void>();
+    const parentLoading = ref(true);
+    vi.mocked(delay).mockReturnValue(ready.promise);
+    const start = vi.fn(async () => undefined);
+    const { wrapper, subscriptions } = await createHarness({
+      parentLoading,
+      startSubscriptions: [start],
+    });
+
+    await flushPromises();
+    address.value = 'addr-2';
+    await flushPromises();
+    expect(start).not.toHaveBeenCalled();
+    expect(subscriptions.subscriptionsDataLoading.value).toBe(true);
+
+    parentLoading.value = false;
+    ready.resolve();
+    await flushPromises();
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(subscriptions.subscriptionsDataLoading.value).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('keeps caller API work visible after subscriptions finish and tracks parent loading separately', async () => {
+    const parentLoading = ref(false);
+    const { wrapper, subscriptions } = await createHarness({ parentLoading: () => parentLoading.value });
+    const request = Promise.withResolvers<void>();
+    const work = subscriptions.withApi(() => request.promise);
+    await flushPromises();
+    expect(subscriptions.loading.value).toBe(true);
+    expect(subscriptions.subscriptionsDataLoading.value).toBe(true);
+
+    parentLoading.value = true;
+    request.resolve();
+    await work;
+    expect(subscriptions.loading.value).toBe(false);
+    expect(subscriptions.subscriptionsDataLoading.value).toBe(true);
+    parentLoading.value = false;
+    expect(subscriptions.subscriptionsDataLoading.value).toBe(false);
     wrapper.unmount();
   });
 
@@ -312,41 +362,9 @@ describe('useSubscriptions', () => {
     const startSpy = vi.fn().mockResolvedValue(undefined);
     const resetSpy = vi.fn().mockResolvedValue(undefined);
 
-    const TestView = {
-      setup() {
-        useSubscriptions({
-          startSubscriptions: [startSpy],
-          resetSubscriptions: [resetSpy],
-        });
-        return () => null;
-      },
-    };
-
-    const NextView = defineComponent({
-      name: 'NextView',
-      setup: () => () => null,
-    });
-
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-        { path: '/', component: TestView },
-        { path: '/next', component: NextView },
-      ],
-    });
-
-    await router.push('/');
-    await router.isReady();
-
-    const Root = defineComponent({
-      name: 'RootHarness',
-      setup: () => () => h('div', [h(RouterView)]),
-    });
-
-    const wrapper = mount(Root, {
-      global: {
-        plugins: [router],
-      },
+    const { wrapper, router } = await createHarness({
+      startSubscriptions: [startSpy],
+      resetSubscriptions: [resetSpy],
     });
 
     await nextTick();

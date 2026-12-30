@@ -87,9 +87,7 @@ defineExpose({
 }
 
 :global(.formatted-address-tooltip .s-tooltip__body) {
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08)),
-    rgba(49, 21, 78, 0.68);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08)), rgba(49, 21, 78, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 10px;
   box-shadow:

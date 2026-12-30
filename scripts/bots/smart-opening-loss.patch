@@ -1,0 +1,11 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -23,7 +23,7 @@
+ import {
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+-import { openingSize } from '@/../scripts/bots/smart-opening-size';
++import { lossLimitedOpening as openingSize } from '@/../scripts/bots/smart-opening-loss';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+ import { retainsCash } from './resilient-order';

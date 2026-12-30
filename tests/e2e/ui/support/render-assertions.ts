@@ -21,6 +21,8 @@ export const VISUAL_TEST_MASK_SELECTORS = [
   '.rw-market',
   // The Burn page logos draw a WebGL flame that never stops moving, so two captures can never match.
   '.burn-logo-fire',
+  // The Polkamarkt crystal ball moves too, and its question and odds come from the chain.
+  '.future-hero',
 ] as const;
 
 export const createVisualMaskLocators = (page: Page): Locator[] => {

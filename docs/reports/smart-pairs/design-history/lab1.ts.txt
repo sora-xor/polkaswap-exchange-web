@@ -1,0 +1,5 @@
+import { score, line, header, write, type V } from './pairs-tmp-lab';
+const VAR: [string, V][] = [['base', {}], ['peers-min', { peers: 'min' }], ['peers-full', { peers: 'full' }], ['stop48', { stop: 48 }], ['stop96', { stop: 96 }], ['stop168', { stop: 168 }], ['even48', { even: 48 }], ['avg48', { window: 48 }], ['avg72', { window: 72 }], ['peers+stop96', { peers: 'min', stop: 96 }]];
+console.log(header);
+for (const n of ['DAI', 'KUSD', 'VAL', 'ETH', 'PSWAP']) for (const [l, v] of VAR) console.log(line(n, l, score(n, v)));
+console.log('blocks needed', write());

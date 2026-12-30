@@ -14,6 +14,7 @@ import { getLocale } from '@/lang';
 import { getLocaleDirection } from '@/lang/direction';
 import router, { goTo as navigateTo } from '@/app/router';
 import { IndexerType, SoraNetwork } from '@/lib/soraneo-wallet/src/consts';
+import { createCachedImport } from '@/shared/asyncImport';
 import { useReferralsStore } from '@/stores/referrals';
 import { useSettingsStore } from '@/stores/settings';
 import { useWeb3Store } from '@/stores/web3';
@@ -27,12 +28,10 @@ import { getBuildVariant, trackEvent } from '@/utils/telemetry';
 import { getMobileCssClasses } from '@/utils/device';
 
 import { createAccountInvitation } from './accountInvitation';
-import { closeVisibleDialog, syncRouteScopedDialogVisibility, type DialogVisibilityBinding } from './dialogVisibility';
+import { closeVisibleDialog, resolveOverlayTeardown } from './dialogVisibility';
 import { buildRuntimeEnvConfigUrls, resolveRuntimeEnvConfigPayload, type RuntimeEnvConfig } from './runtimeEnvConfig';
 import { resolveAppMainRouteClass } from './policies/resolveAppMainRouteClass';
 import { resolveDisclaimerVisibilityOnRouteChange } from './policies/resolveDisclaimerVisibilityOnRouteChange';
-import { resolveMenuVisibilityOnBreakpointChange } from './policies/resolveMenuVisibilityOnBreakpointChange';
-import { resolveMenuVisibilityOnRouteChange } from './policies/resolveMenuVisibilityOnRouteChange';
 import { resolveParentLoadingByConnection } from './policies/resolveParentLoadingByConnection';
 import { resolveProductPopupKey } from './policies/resolveProductPopupKey';
 import { resolveWalletOverlayVisibility } from './policies/resolveWalletOverlayVisibility';
@@ -45,48 +44,24 @@ import { resolveRealtimeConnectionCap } from '@/utils/realtimeConnectionCap';
 import type { FeatureFlags } from '@/stores/settings/types';
 import type { EthBridgeSettings, SubNetworkApps } from '@/stores/web3/types';
 import type { Nullable } from '@/types/common';
-import type { HistoryItem } from '@sora-substrate/sdk';
-import type { WhitelistArrayItem } from '@sora-substrate/sdk/build/assets/types';
-import type { EvmNetwork } from '@sora-substrate/sdk/build/bridgeProxy/evm/types';
+import type { HistoryItem } from '@/lib/substrate/sdk';
+import type { WhitelistArrayItem } from '@/lib/substrate/sdk/assets/types';
+import type { EvmNetwork } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
 
-type ApiModule = typeof import('@/api');
-type AlertsServiceModule = typeof import('@/lib/soraneo-wallet/src/services/alerts');
 type ConnectionModule = typeof import('@/utils/connection');
-type NodeNotificationsModule = typeof import('@/composables/useNodeNotifications');
 type RealtimeModule = typeof import('@/services/realtime');
-type SwitchThemeModule = typeof import('@/utils/switchTheme');
-type TelegramModule = typeof import('@/utils/telegram');
-type TransactionModule = typeof import('@/composables/useTransaction');
-type TransactionComposable = ReturnType<TransactionModule['useTransaction']>;
-type WalletApiModule = typeof import('@/lib/soraneo-wallet/src/api');
-type WalletBootstrapModule = typeof import('@/lib/soraneo-wallet/src/bootstrap');
-type BridgeStoreModule = typeof import('@/stores/bridge');
+type TransactionComposable = ReturnType<typeof import('@/composables/useTransaction').useTransaction>;
 type DataPlaneClient = ReturnType<RealtimeModule['getDataPlaneClient']>;
 
-let apiModulePromise: Promise<ApiModule> | null = null;
-let alertsServiceModulePromise: Promise<AlertsServiceModule> | null = null;
-let connectionModulePromise: Promise<ConnectionModule> | null = null;
-let nodeNotificationsModulePromise: Promise<NodeNotificationsModule> | null = null;
-let realtimeModulePromise: Promise<RealtimeModule> | null = null;
-let switchThemeModulePromise: Promise<SwitchThemeModule> | null = null;
-let telegramModulePromise: Promise<TelegramModule> | null = null;
-let transactionModulePromise: Promise<TransactionModule> | null = null;
-let walletApiModulePromise: Promise<WalletApiModule> | null = null;
-let walletBootstrapModulePromise: Promise<WalletBootstrapModule> | null = null;
-let bridgeStoreModulePromise: Promise<BridgeStoreModule> | null = null;
-
-const loadApiModule = (): Promise<ApiModule> => {
-  apiModulePromise ??= import('@/api');
-  return apiModulePromise;
-};
-
-/**
- * Loads browser notification alerts outside the initial shell bundle.
- */
-const loadAlertsServiceModule = (): Promise<AlertsServiceModule> => {
-  alertsServiceModulePromise ??= import('@/lib/soraneo-wallet/src/services/alerts');
-  return alertsServiceModulePromise;
-};
+const loadApiModule = createCachedImport(() => import('@/api'));
+const loadAlertsServiceModule = createCachedImport(() => import('@/lib/soraneo-wallet/src/services/alerts'));
+const loadConnectionModule = createCachedImport(() => import('@/utils/connection'));
+const loadNodeNotificationsModule = createCachedImport(() => import('@/composables/useNodeNotifications'));
+const loadRealtimeModule = createCachedImport(() => import('@/services/realtime'));
+const loadTransactionModule = createCachedImport(() => import('@/composables/useTransaction'));
+const loadWalletApiModule = createCachedImport(() => import('@/lib/soraneo-wallet/src/api'));
+const loadWalletBootstrapModule = createCachedImport(() => import('@/lib/soraneo-wallet/src/bootstrap'));
+const loadBridgeStoreModule = createCachedImport(() => import('@/stores/bridge'));
 
 /**
  * Synchronizes the alert service route once the alert module is requested.
@@ -99,54 +74,13 @@ const syncAlertsBaseRoute = async (): Promise<void> => {
   AlertsApiService.baseRoute = getFullBaseUrl(router);
 };
 
-const loadConnectionModule = (): Promise<ConnectionModule> => {
-  connectionModulePromise ??= import('@/utils/connection');
-  return connectionModulePromise;
-};
-
-const loadNodeNotificationsModule = (): Promise<NodeNotificationsModule> => {
-  nodeNotificationsModulePromise ??= import('@/composables/useNodeNotifications');
-  return nodeNotificationsModulePromise;
-};
-
-const loadRealtimeModule = (): Promise<RealtimeModule> => {
-  realtimeModulePromise ??= import('@/services/realtime');
-  return realtimeModulePromise;
-};
-
-const loadSwitchThemeModule = (): Promise<SwitchThemeModule> => {
-  switchThemeModulePromise ??= import('@/utils/switchTheme');
-  return switchThemeModulePromise;
-};
-
-const loadTelegramModule = (): Promise<TelegramModule> => {
-  telegramModulePromise ??= import('@/utils/telegram');
-  return telegramModulePromise;
-};
-
-const loadTransactionModule = (): Promise<TransactionModule> => {
-  transactionModulePromise ??= import('@/composables/useTransaction');
-  return transactionModulePromise;
-};
-
-const loadWalletApiModule = (): Promise<WalletApiModule> => {
-  walletApiModulePromise ??= import('@/lib/soraneo-wallet/src/api');
-  return walletApiModulePromise;
-};
-
-/** Loads bridge state only when an established SORA account identity changes. */
-const loadBridgeStoreModule = (): Promise<BridgeStoreModule> => {
-  bridgeStoreModulePromise ??= import('@/stores/bridge');
-  return bridgeStoreModulePromise;
-};
-
-const loadWalletBootstrapModule = (): Promise<WalletBootstrapModule> => {
-  walletBootstrapModulePromise ??= import('@/lib/soraneo-wallet/src/bootstrap');
-  return walletBootstrapModulePromise;
-};
+// Teardown must know whether these optional integrations were ever requested.
+let switchThemeModulePromise: Promise<typeof import('@/utils/switchTheme')> | undefined;
+let telegramModulePromise: Promise<typeof import('@/utils/telegram')> | undefined;
 
 const startSystemThemePreference = (isTma: boolean): void => {
-  void loadSwitchThemeModule()
+  switchThemeModulePromise ??= import('@/utils/switchTheme');
+  void switchThemeModulePromise
     .then(({ detectSystemTheme }) => detectSystemTheme(isTma))
     .catch((error) => {
       console.warn('[bootstrap] system theme detection skipped', error);
@@ -155,7 +89,7 @@ const startSystemThemePreference = (isTma: boolean): void => {
 
 const stopSystemThemePreference = (isTma: boolean): void => {
   if (!switchThemeModulePromise) return;
-  void loadSwitchThemeModule()
+  void switchThemeModulePromise
     .then(({ removeThemeListeners }) => removeThemeListeners(isTma))
     .catch((error) => {
       console.warn('[bootstrap] system theme teardown skipped', error);
@@ -164,7 +98,8 @@ const stopSystemThemePreference = (isTma: boolean): void => {
 
 const initTelegramMiniApp = (botUrl?: string): void => {
   if (!shouldLoadTelegramMiniApp()) return;
-  void loadTelegramModule()
+  telegramModulePromise ??= import('@/utils/telegram');
+  void telegramModulePromise
     .then(({ tmaSdkService }) => tmaSdkService.init(botUrl))
     .catch((error) => {
       console.warn('[TMA]: initialization skipped', error);
@@ -173,7 +108,8 @@ const initTelegramMiniApp = (botUrl?: string): void => {
 
 const destroyTelegramMiniApp = (): void => {
   if (!telegramModulePromise && !shouldLoadTelegramMiniApp()) return;
-  void loadTelegramModule()
+  telegramModulePromise ??= import('@/utils/telegram');
+  void telegramModulePromise
     .then(({ tmaSdkService }) => {
       tmaSdkService.destroy();
     })
@@ -213,8 +149,6 @@ export function useAppShell() {
   const appConnection = computed(
     () => settingsStore.appConnection as InstanceType<ConnectionModule['NodesConnection']>
   );
-  const browserNotifPopup = computed(() => Boolean(settingsStore.browserNotifPopupVisibility));
-  const browserNotifPopupBlocked = computed(() => settingsStore.browserNotifPopupBlockedVisibility as boolean);
   const showAlertSettingsPopup = computed(() => Boolean(settingsStore.alertSettingsVisibility));
   const isThemePreference = computed(() => Boolean(settingsStore.isThemePreference));
   const isTMA = computed(() => Boolean(settingsStore.isTMA));
@@ -255,13 +189,13 @@ export function useAppShell() {
     },
   });
   const showBrowserNotifPopup = computed({
-    get: () => Boolean(browserNotifPopup.value),
+    get: () => Boolean(settingsStore.browserNotifPopupVisibility),
     set: (flag: boolean) => {
       settingsStore.setBrowserNotifsPopupEnabled(flag);
     },
   });
   const showBrowserNotifBlockedPopup = computed({
-    get: () => Boolean(browserNotifPopupBlocked.value),
+    get: () => Boolean(settingsStore.browserNotifPopupBlockedVisibility),
     set: (flag: boolean) => {
       settingsStore.setBrowserNotifsPopupBlocked(flag);
     },
@@ -311,37 +245,15 @@ export function useAppShell() {
   const ipfsImageNormalizer = createIpfsImageNormalizer();
   const dataPlaneTelemetry = createDataPlaneTelemetry({ buildVariant, trackEvent });
 
-  function getShellDialogBindings(): DialogVisibilityBinding[] {
-    return [
-      {
-        isVisible: Boolean(web3Store.soraAccountDialogVisibility),
-        setVisibility: web3Store.setSoraAccountDialogVisibility,
-      },
-      {
-        isVisible: Boolean(web3Store.selectProviderDialogVisibility),
-        setVisibility: web3Store.setSelectProviderDialogVisibility,
-      },
-      {
-        isVisible: Boolean(web3Store.selectNetworkDialogVisibility),
-        setVisibility: web3Store.setSelectNetworkDialogVisibility,
-      },
-      {
-        isVisible: Boolean(web3Store.selectSubNodeDialogVisibility),
-        setVisibility: web3Store.setSelectSubNodeDialogVisibility,
-      },
-      {
-        isVisible: Boolean(web3Store.subAccountDialogVisibility),
-        setVisibility: web3Store.setSubAccountDialogVisibility,
-      },
-      {
-        isVisible: Boolean(settingsStore.selectNodeDialogVisibility),
-        setVisibility: settingsStore.setSelectNodeDialogVisibility,
-      },
-      {
-        isVisible: Boolean(settingsStore.selectIndexerDialogVisibility),
-        setVisibility: settingsStore.setSelectIndexerDialogVisibility,
-      },
-    ];
+  /** Dismiss only the active account and network dialogs when their context changes. */
+  function closeShellDialogs(): void {
+    closeVisibleDialog(web3Store.soraAccountDialogVisibility, web3Store.setSoraAccountDialogVisibility);
+    closeVisibleDialog(web3Store.selectProviderDialogVisibility, web3Store.setSelectProviderDialogVisibility);
+    closeVisibleDialog(web3Store.selectNetworkDialogVisibility, web3Store.setSelectNetworkDialogVisibility);
+    closeVisibleDialog(web3Store.selectSubNodeDialogVisibility, web3Store.setSelectSubNodeDialogVisibility);
+    closeVisibleDialog(web3Store.subAccountDialogVisibility, web3Store.setSubAccountDialogVisibility);
+    closeVisibleDialog(settingsStore.selectNodeDialogVisibility, settingsStore.setSelectNodeDialogVisibility);
+    closeVisibleDialog(settingsStore.selectIndexerDialogVisibility, settingsStore.setSelectIndexerDialogVisibility);
   }
 
   async function getTransactionComposable(): Promise<TransactionComposable> {
@@ -458,7 +370,9 @@ export function useAppShell() {
     const { handleNodeError, handleNodeDisconnect, handleNodeConnect } = useNodeNotifications();
 
     startNodeConnectionGate();
-    void initWallet(walletOptions);
+    void initWallet(walletOptions).catch(() => {
+      console.warn('[bootstrap] Wallet initialization failed.');
+    });
 
     try {
       const connectionInstance = appConnection.value;
@@ -518,7 +432,7 @@ export function useAppShell() {
     getAccountIdentity: () => `${walletStore.accountSource ?? ''}:${accountAddress.value}`,
     getAccountAddress: () => accountAddress.value,
     isLoggedIn: () => isLoggedIn.value,
-    getReferrer: () => withInvitationApi(() => referralsStore.getReferrer()),
+    getReferrer: () => withInvitationApi<void>(() => referralsStore.getReferrer()),
     getReferrerAddress: () => referrer.value,
     getStorageReferrer: () => storageReferrer.value,
     resetStorageReferrer: () => referralsStore.resetStorageReferrer(),
@@ -533,10 +447,7 @@ export function useAppShell() {
 
     releaseNodeConnectionGate();
     ipfsImageNormalizer.stop();
-    browserEffects.unsubscribeFromLocalStorage();
-    browserEffects.unsubscribeFromScreenSize();
-    browserEffects.unsubscribeFromScreenOrientation();
-    browserEffects.unsubscribeFromKeyboard();
+    browserEffects.stop();
     realtimeVisibilitySyncEnabled = false;
     unsubscribeFromRealtimeVisibility();
     dataPlaneTelemetry.unsubscribe();
@@ -599,14 +510,11 @@ export function useAppShell() {
     }
   });
 
-  watch(
-    () => route.fullPath,
-    (nextPath, prevPath) => {
-      menuVisibility.value = resolveMenuVisibilityOnRouteChange(menuVisibility.value, prevPath, nextPath);
-
-      getShellDialogBindings().forEach((dialog) => syncRouteScopedDialogVisibility(dialog, prevPath, nextPath));
-    }
-  );
+  watch([() => route.fullPath, responsiveClass], (next, previous) => {
+    const teardown = resolveOverlayTeardown(next, previous);
+    if (teardown.menu) closeMenu();
+    if (teardown.dialogs) closeShellDialogs();
+  });
 
   watch(
     [() => route.name, () => settingsStore.userDisclaimerApprove],
@@ -623,14 +531,6 @@ export function useAppShell() {
     },
     { immediate: true }
   );
-
-  watch(responsiveClass, (nextClass, prevClass) => {
-    menuVisibility.value = resolveMenuVisibilityOnBreakpointChange(menuVisibility.value, prevClass, nextClass);
-
-    if (nextClass === prevClass) return;
-
-    getShellDialogBindings().forEach(closeVisibleDialog);
-  });
 
   watch(
     storageReferrer,
@@ -726,7 +626,7 @@ export function useAppShell() {
       initTelegramMiniApp(data?.TG_BOT_URL);
 
       try {
-        await walletStore.setApiKeys(data?.API_KEYS);
+        await walletStore.setApiKeys(data?.API_KEYS ?? {});
       } catch (error) {
         console.warn('[bootstrap] failed to set API keys', error);
       }
@@ -793,8 +693,7 @@ export function useAppShell() {
       web3Store.setSubNetworkApps(subNetworks as SubNetworkApps);
 
       const polkaswapIndexerEndpoint = resolvePolkaswapIndexerEndpoint(data.POLKASWAP_INDEXER_ENDPOINT);
-      const hasPolkaswapIndexerEndpoint = polkaswapIndexerEndpoint.length > 0;
-      hasIndexerEndpoint = hasPolkaswapIndexerEndpoint;
+      hasIndexerEndpoint = polkaswapIndexerEndpoint.length > 0;
 
       walletStore.setIndexerEndpoint({
         indexer: IndexerType.POLKASWAP,
@@ -836,10 +735,7 @@ export function useAppShell() {
 
   onMounted(() => {
     ipfsImageNormalizer.start();
-    browserEffects.subscribeOnLocalStorage();
-    browserEffects.subscribeOnScreenSize();
-    browserEffects.subscribeOnScreenOrientation();
-    browserEffects.subscribeOnKeyboard();
+    browserEffects.start();
     subscribeOnRealtimeVisibility();
   });
 

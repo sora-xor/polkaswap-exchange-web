@@ -79,6 +79,25 @@ export function pausedByUser(bot: Pick<BotDefinition, 'status' | 'activity'>): b
   );
 }
 
+/** A second manual pause invalidates a start even if the bot was already paused by its owner. */
+export function manualPauseId(bot: Pick<BotDefinition, 'status' | 'activity'>): string | undefined {
+  return pausedByUser(bot) ? bot.activity.find((item) => item.kind === 'status')?.id : undefined;
+}
+
+/**
+ * The time to give a new status entry: `now`, or one millisecond after the latest status entry in the log when the
+ * clock was set back or both fall in the same millisecond. The log is sorted by time when a snapshot is merged into
+ * the ledger, and {@link pausedByUser} reads the first status entry, so a new one must never sort below an older one.
+ * An entry without a usable time is ignored.
+ */
+export function nextStatusTime(activity: BotDefinition['activity'], now: number): number {
+  return activity.reduce(
+    (time, event) =>
+      event.kind === 'status' && Number.isSafeInteger(event.timestamp + 1) ? Math.max(time, event.timestamp + 1) : time,
+    now
+  );
+}
+
 /**
  * The run stopped without the user asking: the tab closed, the browser slept or went offline.
  * A `running` record that no tab runs is also interrupted (the tab closed before it saved).

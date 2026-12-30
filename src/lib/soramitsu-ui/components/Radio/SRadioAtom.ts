@@ -1,7 +1,7 @@
+import { h, mergeProps } from 'vue';
 import './SRadioAtom.scss';
 
 import type { FunctionalComponent, PropType } from 'vue';
-import { mergeProps } from 'vue';
 import type { RadioSize } from './types';
 
 interface Props {

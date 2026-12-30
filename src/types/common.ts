@@ -1,4 +1,5 @@
 export { FilterOptions } from '@/lib/soraneo-wallet/src/types/common';
+export type { Book } from '@/lib/soraneo-wallet/src/types/common';
 
 /**
  * Shared utility types that need both module exports and global availability.

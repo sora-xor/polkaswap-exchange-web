@@ -1,0 +1,55 @@
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -12,6 +12,7 @@
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
++import { trappedMetrics } from '@/../scripts/bots/smart-trapped-metrics';
+ import { executionResult } from '@/../scripts/bots/smart-execution';
+ import { executionBootstrap, executionMetrics, type ExecutionRow } from '@/../scripts/bots/smart-execution-metrics';
+ import { smartIntrahour } from '@/../scripts/bots/smart-intrahour';
+@@ -98,6 +99,7 @@
+
+ /** Each arm triggers the failure at its own first eligible sale, never another policy's date. */
+ function collect(run: OpportunityReplay, data: ReturnType<typeof history>) {
++  const durations: string[] = [];
+   const rows: RecordRow[] = [];
+   const { panels, rates, pools } = data;
+   const strategy = validationCandidate('smart-v22');
+@@ -166,6 +168,11 @@
+               failed: replay.failedFills,
+               heldDai: outcome(replay).heldDai,
+             });
++          }
++          if (labels.has(scenario) || scenario.startsWith('quote')) {
++            const d = trappedMetrics(replay, startMs + HOURS * HOUR);
++            durations.push([new Date(startMs).toISOString(), phase, scenario, arm, d.episodes, d.unresolved,
++              d.exposedMs, d.blockedMs, d.partialMs, d.longestMs].join(','));
+           }
+           return executionResult(replay);
+         };
+@@ -205,7 +212,7 @@
+       }
+     }
+   }
+-  return { rows, traces };
++  return { rows, traces, durations };
+ }
+
+ const header =
+@@ -328,10 +335,11 @@
+ }
+
+ /** Return the paired rows and traces for the caller to verify before writing any results. */
+-export function runOpportunityStudy(run: OpportunityReplay) {
++export function runOpportunityStudy(run: OpportunityReplay, previous: OpportunityReplay) {
+   const data = history();
+-  const { rows, traces } = collect(run, data);
++  const { rows, traces, durations } = collect(run, data);
++  const prior = collect(previous, data);
+   const csv = exportRows(rows);
+   const { rates, quarterSha256, hourly } = data;
+-  return { csv, traces, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
+-}
++  return { csv, traces, durations, priorCsv: exportRows(prior.rows), priorDurations: prior.durations, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
++}

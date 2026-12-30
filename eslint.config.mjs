@@ -22,11 +22,17 @@ export default [
   {
     ignores: [
       'node_modules/',
+      '.yarn/releases/**',
       'dist/**/*',
+      'dist-electron/**',
+      'tmp-discover-dist/**',
+      // Retained third-party site bundles collected for the shipping audit.
+      'docs/reports/tea-audit-work/**/*.js',
       'out/**/*',
       'artifacts/**',
       'coverage/**',
       'output/**',
+      'playwright-report/**',
       'test-results/**',
       '.playwright-cli/**',
       'packages/**',

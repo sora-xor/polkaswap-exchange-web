@@ -1,0 +1,3859 @@
+[
+  {
+    "scenario": "delay",
+    "primary": {
+      "all": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 1,
+        "sign": {
+          "profit": 1,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.371291225179414652",
+          "meanHoursToCloseOrExpiry": 132
+        },
+        "skipMinusSignXor": "-1.378317007379175879",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "-1.378317007379175879",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0,
+              "predictedSign": 1,
+              "predictedSkip": 1,
+              "signBrier": 0,
+              "skipBrier": 1,
+              "sameAsSignBrier": 1,
+              "certainRecoveryBrier": 1,
+              "lost": 1,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "proposals": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 1,
+        "sign": {
+          "profit": 1,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.371291225179414652",
+          "meanHoursToCloseOrExpiry": 132
+        },
+        "skipMinusSignXor": "-1.378317007379175879",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "-1.378317007379175879",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0,
+              "predictedSign": 1,
+              "predictedSkip": 1,
+              "signBrier": 0,
+              "skipBrier": 1,
+              "sameAsSignBrier": 1,
+              "certainRecoveryBrier": 1,
+              "lost": 1,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "vetoes": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 1,
+        "sign": {
+          "profit": 1,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.371291225179414652",
+          "meanHoursToCloseOrExpiry": 132
+        },
+        "skipMinusSignXor": "-1.378317007379175879",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "-1.378317007379175879",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0,
+              "predictedSign": 1,
+              "predictedSkip": 1,
+              "signBrier": 0,
+              "skipBrier": 1,
+              "sameAsSignBrier": 1,
+              "certainRecoveryBrier": 1,
+              "lost": 1,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "retained": {
+        "quotes": 0,
+        "hours": 0,
+        "unsupported": 0,
+        "wouldFill": 0,
+        "sign": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0",
+          "meanHoursToCloseOrExpiry": null
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0",
+          "meanHoursToCloseOrExpiry": null
+        },
+        "skipMinusSignXor": "0",
+        "perOrder": null,
+        "perHour": null,
+        "byHour": []
+      },
+      "odds": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 1,
+        "sign": {
+          "profit": 1,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.371291225179414652",
+          "meanHoursToCloseOrExpiry": 132
+        },
+        "skipMinusSignXor": "-1.378317007379175879",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0,
+          "predictedSign": 1,
+          "predictedSkip": 1,
+          "signBrier": 0,
+          "skipBrier": 1,
+          "sameAsSignBrier": 1,
+          "certainRecoveryBrier": 1,
+          "lost": 1,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "-1.378317007379175879",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0,
+              "predictedSign": 1,
+              "predictedSkip": 1,
+              "signBrier": 0,
+              "skipBrier": 1,
+              "sameAsSignBrier": 1,
+              "certainRecoveryBrier": 1,
+              "lost": 1,
+              "rescued": 0
+            }
+          }
+        ]
+      }
+    },
+    "daily": {
+      "all": {
+        "quotes": 4,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 4,
+        "sign": {
+          "profit": 4,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.067293653724098539",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 2,
+          "loss": 1,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.596244268659950785",
+          "meanHoursToCloseOrExpiry": 60.75
+        },
+        "skipMinusSignXor": "-1.663537922384049324",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0.5,
+          "predictedSign": 0.8759,
+          "predictedSkip": 0.887275,
+          "signBrier": 0.046661425,
+          "skipBrier": 0.5508277025,
+          "sameAsSignBrier": 0.5466614249999999,
+          "certainRecoveryBrier": 0.5,
+          "lost": 0.5,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0.6666666666666666,
+          "predictedSign": 0.7751666666666667,
+          "predictedSkip": 0.7745500000000001,
+          "signBrier": 0.09168484666666667,
+          "skipBrier": 0.4349887383333333,
+          "sameAsSignBrier": 0.42501818,
+          "certainRecoveryBrier": 0.3333333333333333,
+          "lost": 0.3333333333333333,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-31T14:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "-1.663537922384049324",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.5737,
+              "predictedSkip": 0.5491,
+              "signBrier": 0.18173169,
+              "skipBrier": 0.20331080999999998,
+              "sameAsSignBrier": 0.18173169,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 3,
+            "skipMinusSignXor": "-1.663537922384049324",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.9766333333333334,
+              "predictedSkip": 1,
+              "signBrier": 0.0016380033333333356,
+              "skipBrier": 0.6666666666666666,
+              "sameAsSignBrier": 0.66830467,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "proposals": {
+        "quotes": 4,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 4,
+        "sign": {
+          "profit": 4,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.067293653724098539",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 2,
+          "loss": 1,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.596244268659950785",
+          "meanHoursToCloseOrExpiry": 60.75
+        },
+        "skipMinusSignXor": "-1.663537922384049324",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0.5,
+          "predictedSign": 0.8759,
+          "predictedSkip": 0.887275,
+          "signBrier": 0.046661425,
+          "skipBrier": 0.5508277025,
+          "sameAsSignBrier": 0.5466614249999999,
+          "certainRecoveryBrier": 0.5,
+          "lost": 0.5,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0.6666666666666666,
+          "predictedSign": 0.7751666666666667,
+          "predictedSkip": 0.7745500000000001,
+          "signBrier": 0.09168484666666667,
+          "skipBrier": 0.4349887383333333,
+          "sameAsSignBrier": 0.42501818,
+          "certainRecoveryBrier": 0.3333333333333333,
+          "lost": 0.3333333333333333,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-31T14:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "-1.663537922384049324",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.5737,
+              "predictedSkip": 0.5491,
+              "signBrier": 0.18173169,
+              "skipBrier": 0.20331080999999998,
+              "sameAsSignBrier": 0.18173169,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 3,
+            "skipMinusSignXor": "-1.663537922384049324",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.9766333333333334,
+              "predictedSkip": 1,
+              "signBrier": 0.0016380033333333356,
+              "skipBrier": 0.6666666666666666,
+              "sameAsSignBrier": 0.66830467,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "vetoes": {
+        "quotes": 3,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 3,
+        "sign": {
+          "profit": 3,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.060267871524337312",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 1,
+          "loss": 1,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.603270050859712012",
+          "meanHoursToCloseOrExpiry": 80.33333333333333
+        },
+        "skipMinusSignXor": "-1.663537922384049324",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0.3333333333333333,
+          "predictedSign": 0.8579,
+          "predictedSkip": 0.8497,
+          "signBrier": 0.06057723,
+          "skipBrier": 0.7344369366666667,
+          "sameAsSignBrier": 0.7272438966666667,
+          "certainRecoveryBrier": 0.6666666666666666,
+          "lost": 0.6666666666666666,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0.5,
+          "predictedSign": 0.78685,
+          "predictedSkip": 0.7745500000000001,
+          "signBrier": 0.090865845,
+          "skipBrier": 0.601655405,
+          "sameAsSignBrier": 0.590865845,
+          "certainRecoveryBrier": 0.5,
+          "lost": 0.5,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-31T14:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "-1.663537922384049324",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.5737,
+              "predictedSkip": 0.5491,
+              "signBrier": 0.18173169,
+              "skipBrier": 0.20331080999999998,
+              "sameAsSignBrier": 0.18173169,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 2,
+            "skipMinusSignXor": "-1.663537922384049324",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0,
+              "predictedSign": 1,
+              "predictedSkip": 1,
+              "signBrier": 0,
+              "skipBrier": 1,
+              "sameAsSignBrier": 1,
+              "certainRecoveryBrier": 1,
+              "lost": 1,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "retained": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 1,
+        "sign": {
+          "profit": 1,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 1,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "meanHoursToCloseOrExpiry": 2
+        },
+        "skipMinusSignXor": "0",
+        "perOrder": {
+          "sign": 1,
+          "skip": 1,
+          "predictedSign": 0.9299,
+          "predictedSkip": 1,
+          "signBrier": 0.004914010000000007,
+          "skipBrier": 0,
+          "sameAsSignBrier": 0.004914010000000007,
+          "certainRecoveryBrier": 0,
+          "lost": 0,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 1,
+          "predictedSign": 0.9299,
+          "predictedSkip": 1,
+          "signBrier": 0.004914010000000007,
+          "skipBrier": 0,
+          "sameAsSignBrier": 0.004914010000000007,
+          "certainRecoveryBrier": 0,
+          "lost": 0,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.9299,
+              "predictedSkip": 1,
+              "signBrier": 0.004914010000000007,
+              "skipBrier": 0,
+              "sameAsSignBrier": 0.004914010000000007,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "odds": {
+        "quotes": 4,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 4,
+        "sign": {
+          "profit": 4,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.067293653724098539",
+          "meanHoursToCloseOrExpiry": 1
+        },
+        "skip": {
+          "profit": 2,
+          "loss": 1,
+          "flat": 0,
+          "open": 1,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.596244268659950785",
+          "meanHoursToCloseOrExpiry": 60.75
+        },
+        "skipMinusSignXor": "-1.663537922384049324",
+        "perOrder": {
+          "sign": 1,
+          "skip": 0.5,
+          "predictedSign": 0.8759,
+          "predictedSkip": 0.887275,
+          "signBrier": 0.046661425,
+          "skipBrier": 0.5508277025,
+          "sameAsSignBrier": 0.5466614249999999,
+          "certainRecoveryBrier": 0.5,
+          "lost": 0.5,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 1,
+          "skip": 0.6666666666666666,
+          "predictedSign": 0.7751666666666667,
+          "predictedSkip": 0.7745500000000001,
+          "signBrier": 0.09168484666666667,
+          "skipBrier": 0.4349887383333333,
+          "sameAsSignBrier": 0.42501818,
+          "certainRecoveryBrier": 0.3333333333333333,
+          "lost": 0.3333333333333333,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-31T14:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "-1.663537922384049324",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.5737,
+              "predictedSkip": 0.5491,
+              "signBrier": 0.18173169,
+              "skipBrier": 0.20331080999999998,
+              "sameAsSignBrier": 0.18173169,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-09-14T13:00:00.000Z",
+            "orders": 3,
+            "skipMinusSignXor": "-1.663537922384049324",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.9766333333333334,
+              "predictedSkip": 1,
+              "signBrier": 0.0016380033333333356,
+              "skipBrier": 0.6666666666666666,
+              "sameAsSignBrier": 0.66830467,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1785506400000,
+        "quoteUtc": "2026-07-31T14:00:00.000Z",
+        "misses": 1,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 6,
+        "remainingHours": 131,
+        "nowBps": 5737,
+        "laterBps": 5491,
+        "forecast": {
+          "remainingMs": 471600000,
+          "indices": [
+            95,
+            182,
+            52,
+            149,
+            124,
+            28
+          ],
+          "now": {
+            "profitableBps": 5737,
+            "msToProfitOrExpiry": 202547400,
+            "failedFees": "42632396941187890",
+            "netCash": "-614956336307089685",
+            "cappedCash": "-614956336307089685"
+          },
+          "later": {
+            "profitableBps": 5491,
+            "msToProfitOrExpiry": 239834950,
+            "failedFees": "42632396941187890",
+            "netCash": "-606992361361595554",
+            "cappedCash": "-648820149859215162"
+          },
+          "lostBps": 245,
+          "rescuedBps": 0,
+          "trimmedGain": "-40636576262550572",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785510000000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.046216307124814858",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.046216307124814858",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1788483600000,
+        "phase": 2,
+        "at": 1789390800000,
+        "quoteUtc": "2026-09-14T13:00:00.000Z",
+        "misses": 1,
+        "filled": true,
+        "proposal": true,
+        "allow": true,
+        "odds": true,
+        "paths": 13,
+        "remainingHours": 84,
+        "nowBps": 9299,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 302400000,
+          "indices": [
+            356,
+            165,
+            228,
+            262,
+            76,
+            321,
+            385,
+            105,
+            295,
+            200,
+            135,
+            26,
+            52
+          ],
+          "now": {
+            "profitableBps": 9299,
+            "msToProfitOrExpiry": 40331372,
+            "failedFees": "49023923530542705",
+            "netCash": "-86305106770655137",
+            "cappedCash": "-138507544772854097"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 33564504,
+            "failedFees": "21010252941661159",
+            "netCash": "42349120757567739",
+            "cappedCash": "-13984470741899932"
+          },
+          "lostBps": 0,
+          "rescuedBps": 700,
+          "trimmedGain": "7587035784488752",
+          "majority": true,
+          "robust": true
+        },
+        "sign": {
+          "close": 1789394400000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1789398000000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1788570000000,
+        "phase": 1,
+        "at": 1789390800000,
+        "quoteUtc": "2026-09-14T13:00:00.000Z",
+        "misses": 1,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 12,
+        "remainingHours": 108,
+        "nowBps": 10000,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 388800000,
+          "indices": [
+            356,
+            165,
+            228,
+            262,
+            76,
+            321,
+            105,
+            295,
+            200,
+            135,
+            26,
+            52
+          ],
+          "now": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 20753852,
+            "failedFees": "30348143137955008",
+            "netCash": "33230280230855091",
+            "cappedCash": "-23322360938193781"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 33088469,
+            "failedFees": "22761107353466256",
+            "netCash": "45173140289222422",
+            "cappedCash": "-15735325153705029"
+          },
+          "lostBps": 0,
+          "rescuedBps": 0,
+          "trimmedGain": "-16553532620702731",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1789394400000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1789776000000,
+          "hoursToCloseOrExpiry": 107,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-0.278195132805112218",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "deltaXor": "-0.285220915004873445"
+      },
+      {
+        "startMs": 1788656400000,
+        "phase": 0,
+        "at": 1789390800000,
+        "quoteUtc": "2026-09-14T13:00:00.000Z",
+        "misses": 1,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 11,
+        "remainingHours": 132,
+        "nowBps": 10000,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 475200000,
+          "indices": [
+            165,
+            228,
+            262,
+            76,
+            321,
+            105,
+            295,
+            200,
+            135,
+            26,
+            52
+          ],
+          "now": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 19661544,
+            "failedFees": "24830298931054097",
+            "netCash": "35279962411481988",
+            "cappedCash": "-17804516731292870"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 33507700,
+            "failedFees": "24830298931054097",
+            "netCash": "45987546539962158",
+            "cappedCash": "-17804516731292870"
+          },
+          "lostBps": 0,
+          "rescuedBps": 0,
+          "trimmedGain": "-27313328824159507",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1789394400000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.007025782199761227",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": null,
+          "hoursToCloseOrExpiry": 132,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-1.371291225179414652",
+          "heldDai": "6.266540285476491482",
+          "outcome": "open"
+        },
+        "deltaXor": "-1.378317007379175879"
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "primary": {
+      "all": {
+        "quotes": 3,
+        "hours": 3,
+        "unsupported": 0,
+        "wouldFill": 1,
+        "sign": {
+          "profit": 2,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 2,
+          "failedFeesXor": "0.200041225179414652",
+          "cashXor": "0.425634164325740642",
+          "meanHoursToCloseOrExpiry": 43.333333333333336
+        },
+        "skip": {
+          "profit": 2,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.479379872563084167",
+          "meanHoursToCloseOrExpiry": 43.333333333333336
+        },
+        "skipMinusSignXor": "0.053745708237343525",
+        "perOrder": {
+          "sign": 0.6666666666666666,
+          "skip": 0.6666666666666666,
+          "predictedSign": 0.8684666666666668,
+          "predictedSkip": 0.8387666666666668,
+          "signBrier": 0.25898586000000007,
+          "skipBrier": 0.23187099,
+          "sameAsSignBrier": 0.25898586000000007,
+          "certainRecoveryBrier": 0.3333333333333333,
+          "lost": 0,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 0.6666666666666666,
+          "skip": 0.6666666666666666,
+          "predictedSign": 0.8684666666666668,
+          "predictedSkip": 0.8387666666666668,
+          "signBrier": 0.25898586000000007,
+          "skipBrier": 0.23187099,
+          "sameAsSignBrier": 0.25898586000000007,
+          "certainRecoveryBrier": 0.3333333333333333,
+          "lost": 0,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-06-05T05:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "0.053745708237343525",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.8722,
+              "predictedSkip": 1,
+              "signBrier": 0.016332840000000005,
+              "skipBrier": 0,
+              "sameAsSignBrier": 0.016332840000000005,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-06-08T12:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0.03042922881709832",
+            "withoutHourXor": "0.023316479420245205",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.8707,
+              "predictedSkip": 0.7279,
+              "signBrier": 0.016718489999999992,
+              "skipBrier": 0.07403841,
+              "sameAsSignBrier": 0.016718489999999992,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0.023316479420245205",
+            "withoutHourXor": "0.03042922881709832",
+            "probabilities": {
+              "sign": 0,
+              "skip": 0,
+              "predictedSign": 0.8625,
+              "predictedSkip": 0.7884,
+              "signBrier": 0.7439062500000001,
+              "skipBrier": 0.62157456,
+              "sameAsSignBrier": 0.7439062500000001,
+              "certainRecoveryBrier": 1,
+              "lost": 0,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "proposals": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 0,
+        "sign": {
+          "profit": 0,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.203233906290970412",
+          "meanHoursToCloseOrExpiry": 49
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-0.179917426870725207",
+          "meanHoursToCloseOrExpiry": 48
+        },
+        "skipMinusSignXor": "0.023316479420245205",
+        "perOrder": {
+          "sign": 0,
+          "skip": 0,
+          "predictedSign": 0.8625,
+          "predictedSkip": 0.7884,
+          "signBrier": 0.7439062500000001,
+          "skipBrier": 0.62157456,
+          "sameAsSignBrier": 0.7439062500000001,
+          "certainRecoveryBrier": 1,
+          "lost": 0,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 0,
+          "skip": 0,
+          "predictedSign": 0.8625,
+          "predictedSkip": 0.7884,
+          "signBrier": 0.7439062500000001,
+          "skipBrier": 0.62157456,
+          "sameAsSignBrier": 0.7439062500000001,
+          "certainRecoveryBrier": 1,
+          "lost": 0,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0.023316479420245205",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 0,
+              "skip": 0,
+              "predictedSign": 0.8625,
+              "predictedSkip": 0.7884,
+              "signBrier": 0.7439062500000001,
+              "skipBrier": 0.62157456,
+              "sameAsSignBrier": 0.7439062500000001,
+              "certainRecoveryBrier": 1,
+              "lost": 0,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "vetoes": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 0,
+        "sign": {
+          "profit": 0,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.203233906290970412",
+          "meanHoursToCloseOrExpiry": 49
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-0.179917426870725207",
+          "meanHoursToCloseOrExpiry": 48
+        },
+        "skipMinusSignXor": "0.023316479420245205",
+        "perOrder": {
+          "sign": 0,
+          "skip": 0,
+          "predictedSign": 0.8625,
+          "predictedSkip": 0.7884,
+          "signBrier": 0.7439062500000001,
+          "skipBrier": 0.62157456,
+          "sameAsSignBrier": 0.7439062500000001,
+          "certainRecoveryBrier": 1,
+          "lost": 0,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 0,
+          "skip": 0,
+          "predictedSign": 0.8625,
+          "predictedSkip": 0.7884,
+          "signBrier": 0.7439062500000001,
+          "skipBrier": 0.62157456,
+          "sameAsSignBrier": 0.7439062500000001,
+          "certainRecoveryBrier": 1,
+          "lost": 0,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0.023316479420245205",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 0,
+              "skip": 0,
+              "predictedSign": 0.8625,
+              "predictedSkip": 0.7884,
+              "signBrier": 0.7439062500000001,
+              "skipBrier": 0.62157456,
+              "sameAsSignBrier": 0.7439062500000001,
+              "certainRecoveryBrier": 1,
+              "lost": 0,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "retained": {
+        "quotes": 0,
+        "hours": 0,
+        "unsupported": 0,
+        "wouldFill": 0,
+        "sign": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0",
+          "meanHoursToCloseOrExpiry": null
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0",
+          "meanHoursToCloseOrExpiry": null
+        },
+        "skipMinusSignXor": "0",
+        "perOrder": null,
+        "perHour": null,
+        "byHour": []
+      },
+      "odds": {
+        "quotes": 1,
+        "hours": 1,
+        "unsupported": 0,
+        "wouldFill": 0,
+        "sign": {
+          "profit": 0,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.203233906290970412",
+          "meanHoursToCloseOrExpiry": 49
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 1,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-0.179917426870725207",
+          "meanHoursToCloseOrExpiry": 48
+        },
+        "skipMinusSignXor": "0.023316479420245205",
+        "perOrder": {
+          "sign": 0,
+          "skip": 0,
+          "predictedSign": 0.8625,
+          "predictedSkip": 0.7884,
+          "signBrier": 0.7439062500000001,
+          "skipBrier": 0.62157456,
+          "sameAsSignBrier": 0.7439062500000001,
+          "certainRecoveryBrier": 1,
+          "lost": 0,
+          "rescued": 0
+        },
+        "perHour": {
+          "sign": 0,
+          "skip": 0,
+          "predictedSign": 0.8625,
+          "predictedSkip": 0.7884,
+          "signBrier": 0.7439062500000001,
+          "skipBrier": 0.62157456,
+          "sameAsSignBrier": 0.7439062500000001,
+          "certainRecoveryBrier": 1,
+          "lost": 0,
+          "rescued": 0
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 1,
+            "skipMinusSignXor": "0.023316479420245205",
+            "withoutHourXor": "0",
+            "probabilities": {
+              "sign": 0,
+              "skip": 0,
+              "predictedSign": 0.8625,
+              "predictedSkip": 0.7884,
+              "signBrier": 0.7439062500000001,
+              "skipBrier": 0.62157456,
+              "sameAsSignBrier": 0.7439062500000001,
+              "certainRecoveryBrier": 1,
+              "lost": 0,
+              "rescued": 0
+            }
+          }
+        ]
+      }
+    },
+    "daily": {
+      "all": {
+        "quotes": 31,
+        "hours": 4,
+        "unsupported": 0,
+        "wouldFill": 13,
+        "sign": {
+          "profit": 25,
+          "loss": 4,
+          "flat": 0,
+          "open": 2,
+          "failed": 20,
+          "failedFeesXor": "2.00041225179414652",
+          "cashXor": "0.728814342496236487",
+          "meanHoursToCloseOrExpiry": 70.19354838709677
+        },
+        "skip": {
+          "profit": 26,
+          "loss": 5,
+          "flat": 0,
+          "open": 0,
+          "failed": 13,
+          "failedFeesXor": "1.300267963666195238",
+          "cashXor": "4.304610411959577145",
+          "meanHoursToCloseOrExpiry": 55.29032258064516
+        },
+        "skipMinusSignXor": "3.575796069463340658",
+        "perOrder": {
+          "sign": 0.8064516129032258,
+          "skip": 0.8387096774193549,
+          "predictedSign": 0.8296000000000001,
+          "predictedSkip": 0.8357838709677418,
+          "signBrier": 0.1811659709677419,
+          "skipBrier": 0.10696913838709679,
+          "sameAsSignBrier": 0.0992821,
+          "certainRecoveryBrier": 0.16129032258064516,
+          "lost": 0.12903225806451613,
+          "rescued": 0.16129032258064516
+        },
+        "perHour": {
+          "sign": 0.8636363636363636,
+          "skip": 0.8106060606060607,
+          "predictedSign": 0.8134920995670997,
+          "predictedSkip": 0.8203436147186148,
+          "signBrier": 0.14831745285714285,
+          "skipBrier": 0.1202855559848485,
+          "sameAsSignBrier": 0.10967578619047619,
+          "certainRecoveryBrier": 0.1893939393939394,
+          "lost": 0.16666666666666666,
+          "rescued": 0.11363636363636363
+        },
+        "byHour": [
+          {
+            "hour": "2026-06-05T05:00:00.000Z",
+            "orders": 7,
+            "skipMinusSignXor": "0",
+            "withoutHourXor": "3.575796069463340658",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.8563285714285714,
+              "predictedSkip": 0.9202285714285715,
+              "signBrier": 0.021616612857142857,
+              "skipBrier": 0.022785828571428572,
+              "sameAsSignBrier": 0.021616612857142857,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-06-08T12:00:00.000Z",
+            "orders": 7,
+            "skipMinusSignXor": "0.21300460171968824",
+            "withoutHourXor": "3.362791467743652418",
+            "probabilities": {
+              "sign": 1,
+              "skip": 1,
+              "predictedSign": 0.8966428571428572,
+              "predictedSkip": 0.7821428571428571,
+              "signBrier": 0.01562431857142857,
+              "skipBrier": 0.06709013142857143,
+              "sameAsSignBrier": 0.01562431857142857,
+              "certainRecoveryBrier": 0,
+              "lost": 0,
+              "rescued": 0
+            }
+          },
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 11,
+            "skipMinusSignXor": "3.825015079546240053",
+            "withoutHourXor": "-0.249219010082899395",
+            "probabilities": {
+              "sign": 0.45454545454545453,
+              "skip": 0.9090909090909091,
+              "predictedSign": 0.8881636363636364,
+              "predictedSkip": 0.9037363636363636,
+              "signBrier": 0.40385705999999993,
+              "skipBrier": 0.06786279727272727,
+              "sameAsSignBrier": 0.08165706000000002,
+              "certainRecoveryBrier": 0.09090909090909091,
+              "lost": 0,
+              "rescued": 0.45454545454545453
+            }
+          },
+          {
+            "hour": "2026-07-31T15:00:00.000Z",
+            "orders": 6,
+            "skipMinusSignXor": "-0.462223611802587635",
+            "withoutHourXor": "4.038019681265928293",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.6128333333333335,
+              "predictedSkip": 0.6752666666666668,
+              "signBrier": 0.15217181999999999,
+              "skipBrier": 0.3234034666666667,
+              "sameAsSignBrier": 0.3198051533333333,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "proposals": {
+        "quotes": 17,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 6,
+        "sign": {
+          "profit": 11,
+          "loss": 4,
+          "flat": 0,
+          "open": 2,
+          "failed": 13,
+          "failedFeesXor": "1.300267963666195238",
+          "cashXor": "-3.673262151820740891",
+          "meanHoursToCloseOrExpiry": 94.6470588235294
+        },
+        "skip": {
+          "profit": 12,
+          "loss": 5,
+          "flat": 0,
+          "open": 0,
+          "failed": 6,
+          "failedFeesXor": "0.600123675538243956",
+          "cashXor": "-0.310470684077088473",
+          "meanHoursToCloseOrExpiry": 67.05882352941177
+        },
+        "skipMinusSignXor": "3.362791467743652418",
+        "perOrder": {
+          "sign": 0.6470588235294118,
+          "skip": 0.7058823529411765,
+          "predictedSign": 0.7909882352941177,
+          "predictedSkip": 0.8230999999999999,
+          "signBrier": 0.31502697529411755,
+          "skipBrier": 0.15805362176470591,
+          "sameAsSignBrier": 0.1657093282352941,
+          "certainRecoveryBrier": 0.29411764705882354,
+          "lost": 0.23529411764705882,
+          "rescued": 0.29411764705882354
+        },
+        "perHour": {
+          "sign": 0.7272727272727273,
+          "skip": 0.6212121212121212,
+          "predictedSign": 0.7504984848484849,
+          "predictedSkip": 0.7895015151515152,
+          "signBrier": 0.27801444,
+          "skipBrier": 0.19563313196969698,
+          "sameAsSignBrier": 0.20073110666666666,
+          "certainRecoveryBrier": 0.3787878787878788,
+          "lost": 0.3333333333333333,
+          "rescued": 0.22727272727272727
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 11,
+            "skipMinusSignXor": "3.825015079546240053",
+            "withoutHourXor": "-0.462223611802587635",
+            "probabilities": {
+              "sign": 0.45454545454545453,
+              "skip": 0.9090909090909091,
+              "predictedSign": 0.8881636363636364,
+              "predictedSkip": 0.9037363636363636,
+              "signBrier": 0.40385705999999993,
+              "skipBrier": 0.06786279727272727,
+              "sameAsSignBrier": 0.08165706000000002,
+              "certainRecoveryBrier": 0.09090909090909091,
+              "lost": 0,
+              "rescued": 0.45454545454545453
+            }
+          },
+          {
+            "hour": "2026-07-31T15:00:00.000Z",
+            "orders": 6,
+            "skipMinusSignXor": "-0.462223611802587635",
+            "withoutHourXor": "3.825015079546240053",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.6128333333333335,
+              "predictedSkip": 0.6752666666666668,
+              "signBrier": 0.15217181999999999,
+              "skipBrier": 0.3234034666666667,
+              "sameAsSignBrier": 0.3198051533333333,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "vetoes": {
+        "quotes": 17,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 6,
+        "sign": {
+          "profit": 11,
+          "loss": 4,
+          "flat": 0,
+          "open": 2,
+          "failed": 13,
+          "failedFeesXor": "1.300267963666195238",
+          "cashXor": "-3.673262151820740891",
+          "meanHoursToCloseOrExpiry": 94.6470588235294
+        },
+        "skip": {
+          "profit": 12,
+          "loss": 5,
+          "flat": 0,
+          "open": 0,
+          "failed": 6,
+          "failedFeesXor": "0.600123675538243956",
+          "cashXor": "-0.310470684077088473",
+          "meanHoursToCloseOrExpiry": 67.05882352941177
+        },
+        "skipMinusSignXor": "3.362791467743652418",
+        "perOrder": {
+          "sign": 0.6470588235294118,
+          "skip": 0.7058823529411765,
+          "predictedSign": 0.7909882352941177,
+          "predictedSkip": 0.8230999999999999,
+          "signBrier": 0.31502697529411755,
+          "skipBrier": 0.15805362176470591,
+          "sameAsSignBrier": 0.1657093282352941,
+          "certainRecoveryBrier": 0.29411764705882354,
+          "lost": 0.23529411764705882,
+          "rescued": 0.29411764705882354
+        },
+        "perHour": {
+          "sign": 0.7272727272727273,
+          "skip": 0.6212121212121212,
+          "predictedSign": 0.7504984848484849,
+          "predictedSkip": 0.7895015151515152,
+          "signBrier": 0.27801444,
+          "skipBrier": 0.19563313196969698,
+          "sameAsSignBrier": 0.20073110666666666,
+          "certainRecoveryBrier": 0.3787878787878788,
+          "lost": 0.3333333333333333,
+          "rescued": 0.22727272727272727
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 11,
+            "skipMinusSignXor": "3.825015079546240053",
+            "withoutHourXor": "-0.462223611802587635",
+            "probabilities": {
+              "sign": 0.45454545454545453,
+              "skip": 0.9090909090909091,
+              "predictedSign": 0.8881636363636364,
+              "predictedSkip": 0.9037363636363636,
+              "signBrier": 0.40385705999999993,
+              "skipBrier": 0.06786279727272727,
+              "sameAsSignBrier": 0.08165706000000002,
+              "certainRecoveryBrier": 0.09090909090909091,
+              "lost": 0,
+              "rescued": 0.45454545454545453
+            }
+          },
+          {
+            "hour": "2026-07-31T15:00:00.000Z",
+            "orders": 6,
+            "skipMinusSignXor": "-0.462223611802587635",
+            "withoutHourXor": "3.825015079546240053",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.6128333333333335,
+              "predictedSkip": 0.6752666666666668,
+              "signBrier": 0.15217181999999999,
+              "skipBrier": 0.3234034666666667,
+              "sameAsSignBrier": 0.3198051533333333,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      },
+      "retained": {
+        "quotes": 0,
+        "hours": 0,
+        "unsupported": 0,
+        "wouldFill": 0,
+        "sign": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0",
+          "meanHoursToCloseOrExpiry": null
+        },
+        "skip": {
+          "profit": 0,
+          "loss": 0,
+          "flat": 0,
+          "open": 0,
+          "failed": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0",
+          "meanHoursToCloseOrExpiry": null
+        },
+        "skipMinusSignXor": "0",
+        "perOrder": null,
+        "perHour": null,
+        "byHour": []
+      },
+      "odds": {
+        "quotes": 17,
+        "hours": 2,
+        "unsupported": 0,
+        "wouldFill": 6,
+        "sign": {
+          "profit": 11,
+          "loss": 4,
+          "flat": 0,
+          "open": 2,
+          "failed": 13,
+          "failedFeesXor": "1.300267963666195238",
+          "cashXor": "-3.673262151820740891",
+          "meanHoursToCloseOrExpiry": 94.6470588235294
+        },
+        "skip": {
+          "profit": 12,
+          "loss": 5,
+          "flat": 0,
+          "open": 0,
+          "failed": 6,
+          "failedFeesXor": "0.600123675538243956",
+          "cashXor": "-0.310470684077088473",
+          "meanHoursToCloseOrExpiry": 67.05882352941177
+        },
+        "skipMinusSignXor": "3.362791467743652418",
+        "perOrder": {
+          "sign": 0.6470588235294118,
+          "skip": 0.7058823529411765,
+          "predictedSign": 0.7909882352941177,
+          "predictedSkip": 0.8230999999999999,
+          "signBrier": 0.31502697529411755,
+          "skipBrier": 0.15805362176470591,
+          "sameAsSignBrier": 0.1657093282352941,
+          "certainRecoveryBrier": 0.29411764705882354,
+          "lost": 0.23529411764705882,
+          "rescued": 0.29411764705882354
+        },
+        "perHour": {
+          "sign": 0.7272727272727273,
+          "skip": 0.6212121212121212,
+          "predictedSign": 0.7504984848484849,
+          "predictedSkip": 0.7895015151515152,
+          "signBrier": 0.27801444,
+          "skipBrier": 0.19563313196969698,
+          "sameAsSignBrier": 0.20073110666666666,
+          "certainRecoveryBrier": 0.3787878787878788,
+          "lost": 0.3333333333333333,
+          "rescued": 0.22727272727272727
+        },
+        "byHour": [
+          {
+            "hour": "2026-07-23T20:00:00.000Z",
+            "orders": 11,
+            "skipMinusSignXor": "3.825015079546240053",
+            "withoutHourXor": "-0.462223611802587635",
+            "probabilities": {
+              "sign": 0.45454545454545453,
+              "skip": 0.9090909090909091,
+              "predictedSign": 0.8881636363636364,
+              "predictedSkip": 0.9037363636363636,
+              "signBrier": 0.40385705999999993,
+              "skipBrier": 0.06786279727272727,
+              "sameAsSignBrier": 0.08165706000000002,
+              "certainRecoveryBrier": 0.09090909090909091,
+              "lost": 0,
+              "rescued": 0.45454545454545453
+            }
+          },
+          {
+            "hour": "2026-07-31T15:00:00.000Z",
+            "orders": 6,
+            "skipMinusSignXor": "-0.462223611802587635",
+            "withoutHourXor": "3.825015079546240053",
+            "probabilities": {
+              "sign": 1,
+              "skip": 0.3333333333333333,
+              "predictedSign": 0.6128333333333335,
+              "predictedSkip": 0.6752666666666668,
+              "signBrier": 0.15217181999999999,
+              "skipBrier": 0.3234034666666667,
+              "sameAsSignBrier": 0.3198051533333333,
+              "certainRecoveryBrier": 0.6666666666666666,
+              "lost": 0.6666666666666666,
+              "rescued": 0
+            }
+          }
+        ]
+      }
+    },
+    "rows": [
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 9,
+        "remainingHours": 140,
+        "nowBps": 8013,
+        "laterBps": 6784,
+        "forecast": {
+          "remainingMs": 504000000,
+          "indices": [
+            51,
+            300,
+            126,
+            196,
+            164,
+            92,
+            239,
+            275,
+            24
+          ],
+          "now": {
+            "profitableBps": 8013,
+            "msToProfitOrExpiry": 135521219,
+            "failedFees": "39738831489527098",
+            "netCash": "-218583523316458652",
+            "cappedCash": "-271603077326975863"
+          },
+          "later": {
+            "profitableBps": 6784,
+            "msToProfitOrExpiry": 214672732,
+            "failedFees": "59608247234290648",
+            "netCash": "-432269295106714907",
+            "cappedCash": "-463025940974158115"
+          },
+          "lostBps": 1228,
+          "rescuedBps": 0,
+          "trimmedGain": "-226450398568098726",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1779930000000,
+        "phase": 3,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 9,
+        "remainingHours": 61,
+        "nowBps": 7990,
+        "laterBps": 6879,
+        "forecast": {
+          "remainingMs": 219600000,
+          "indices": [
+            220,
+            47,
+            319,
+            117,
+            85,
+            288,
+            160,
+            196,
+            255
+          ],
+          "now": {
+            "profitableBps": 7990,
+            "msToProfitOrExpiry": 77055897,
+            "failedFees": "80408743748250384",
+            "netCash": "-237350152976951783",
+            "cappedCash": "-303612336434055132"
+          },
+          "later": {
+            "profitableBps": 6879,
+            "msToProfitOrExpiry": 90547071,
+            "failedFees": "50255464842656490",
+            "netCash": "-413493565722464930",
+            "cappedCash": "-445535292328546721"
+          },
+          "lostBps": 2116,
+          "rescuedBps": 1004,
+          "trimmedGain": "-344472238054148418",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 8,
+        "remainingHours": 164,
+        "nowBps": 8882,
+        "laterBps": 7632,
+        "forecast": {
+          "remainingMs": 590400000,
+          "indices": [
+            51,
+            126,
+            196,
+            164,
+            92,
+            239,
+            275,
+            24
+          ],
+          "now": {
+            "profitableBps": 8882,
+            "msToProfitOrExpiry": 105797733,
+            "failedFees": "33529639069288489",
+            "netCash": "-84474007173551662",
+            "cappedCash": "-144121005435383525"
+          },
+          "later": {
+            "profitableBps": 7632,
+            "msToProfitOrExpiry": 198961370,
+            "failedFees": "67059278138576979",
+            "netCash": "-317547803847627439",
+            "cappedCash": "-352149030448501048"
+          },
+          "lostBps": 1250,
+          "rescuedBps": 0,
+          "trimmedGain": "-250431659403584247",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1780016400000,
+        "phase": 2,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 8,
+        "remainingHours": 85,
+        "nowBps": 8869,
+        "laterBps": 6488,
+        "forecast": {
+          "remainingMs": 306000000,
+          "indices": [
+            220,
+            47,
+            117,
+            85,
+            288,
+            160,
+            196,
+            255
+          ],
+          "now": {
+            "profitableBps": 8869,
+            "msToProfitOrExpiry": 96048548,
+            "failedFees": "90459836716781682",
+            "netCash": "-54394851878804170",
+            "cappedCash": "-178652538330235555"
+          },
+          "later": {
+            "profitableBps": 6488,
+            "msToProfitOrExpiry": 124425016,
+            "failedFees": "45229918358390841",
+            "netCash": "-476051740337691091",
+            "cappedCash": "-500593815500677722"
+          },
+          "lostBps": 2380,
+          "rescuedBps": 0,
+          "trimmedGain": "-418901686422037989",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 8,
+        "remainingHours": 188,
+        "nowBps": 8882,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 676800000,
+          "indices": [
+            51,
+            126,
+            196,
+            164,
+            92,
+            239,
+            270,
+            24
+          ],
+          "now": {
+            "profitableBps": 8882,
+            "msToProfitOrExpiry": 127118189,
+            "failedFees": "44706185425717986",
+            "netCash": "-48593399588068582",
+            "cappedCash": "-155297551791813021"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 207034097,
+            "failedFees": "67059278138576979",
+            "netCash": "62282115964476903",
+            "cappedCash": "-22537766797836847"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1117,
+          "trimmedGain": "-39244611392548052",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1780102800000,
+        "phase": 1,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 7,
+        "remainingHours": 109,
+        "nowBps": 8707,
+        "laterBps": 7279,
+        "forecast": {
+          "remainingMs": 392400000,
+          "indices": [
+            220,
+            47,
+            117,
+            85,
+            160,
+            196,
+            255
+          ],
+          "now": {
+            "profitableBps": 8707,
+            "msToProfitOrExpiry": 96281111,
+            "failedFees": "51691335266732390",
+            "netCash": "-88097543469673718",
+            "cappedCash": "-164681955648577239"
+          },
+          "later": {
+            "profitableBps": 7279,
+            "msToProfitOrExpiry": 173563888,
+            "failedFees": "51691335266732390",
+            "netCash": "-341688857602191753",
+            "cappedCash": "-385200291923487412"
+          },
+          "lostBps": 1428,
+          "rescuedBps": 0,
+          "trimmedGain": "-272236034046206589",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 7,
+        "remainingHours": 212,
+        "nowBps": 8722,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 763200000,
+          "indices": [
+            51,
+            126,
+            196,
+            164,
+            92,
+            239,
+            24
+          ],
+          "now": {
+            "profitableBps": 8722,
+            "msToProfitOrExpiry": 142519488,
+            "failedFees": "38319587507758274",
+            "netCash": "-103017566375477784",
+            "cappedCash": "-171185564388999912"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 235636371,
+            "failedFees": "76639175015516548",
+            "netCash": "65540890362589437",
+            "cappedCash": "-31396118508626278"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1277,
+          "trimmedGain": "-59710739756171720",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1780189200000,
+        "phase": 0,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 7,
+        "remainingHours": 133,
+        "nowBps": 8707,
+        "laterBps": 7279,
+        "forecast": {
+          "remainingMs": 478800000,
+          "indices": [
+            220,
+            47,
+            117,
+            85,
+            160,
+            196,
+            247
+          ],
+          "now": {
+            "profitableBps": 8707,
+            "msToProfitOrExpiry": 107444139,
+            "failedFees": "51691335266732390",
+            "netCash": "-88289697772282692",
+            "cappedCash": "-164681955648577239"
+          },
+          "later": {
+            "profitableBps": 7279,
+            "msToProfitOrExpiry": 197069772,
+            "failedFees": "51691335266732390",
+            "netCash": "-341901320853909429",
+            "cappedCash": "-385200291923487412"
+          },
+          "lostBps": 1428,
+          "rescuedBps": 0,
+          "trimmedGain": "-272236034046206589",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 7,
+        "remainingHours": 236,
+        "nowBps": 8722,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 849600000,
+          "indices": [
+            51,
+            126,
+            196,
+            164,
+            92,
+            24,
+            222
+          ],
+          "now": {
+            "profitableBps": 8722,
+            "msToProfitOrExpiry": 125968838,
+            "failedFees": "25546391671838849",
+            "netCash": "-141643444540909586",
+            "cappedCash": "-158412368553080488"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 235636371,
+            "failedFees": "76639175015516548",
+            "netCash": "65628741095630356",
+            "cappedCash": "-31308267775585360"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1277,
+          "trimmedGain": "-74510309042863310",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1780275600000,
+        "phase": 13,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 6,
+        "remainingHours": 157,
+        "nowBps": 8492,
+        "laterBps": 6825,
+        "forecast": {
+          "remainingMs": 565200000,
+          "indices": [
+            220,
+            47,
+            117,
+            85,
+            160,
+            196
+          ],
+          "now": {
+            "profitableBps": 8492,
+            "msToProfitOrExpiry": 137832380,
+            "failedFees": "60306557811187788",
+            "netCash": "-117236769028543635",
+            "cappedCash": "-206361069884220607"
+          },
+          "later": {
+            "profitableBps": 6825,
+            "msToProfitOrExpiry": 256195619,
+            "failedFees": "60306557811187788",
+            "netCash": "-413116995957108162",
+            "cappedCash": "-463632462204949142"
+          },
+          "lostBps": 1666,
+          "rescuedBps": 0,
+          "trimmedGain": "-326683240855447907",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 6,
+        "remainingHours": 260,
+        "nowBps": 8510,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 936000000,
+          "indices": [
+            51,
+            126,
+            196,
+            164,
+            92,
+            24
+          ],
+          "now": {
+            "profitableBps": 8510,
+            "msToProfitOrExpiry": 159300009,
+            "failedFees": "29804123617145324",
+            "netCash": "-172805836504383048",
+            "cappedCash": "-192369581185249100"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 273772736,
+            "failedFees": "89412370851435972",
+            "netCash": "69011713404913550",
+            "cappedCash": "-44081463611504784"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1489,
+          "trimmedGain": "-89412370851435972",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1780362000000,
+        "phase": 12,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 5,
+        "remainingHours": 181,
+        "nowBps": 10000,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 651600000,
+          "indices": [
+            47,
+            117,
+            85,
+            160,
+            196
+          ],
+          "now": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 175817682,
+            "failedFees": "72367869373425346",
+            "netCash": "126486499315405677",
+            "cappedCash": "13024860391857620"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 217302370,
+            "failedFees": "54275902030069009",
+            "netCash": "98599059103145958",
+            "cappedCash": "29482070457220704"
+          },
+          "lostBps": 0,
+          "rescuedBps": 0,
+          "trimmedGain": "-2043446597491566",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780635600000,
+        "quoteUtc": "2026-06-05T05:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 5,
+        "remainingHours": 284,
+        "nowBps": 8212,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 1022400000,
+          "indices": [
+            51,
+            126,
+            164,
+            92,
+            24
+          ],
+          "now": {
+            "profitableBps": 8212,
+            "msToProfitOrExpiry": 205963648,
+            "failedFees": "35764948340574389",
+            "netCash": "-216433185253245896",
+            "cappedCash": "-239909678870285158"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 261512734,
+            "failedFees": "89412370851435972",
+            "netCash": "60495272291255332",
+            "cappedCash": "-44081463611504784"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1787,
+          "trimmedGain": "-89412370851435972",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 80,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0"
+      },
+      {
+        "startMs": 1780448400000,
+        "phase": 11,
+        "at": 1780920000000,
+        "quoteUtc": "2026-06-08T12:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": false,
+        "allow": false,
+        "odds": false,
+        "paths": 4,
+        "remainingHours": 205,
+        "nowBps": 10000,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 738000000,
+          "indices": [
+            47,
+            117,
+            85,
+            160
+          ],
+          "now": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 218958131,
+            "failedFees": "90459836716781682",
+            "netCash": "136759941702936355",
+            "cappedCash": "-5067106951498715"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 269913992,
+            "failedFees": "67844877537586262",
+            "netCash": "101900641437611705",
+            "cappedCash": "15504405630205138"
+          },
+          "lostBps": 0,
+          "rescuedBps": 0,
+          "trimmedGain": "-2724595463322088",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1780923600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.314434035308355527",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1780927200000,
+          "hoursToCloseOrExpiry": 2,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.344863264125453847",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.03042922881709832"
+      },
+      {
+        "startMs": 1783818000000,
+        "phase": 0,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 14,
+        "remainingHours": 53,
+        "nowBps": 8625,
+        "laterBps": 7884,
+        "forecast": {
+          "remainingMs": 190800000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            332,
+            428,
+            368,
+            401,
+            254,
+            183,
+            113,
+            37,
+            64,
+            305
+          ],
+          "now": {
+            "profitableBps": 8625,
+            "msToProfitOrExpiry": 35635032,
+            "failedFees": "20626375754015181",
+            "netCash": "-180057872710895077",
+            "cappedCash": "-193270278425858635"
+          },
+          "later": {
+            "profitableBps": 7884,
+            "msToProfitOrExpiry": 69738258,
+            "failedFees": "27501834338686909",
+            "netCash": "-269213769639501056",
+            "cappedCash": "-303508419857326594"
+          },
+          "lostBps": 741,
+          "rescuedBps": 0,
+          "trimmedGain": "-122086644773282617",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785013200000,
+          "hoursToCloseOrExpiry": 49,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.203233906290970412",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "skip": {
+          "close": 1785009600000,
+          "hoursToCloseOrExpiry": 48,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "-0.179917426870725207",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "deltaXor": "0.023316479420245205"
+      },
+      {
+        "startMs": 1783904400000,
+        "phase": 13,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 13,
+        "remainingHours": 77,
+        "nowBps": 8519,
+        "laterBps": 8490,
+        "forecast": {
+          "remainingMs": 277200000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            332,
+            368,
+            401,
+            254,
+            183,
+            113,
+            37,
+            64,
+            305
+          ],
+          "now": {
+            "profitableBps": 8519,
+            "msToProfitOrExpiry": 50901749,
+            "failedFees": "22213020042785580",
+            "netCash": "-196587446491926966",
+            "cappedCash": "-209599657385581465"
+          },
+          "later": {
+            "profitableBps": 8490,
+            "msToProfitOrExpiry": 87868002,
+            "failedFees": "29617360057047440",
+            "netCash": "-184039291684466278",
+            "cappedCash": "-221082819447935205"
+          },
+          "lostBps": 769,
+          "rescuedBps": 740,
+          "trimmedGain": "-132260531837722835",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785110400000,
+          "hoursToCloseOrExpiry": 76,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.168115299245316583",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.188781487139495948"
+      },
+      {
+        "startMs": 1783990800000,
+        "phase": 12,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 13,
+        "remainingHours": 101,
+        "nowBps": 8519,
+        "laterBps": 8490,
+        "forecast": {
+          "remainingMs": 363600000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            332,
+            368,
+            254,
+            183,
+            113,
+            37,
+            64,
+            305,
+            393
+          ],
+          "now": {
+            "profitableBps": 8519,
+            "msToProfitOrExpiry": 63693812,
+            "failedFees": "22213020042785580",
+            "netCash": "-196587446491926966",
+            "cappedCash": "-209599657385581465"
+          },
+          "later": {
+            "profitableBps": 8490,
+            "msToProfitOrExpiry": 100910187,
+            "failedFees": "29617360057047440",
+            "netCash": "-184039291684466278",
+            "cappedCash": "-221082819447935205"
+          },
+          "lostBps": 769,
+          "rescuedBps": 740,
+          "trimmedGain": "-132260531837722835",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785182400000,
+          "hoursToCloseOrExpiry": 96,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.206532500839993411",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.227198688734172776"
+      },
+      {
+        "startMs": 1784077200000,
+        "phase": 11,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 12,
+        "remainingHours": 125,
+        "nowBps": 8396,
+        "laterBps": 8364,
+        "forecast": {
+          "remainingMs": 450000000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            332,
+            368,
+            254,
+            183,
+            113,
+            37,
+            64,
+            305
+          ],
+          "now": {
+            "profitableBps": 8396,
+            "msToProfitOrExpiry": 82570988,
+            "failedFees": "24064105046351045",
+            "netCash": "-214554037703799059",
+            "cappedCash": "-228650599505258099"
+          },
+          "later": {
+            "profitableBps": 8364,
+            "msToProfitOrExpiry": 122859693,
+            "failedFees": "32085473395134727",
+            "netCash": "-200960203329049980",
+            "cappedCash": "-241090691739474652"
+          },
+          "lostBps": 833,
+          "rescuedBps": 801,
+          "trimmedGain": "-144284216550243093",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": null,
+          "hoursToCloseOrExpiry": 125,
+          "failures": 2,
+          "failedFeesXor": "0.200041225179414652",
+          "cashXor": "-1.575082450358829304",
+          "heldDai": "9.072215826478354089",
+          "outcome": "open"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "1.595748638253008669"
+      },
+      {
+        "startMs": 1784163600000,
+        "phase": 10,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 11,
+        "remainingHours": 149,
+        "nowBps": 8250,
+        "laterBps": 8216,
+        "forecast": {
+          "remainingMs": 536400000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            332,
+            254,
+            183,
+            113,
+            37,
+            64,
+            305
+          ],
+          "now": {
+            "profitableBps": 8250,
+            "msToProfitOrExpiry": 104880378,
+            "failedFees": "26251750959655686",
+            "netCash": "-235787281863284259",
+            "cappedCash": "-251165349283057758"
+          },
+          "later": {
+            "profitableBps": 8216,
+            "msToProfitOrExpiry": 148800019,
+            "failedFees": "35002334612874248",
+            "netCash": "-220957644363557992",
+            "cappedCash": "-264736358993112179"
+          },
+          "lostBps": 909,
+          "rescuedBps": 874,
+          "trimmedGain": "-158712638205267403",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785355200000,
+          "hoursToCloseOrExpiry": 144,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.176797880306327476",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "0.197464068200506841"
+      },
+      {
+        "startMs": 1784250000000,
+        "phase": 9,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 10,
+        "remainingHours": 173,
+        "nowBps": 9037,
+        "laterBps": 9037,
+        "forecast": {
+          "remainingMs": 622800000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            254,
+            183,
+            312,
+            113,
+            37,
+            64
+          ],
+          "now": {
+            "profitableBps": 9037,
+            "msToProfitOrExpiry": 72061953,
+            "failedFees": "19251284037080836",
+            "netCash": "-117482647330458960",
+            "cappedCash": "-134398521492209809"
+          },
+          "later": {
+            "profitableBps": 9037,
+            "msToProfitOrExpiry": 118354862,
+            "failedFees": "38502568074161672",
+            "netCash": "-105549286281972326",
+            "cappedCash": "-153705872374481932"
+          },
+          "lostBps": 962,
+          "rescuedBps": 962,
+          "trimmedGain": "-181213198229421847",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": null,
+          "hoursToCloseOrExpiry": 173,
+          "failures": 2,
+          "failedFeesXor": "0.200041225179414652",
+          "cashXor": "-1.575082450358829304",
+          "heldDai": "9.072215826478354089",
+          "outcome": "open"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "1.595748638253008669"
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 9,
+        "remainingHours": 197,
+        "nowBps": 8930,
+        "laterBps": 8930,
+        "forecast": {
+          "remainingMs": 709200000,
+          "indices": [
+            280,
+            227,
+            88,
+            137,
+            254,
+            183,
+            113,
+            37,
+            64
+          ],
+          "now": {
+            "profitableBps": 8930,
+            "msToProfitOrExpiry": 88922603,
+            "failedFees": "21390315596756484",
+            "netCash": "-132648680150569750",
+            "cappedCash": "-151444095885848471"
+          },
+          "later": {
+            "profitableBps": 8930,
+            "msToProfitOrExpiry": 139959168,
+            "failedFees": "42780631193512969",
+            "netCash": "-119389390096695712",
+            "cappedCash": "-172896707977261941"
+          },
+          "lostBps": 1069,
+          "rescuedBps": 1069,
+          "trimmedGain": "-203864848008099578",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 188,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.000648584090839611"
+      },
+      {
+        "startMs": 1784336400000,
+        "phase": 8,
+        "at": 1785510000000,
+        "quoteUtc": "2026-07-31T15:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 10,
+        "remainingHours": 10,
+        "nowBps": 5553,
+        "laterBps": 5221,
+        "forecast": {
+          "remainingMs": 36000000,
+          "indices": [
+            94,
+            263,
+            181,
+            236,
+            51,
+            148,
+            123,
+            27,
+            211,
+            289
+          ],
+          "now": {
+            "profitableBps": 5553,
+            "msToProfitOrExpiry": 17607859,
+            "failedFees": "44473456908674185",
+            "netCash": "-679482561840346146",
+            "cappedCash": "-688511945116514892"
+          },
+          "later": {
+            "profitableBps": 5221,
+            "msToProfitOrExpiry": 21043286,
+            "failedFees": "17789382763469674",
+            "netCash": "-695630584279836566",
+            "cappedCash": "-713761703837478336"
+          },
+          "lostBps": 2110,
+          "rescuedBps": 1778,
+          "trimmedGain": "-185535138000396092",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785528000000,
+          "hoursToCloseOrExpiry": 5,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.083971231408956017",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "deltaXor": "-0.105286003393974993"
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 8,
+        "remainingHours": 221,
+        "nowBps": 8797,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 795600000,
+          "indices": [
+            227,
+            88,
+            137,
+            260,
+            183,
+            113,
+            37,
+            64
+          ],
+          "now": {
+            "profitableBps": 8797,
+            "msToProfitOrExpiry": 107400027,
+            "failedFees": "24064105046351045",
+            "netCash": "-149585489050590007",
+            "cappedCash": "-172751063877896798"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 68862105,
+            "failedFees": "24064105046351045",
+            "netCash": "35728588795705239",
+            "cappedCash": "-5052456995812896"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1202,
+          "trimmedGain": "-13750917169343454",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 188,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.000648584090839611"
+      },
+      {
+        "startMs": 1784422800000,
+        "phase": 7,
+        "at": 1785510000000,
+        "quoteUtc": "2026-07-31T15:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 9,
+        "remainingHours": 34,
+        "nowBps": 6047,
+        "laterBps": 6912,
+        "forecast": {
+          "remainingMs": 122400000,
+          "indices": [
+            94,
+            263,
+            181,
+            236,
+            51,
+            148,
+            123,
+            27,
+            211
+          ],
+          "now": {
+            "profitableBps": 6047,
+            "msToProfitOrExpiry": 50155721,
+            "failedFees": "49414952120749094",
+            "netCash": "-609492652222529008",
+            "cappedCash": "-619525300307160948"
+          },
+          "later": {
+            "profitableBps": 6912,
+            "msToProfitOrExpiry": 50855717,
+            "failedFees": "29648971272449456",
+            "netCash": "-441939172651468104",
+            "cappedCash": "-472791722740985422"
+          },
+          "lostBps": 1111,
+          "rescuedBps": 1976,
+          "trimmedGain": "-12089557087293832",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785614400000,
+          "hoursToCloseOrExpiry": 29,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.095217577794006433",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "deltaXor": "-0.116532349779025409"
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 7,
+        "remainingHours": 245,
+        "nowBps": 8625,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 882000000,
+          "indices": [
+            227,
+            88,
+            137,
+            183,
+            113,
+            37,
+            64
+          ],
+          "now": {
+            "profitableBps": 8625,
+            "msToProfitOrExpiry": 124227681,
+            "failedFees": "13750917169343454",
+            "netCash": "-186394819841186908",
+            "cappedCash": "-186394819841186908"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 68947475,
+            "failedFees": "27501834338686909",
+            "netCash": "36139402184363749",
+            "cappedCash": "-8490186288148760"
+          },
+          "lostBps": 0,
+          "rescuedBps": 1374,
+          "trimmedGain": "-32085473395134727",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 188,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.000648584090839611"
+      },
+      {
+        "startMs": 1784509200000,
+        "phase": 6,
+        "at": 1785510000000,
+        "quoteUtc": "2026-07-31T15:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 8,
+        "remainingHours": 58,
+        "nowBps": 6665,
+        "laterBps": 7638,
+        "forecast": {
+          "remainingMs": 208800000,
+          "indices": [
+            94,
+            181,
+            236,
+            51,
+            148,
+            123,
+            27,
+            211
+          ],
+          "now": {
+            "profitableBps": 6665,
+            "msToProfitOrExpiry": 90040190,
+            "failedFees": "55591821135842731",
+            "netCash": "-521030816214165701",
+            "cappedCash": "-533291994295468518"
+          },
+          "later": {
+            "profitableBps": 7638,
+            "msToProfitOrExpiry": 80368398,
+            "failedFees": "33355092681505639",
+            "netCash": "-321640020795064211",
+            "cappedCash": "-368216719533521051"
+          },
+          "lostBps": 138,
+          "rescuedBps": 1111,
+          "trimmedGain": "-11293993565744365",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785700800000,
+          "hoursToCloseOrExpiry": 53,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.083396986631932761",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "deltaXor": "-0.104711758616951737"
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 7,
+        "remainingHours": 269,
+        "nowBps": 10000,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 968400000,
+          "indices": [
+            88,
+            218,
+            137,
+            183,
+            113,
+            37,
+            64
+          ],
+          "now": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 3464517,
+            "failedFees": "0",
+            "netCash": "19011648050538149",
+            "cappedCash": "19011648050538149"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 42204618,
+            "failedFees": "27501834338686909",
+            "netCash": "33585951696632606",
+            "cappedCash": "-8490186288148760"
+          },
+          "lostBps": 0,
+          "rescuedBps": 0,
+          "trimmedGain": "-32085473395134727",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 188,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.000648584090839611"
+      },
+      {
+        "startMs": 1784595600000,
+        "phase": 5,
+        "at": 1785510000000,
+        "quoteUtc": "2026-07-31T15:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 7,
+        "remainingHours": 82,
+        "nowBps": 6188,
+        "laterBps": 7301,
+        "forecast": {
+          "remainingMs": 295200000,
+          "indices": [
+            94,
+            181,
+            214,
+            51,
+            148,
+            123,
+            27
+          ],
+          "now": {
+            "profitableBps": 6188,
+            "msToProfitOrExpiry": 114336750,
+            "failedFees": "50826807895627640",
+            "netCash": "-599814830361631250",
+            "cappedCash": "-599814830361631250"
+          },
+          "later": {
+            "profitableBps": 7301,
+            "msToProfitOrExpiry": 104535924,
+            "failedFees": "25413403947813820",
+            "netCash": "-371513918791401458",
+            "cappedCash": "-410823833575243096"
+          },
+          "lostBps": 158,
+          "rescuedBps": 1270,
+          "trimmedGain": "-12787195925178869",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785762000000,
+          "hoursToCloseOrExpiry": 70,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.009020678823665192",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.012294093161353784"
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1784836800000,
+        "quoteUtc": "2026-07-23T20:00:00.000Z",
+        "misses": 1,
+        "filled": false,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 6,
+        "remainingHours": 293,
+        "nowBps": 10000,
+        "laterBps": 10000,
+        "forecast": {
+          "remainingMs": 1054800000,
+          "indices": [
+            88,
+            137,
+            183,
+            113,
+            37,
+            64
+          ],
+          "now": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 3464517,
+            "failedFees": "0",
+            "netCash": "19011648050538149",
+            "cappedCash": "19011648050538149"
+          },
+          "later": {
+            "profitableBps": 10000,
+            "msToProfitOrExpiry": 48061301,
+            "failedFees": "32085473395134727",
+            "netCash": "36015002304315016",
+            "cappedCash": "-13073825344596578"
+          },
+          "lostBps": 0,
+          "rescuedBps": 0,
+          "trimmedGain": "-38502568074161672",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 188,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785103200000,
+          "hoursToCloseOrExpiry": 74,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.020666187894179365",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.000648584090839611"
+      },
+      {
+        "startMs": 1784682000000,
+        "phase": 4,
+        "at": 1785510000000,
+        "quoteUtc": "2026-07-31T15:00:00.000Z",
+        "misses": 2,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 6,
+        "remainingHours": 106,
+        "nowBps": 5553,
+        "laterBps": 6851,
+        "forecast": {
+          "remainingMs": 381600000,
+          "indices": [
+            94,
+            181,
+            51,
+            148,
+            123,
+            27
+          ],
+          "now": {
+            "profitableBps": 5553,
+            "msToProfitOrExpiry": 171276451,
+            "failedFees": "59297942544898913",
+            "netCash": "-703336430752739621",
+            "cappedCash": "-703336430752739621"
+          },
+          "later": {
+            "profitableBps": 6851,
+            "msToProfitOrExpiry": 148030723,
+            "failedFees": "29648971272449456",
+            "netCash": "-436985367254138197",
+            "cappedCash": "-482846934501953441"
+          },
+          "lostBps": 184,
+          "rescuedBps": 1482,
+          "trimmedGain": "-15344635110214643",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.021314771985018976",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785762000000,
+          "hoursToCloseOrExpiry": 70,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "0.009020678823665192",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "deltaXor": "-0.012294093161353784"
+      },
+      {
+        "startMs": 1784768400000,
+        "phase": 3,
+        "at": 1785510000000,
+        "quoteUtc": "2026-07-31T15:00:00.000Z",
+        "misses": 1,
+        "filled": true,
+        "proposal": true,
+        "allow": false,
+        "odds": true,
+        "paths": 8,
+        "remainingHours": 130,
+        "nowBps": 6764,
+        "laterBps": 6593,
+        "forecast": {
+          "remainingMs": 468000000,
+          "indices": [
+            94,
+            181,
+            236,
+            51,
+            148,
+            123,
+            27,
+            211
+          ],
+          "now": {
+            "profitableBps": 6764,
+            "msToProfitOrExpiry": 171211800,
+            "failedFees": "43146155596105272",
+            "netCash": "-460445603622826662",
+            "cappedCash": "-471497934417727006"
+          },
+          "later": {
+            "profitableBps": 6593,
+            "msToProfitOrExpiry": 190252964,
+            "failedFees": "43146155596105272",
+            "netCash": "-452636740892835466",
+            "cappedCash": "-495191116347668293"
+          },
+          "lostBps": 171,
+          "rescuedBps": 0,
+          "trimmedGain": "-39405395233105834",
+          "majority": true,
+          "robust": false
+        },
+        "sign": {
+          "close": 1785513600000,
+          "hoursToCloseOrExpiry": 1,
+          "failures": 0,
+          "failedFeesXor": "0",
+          "cashXor": "0.018434615729335839",
+          "heldDai": "0",
+          "outcome": "profit"
+        },
+        "skip": {
+          "close": 1785960000000,
+          "hoursToCloseOrExpiry": 125,
+          "failures": 1,
+          "failedFeesXor": "0.100020612589707326",
+          "cashXor": "-0.092670697960592089",
+          "heldDai": "0",
+          "outcome": "loss"
+        },
+        "deltaXor": "-0.111105313689927928"
+      }
+    ]
+  }
+]

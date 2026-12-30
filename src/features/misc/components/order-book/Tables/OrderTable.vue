@@ -1,24 +1,20 @@
 <template>
   <div class="s-flex-column order-table__main">
-    <span class="h4 order-table__empty" v-if="shouldEmptyStateBeShown">{{ t('orderBook.orderTable.noOrders') }}</span>
+    <span class="h4 order-table__empty" v-if="empty">{{ t('orderBook.orderTable.noOrders') }}</span>
     <s-table
-      v-show="!shouldEmptyStateBeShown /* v-show cuz SScrollbar is set during the mounting */"
-      v-loading="loadingState"
+      v-show="!empty"
+      v-loading="parentLoading"
       class="order-table"
       ref="table"
-      :row-key="rowKey"
+      :row-key="selectable ? 'id' : undefined"
       :empty-text="t('orderBook.orderTable.noOrders')"
       :data="tableItems"
       :highlight-current-row="false"
-      @cell-click="handleSelectRow"
-      @selection-change="handleSelectionChange"
-      @select="handleSelect"
+      @cell-click="toggleRow"
+      @selection-change="selectPage"
     >
       <s-table-column v-if="selectable" type="selection"></s-table-column>
-      <s-table-column width="88">
-        <template #header>
-          <span>{{ t('orderBook.orderTable.time') }}</span>
-        </template>
+      <s-table-column width="88" :label="t('orderBook.orderTable.time')">
         <template v-slot="{ row }">
           <div class="order-table__date">
             <div>{{ row.created.date }}</div>
@@ -26,74 +22,53 @@
           </div>
         </template>
       </s-table-column>
-      <s-table-column width="126">
-        <template #header>
-          <span>{{ t('orderBook.orderTable.pair') }}</span>
-        </template>
+      <s-table-column width="126" :label="t('orderBook.orderTable.pair')">
         <template v-slot="{ row }">
           <span class="order-table__pair">{{ row.pair }}</span>
         </template>
       </s-table-column>
-      <s-table-column width="62">
-        <template #header>
-          <span>{{ t('orderBook.orderTable.side') }}</span>
-        </template>
+      <s-table-column width="62" :label="t('orderBook.orderTable.side')">
         <template v-slot="{ row }">
-          <span class="order-table__side" :class="[{ buy: row.side === PriceVariant.Buy }]">{{ row.side }}</span>
+          <span class="order-table__side" :class="{ buy: row.order.side === PriceVariant.Buy }">{{
+            row.order.side
+          }}</span>
         </template>
       </s-table-column>
-      <s-table-column width="126">
-        <template #header>
-          <span>{{ t('priceText') }}</span>
-        </template>
+      <s-table-column width="126" :label="t('priceText')">
         <template v-slot="{ row }">
           <div class="order-table__price">
-            <span class="price">{{ getString(row.price) }}</span>
+            <span class="price">{{ row.price }}</span>
             <span>{{ row.quoteAssetSymbol }}</span>
           </div>
         </template>
       </s-table-column>
-      <s-table-column width="180">
-        <template #header>
-          <span>{{ t('orderBook.amount') }}</span>
-        </template>
+      <s-table-column width="180" :label="t('orderBook.amount')">
         <template v-slot="{ row }">
           <div class="order-table__amount">
-            <span class="amount">{{ getString(row.amount) }}/{{ getString(row.originalAmount) }}</span>
+            <span class="amount">{{ row.amount }}/{{ row.originalAmount }}</span>
             <span>{{ row.baseAssetSymbol }}</span>
           </div>
         </template>
       </s-table-column>
-      <s-table-column width="84">
-        <template #header>
-          <span>% {{ t('orderBook.orderTable.filled') }}</span>
-        </template>
+      <s-table-column width="84" :label="'% ' + t('orderBook.orderTable.filled')">
         <template v-slot="{ row }">{{ row.filled }}</template>
       </s-table-column>
-      <s-table-column width="94">
-        <template #header>
-          <span>{{ t('orderBook.orderTable.lifetime') }}</span>
-        </template>
+      <s-table-column width="94" :label="t('orderBook.orderTable.lifetime')">
         <template v-slot="{ row }">
           <div class="order-table__date">
             <div>{{ row.expires }}</div>
           </div>
         </template>
       </s-table-column>
-      <s-table-column width="93" v-if="!isOpenOrders">
-        <template #header>
-          <span>{{ t('orderBook.tradingPair.status') }}</span>
-        </template>
+      <s-table-column width="93" v-if="!isOpenOrders" :label="t('orderBook.tradingPair.status')">
         <template v-slot="{ row }">
           <span class="order-table__status">{{ row.status }}</span>
         </template>
       </s-table-column>
-      <s-table-column>
-        <template #header>
-          <span>{{ t('orderBook.total') }}</span>
-        </template>
+      <s-table-column :label="t('orderBook.total')">
         <template v-slot="{ row }">
-          <span class="order-table__total">${{ row.total }}</span>
+          <market-unavailable v-if="row.total == null" />
+          <span v-else class="order-table__total">${{ row.total }}</span>
         </template>
       </s-table-column>
     </s-table>
@@ -104,106 +79,54 @@
         :page-amount="pageAmount"
         :total="total"
         :last-page="lastPage"
-        :loading="loadingState"
-        @pagination-click="handlePagination"
+        :loading="parentLoading"
+        @pagination-click="handlePaginationClick"
       ></history-pagination>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { PriceVariant as LiquidityPriceVariant } from '@sora-substrate/liquidity-proxy';
-import { FPNumber } from '@sora-substrate/sdk';
 import dayjs from 'dayjs/esm';
-import debounce from 'lodash/debounce';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { PaginationButton } from '@/consts';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useLoading } from '@/composables/useLoading';
+import { useTablePagination } from '@/composables/useTablePagination';
 import { useTranslation } from '@/composables/useTranslation';
+import HistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
 import { OrderStatus } from '@/types/orderBook';
 
-import { resolveOrderTableScrollElements, type OrderTableComponentRef } from '../table';
+import type { LimitOrder } from '@/lib/substrate/sdk/orderBook/types';
 
-import type { OrderData } from '@/types/orderBook';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
-import type { OrderStatus as OrderStatusType } from '@/lib/soraneo-wallet/src/services/indexer/types';
-import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
-
-type OrderTableRow = {
-  id: LimitOrder['id'];
-  orderBookId: LimitOrder['orderBookId'];
-  originalAmount: FPNumber;
-  amount: FPNumber;
-  filled: string;
-  baseAssetSymbol?: string;
-  quoteAssetSymbol?: string;
-  pair: string;
-  price: FPNumber;
-  total: string;
-  side: LimitOrder['side'];
-  status: string;
-  created: { date: string; time: string };
-  expires: string;
-};
-
-defineOptions({
-  components: {
-    HistoryPagination: WalletComponentHistoryPagination,
-  },
-});
-
-const props = withDefaults(
-  defineProps<{
-    orders?: OrderData[];
-    selectable?: boolean;
-    isOpenOrders?: boolean;
-    parentLoading?: boolean;
-  }>(),
-  {
-    orders: () => [],
-    selectable: false,
-    isOpenOrders: false,
-    parentLoading: false,
-  }
-);
-
+const props = defineProps<{
+  orders: readonly (LimitOrder & { status?: string })[];
+  selected?: readonly LimitOrder[];
+  selectable?: boolean;
+  isOpenOrders?: boolean;
+  parentLoading?: boolean;
+}>();
 const emit = defineEmits<{
-  (event: 'select', rows: LimitOrder[]): void;
-  (event: 'cell-click', row: LimitOrder): void;
-  (event: 'selection-change', rows: LimitOrder[]): void;
-  (event: 'page-updated', page: number, rows: OrderTableRow[]): void;
-  (event: 'sync', rows: OrderTableRow[]): void;
+  'selection-change': [orders: LimitOrder[]];
+  'page-updated': [ids: number[]];
 }>();
 
 const { t } = useTranslation();
-const walletStore = useWalletStore();
-const settingsStore = useSettingsStore();
-const formattedAmount = useFormattedAmount();
-const { loading, withParentLoading } = useLoading({ parentLoading: () => props.parentLoading });
+const wallet = useWalletStore();
+const settings = useSettingsStore();
+const { getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
+const total = computed(() => props.orders.length);
+const empty = computed(() => !props.parentLoading && !total.value);
+const { currentPage, pageAmount, lastPage, startIndex, handlePaginationClick } = useTablePagination(total, 10);
+const pageOrders = computed(() => props.orders.slice(startIndex.value, startIndex.value + pageAmount.value));
 
-const tableComponent = ref<OrderTableComponentRef | null>(null);
-const teardownScrollSync = ref<Nullable<() => void>>(null);
-
-const PriceVariant = LiquidityPriceVariant;
-
-const ordersList = computed(() => props.orders ?? []);
-const percentFormat = computed(() => settingsStore.percentFormat ?? null);
-const assetsDataTable = computed(() => walletStore.assetsDataTable ?? {});
-
-const currentPage = ref(1);
-const pageAmount = ref(10);
-
-const startIndex = computed(() => (currentPage.value - 1) * pageAmount.value);
-const lastIndex = computed(() => currentPage.value * pageAmount.value);
-
-const getStatusTranslation = (status: OrderStatusType | undefined): string => {
+/** Aligned orders are closed by the exchange and share the cancellation label. */
+function statusText(status?: string) {
   switch (status) {
-    case OrderStatus.Active:
-      return t('orderBook.orderStatus.active');
     case OrderStatus.Aligned:
     case OrderStatus.Canceled:
       return t('orderBook.orderStatus.canceled');
@@ -214,164 +137,93 @@ const getStatusTranslation = (status: OrderStatusType | undefined): string => {
     default:
       return t('orderBook.orderStatus.active');
   }
-};
+}
 
-const preparedItems = computed<OrderTableRow[]>(() =>
-  ordersList.value.map((order) => {
-    const { originalAmount, amount, price, side, id, orderBookId, time, status, lifespan } = order;
-    const { base, quote } = orderBookId;
-    const baseAsset = assetsDataTable.value?.[base];
-    const quoteAsset = assetsDataTable.value?.[quote];
-    const baseAssetSymbol = baseAsset?.symbol;
+/** Format only the visible page. Selection always uses the original order, including its unfilled amount. */
+const tableItems = computed(() =>
+  pageOrders.value.map((order) => {
+    const {
+      originalAmount,
+      amount,
+      price,
+      id,
+      orderBookId: { base, quote },
+    } = order;
+    const baseAssetSymbol = wallet.assetsDataTable[base]?.symbol;
+    const quoteAsset = wallet.assetsDataTable[quote];
     const quoteAssetSymbol = quoteAsset?.symbol;
-    const pair = `${baseAssetSymbol ?? base}-${quoteAssetSymbol ?? quote}`;
-    const created = dayjs(time);
-    const expires = dayjs.duration(lifespan);
-
-    const proportion = amount.div(originalAmount);
-    const percent = FPNumber.ONE.sub(proportion).toNumber(2);
-    const filled = percentFormat.value?.format?.(percent) ?? `${percent * 100}%`;
-    const totalFpn =
-      formattedAmount.getFPNumberFiatAmountByFPNumber(originalAmount.mul(price), quoteAsset) ?? FPNumber.ZERO;
+    const created = dayjs(order.time);
+    const executed = originalAmount.sub(amount);
+    // Indivisible lots have zero decimals. Their fill ratio and quote value can still be fractional.
+    const fraction = originalAmount.isGtZero() ? new FPNumber(executed.value).div(originalAmount) : FPNumber.ZERO;
+    const fiat = getFPNumberFiatAmountByFPNumber(new FPNumber(originalAmount.value).mul(price), quoteAsset ?? null);
 
     return {
       id,
-      orderBookId,
-      originalAmount: originalAmount.dp(2),
-      amount: originalAmount.sub(amount).dp(2),
-      filled,
+      order,
+      originalAmount: originalAmount.toLocaleString(originalAmount.precision),
+      amount: executed.toLocaleString(executed.precision),
+      filled:
+        settings.percentFormat?.format(fraction.toNumber(4)) ?? `${fraction.mul(FPNumber.HUNDRED).toLocaleString(2)}%`,
       baseAssetSymbol,
       quoteAssetSymbol,
-      pair,
-      price: price.dp(2),
-      total: totalFpn.dp(2).toLocaleString(),
-      side,
-      status: getStatusTranslation(status as OrderStatusType),
+      pair: `${baseAssetSymbol ?? base}-${quoteAssetSymbol ?? quote}`,
+      price: price.toLocaleString(price.precision),
+      total: fiat?.toLocaleString(2),
+      status: statusText(order.status),
       created: { date: created.format('M/DD'), time: created.format('HH:mm:ss') },
-      expires: expires.format('D[D]'),
+      expires: dayjs.duration(order.lifespan).format('D[D]'),
     };
   })
 );
 
-const tableItems = computed(() => preparedItems.value.slice(startIndex.value, lastIndex.value));
-const total = computed(() => preparedItems.value.length);
-const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount.value) : 1));
-const loadingState = computed(() => Boolean(props.parentLoading) || loading.value);
-const shouldEmptyStateBeShown = computed(() => !(loadingState.value || ordersList.value.length));
-const rowKey = computed(() => (props.selectable ? 'id' : undefined));
+type Row = (typeof tableItems.value)[number];
+const table = ref<{ toggleRowSelection(row: Row, selected: boolean): void }>();
+const selectedIds = computed(() => new Set(props.selected?.map(({ id }) => id)));
 
-const syncTableItems = async () => {
-  if (currentPage.value !== 1 && tableItems.value.length === 0) {
-    await handlePagination(PaginationButton.Prev);
-    return;
-  }
-
-  emit('sync', tableItems.value);
-};
-
-const debouncedSync = debounce(syncTableItems, 250);
-
+// STable stores row objects, so restore the checked state after it receives a new page or live snapshot.
 watch(
-  tableItems,
+  [table, tableItems, selectedIds, () => props.selectable],
   () => {
-    debouncedSync();
+    if (!props.selectable) return;
+    for (const row of tableItems.value) table.value?.toggleRowSelection(row, selectedIds.value.has(row.id));
   },
-  { deep: true, immediate: true }
+  { flush: 'post' }
 );
 
-const initScrollbarSync = () => {
-  const elTable = tableComponent.value;
-  const scrollElements = resolveOrderTableScrollElements(elTable);
+/** A cell click changes one order independently of the checkbox's bulk selection event. */
+function toggleRow({ id, order }: Row) {
+  if (!props.selectable || !props.selected) return;
+  emit(
+    'selection-change',
+    selectedIds.value.has(id) ? props.selected.filter((item) => item.id !== id) : [...props.selected, order]
+  );
+}
 
-  if (!elTable || !scrollElements) return;
+/** A checkbox change replaces the current page's selection, retaining orders on other pages. */
+function selectPage(rows: Row[]) {
+  if (!props.selectable || !props.selected) return;
+  const visible = new Set(pageOrders.value.map(({ id }) => id));
+  const retained = props.selected.filter(({ id }) => !visible.has(id));
+  emit('selection-change', [...retained, ...rows.map(({ order }) => order)]);
+}
 
-  const { bodyWrapper, headerWrapper } = scrollElements;
-
-  const syncScroll = () => {
-    const scrollLeft = bodyWrapper.scrollLeft;
-    headerWrapper.scrollLeft = scrollLeft;
-    elTable.scrollPosition = scrollLeft === 0 ? 'left' : 'right';
-  };
-
-  bodyWrapper.addEventListener('scroll', syncScroll, { passive: true });
-  syncScroll();
-
-  teardownScrollSync.value = () => {
-    bodyWrapper.removeEventListener('scroll', syncScroll);
-  };
-};
-
-const resetScrollbarSync = () => {
-  teardownScrollSync.value?.();
-  teardownScrollSync.value = null;
-};
-
-onMounted(async () => {
-  await withParentLoading(async () => {
-    await nextTick();
-    initScrollbarSync();
-  });
-});
-
-onBeforeUnmount(() => {
-  debouncedSync.cancel();
-  resetScrollbarSync();
-});
-
-const getString = (value: FPNumber): string => value.toLocaleString();
-
-const handleSelect = (rows: LimitOrder[]) => {
-  if (!props.selectable) return;
-  emit('select', rows);
-};
-
-const handleSelectRow = (row: LimitOrder) => {
-  if (!props.selectable) return;
-  emit('cell-click', row);
-};
-
-const handleSelectionChange = (rows: LimitOrder[]) => {
-  if (!props.selectable) return;
-  emit('selection-change', rows);
-};
-
-const handlePaginationClick = (button: PaginationButton) => {
-  let nextPage = 1;
-
-  switch (button) {
-    case PaginationButton.Prev:
-      nextPage = currentPage.value - 1;
-      break;
-    case PaginationButton.Next:
-      nextPage = currentPage.value + 1;
-      break;
-    case PaginationButton.Last:
-      nextPage = lastPage.value;
-      break;
-    case PaginationButton.First:
-    default:
-      nextPage = 1;
-      break;
-  }
-
-  currentPage.value = Math.min(Math.max(nextPage, 1), lastPage.value);
-};
-
-const handlePagination = async (button: PaginationButton) => {
-  handlePaginationClick(button);
-  await nextTick();
-  emit('page-updated', currentPage.value, tableItems.value);
-};
-
-defineExpose({
-  tableComponent,
-  tableItems,
-});
+// A fill updates amounts but must not restart the subscription that delivered it.
+watch(
+  pageOrders,
+  (orders, previous) => {
+    if (!props.isOpenOrders) return;
+    if (previous?.length === orders.length && orders.every(({ id }, index) => previous[index].id === id)) return;
+    emit(
+      'page-updated',
+      orders.map(({ id }) => id)
+    );
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss">
-$table-header-background-color: rgba(231, 218, 221, 0.35);
-
 .order-table {
   font-size: var(--s-font-size-mini);
   background-color: var(--s-color-utility-surface);
@@ -380,39 +232,6 @@ $table-header-background-color: rgba(231, 218, 221, 0.35);
     flex: 1;
     align-items: center;
     justify-content: center;
-  }
-
-  .scrollable-table {
-    height: 100%; // Move horizontal scroll to the bottom corner
-
-    // Fix issue with horizontal and vertical scroll
-    @include scrollbar($withHorizontalScroll: true, $hideVerticalScroll: true);
-  }
-
-  .el-table__header-wrapper {
-    text-transform: uppercase;
-    background-color: $table-header-background-color;
-    th {
-      background-color: $table-header-background-color;
-      color: var(--s-color-base-content-secondary);
-    }
-  }
-  .el-table__body-wrapper {
-    background-color: var(--s-color-utility-surface);
-    height: 400px;
-
-    .el-table__row {
-      background-color: var(--s-color-utility-surface);
-    }
-
-    .el-checkbox__inner {
-      border-radius: 4px;
-    }
-
-    .el-table__empty-text {
-      color: var(--s-color-base-content-secondary);
-      font-size: 20px;
-    }
   }
 
   .order-table {
@@ -434,18 +253,10 @@ $table-header-background-color: rgba(231, 218, 221, 0.35);
       }
     }
 
-    &__price {
-      .price {
-        font-weight: 550;
-        margin-right: 2px;
-      }
-    }
-
-    &__amount {
-      .amount {
-        font-weight: 550;
-        margin-right: 2px;
-      }
+    &__price .price,
+    &__amount .amount {
+      font-weight: 550;
+      margin-right: 2px;
     }
 
     &__status {

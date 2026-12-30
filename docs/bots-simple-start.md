@@ -82,3 +82,13 @@ Interaction thesis: replay the same deterministic example continuously, briefly 
 `StrategyLab` owns the selected `RuleFlow` or `StrategyFlow` inside `lab-strategy-preview`, which moves with the token controls when teleported into the page-first region. `RuleBuilder` defaults `showFlow` to true for standalone use. Reduced motion, a hidden page, an offscreen preview, and an inactive workspace suspend the illustrative clock; it resumes only when visible and not manually paused. Stored historical decision views remain static.
 
 Published and verified on 2026-09-15 at production root `bafybeihlio27kvwhjmdivv5ismul3zd2mtydv6a2mem37umgklytasde4i`. See [looping preview release evidence](reports/bots-looping-preview-deployment-2026-09-15.md) for the completed purge, 82 focused tests and eight live WebKit checks.
+
+## Default Bots entry order
+
+Open `/#/bots` to see the [Ready-made bots](bots-quant-loop.md#interface) historical study. The animated distribution appears first, followed by the performance replay, return ridges and strategy graph. Choose a market to update all four views together. This choice leaves the launch preset alone.
+
+Active sessions and the XOR / DAI setup follow the charts. Running bots also have controls in the app header. The setup shows the strategy, starting balance, network fee budget, maximum order and session length beside the interactive coins. The wallet and loss warnings stay visible. **Trading limits** expands the detailed Smart rules. **Start auto trading** opens the wallet review and still requires explicit consent.
+
+**AI trading** in the header opens the goal form and keeps edits when the form closes. An active workflow or a recoverable watch brings the form back into view. **My Bots** and **Advanced** keep their separate routes.
+
+Use **Try a strategy** to run a separate paper simulation, including Smart on an eligible XOR / DAI pair. Opening the page never creates a bot, contacts an AI provider or grants permission to trade.

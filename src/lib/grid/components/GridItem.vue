@@ -180,8 +180,8 @@ export default {
     const useStyleCursor = ref(true);
     const isDragging = ref(false);
     const dragging = ref<GridDragPosition | null>(null);
-    const isResizing = ref(false);
     const resizing = ref<GridSize | null>(null);
+    const isResizing = computed(() => resizing.value !== null);
     const lastX = ref<number | null>(null);
     const lastY = ref<number | null>(null);
     const lastW = ref<number | null>(null);
@@ -218,7 +218,7 @@ export default {
       'vue-draggable-dragging': isDragging.value,
       cssTransforms: useCssTransforms.value,
       'render-rtl': renderRtl.value,
-      'disable-userselect': isDragging.value,
+      'disable-userselect': isDragging.value || isResizing.value,
       'no-touch': isAndroid.value && draggableOrResizableAndNotStatic.value,
     }));
 
@@ -266,7 +266,7 @@ export default {
         }
       }
 
-      if (isResizing.value && resizing.value) {
+      if (resizing.value) {
         position.width = resizing.value.width;
         position.height = resizing.value.height;
       }
@@ -358,13 +358,26 @@ export default {
       return interactObj.value;
     };
 
+    /** Discard a gesture if its card or breakpoint is no longer editable. */
+    const cancelResize = (): void => {
+      if (!resizing.value) return;
+      resizing.value = null;
+      createStyle();
+      eventBus.$emit('resizeEvent', 'resizecancel', props.i);
+    };
+
+    /** Report only the dimensions accepted by collision and content constraints. */
+    const reportResize = (h: number, w: number): void => {
+      if (innerW.value === w && innerH.value === h) return;
+      const snapped = calcPosition(innerX.value, innerY.value, w, h);
+      emit('resized', props.i, h, w, snapped.height, snapped.width);
+    };
+
+    /** Track the live pixel size locally, then commit the last preview in grid units. */
     const handleResize = (event: GridInteractEvent): void => {
       if (props.static) return;
 
-      const position = getControlPosition(event);
-      const { x, y } = position;
-      const newSize: GridSize = { width: 0, height: 0 };
-      let nextPosition: { w: number; h: number };
+      const { x, y } = getControlPosition(event);
 
       switch (event.type) {
         case 'resizestart': {
@@ -372,36 +385,28 @@ export default {
           previousW.value = innerW.value;
           previousH.value = innerH.value;
           const currentPosition = calcPosition(innerX.value, innerY.value, innerW.value, innerH.value);
-          newSize.width = currentPosition.width;
-          newSize.height = currentPosition.height;
-          resizing.value = newSize;
-          isResizing.value = true;
+          resizing.value = { width: currentPosition.width, height: currentPosition.height };
           break;
         }
         case 'resizemove': {
           if (!resizing.value) return;
 
           const coreEvent = createCoreData(lastW.value, lastH.value, x, y);
-          newSize.width = renderRtl.value
-            ? resizing.value.width - coreEvent.deltaX / transformScale.value
-            : resizing.value.width + coreEvent.deltaX / transformScale.value;
-          newSize.height = resizing.value.height + coreEvent.deltaY / transformScale.value;
-          resizing.value = newSize;
+          const deltaWidth = (renderRtl.value ? -coreEvent.deltaX : coreEvent.deltaX) / transformScale.value;
+          resizing.value.width += deltaWidth;
+          resizing.value.height += coreEvent.deltaY / transformScale.value;
+          createStyle();
           break;
         }
-        case 'resizeend': {
-          const currentPosition = calcPosition(innerX.value, innerY.value, innerW.value, innerH.value);
-          newSize.width = currentPosition.width;
-          newSize.height = currentPosition.height;
-          resizing.value = null;
-          isResizing.value = false;
+        case 'resizeend':
           break;
-        }
         default:
           return;
       }
 
-      nextPosition = calcWH(newSize.height, newSize.width);
+      const newSize = resizing.value;
+      if (!newSize) return;
+      const nextPosition = calcWH(newSize.height, newSize.width);
 
       if (nextPosition.w < props.minW) nextPosition.w = props.minW;
       if (nextPosition.w > props.maxW) nextPosition.w = props.maxW;
@@ -413,15 +418,26 @@ export default {
       lastW.value = x;
       lastH.value = y;
 
-      if (innerW.value !== nextPosition.w || innerH.value !== nextPosition.h) {
+      if (event.type === 'resizeend') {
+        resizing.value = null;
+        // Reset even when the pointer returned to the original grid cell and no prop will change.
+        createStyle();
+      } else if (previousW.value !== nextPosition.w || previousH.value !== nextPosition.h) {
+        previousW.value = nextPosition.w;
+        previousH.value = nextPosition.h;
         emit('resize', props.i, nextPosition.h, nextPosition.w, newSize.height, newSize.width);
       }
 
-      if (event.type === 'resizeend' && (previousW.value !== innerW.value || previousH.value !== innerH.value)) {
-        emit('resized', props.i, nextPosition.h, nextPosition.w, newSize.height, newSize.width);
-      }
-
-      eventBus.$emit('resizeEvent', event.type, props.i, innerX.value, innerY.value, nextPosition.h, nextPosition.w);
+      eventBus.$emit(
+        'resizeEvent',
+        event.type,
+        props.i,
+        innerX.value,
+        innerY.value,
+        nextPosition.h,
+        nextPosition.w,
+        reportResize
+      );
     };
 
     const handleDrag = (event: GridInteractEvent): void => {
@@ -685,6 +701,7 @@ export default {
     eventBus.$on('directionchange', directionchangeHandler);
     eventBus.$on('setColNum', setColNumHandler);
 
+    watch([layout.lastBreakpoint, resizableAndNotStatic], cancelResize);
     watch(
       () => props.isDraggable,
       () => {
@@ -824,6 +841,7 @@ export default {
     });
 
     onBeforeUnmount(() => {
+      cancelResize();
       eventBus.$off('updateWidth', updateWidthHandler);
       eventBus.$off('compact', compactHandler);
       eventBus.$off('setDraggable', setDraggableHandler);
@@ -893,6 +911,7 @@ export default {
 }
 
 .vue-grid-item > .vue-resizable-handle {
+  user-select: none;
   position: absolute;
   width: 20px;
   height: 20px;

@@ -1,0 +1,13 @@
+{
+  "excluded": "Whole-lot size audit excludes staged sales, including unsuccessful partial orders",
+  "affected": [
+    {
+      "scenario": "delay",
+      "startMs": 1796194800000
+    },
+    {
+      "scenario": "delayHalf",
+      "startMs": 1796194800000
+    }
+  ]
+}

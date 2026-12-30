@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
 const formattedAmountStub = vi.hoisted(() => ({
@@ -9,15 +9,6 @@ const formattedAmountStub = vi.hoisted(() => ({
 
 vi.mock('@/composables/useFormattedAmount', () => ({
   useFormattedAmount: () => formattedAmountStub,
-}));
-
-vi.mock('@/router', () => ({
-  __esModule: true,
-  default: {
-    currentRoute: { value: { name: 'Swap' } },
-    beforeEach: () => undefined,
-  },
-  lazyComponent: () => ({ template: '<div class="router-lazy-component-stub"><slot /></div>' }),
 }));
 
 vi.mock('@tests/stubs/walletRuntime', async () => {

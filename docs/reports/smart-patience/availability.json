@@ -1,0 +1,493 @@
+[
+  {
+    "scenario": "delay",
+    "primary": {
+      "accepted": 10,
+      "unsold": 2,
+      "eligibleClock": {
+        "lots": 2,
+        "hours": 382
+      },
+      "withinImpact": {
+        "lots": 2,
+        "hours": 382
+      },
+      "positiveQuotes": {
+        "lots": 2,
+        "hours": 3
+      },
+      "settledPositiveQuotes": {
+        "lots": 0,
+        "hours": 0
+      },
+      "profitableSettlements": {
+        "lots": 2,
+        "hours": 2
+      }
+    },
+    "daily": {
+      "accepted": 117,
+      "unsold": 15,
+      "eligibleClock": {
+        "lots": 15,
+        "hours": 3533
+      },
+      "withinImpact": {
+        "lots": 15,
+        "hours": 3533
+      },
+      "positiveQuotes": {
+        "lots": 15,
+        "hours": 24
+      },
+      "settledPositiveQuotes": {
+        "lots": 0,
+        "hours": 0
+      },
+      "profitableSettlements": {
+        "lots": 15,
+        "hours": 15
+      }
+    },
+    "lots": [
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "phase": 3,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 192,
+        "withinImpact": 192,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "phase": 2,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 216,
+        "withinImpact": 216,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "phase": 1,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 240,
+        "withinImpact": 240,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "phase": 0,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 264,
+        "withinImpact": 264,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "phase": 13,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 288,
+        "withinImpact": 288,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "phase": 12,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 312,
+        "withinImpact": 312,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-09T01:00:00.000Z",
+        "phase": 0,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 118,
+        "withinImpact": 118,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-10T01:00:00.000Z",
+        "phase": 13,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 142,
+        "withinImpact": 142,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-11T01:00:00.000Z",
+        "phase": 12,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 166,
+        "withinImpact": 166,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-12T01:00:00.000Z",
+        "phase": 11,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 190,
+        "withinImpact": 190,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-13T01:00:00.000Z",
+        "phase": 10,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 214,
+        "withinImpact": 214,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-15T01:00:00.000Z",
+        "phase": 8,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 262,
+        "withinImpact": 262,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-16T01:00:00.000Z",
+        "phase": 7,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 286,
+        "withinImpact": 286,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-17T01:00:00.000Z",
+        "phase": 6,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 310,
+        "withinImpact": 310,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-18T01:00:00.000Z",
+        "phase": 5,
+        "boughtUtc": "2026-08-18T02:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 333,
+        "withinImpact": 333,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "primary": {
+      "accepted": 10,
+      "unsold": 2,
+      "eligibleClock": {
+        "lots": 2,
+        "hours": 382
+      },
+      "withinImpact": {
+        "lots": 2,
+        "hours": 382
+      },
+      "positiveQuotes": {
+        "lots": 2,
+        "hours": 3
+      },
+      "settledPositiveQuotes": {
+        "lots": 0,
+        "hours": 0
+      },
+      "profitableSettlements": {
+        "lots": 2,
+        "hours": 2
+      }
+    },
+    "daily": {
+      "accepted": 117,
+      "unsold": 20,
+      "eligibleClock": {
+        "lots": 20,
+        "hours": 4682
+      },
+      "withinImpact": {
+        "lots": 20,
+        "hours": 4682
+      },
+      "positiveQuotes": {
+        "lots": 17,
+        "hours": 106
+      },
+      "settledPositiveQuotes": {
+        "lots": 2,
+        "hours": 36
+      },
+      "profitableSettlements": {
+        "lots": 17,
+        "hours": 85
+      }
+    },
+    "lots": [
+      {
+        "startUtc": "2026-06-25T01:00:00.000Z",
+        "phase": 3,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 192,
+        "withinImpact": 192,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-26T01:00:00.000Z",
+        "phase": 2,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 216,
+        "withinImpact": 216,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-27T01:00:00.000Z",
+        "phase": 1,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 240,
+        "withinImpact": 240,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-28T01:00:00.000Z",
+        "phase": 0,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 264,
+        "withinImpact": 264,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-29T01:00:00.000Z",
+        "phase": 13,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 288,
+        "withinImpact": 288,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-06-30T01:00:00.000Z",
+        "phase": 12,
+        "boughtUtc": "2026-06-30T23:00:00.000Z",
+        "heldDai": "5.431487665063644713",
+        "hours": 312,
+        "withinImpact": 312,
+        "positiveQuotes": 1,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-07-09T01:00:00.000Z",
+        "phase": 3,
+        "boughtUtc": "2026-07-13T02:00:00.000Z",
+        "heldDai": "6.324031190644108819",
+        "hours": 237,
+        "withinImpact": 237,
+        "positiveQuotes": 0,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 0
+      },
+      {
+        "startUtc": "2026-07-10T01:00:00.000Z",
+        "phase": 2,
+        "boughtUtc": "2026-07-13T02:00:00.000Z",
+        "heldDai": "6.324031190644108819",
+        "hours": 261,
+        "withinImpact": 261,
+        "positiveQuotes": 0,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 0
+      },
+      {
+        "startUtc": "2026-07-11T01:00:00.000Z",
+        "phase": 1,
+        "boughtUtc": "2026-07-13T02:00:00.000Z",
+        "heldDai": "6.324031190644108819",
+        "hours": 285,
+        "withinImpact": 285,
+        "positiveQuotes": 0,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 0
+      },
+      {
+        "startUtc": "2026-07-15T01:00:00.000Z",
+        "phase": 11,
+        "boughtUtc": "2026-07-22T08:00:00.000Z",
+        "heldDai": "9.072215826478354089",
+        "hours": 159,
+        "withinImpact": 159,
+        "positiveQuotes": 37,
+        "settledPositiveQuotes": 15,
+        "profitableSettlements": 31
+      },
+      {
+        "startUtc": "2026-07-17T01:00:00.000Z",
+        "phase": 9,
+        "boughtUtc": "2026-07-22T08:00:00.000Z",
+        "heldDai": "9.072215826478354089",
+        "hours": 207,
+        "withinImpact": 207,
+        "positiveQuotes": 45,
+        "settledPositiveQuotes": 21,
+        "profitableSettlements": 39
+      },
+      {
+        "startUtc": "2026-08-09T01:00:00.000Z",
+        "phase": 0,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 118,
+        "withinImpact": 118,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-10T01:00:00.000Z",
+        "phase": 13,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 142,
+        "withinImpact": 142,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-11T01:00:00.000Z",
+        "phase": 12,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 166,
+        "withinImpact": 166,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-12T01:00:00.000Z",
+        "phase": 11,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 190,
+        "withinImpact": 190,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-13T01:00:00.000Z",
+        "phase": 10,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 214,
+        "withinImpact": 214,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-15T01:00:00.000Z",
+        "phase": 8,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 262,
+        "withinImpact": 262,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-16T01:00:00.000Z",
+        "phase": 7,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 286,
+        "withinImpact": 286,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-17T01:00:00.000Z",
+        "phase": 6,
+        "boughtUtc": "2026-08-18T01:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 310,
+        "withinImpact": 310,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      },
+      {
+        "startUtc": "2026-08-18T01:00:00.000Z",
+        "phase": 5,
+        "boughtUtc": "2026-08-18T02:00:00.000Z",
+        "heldDai": "6.308539042466349",
+        "hours": 333,
+        "withinImpact": 333,
+        "positiveQuotes": 2,
+        "settledPositiveQuotes": 0,
+        "profitableSettlements": 1
+      }
+    ]
+  }
+]

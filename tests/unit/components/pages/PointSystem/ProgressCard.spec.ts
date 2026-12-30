@@ -1,93 +1,36 @@
-import { shallowMount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
 
-import { tokenLogoStub } from '@stubs/walletComponents';
-
-const isTokenImageMock = vi.fn();
-const getImageSrcMock = vi.fn();
-
-vi.mock('@/consts/pointSystem', () => ({
-  getImageSrc: (name: string) => getImageSrcMock(name),
-  isTokenImage: (name: string) => isTokenImageMock(name),
-}));
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock();
-});
-
+import './cardFixtures';
 import ProgressCard from '@/features/rewards/components/point-system/ProgressCard.vue';
 
 describe('ProgressCard.vue', () => {
-  beforeEach(() => {
-    getImageSrcMock.mockReturnValue('token-image-src');
-    isTokenImageMock.mockReset();
-    isTokenImageMock.mockReturnValue(false);
-  });
-
-  afterEach(() => {
-    getImageSrcMock.mockClear();
-  });
-
-  it('renders a token logo when the asset icon is token-based', () => {
-    isTokenImageMock.mockReturnValue(true);
-    const wrapper = shallowMount(ProgressCard, {
-      props: {
-        imageName: 'xor',
-        progressPercentage: 50,
-      },
-      global: {
-        stubs: {
-          TokenLogo: tokenLogoStub,
-        },
-      },
-    });
-
-    expect(wrapper.find('.token-logo-stub').exists()).toBe(true);
+  it('resolves the token address and keeps the wallet logo size inside the ring', () => {
+    const wrapper = mount(ProgressCard, { props: { imageName: '0xabc', progressPercentage: 50 } });
+    const logo = wrapper.getComponent({ name: 'TokenLogoStub' });
+    expect(logo.props('token')).toMatchObject({ address: '0xabc' });
+    expect(logo.props('size')).toBeUndefined();
+    expect(logo.classes()).toContain('progress-circle__image');
     expect(wrapper.find('img').exists()).toBe(false);
-    expect(getImageSrcMock).toHaveBeenCalledWith('xor');
   });
 
-  it('renders an image when the icon is not token-based', () => {
-    isTokenImageMock.mockReturnValue(false);
-    const wrapper = shallowMount(ProgressCard, {
-      props: {
-        imageName: 'badge',
-        progressPercentage: 25,
-      },
-      global: {
-        stubs: {
-          TokenLogo: tokenLogoStub,
-        },
-      },
+  it('switches from a token logo to the named badge and preserves its dimensions', async () => {
+    const wrapper = mount(ProgressCard, { props: { imageName: '0xabc', progressPercentage: 25 } });
+    await wrapper.setProps({ imageName: 'badge' });
+    const image = wrapper.get('img.progress-circle__image');
+    expect(image.attributes()).toMatchObject({
+      src: new URL('/point-system/badge.svg', window.location.origin).href,
+      alt: 'badge',
+      width: '27',
+      height: '27',
     });
-
-    const image = wrapper.find('img.progress-circle__image');
-    expect(image.exists()).toBe(true);
-    expect(image.attributes('src')).toBe('token-image-src');
-    expect(image.attributes('alt')).toBe('badge');
+    expect(wrapper.find('.token-logo-stub').exists()).toBe(false);
   });
 
   it('calculates the progress dash offset based on the percentage', () => {
-    isTokenImageMock.mockReturnValue(false);
-    const wrapper = shallowMount(ProgressCard, {
-      props: {
-        imageName: 'badge',
-        progressPercentage: 75,
-      },
-      global: {
-        stubs: {
-          TokenLogo: tokenLogoStub,
-        },
-      },
-    });
-
-    const radius = (72 - 3) / 2;
-    const circumference = 2 * Math.PI * radius;
-    const expectedOffset = circumference * (1 - 0.75);
-
-    const bar = wrapper.find('circle.progress-circle__bar');
-    expect(bar.exists()).toBe(true);
-    expect(Number.parseFloat(bar.attributes('stroke-dashoffset') ?? '0')).toBeCloseTo(expectedOffset);
+    const wrapper = mount(ProgressCard, { props: { imageName: 'badge', progressPercentage: 75 } });
+    const bar = wrapper.get('circle.progress-circle__bar');
+    const circumference = Math.PI * (72 - 3);
+    expect(Number(bar.attributes('stroke-dashoffset'))).toBeCloseTo(circumference * 0.25);
   });
 });

@@ -88,28 +88,27 @@ const mountComponent = () =>
   });
 
 const stubImageFetch = () => {
-  const fetchMock = vi.fn(async () => ({
-    blob: async () => new Blob(['png'], { type: 'image/png' }),
-  }));
+  const fetchMock = vi.fn(async () => ({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) }));
 
   vi.stubGlobal('fetch', fetchMock);
 
   return fetchMock;
 };
 
-const fillRequiredNftFields = (exposed: any) => {
-  exposed.tokenSymbol.value = 'NFT';
-  exposed.tokenName.value = 'Collectible';
-  exposed.tokenDescription.value = 'Test NFT';
-  exposed.tokenSupply.value = '1';
+const requiredFields = {
+  tokenSymbol: 'NFT',
+  tokenName: 'Collectible',
+  tokenDescription: 'Test NFT',
+  tokenSupply: '1',
+};
+const imageFields = {
+  tokenContentLink: 'https://example.test/ipfs/QmToken/nft.png',
+  tokenContentIpfsParsed: 'QmToken/nft.png',
 };
 
 beforeEach(() => {
-  formatterMocks.formatStringValue.mockClear();
-  formatterMocks.getCorrectSupply.mockClear();
+  vi.clearAllMocks();
   walletStoreMocks.nftStorage = null;
-  walletStoreMocks.createNftStorageInstance.mockClear();
-  walletApiMocks.registerAsset.mockClear();
 });
 
 afterEach(() => {
@@ -117,39 +116,60 @@ afterEach(() => {
 });
 
 describe('CreateNftToken.vue', () => {
-  it('computes disabled state and formats supply', async () => {
+  it('computes disabled state and formats supply', () => {
+    const { vm } = mountComponent();
+    expect(vm.isCreateDisabled).toBe(true);
+    Object.assign(vm, requiredFields, imageFields);
+    expect(vm.isCreateDisabled).toBe(false);
+    expect(vm.formattedTokenSupply).toBe('formatted-1');
+  });
+
+  it('keeps the draft in sync with divisibility and resets the content and fields together', async () => {
     const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
+    const { vm } = wrapper;
+    Object.assign(vm, requiredFields, imageFields, { tokenSupply: '1.25' });
+    expect(vm.isCreateDisabled).toBe(true);
+    const [, divisible] = wrapper.findAll('input.s-switch');
+    await divisible.setValue(true);
+    expect(vm.decimals).toBe(18);
+    expect(vm.isCreateDisabled).toBe(false);
+    expect(vm.draft).toEqual([
+      'NFT',
+      'Collectible',
+      '1.25',
+      false,
+      true,
+      'Test NFT',
+      imageFields.tokenContentLink,
+      imageFields.tokenContentIpfsParsed,
+      null,
+    ]);
+    await divisible.setValue(false);
+    expect(formatterMocks.getCorrectSupply).toHaveBeenCalledExactlyOnceWith('1.25', 0);
+    expect(vm.decimals).toBe(0);
+    vm.resetForm();
+    expect(vm.draft).toEqual(['', '', '', false, false, '', '', '', null]);
+    expect(vm.buttonTitle).toBe('createToken.provideContent');
+  });
 
-    expect(exposed.isCreateDisabled.value).toBe(true);
-
-    exposed.tokenContentLink.value = 'https://ipfs.io/ipfs/QmToken/nft.png';
-    exposed.tokenContentIpfsParsed.value = 'QmToken/nft.png';
-    exposed.tokenSymbol.value = 'NFT';
-    exposed.tokenName.value = 'Collectible';
-    exposed.tokenDescription.value = 'Test NFT';
-    exposed.tokenSupply.value = '1';
-
-    await flushPromises();
-
-    expect(exposed.isCreateDisabled.value).toBe(false);
-    expect(exposed.formattedTokenSupply.value).toBe('formatted-1');
+  it('accepts description punctuation and prevents unsupported keypresses', () => {
+    const { vm } = mountComponent();
+    const accepted = new KeyboardEvent('keypress', { key: '#', cancelable: true });
+    const rejected = new KeyboardEvent('keypress', { key: '<', cancelable: true });
+    vm.handleTextAreaInput(accepted);
+    vm.handleTextAreaInput(rejected);
+    expect(accepted.defaultPrevented).toBe(false);
+    expect(rejected.defaultPrevented).toBe(true);
   });
 
   it('registers NFT metadata with indivisible supply by default', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
-    exposed.tokenContentLink.value = 'https://ipfs.io/ipfs/QmToken/nft.png';
-    exposed.tokenContentIpfsParsed.value = 'QmToken/nft.png';
-    exposed.tokenSymbol.value = 'NFT';
-    exposed.tokenName.value = ' Collectible ';
-    exposed.tokenDescription.value = ' Test NFT ';
-    exposed.tokenSupply.value = '1';
-    exposed.extensibleSupply.value = true;
-
-    await flushPromises();
-    await exposed.registerAsset();
+    const { vm } = mountComponent();
+    Object.assign(vm, requiredFields, imageFields, {
+      tokenName: ' Collectible ',
+      tokenDescription: ' Test NFT ',
+      extensibleSupply: true,
+    });
+    await vm.registerAsset();
 
     expect(formatterMocks.getCorrectSupply).toHaveBeenCalledWith('1', 0);
     expect(walletApiMocks.registerAsset).toHaveBeenCalledWith('NFT', 'Collectible', 'correct-1', true, true, {
@@ -159,85 +179,98 @@ describe('CreateNftToken.vue', () => {
   });
 
   it('registers subdomain gateway NFT image links with the CID preserved', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
+    const { vm } = mountComponent();
     stubImageFetch();
+    Object.assign(vm, requiredFields);
+    await vm.handleInputLinkChange('https://bafybeigdyrzt.ipfs.example.test/logo.png');
+    await vm.registerAsset();
 
-    exposed.handleInputLinkChange('https://bafybeigdyrzt.ipfs.dweb.link/logo.png');
-    fillRequiredNftFields(exposed);
-
-    await flushPromises();
-    await exposed.registerAsset();
-
-    expect(exposed.badSource.value).toBe(false);
+    expect(vm.badSource).toBe(false);
     expect(walletApiMocks.registerAsset).toHaveBeenCalledWith('NFT', 'Collectible', 'correct-1', false, true, {
       content: 'bafybeigdyrzt/logo.png',
       description: 'Test NFT',
     });
   });
 
-  it('rejects image links that are not supported IPFS URL formats', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
-    stubImageFetch();
-
-    exposed.handleInputLinkChange('https://example.com/logo.png');
-    fillRequiredNftFields(exposed);
-
-    await flushPromises();
-    await exposed.registerAsset();
-
-    expect(exposed.badSource.value).toBe(true);
-    expect(exposed.tokenContentIpfsParsed.value).toBe('');
-    expect(exposed.isCreateDisabled.value).toBe(true);
-    expect(walletApiMocks.registerAsset).not.toHaveBeenCalled();
-  });
-
-  it.each(['https://ipfs.io/ipfs//logo.png', 'javascript:alert(1)'])(
-    'rejects fetched image links that cannot produce a supported IPFS path: %s',
+  it.each(['https://example.com/logo.png', 'https://example.test/ipfs//logo.png', 'javascript:alert(1)'])(
+    'rejects image links that cannot produce a supported IPFS path %s',
     async (url) => {
-      const wrapper = mountComponent();
-      const exposed = (wrapper.vm as any).$?.exposed!;
-
+      const { vm } = mountComponent();
       stubImageFetch();
-
-      exposed.handleInputLinkChange(url);
-      fillRequiredNftFields(exposed);
-
-      await flushPromises();
-      await exposed.registerAsset();
-
-      expect(exposed.badSource.value).toBe(true);
-      expect(exposed.contentSrcLink.value).toBe('');
-      expect(exposed.tokenContentIpfsParsed.value).toBe('');
+      Object.assign(vm, requiredFields);
+      await vm.handleInputLinkChange(url);
+      await vm.registerAsset();
+      expect(vm.badSource).toBe(true);
+      expect(vm.contentSrcLink).toBe('');
+      expect(vm.tokenContentIpfsParsed).toBe('');
+      expect(vm.isCreateDisabled).toBe(true);
       expect(walletApiMocks.registerAsset).not.toHaveBeenCalled();
     }
   );
 
   it('clears previously parsed content when a replacement image link fails IPFS parsing', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-
+    const { vm } = mountComponent();
     stubImageFetch();
+    await vm.handleInputLinkChange('https://bafybeigdyrzt.ipfs.example.test/logo.png');
+    expect(vm.badSource).toBe(false);
+    expect(vm.tokenContentIpfsParsed).toBe('bafybeigdyrzt/logo.png');
 
-    exposed.handleInputLinkChange('https://bafybeigdyrzt.ipfs.dweb.link/logo.png');
+    Object.assign(vm, requiredFields);
+    await vm.handleInputLinkChange('https://example.test/ipfs//replacement.png');
+    await vm.registerAsset();
 
+    expect(vm.badSource).toBe(true);
+    expect(vm.contentSrcLink).toBe('');
+    expect(vm.tokenContentIpfsParsed).toBe('');
+    expect(walletApiMocks.registerAsset).not.toHaveBeenCalled();
+  });
+
+  it('keeps the latest validated image and registration path when the older check finishes last', async () => {
+    const { vm } = mountComponent();
+    const response = () => ({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) });
+    const old = Promise.withResolvers<ReturnType<typeof response>>();
+    vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(old.promise).mockResolvedValueOnce(response()));
+    const previous = vm.handleInputLinkChange('https://example.test/ipfs/old/image.png');
+    await vm.handleInputLinkChange('https://example.test/ipfs/current/image.png');
+    old.resolve(response());
+    await previous;
+    expect(vm.imageLoading).toBe(false);
+    expect(vm.contentSrcLink).toBe('https://example.test/ipfs/current/image.png');
+    expect(vm.tokenContentIpfsParsed).toBe('current/image.png');
+    Object.assign(vm, requiredFields);
+    await vm.registerAsset();
+    expect(walletApiMocks.registerAsset).toHaveBeenCalledWith('NFT', 'Collectible', 'correct-1', false, true, {
+      content: 'current/image.png',
+      description: 'Test NFT',
+    });
+  });
+
+  it('withdraws cleared or failed previews even if an image body arrives', async () => {
+    const { vm } = mountComponent();
+    const request = Promise.withResolvers<Response>();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockReturnValueOnce(request.promise)
+        .mockResolvedValueOnce(new Response(new Blob(['png'], { type: 'image/png' }), { status: 404 }))
+    );
+    vm.handleInputLinkChange('https://example.test/ipfs/old/image.png');
+    vm.clear();
+    request.resolve(new Response(new Blob(['png'], { type: 'image/png' })));
     await flushPromises();
-
-    expect(exposed.badSource.value).toBe(false);
-    expect(exposed.tokenContentIpfsParsed.value).toBe('bafybeigdyrzt/logo.png');
-
-    exposed.handleInputLinkChange('https://ipfs.io/ipfs//replacement.png');
-    fillRequiredNftFields(exposed);
-
+    expect(vm.contentSrcLink).toBe('');
+    expect(vm.tokenContentIpfsParsed).toBe('');
+    vm.handleInputLinkChange('https://example.test/ipfs/failure/image.png');
     await flushPromises();
-    await exposed.registerAsset();
+    expect(vm.badSource).toBe(true);
+    expect(vm.tokenContentIpfsParsed).toBe('');
+  });
 
-    expect(exposed.badSource.value).toBe(true);
-    expect(exposed.contentSrcLink.value).toBe('');
-    expect(exposed.tokenContentIpfsParsed.value).toBe('');
+  it('cannot submit a fractional supply for an indivisible NFT', async () => {
+    const { vm } = mountComponent();
+    Object.assign(vm, requiredFields, imageFields, { tokenSupply: '1.25' });
+    await vm.registerAsset();
     expect(walletApiMocks.registerAsset).not.toHaveBeenCalled();
   });
 });

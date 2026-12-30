@@ -1,16 +1,6 @@
-import type { PageNames } from '@/consts';
-import { createAsyncComponent } from '@/router/lazy';
+import { StakingChildPages } from './consts';
 
-import { StakingChildPages, StakingPageNames } from './consts';
-
-import type { SoraStakingPageNames } from './sora/consts';
-
-export const demeterStakingLazyComponent = (name: string) =>
-  createAsyncComponent(() => import(`@/modules/staking/demeter/components/${name}.vue`));
-
-export const soraStakingLazyComponent = (name: string) =>
-  createAsyncComponent(() => import(`@/modules/staking/sora/components/${name}.vue`));
-
-export function isStakingPage(name: Nullable<string | StakingPageNames | SoraStakingPageNames | PageNames>): boolean {
-  return Object.values(StakingChildPages).includes(name as StakingPageNames | SoraStakingPageNames);
+/** Keep the staking menu item active during validator selection. */
+export function isStakingPage(name: Nullable<string>): boolean {
+  return StakingChildPages.some((page) => page === name);
 }

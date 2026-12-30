@@ -123,6 +123,9 @@ const FSelection = () =>
     : null;
 
 function handleChevronClick(event: MouseEvent) {
+  // Non-searchable selects toggle once when the click bubbles to the input.
+  if (!props.search) return;
+
   api.menuToggle();
   if (!api.isMenuOpened) event.stopImmediatePropagation();
 }

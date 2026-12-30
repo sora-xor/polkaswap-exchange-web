@@ -1,13 +1,24 @@
 import cryptoRandomString from 'crypto-random-string';
-import { AES, enc } from 'crypto-js';
+import AES from 'crypto-js/aes';
+import Utf8 from 'crypto-js/enc-utf8';
 
 import type { AccountState } from '@/stores/wallet/account/types';
 import type { Nullable } from '@/types/common';
 
 export type WalletAddressFormatter = (address: string, isFormatted?: boolean) => string;
 
+/** Only the session mappings and timers participate in passphrase management. */
+type PassphraseState = Pick<
+  AccountState,
+  | 'addressKeyMapping'
+  | 'addressPassphraseMapping'
+  | 'accountPasswordTimer'
+  | 'accountPasswordTimestamp'
+  | 'accountPasswordTimeout'
+>;
+
 export type StoreAccountPassphraseParams = {
-  state: AccountState;
+  state: PassphraseState;
   address: string;
   password: string;
   formatAddress: WalletAddressFormatter;
@@ -21,7 +32,7 @@ export type StoreAccountPassphraseParams = {
  * Decrypts the temporarily cached account passphrase for a formatted wallet address.
  */
 export function readAccountPassphrase(
-  state: AccountState,
+  state: PassphraseState,
   accountAddress: string,
   formatAddress: WalletAddressFormatter
 ): Nullable<string> {
@@ -37,14 +48,14 @@ export function readAccountPassphrase(
     return null;
   }
 
-  return AES.decrypt(encryptedPassphrase, sessionKey).toString(enc.Utf8);
+  return AES.decrypt(encryptedPassphrase, sessionKey).toString(Utf8);
 }
 
 /**
  * Clears a cached account passphrase, timestamp, and expiry timer.
  */
 export function clearAccountPassphrase(
-  state: AccountState,
+  state: PassphraseState,
   nextAddress: string,
   formatAddress: WalletAddressFormatter,
   clearTimer: (timer: NodeJS.Timeout) => void = clearTimeout

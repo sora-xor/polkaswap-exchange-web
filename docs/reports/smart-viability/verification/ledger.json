@@ -1,0 +1,22 @@
+{
+  "control: one quiet start": [],
+  "reserved: book one millisecond into the interval": [
+    "order: Recorded before the line above",
+    "freeze: Observed before the protocol was frozen",
+    "reserved: Observation inside reserve"
+  ],
+  "reserved: book at its last millisecond": ["reserved: Observation inside reserve"],
+  "reserved: book one millisecond after it": [],
+  "reserved: launch whose history reaches one close into it": ["reserved: History overlaps reserve"],
+  "reserved: the same observation, with no interval configured": [],
+  "reserved: launch that declares only two hours of history": [],
+  "score: 45 XOR gained by a start without one offer": [],
+  "score: only one of the two books": [],
+  "starts: an approved start is never scored": [],
+  "starts: a scheduled start is left out": [],
+  "chain: last start cut off the end": [],
+  "chain: one line removed from the middle": [
+    "chain: Broken link to the line before",
+    "missing: No hourly count for hour 3"
+  ]
+}

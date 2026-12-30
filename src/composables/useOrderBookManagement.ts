@@ -2,57 +2,21 @@ import { computed } from 'vue';
 
 import { useOrderBookStore } from '@/stores/orderBook';
 
-import type { OrderBook, OrderBookId } from '@sora-substrate/liquidity-proxy';
+import type { OrderBook } from '@/lib/substrate/liquidity-proxy';
 
-/**
- * Order book management powered by the transitional Pinia store.
- * Exposes helpers for fetching metadata and managing subscriptions without
- * importing the legacy Vuex module directly.
- */
+/** Read the live book list and expose the active Pinia store's bound actions. */
 export function useOrderBookManagement() {
-  const orderBookStore = useOrderBookStore();
-
-  const orderBooks = computed<Record<string, OrderBook>>(
-    () => (orderBookStore.orderBooks as Record<string, OrderBook>) ?? {}
-  );
-
-  const setCurrentOrderBook = (id: OrderBookId): void => {
-    orderBookStore.setCurrentOrderBook(id);
-  };
-
-  const getOrderBooksInfo = async (): Promise<void> => {
-    await orderBookStore.getOrderBooksInfo();
-  };
-
-  const subscribeToOrderBookStats = async (): Promise<void> => {
-    await orderBookStore.subscribeToOrderBookStats();
-  };
-
-  const unsubscribeFromOrderBookStats = async (): Promise<void> => {
-    await orderBookStore.unsubscribeFromOrderBookStats();
-  };
-
-  const unsubscribeFromBidsAndAsks = async (): Promise<void> => {
-    await orderBookStore.unsubscribeFromBidsAndAsks();
-  };
-
-  const updateBalanceSubscription = async (reset = false): Promise<void> => {
-    await orderBookStore.updateBalanceSubscription(reset);
-  };
-
-  const updateOrderBooksStats = async (): Promise<void> => {
-    await orderBookStore.updateOrderBooksStats();
-  };
+  const store = useOrderBookStore();
 
   return {
-    orderBooks,
-    setCurrentOrderBook,
-    getOrderBooksInfo,
-    subscribeToOrderBookStats,
-    unsubscribeFromOrderBookStats,
-    unsubscribeFromBidsAndAsks,
-    updateBalanceSubscription,
-    updateOrderBooksStats,
+    orderBooks: computed(() => (store.orderBooks as Record<string, OrderBook>) ?? {}),
+    setCurrentOrderBook: store.setCurrentOrderBook,
+    getOrderBooksInfo: store.getOrderBooksInfo,
+    subscribeToOrderBookStats: store.subscribeToOrderBookStats,
+    unsubscribeFromOrderBookStats: async () => store.unsubscribeFromOrderBookStats(),
+    unsubscribeFromBidsAndAsks: async () => store.unsubscribeFromBidsAndAsks(),
+    updateBalanceSubscription: store.updateBalanceSubscription,
+    updateOrderBooksStats: store.updateOrderBooksStats,
   };
 }
 

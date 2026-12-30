@@ -90,6 +90,12 @@ required account state at that same hash and checks Properties against the
 original mark's exact raw storage response. Cached pool reserves are never used
 as the worker's account balances.
 
+Within one legacy v3 episode, successive market readers reuse the derived
+Properties storage key only for identical metadata and the same schema anchor
+on the fixed source runtime. Each shard verifies and retains its own metadata
+response. Every new mark still checks the original storage response and both
+pool accounts.
+
 Raw target RPC responses are durably retained as `target-rpc-CHECK-ID.json`
 before the next request or API invocation. The quote artifact contains those
 receipts, the original market artifact digest and the complete target API

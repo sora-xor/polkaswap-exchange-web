@@ -1,0 +1,38 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { parseQuantArchive, replayQuantCandidate } from '@/features/bot-trading/quant-loop';
+import { normalizeStudioState, studioCandidate, STUDIO_SMART_RECIPE } from '@/features/bot-trading/quant-studio';
+import { loadRows, buildSeries, runSession, summarize, sampleAfter, RULE } from './pairs-study';
+const M = 60_000, H = 60 * M;
+const raw = JSON.parse(readFileSync('public/bot-history/sora-mainnet-hourly-2026-03-01.json', 'utf8'));
+async function main() {
+  const archive = parseQuantArchive(raw); const market = archive.markets.find((m) => m.asset.symbol === 'DAI')!;
+  const candidate = studioCandidate(normalizeStudioState({ recipe: STUDIO_SMART_RECIPE, values: { amount: 2 } }));
+  const key = `0x020006${'0'.repeat(58)}`;
+  const base = raw.rows.map((r: any) => ({ height: r.blockHeight, hash: '', timestamp: r.stateTimestamp, denominator: '', pools: { 'XOR/DAI': r.pools[key] } }));
+  const heights = new Map(raw.rows.map((r: any) => [r.timestamp, r.blockHeight]));
+  const rows = loadRows(['development-before', 'development-dips', 'development-follow', 'development-kusd', 'development-old']) as any[];
+  const have = new Set(rows.map((r) => r.height)); const need = new Set<number>(); let bad = 0;
+  const s = buildSeries([...new Map([...base, ...rows].map((r: any) => [r.height, r])).values()].sort((a: any, b: any) => a.timestamp - b.timestamp) as any, 'XOR/DAI');
+  // Minute 15 stands for the quote one minute after the close, minute 30 for the fill a minute after that.
+  const pools = { get(at: number): any {
+    const hour = Math.floor(at / H) * H, minute = (at - hour) / M;
+    if (!minute) { const p = market.timestamps.indexOf(hour); return p < 0 ? undefined : [market.xorReserves[p], market.tokenReserves[p]]; }
+    const quote = sampleAfter(s.samples, hour + M)!; const hit = minute === 15 ? quote : sampleAfter(s.samples, quote.at + M)!;
+    // Without its own block yet, an hour trades at the close, and the block is fetched before the next round.
+    if (hit.at - hour > 10 * M) { const p = market.timestamps.indexOf(hour); return [market.xorReserves[p], market.tokenReserves[p]]; }
+    return [hit.xor, hit.token];
+  } };
+  const costs = { networkFeeXor: '0.10002', sellNetworkFeeXor: '0.10002', swapFeePercent: '0.6', sellSwapFeePercent: '0.6', slippagePercent: '0.5' };
+  const n = market.timestamps.length;
+  const old = (step: number, clock: object) => { const out: number[] = []; let trades = 0; for (let f = 168; f + 336 <= n; f += step) { const r = replayQuantCandidate(market, candidate, f, f + 336, costs, undefined, { production: { grantHours: 336, ...clock } } as any); out.push(Number(r.equity.at(-1)!.value) - 10); trades += r.trades; if ('pools' in clock) for (const x of r.fills) { const hour = Math.floor((x.decisionAt ?? x.timestamp) / H) * H; const q = sampleAfter(s.samples, hour + M)!; const e = sampleAfter(s.samples, q.at + M)!; if (e.at - hour > 10 * M) { bad++; const h = heights.get(hour) as number; for (const k of [10, 20, 30, 40]) if (h && !have.has(h + k)) need.add(h + k); } } } return { out, trades }; };
+  const show = (l: string, { out, trades }: { out: number[]; trades: number }) => { const x = [...out].sort((a, b) => a - b); console.log(l.padEnd(34), 'n', x.length, 'mean', (x.reduce((a, b) => a + b, 0) / x.length).toFixed(3), 'med', x[(x.length - 1) >> 1].toFixed(2), 'worst', x[0].toFixed(2), 'down', x.filter((v) => v < -0.001).length, 'trades', trades); };
+  const mine = (step: number, o: object) => { const r = []; for (let i = 168; i + 336 <= s.hours.length; i += step) r.push(runSession(s, i, { ...RULE, ...o })); const q = summarize(r); return { out: r.map((x) => Number(x.result) / 1e18), trades: q.buys + q.sales }; };
+  for (const step of [336, 24]) {
+    show(`v22 at the close, every ${step}h`, old(step, { quoteMinute: 0 }));
+    show(`pair at the close, every ${step}h`, mine(step, { quoteMs: -15_000, fillMs: 0 }));
+    show(`v22 1+1 min, every ${step}h`, old(step, { quoteMinute: 15, inclusionMinutes: 15, pools }));
+    show(`pair 1+1 min, every ${step}h`, mine(step, {}));
+  }
+  writeFileSync('<scratch>/pairs/need6.json', JSON.stringify([...need].sort((a, b) => a - b))); console.log('late', bad, 'need', need.size);
+}
+main().catch((e) => { console.error(e); process.exit(1); });

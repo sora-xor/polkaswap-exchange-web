@@ -1,0 +1,5138 @@
+[
+  {
+    "scenario": "direct",
+    "daily": false,
+    "scheduled": 14,
+    "refused": 4,
+    "summary": {
+      "wait": {
+        "cashXor": "1.869777922546634348",
+        "closedXor": "1.869777922546634348",
+        "openXor": "0",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 24,
+        "failures": 0,
+        "idle": 4,
+        "firstFailures": 0,
+        "firstQuoteHours": 6,
+        "feeOnly": 0,
+        "unsold": 0,
+        "profitable": 6,
+        "worstDrawdownBps": 421
+      },
+      "now": {
+        "cashXor": "2.366659763340287093",
+        "closedXor": "3.646602250929994419",
+        "openXor": "-1.279942487589707326",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 33,
+        "failures": 0,
+        "idle": 2,
+        "firstFailures": 0,
+        "firstQuoteHours": 8,
+        "feeOnly": 0,
+        "unsold": 1,
+        "profitable": 7,
+        "worstDrawdownBps": 634
+      },
+      "hour": {
+        "cashXor": "1.87137176698723197",
+        "closedXor": "1.87137176698723197",
+        "openXor": "0",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 20,
+        "failures": 0,
+        "idle": 6,
+        "firstFailures": 0,
+        "firstQuoteHours": 4,
+        "feeOnly": 0,
+        "unsold": 0,
+        "profitable": 4,
+        "worstDrawdownBps": 304
+      },
+      "recheck": {
+        "cashXor": "3.017514718393309469",
+        "closedXor": "3.017514718393309469",
+        "openXor": "0",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 28,
+        "failures": 0,
+        "idle": 3,
+        "firstFailures": 0,
+        "firstQuoteHours": 7,
+        "feeOnly": 0,
+        "unsold": 0,
+        "profitable": 7,
+        "worstDrawdownBps": 421
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "wait",
+        "candidate": "now",
+        "delta": {
+          "accounts": 10,
+          "better": 3,
+          "worse": 3,
+          "cashDeltaXor": "0.496881840793652745",
+          "closedCashDeltaXor": "1.776824328383360071",
+          "unfinishedCashDeltaXor": "-1.279942487589707326",
+          "feeOnlyDelta": 0,
+          "fillDelta": 9,
+          "failureDelta": 0,
+          "idleDelta": -2,
+          "unsoldDelta": 1
+        },
+        "gained": {
+          "accounts": 2,
+          "profitable": 2,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "1.569702384883777002",
+          "quoteHours": 2,
+          "profitableQuoteHours": 2,
+          "profitableExitHours": 3
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 12,
+          "negative": 1,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.659897810426302605",
+            "fillDelta": 5,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.833250318608151718",
+            "fillDelta": 10,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 17,
+          "negative": 2,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.659897810426302605",
+            "fillDelta": 5,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-23T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.833250318608151718",
+            "fillDelta": 10,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 10,
+          "better": 1,
+          "worse": 2,
+          "cashDeltaXor": "0.001593844440597622",
+          "closedCashDeltaXor": "0.001593844440597622",
+          "unfinishedCashDeltaXor": "0",
+          "feeOnlyDelta": 0,
+          "fillDelta": -4,
+          "failureDelta": 0,
+          "idleDelta": 2,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 2,
+          "profitable": 2,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0.075097955287578151",
+          "quoteHours": 2,
+          "profitableQuoteHours": 2,
+          "profitableExitHours": 2
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 6,
+          "negative": 2,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-06-03T02:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.075097955287578151",
+            "fillDelta": -4,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.058019834665389269",
+            "fillDelta": -2,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 8,
+          "negative": 5,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-06-04T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.075097955287578151",
+            "fillDelta": -4,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-23T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.058019834665389269",
+            "fillDelta": -2,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 10,
+          "better": 2,
+          "worse": 4,
+          "cashDeltaXor": "-0.495287996353055123",
+          "closedCashDeltaXor": "-1.775230483942762449",
+          "unfinishedCashDeltaXor": "1.279942487589707326",
+          "feeOnlyDelta": 0,
+          "fillDelta": -13,
+          "failureDelta": 0,
+          "idleDelta": 4,
+          "unsoldDelta": -1
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 4,
+          "profitable": 3,
+          "feeOnly": 0,
+          "unsold": 1,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0.299389006983575951",
+          "quoteHours": 4,
+          "profitableQuoteHours": 3,
+          "profitableExitHours": 4
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 1,
+          "negative": 11,
+          "tied": 0,
+          "hours": 12,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-1.775230483942762449",
+            "fillDelta": -12,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.661491654866900227",
+            "fillDelta": -9,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 2,
+          "negative": 16,
+          "tied": 0,
+          "hours": 18,
+          "minimum": {
+            "hourUtc": "2026-06-04T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.585480560157527932",
+            "fillDelta": -13,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.661491654866900227",
+            "fillDelta": -9,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 1,
+          "worse": 1,
+          "cashDeltaXor": "1.147736795846675121",
+          "closedCashDeltaXor": "1.147736795846675121",
+          "unfinishedCashDeltaXor": "0",
+          "feeOnlyDelta": 0,
+          "fillDelta": 4,
+          "failureDelta": 0,
+          "idleDelta": -1,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 1,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "1.15677965121995535",
+          "quoteHours": 1,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 2
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 8,
+          "negative": 1,
+          "tied": 0,
+          "hours": 9,
+          "minimum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.009042855373280229",
+            "fillDelta": 0,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-08-03T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.15677965121995535",
+            "fillDelta": 4,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 13,
+          "negative": 2,
+          "tied": 0,
+          "hours": 15,
+          "minimum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.009042855373280229",
+            "fillDelta": 0,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-08-04T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.15677965121995535",
+            "fillDelta": 4,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 2,
+          "worse": 2,
+          "cashDeltaXor": "0.650854955053022376",
+          "closedCashDeltaXor": "-0.62908753253668495",
+          "unfinishedCashDeltaXor": "1.279942487589707326",
+          "feeOnlyDelta": 0,
+          "fillDelta": -5,
+          "failureDelta": 0,
+          "idleDelta": 1,
+          "unsoldDelta": -1
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 1,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0.412922733663821652",
+          "quoteHours": 1,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 9,
+          "negative": 2,
+          "tied": 0,
+          "hours": 11,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.685513522761476597",
+            "fillDelta": -6,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-09-03T18:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.063777688716844028",
+            "fillDelta": -3,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 17,
+          "negative": 1,
+          "tied": 0,
+          "hours": 18,
+          "minimum": {
+            "hourUtc": "2026-07-23T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.685513522761476597",
+            "fillDelta": -6,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-09-04T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.063777688716844028",
+            "fillDelta": -3,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "hour",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 3,
+          "worse": 1,
+          "cashDeltaXor": "1.146142951406077499",
+          "closedCashDeltaXor": "1.146142951406077499",
+          "unfinishedCashDeltaXor": "0",
+          "feeOnlyDelta": 0,
+          "fillDelta": 8,
+          "failureDelta": 0,
+          "idleDelta": -3,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 3,
+          "profitable": 3,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "1.222834751134253272",
+          "quoteHours": 3,
+          "profitableQuoteHours": 3,
+          "profitableExitHours": 4
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 9,
+          "negative": 1,
+          "tied": 0,
+          "hours": 10,
+          "minimum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.010636699813877851",
+            "fillDelta": 4,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T02:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.222834751134253272",
+            "fillDelta": 8,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 13,
+          "negative": 2,
+          "tied": 0,
+          "hours": 15,
+          "minimum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.010636699813877851",
+            "fillDelta": 4,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-04T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "1.222834751134253272",
+            "fillDelta": 8,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "direct",
+    "daily": true,
+    "scheduled": 177,
+    "refused": 60,
+    "summary": {
+      "wait": {
+        "cashXor": "20.699324138988905929",
+        "closedXor": "20.699324138988905929",
+        "openXor": "0",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 264,
+        "failures": 0,
+        "idle": 52,
+        "firstFailures": 0,
+        "firstQuoteHours": 15,
+        "feeOnly": 0,
+        "unsold": 0,
+        "profitable": 65,
+        "worstDrawdownBps": 421
+      },
+      "now": {
+        "cashXor": "33.657520801045603707",
+        "closedXor": "41.337175726583847663",
+        "openXor": "-7.679654925538243956",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 392,
+        "failures": 0,
+        "idle": 18,
+        "firstFailures": 0,
+        "firstQuoteHours": 30,
+        "feeOnly": 0,
+        "unsold": 6,
+        "profitable": 86,
+        "worstDrawdownBps": 634
+      },
+      "hour": {
+        "cashXor": "15.744430004066523321",
+        "closedXor": "15.744430004066523321",
+        "openXor": "0",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 216,
+        "failures": 0,
+        "idle": 58,
+        "firstFailures": 0,
+        "firstQuoteHours": 15,
+        "feeOnly": 0,
+        "unsold": 0,
+        "profitable": 54,
+        "worstDrawdownBps": 476
+      },
+      "recheck": {
+        "cashXor": "31.651716310290239917",
+        "closedXor": "31.651716310290239917",
+        "openXor": "0",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 334,
+        "failures": 0,
+        "idle": 35,
+        "firstFailures": 0,
+        "firstQuoteHours": 25,
+        "feeOnly": 0,
+        "unsold": 0,
+        "profitable": 78,
+        "worstDrawdownBps": 475
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "wait",
+        "candidate": "now",
+        "delta": {
+          "accounts": 117,
+          "better": 50,
+          "worse": 18,
+          "cashDeltaXor": "12.958196662056697778",
+          "closedCashDeltaXor": "20.637851587594941734",
+          "unfinishedCashDeltaXor": "-7.679654925538243956",
+          "feeOnlyDelta": 0,
+          "fillDelta": 128,
+          "failureDelta": 0,
+          "idleDelta": -34,
+          "unsoldDelta": 6
+        },
+        "gained": {
+          "accounts": 34,
+          "profitable": 32,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "19.383511645816797114",
+          "quoteHours": 9,
+          "profitableQuoteHours": 7,
+          "profitableExitHours": 15
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 37,
+          "negative": 0,
+          "tied": 0,
+          "hours": 37,
+          "minimum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "2.326418885584995316",
+            "fillDelta": 86,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "23.484953619608334361",
+            "fillDelta": 164,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 51,
+          "negative": 0,
+          "tied": 0,
+          "hours": 51,
+          "minimum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "2.326418885584995316",
+            "fillDelta": 86,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-23T12:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "23.484953619608334361",
+            "fillDelta": 164,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 117,
+          "better": 19,
+          "worse": 28,
+          "cashDeltaXor": "-4.954894134922382608",
+          "closedCashDeltaXor": "-4.954894134922382608",
+          "unfinishedCashDeltaXor": "0",
+          "feeOnlyDelta": 0,
+          "fillDelta": -48,
+          "failureDelta": 0,
+          "idleDelta": 6,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 8,
+          "profitable": 6,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "0.383497160402396317",
+          "quoteHours": 5,
+          "profitableQuoteHours": 3,
+          "profitableExitHours": 3
+        },
+        "lost": {
+          "accounts": 14,
+          "profitable": 14,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "2.951174479517240082",
+          "quoteHours": 4,
+          "profitableQuoteHours": 4,
+          "profitableExitHours": 7
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 27,
+          "tied": 0,
+          "hours": 27,
+          "minimum": {
+            "hourUtc": "2026-07-02T21:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-5.59778712116591502",
+            "fillDelta": -60,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T07:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-2.422510188729412711",
+            "fillDelta": -10,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 33,
+          "tied": 0,
+          "hours": 33,
+          "minimum": {
+            "hourUtc": "2026-07-03T10:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "-5.841191175632654437",
+            "fillDelta": -64,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-23T12:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-2.422510188729412711",
+            "fillDelta": -10,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 117,
+          "better": 15,
+          "worse": 60,
+          "cashDeltaXor": "-17.913090796979080386",
+          "closedCashDeltaXor": "-25.592745722517324342",
+          "unfinishedCashDeltaXor": "7.679654925538243956",
+          "feeOnlyDelta": 0,
+          "fillDelta": -176,
+          "failureDelta": 0,
+          "idleDelta": 40,
+          "unsoldDelta": -6
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 40,
+          "profitable": 39,
+          "feeOnly": 0,
+          "unsold": 1,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "20.547317729011702547",
+          "quoteHours": 8,
+          "profitableQuoteHours": 7,
+          "profitableExitHours": 19
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 45,
+          "tied": 0,
+          "hours": 45,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-26.457888623606425164",
+            "fillDelta": -182,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-7.281313020507377924",
+            "fillDelta": -134,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 52,
+          "tied": 0,
+          "hours": 52,
+          "minimum": {
+            "hourUtc": "2026-07-26T21:00:00.000Z",
+            "removed": 6,
+            "scheduled": 171,
+            "cashDeltaXor": "-23.663616514164855101",
+            "fillDelta": -180,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-7.281313020507377924",
+            "fillDelta": -134,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 24,
+          "worse": 6,
+          "cashDeltaXor": "10.952392171301333988",
+          "closedCashDeltaXor": "10.952392171301333988",
+          "unfinishedCashDeltaXor": "0",
+          "feeOnlyDelta": 0,
+          "fillDelta": 70,
+          "failureDelta": 0,
+          "idleDelta": -17,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 18,
+          "profitable": 16,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "11.026362824910307424",
+          "quoteHours": 7,
+          "profitableQuoteHours": 5,
+          "profitableExitHours": 6
+        },
+        "lost": {
+          "accounts": 1,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0.603763084109327175",
+          "quoteHours": 1,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 2
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 30,
+          "negative": 0,
+          "tied": 0,
+          "hours": 30,
+          "minimum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.320614394829631526",
+            "fillDelta": 28,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-13T01:00:00.000Z",
+            "removed": 5,
+            "scheduled": 172,
+            "cashDeltaXor": "11.469990800555391033",
+            "fillDelta": 70,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 36,
+          "negative": 0,
+          "tied": 0,
+          "hours": 36,
+          "minimum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.320614394829631526",
+            "fillDelta": 28,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-20T00:00:00.000Z",
+            "removed": 1,
+            "scheduled": 176,
+            "cashDeltaXor": "11.556155255410661163",
+            "fillDelta": 74,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 13,
+          "worse": 31,
+          "cashDeltaXor": "-2.00580449075536379",
+          "closedCashDeltaXor": "-9.685459416293607746",
+          "unfinishedCashDeltaXor": "7.679654925538243956",
+          "feeOnlyDelta": 0,
+          "fillDelta": -58,
+          "failureDelta": 0,
+          "idleDelta": 17,
+          "unsoldDelta": -6
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 17,
+          "profitable": 17,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "8.15090439739538566",
+          "quoteHours": 4,
+          "profitableQuoteHours": 4,
+          "profitableExitHours": 12
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 3,
+          "negative": 31,
+          "tied": 0,
+          "hours": 34,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-12.532561448307000373",
+            "fillDelta": -94,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-09-03T18:00:00.000Z",
+            "removed": 12,
+            "scheduled": 165,
+            "cashDeltaXor": "4.291180421719458583",
+            "fillDelta": -16,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 7,
+          "negative": 42,
+          "tied": 0,
+          "hours": 49,
+          "minimum": {
+            "hourUtc": "2026-07-23T12:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-12.532561448307000373",
+            "fillDelta": -94,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-05-30T14:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "2.439618595917698548",
+            "fillDelta": -28,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      },
+      {
+        "baseline": "hour",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 39,
+          "worse": 11,
+          "cashDeltaXor": "15.907286306223716596",
+          "closedCashDeltaXor": "15.907286306223716596",
+          "unfinishedCashDeltaXor": "0",
+          "feeOnlyDelta": 0,
+          "fillDelta": 118,
+          "failureDelta": 0,
+          "idleDelta": -23,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 23,
+          "profitable": 23,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "13.197025304701502834",
+          "quoteHours": 6,
+          "profitableQuoteHours": 6,
+          "profitableExitHours": 10
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 0,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 37,
+          "negative": 0,
+          "tied": 0,
+          "hours": 37,
+          "minimum": {
+            "hourUtc": "2026-06-19T20:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "5.275508529752014134",
+            "fillDelta": 76,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-04T05:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "16.519701123668237371",
+            "fillDelta": 118,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 36,
+          "negative": 0,
+          "tied": 0,
+          "hours": 36,
+          "minimum": {
+            "hourUtc": "2026-06-20T13:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "5.275508529752014134",
+            "fillDelta": 76,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-04T14:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "16.519701123668237371",
+            "fillDelta": 118,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 0,
+          "tied": 0,
+          "hours": 0,
+          "minimum": null,
+          "maximum": null
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "daily": false,
+    "scheduled": 14,
+    "refused": 4,
+    "summary": {
+      "wait": {
+        "cashXor": "-0.766776706063869121",
+        "closedXor": "0.558285131705252857",
+        "openXor": "-1.225041225179414652",
+        "feeOnlyXor": "-0.100020612589707326",
+        "trailingFeesXor": "0",
+        "fills": 9,
+        "failures": 3,
+        "idle": 4,
+        "firstFailures": 1,
+        "firstQuoteHours": 6,
+        "feeOnly": 1,
+        "unsold": 1,
+        "profitable": 4,
+        "worstDrawdownBps": 593
+      },
+      "now": {
+        "cashXor": "-1.361784383162750149",
+        "closedXor": "0.245839292375493807",
+        "openXor": "-1.207541225179414652",
+        "feeOnlyXor": "-0.400082450358829304",
+        "trailingFeesXor": "0",
+        "fills": 9,
+        "failures": 7,
+        "idle": 2,
+        "firstFailures": 3,
+        "firstQuoteHours": 8,
+        "feeOnly": 3,
+        "unsold": 1,
+        "profitable": 3,
+        "worstDrawdownBps": 700
+      },
+      "hour": {
+        "cashXor": "-1.418056668159068077",
+        "closedXor": "0.007025782199761227",
+        "openXor": "-1.225041225179414652",
+        "feeOnlyXor": "-0.200041225179414652",
+        "trailingFeesXor": "0",
+        "fills": 3,
+        "failures": 4,
+        "idle": 6,
+        "firstFailures": 2,
+        "firstQuoteHours": 4,
+        "feeOnly": 2,
+        "unsold": 1,
+        "profitable": 1,
+        "worstDrawdownBps": 593
+      },
+      "recheck": {
+        "cashXor": "-0.666756093474161795",
+        "closedXor": "0.558285131705252857",
+        "openXor": "-1.225041225179414652",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 9,
+        "failures": 2,
+        "idle": 5,
+        "firstFailures": 0,
+        "firstQuoteHours": 5,
+        "feeOnly": 0,
+        "unsold": 1,
+        "profitable": 4,
+        "worstDrawdownBps": 593
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "wait",
+        "candidate": "now",
+        "delta": {
+          "accounts": 10,
+          "better": 2,
+          "worse": 5,
+          "cashDeltaXor": "-0.595007677098881028",
+          "closedCashDeltaXor": "-0.31244583932975905",
+          "unfinishedCashDeltaXor": "-0.282561837769121978",
+          "feeOnlyDelta": 2,
+          "fillDelta": 0,
+          "failureDelta": 4,
+          "idleDelta": -2,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 2,
+          "profitable": 0,
+          "feeOnly": 2,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.200041225179414652",
+          "quoteHours": 2,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          }
+        },
+        "paidSales": {
+          "common": 2,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 13,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-08-03T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.731576710872213656",
+            "fillDelta": -2,
+            "failureDelta": 5
+          },
+          "maximum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.313218054251330668",
+            "fillDelta": 0,
+            "failureDelta": 3
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 6,
+          "tied": 0,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-08-04T18:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.731576710872213656",
+            "fillDelta": -2,
+            "failureDelta": 5
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T18:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.313218054251330668",
+            "fillDelta": 0,
+            "failureDelta": 3
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 8,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.731576710872213656",
+            "fillDelta": -2,
+            "failureDelta": 5
+          },
+          "maximum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.313218054251330668",
+            "fillDelta": 0,
+            "failureDelta": 3
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 10,
+          "better": 1,
+          "worse": 3,
+          "cashDeltaXor": "-0.651279962095198956",
+          "closedCashDeltaXor": "-0.55125934950549163",
+          "unfinishedCashDeltaXor": "-0.100020612589707326",
+          "feeOnlyDelta": 1,
+          "fillDelta": -6,
+          "failureDelta": 1,
+          "idleDelta": 2,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 2,
+          "profitable": 1,
+          "feeOnly": 1,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.078242541964495938",
+          "quoteHours": 2,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          }
+        },
+        "paidSales": {
+          "common": 2,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 8,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-08-03T16:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.751300574684906282",
+            "fillDelta": -6,
+            "failureDelta": 2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.084705590417284861",
+            "fillDelta": -4,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 4,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-09-14T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.651279962095198956",
+            "fillDelta": -6,
+            "failureDelta": 1
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.084705590417284861",
+            "fillDelta": -4,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 5,
+          "tied": 0,
+          "hours": 5,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.751300574684906282",
+            "fillDelta": -6,
+            "failureDelta": 2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T09:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.084705590417284861",
+            "fillDelta": -4,
+            "failureDelta": 0
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 10,
+          "better": 5,
+          "worse": 3,
+          "cashDeltaXor": "-0.056272284996317928",
+          "closedCashDeltaXor": "-0.23881351017573258",
+          "unfinishedCashDeltaXor": "0.182541225179414652",
+          "feeOnlyDelta": -1,
+          "fillDelta": -6,
+          "failureDelta": -3,
+          "idleDelta": 4,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 4,
+          "profitable": 1,
+          "feeOnly": 2,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 1,
+          "cashXor": "-0.423504356218128322",
+          "quoteHours": 4,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 1,
+          "removed": {
+            "count": 3,
+            "feesXor": "0.300061837769121978",
+            "distinctHours": 3
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "paidSales": {
+          "common": 2,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 2,
+          "negative": 10,
+          "tied": 0,
+          "hours": 12,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.3162838372186569",
+            "fillDelta": -4,
+            "failureDelta": -2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.510302086681596167",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        },
+        "omitSale": {
+          "positive": 1,
+          "negative": 3,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-07-25T22:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.3162838372186569",
+            "fillDelta": -4,
+            "failureDelta": -2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.510302086681596167",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 1,
+          "negative": 7,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.3162838372186569",
+            "fillDelta": -4,
+            "failureDelta": -2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T09:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.510302086681596167",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 1,
+          "worse": 0,
+          "cashDeltaXor": "0.100020612589707326",
+          "closedCashDeltaXor": "0",
+          "unfinishedCashDeltaXor": "0.100020612589707326",
+          "feeOnlyDelta": -1,
+          "fillDelta": 0,
+          "failureDelta": -1,
+          "idleDelta": 1,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 1,
+          "profitable": 0,
+          "feeOnly": 1,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.100020612589707326",
+          "quoteHours": 1,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 2,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 5,
+          "negative": 0,
+          "tied": 1,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-08-03T16:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0",
+            "fillDelta": 0,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T02:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        },
+        "omitSale": {
+          "positive": 4,
+          "negative": 0,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-06-03T08:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T08:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 2,
+          "negative": 0,
+          "tied": 1,
+          "hours": 3,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0",
+            "fillDelta": 0,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 5,
+          "worse": 2,
+          "cashDeltaXor": "0.695028289688588354",
+          "closedCashDeltaXor": "0.31244583932975905",
+          "unfinishedCashDeltaXor": "0.382582450358829304",
+          "feeOnlyDelta": -3,
+          "fillDelta": 0,
+          "failureDelta": -5,
+          "idleDelta": 3,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 3,
+          "profitable": 1,
+          "feeOnly": 2,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.16349280399578935",
+          "quoteHours": 3,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 2,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 12,
+          "negative": 0,
+          "tied": 0,
+          "hours": 12,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.413238666841037994",
+            "fillDelta": 0,
+            "failureDelta": -4
+          },
+          "maximum": {
+            "hourUtc": "2026-08-03T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.731576710872213656",
+            "fillDelta": 2,
+            "failureDelta": -5
+          }
+        },
+        "omitSale": {
+          "positive": 6,
+          "negative": 0,
+          "tied": 0,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-07-22T18:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.413238666841037994",
+            "fillDelta": 0,
+            "failureDelta": -4
+          },
+          "maximum": {
+            "hourUtc": "2026-08-04T18:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.731576710872213656",
+            "fillDelta": 2,
+            "failureDelta": -5
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 7,
+          "negative": 0,
+          "tied": 0,
+          "hours": 7,
+          "minimum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.413238666841037994",
+            "fillDelta": 0,
+            "failureDelta": -4
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.712528289688588354",
+            "fillDelta": 0,
+            "failureDelta": -5
+          }
+        }
+      },
+      {
+        "baseline": "hour",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 3,
+          "worse": 0,
+          "cashDeltaXor": "0.751300574684906282",
+          "closedCashDeltaXor": "0.55125934950549163",
+          "unfinishedCashDeltaXor": "0.200041225179414652",
+          "feeOnlyDelta": -2,
+          "fillDelta": 6,
+          "failureDelta": -2,
+          "idleDelta": -1,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 1,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0.021778070625211388",
+          "quoteHours": 1,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 2,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 7,
+          "negative": 0,
+          "tied": 0,
+          "hours": 7,
+          "minimum": {
+            "hourUtc": "2026-12-02T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.184726203006992187",
+            "fillDelta": 4,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-30T23:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.751300574684906282",
+            "fillDelta": 6,
+            "failureDelta": -2
+          }
+        },
+        "omitSale": {
+          "positive": 4,
+          "negative": 0,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.184726203006992187",
+            "fillDelta": 4,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-09-14T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.751300574684906282",
+            "fillDelta": 6,
+            "failureDelta": -2
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 4,
+          "negative": 0,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-12-02T09:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.184726203006992187",
+            "fillDelta": 4,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.751300574684906282",
+            "fillDelta": 6,
+            "failureDelta": -2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "scheduled": 177,
+    "refused": 60,
+    "summary": {
+      "wait": {
+        "cashXor": "-6.856784908579802191",
+        "closedXor": "5.268812856521710263",
+        "openXor": "-11.025371026614731868",
+        "feeOnlyXor": "-1.100226738486780586",
+        "trailingFeesXor": "0",
+        "fills": 93,
+        "failures": 24,
+        "idle": 55,
+        "firstFailures": 11,
+        "firstQuoteHours": 14,
+        "feeOnly": 11,
+        "unsold": 9,
+        "profitable": 42,
+        "worstDrawdownBps": 593
+      },
+      "now": {
+        "cashXor": "-17.446913734345459737",
+        "closedXor": "2.470031485600248321",
+        "openXor": "-14.015729077152975824",
+        "feeOnlyXor": "-5.901216142792732234",
+        "trailingFeesXor": "0",
+        "fills": 75,
+        "failures": 80,
+        "idle": 18,
+        "firstFailures": 56,
+        "firstQuoteHours": 32,
+        "feeOnly": 56,
+        "unsold": 11,
+        "profitable": 24,
+        "worstDrawdownBps": 700
+      },
+      "hour": {
+        "cashXor": "-14.342249757455270372",
+        "closedXor": "4.263517233722729994",
+        "openXor": "-17.305499027511805128",
+        "feeOnlyXor": "-1.300267963666195238",
+        "trailingFeesXor": "0",
+        "fills": 72,
+        "failures": 42,
+        "idle": 61,
+        "firstFailures": 23,
+        "firstQuoteHours": 12,
+        "feeOnly": 13,
+        "unsold": 14,
+        "profitable": 29,
+        "worstDrawdownBps": 665
+      },
+      "recheck": {
+        "cashXor": "-12.28720525680390048",
+        "closedXor": "5.2183349958873193",
+        "openXor": "-17.305499027511805128",
+        "feeOnlyXor": "-0.200041225179414652",
+        "trailingFeesXor": "0",
+        "fills": 98,
+        "failures": 21,
+        "idle": 59,
+        "firstFailures": 2,
+        "firstQuoteHours": 14,
+        "feeOnly": 2,
+        "unsold": 14,
+        "profitable": 42,
+        "worstDrawdownBps": 665
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "wait",
+        "candidate": "now",
+        "delta": {
+          "accounts": 117,
+          "better": 14,
+          "worse": 60,
+          "cashDeltaXor": "-10.590128825765657546",
+          "closedCashDeltaXor": "-2.798781370921461942",
+          "unfinishedCashDeltaXor": "-7.791347454844195604",
+          "feeOnlyDelta": 45,
+          "fillDelta": -18,
+          "failureDelta": 56,
+          "idleDelta": -37,
+          "unsoldDelta": 2
+        },
+        "gained": {
+          "accounts": 37,
+          "profitable": 0,
+          "feeOnly": 32,
+          "unsold": 3,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "-7.519333764110862767",
+          "quoteHours": 11,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 8,
+          "removed": {
+            "count": 3,
+            "feesXor": "0.300061837769121978",
+            "distinctHours": 3
+          },
+          "introduced": {
+            "count": 51,
+            "feesXor": "5.101051242075073626",
+            "distinctHours": 12
+          }
+        },
+        "paidSales": {
+          "common": 8,
+          "removed": {
+            "count": 5,
+            "feesXor": "0.50010306294853663",
+            "distinctHours": 2
+          },
+          "introduced": {
+            "count": 13,
+            "feesXor": "1.300267963666195238",
+            "distinctHours": 6
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 38,
+          "tied": 0,
+          "hours": 38,
+          "minimum": {
+            "hourUtc": "2026-06-30T23:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-14.070190663534779524",
+            "fillDelta": -15,
+            "failureDelta": 56
+          },
+          "maximum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-6.634860882702649991",
+            "fillDelta": -16,
+            "failureDelta": 48
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 20,
+          "tied": 0,
+          "hours": 20,
+          "minimum": {
+            "hourUtc": "2026-07-21T10:00:00.000Z",
+            "removed": 3,
+            "scheduled": 174,
+            "cashDeltaXor": "-10.785816004307081552",
+            "fillDelta": -18,
+            "failureDelta": 56
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T18:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-6.634860882702649991",
+            "fillDelta": -16,
+            "failureDelta": 48
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 23,
+          "tied": 0,
+          "hours": 23,
+          "minimum": {
+            "hourUtc": "2026-06-24T10:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-12.640128825765657546",
+            "fillDelta": -16,
+            "failureDelta": 54
+          },
+          "maximum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 6,
+            "scheduled": 171,
+            "cashDeltaXor": "-6.439173704161225985",
+            "fillDelta": -16,
+            "failureDelta": 48
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 117,
+          "better": 22,
+          "worse": 19,
+          "cashDeltaXor": "-7.485464848875468181",
+          "closedCashDeltaXor": "-1.005295622798980269",
+          "unfinishedCashDeltaXor": "-6.480169226076487912",
+          "feeOnlyDelta": 2,
+          "fillDelta": -21,
+          "failureDelta": 18,
+          "idleDelta": 6,
+          "unsoldDelta": 5
+        },
+        "gained": {
+          "accounts": 6,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 5,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-6.273102218697312033",
+          "quoteHours": 3,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "lost": {
+          "accounts": 12,
+          "profitable": 2,
+          "feeOnly": 10,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.915500535479788399",
+          "quoteHours": 4,
+          "profitableQuoteHours": 2,
+          "profitableExitHours": 2
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 11,
+            "feesXor": "1.100226738486780586",
+            "distinctHours": 3
+          },
+          "introduced": {
+            "count": 23,
+            "feesXor": "2.300474089563268498",
+            "distinctHours": 4
+          }
+        },
+        "paidSales": {
+          "common": 13,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 6,
+            "feesXor": "0.600123675538243956",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 24,
+          "tied": 0,
+          "hours": 24,
+          "minimum": {
+            "hourUtc": "2026-08-03T16:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-8.385650362182834115",
+            "fillDelta": -21,
+            "failureDelta": 27
+          },
+          "maximum": {
+            "hourUtc": "2026-07-02T21:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-2.585299948157809573",
+            "fillDelta": -25,
+            "failureDelta": 14
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 12,
+          "tied": 0,
+          "hours": 12,
+          "minimum": {
+            "hourUtc": "2026-07-22T18:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-7.758476132354309793",
+            "fillDelta": -19,
+            "failureDelta": 8
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T08:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-5.956004137647367517",
+            "fillDelta": -1,
+            "failureDelta": 9
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 10,
+          "tied": 0,
+          "hours": 10,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-8.385650362182834115",
+            "fillDelta": -21,
+            "failureDelta": 27
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "-1.205336847978394921",
+            "fillDelta": -26,
+            "failureDelta": 13
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 117,
+          "better": 61,
+          "worse": 22,
+          "cashDeltaXor": "3.104663976890189365",
+          "closedCashDeltaXor": "1.793485748122481673",
+          "unfinishedCashDeltaXor": "1.311178228767707692",
+          "feeOnlyDelta": -43,
+          "fillDelta": -3,
+          "failureDelta": -38,
+          "idleDelta": 43,
+          "unsoldDelta": 3
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 43,
+          "profitable": 1,
+          "feeOnly": 39,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 3,
+          "cashXor": "-4.632426882739283763",
+          "quoteHours": 11,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 3,
+          "removed": {
+            "count": 56,
+            "feesXor": "5.601154305023610256",
+            "distinctHours": 12
+          },
+          "introduced": {
+            "count": 20,
+            "feesXor": "2.00041225179414652",
+            "distinctHours": 4
+          }
+        },
+        "paidSales": {
+          "common": 11,
+          "removed": {
+            "count": 10,
+            "feesXor": "1.00020612589707326",
+            "distinctHours": 5
+          },
+          "introduced": {
+            "count": 8,
+            "feesXor": "0.800164900717658608",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 42,
+          "negative": 2,
+          "tied": 0,
+          "hours": 44,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-1.064657378830849202",
+            "fillDelta": -3,
+            "failureDelta": -38
+          },
+          "maximum": {
+            "hourUtc": "2026-06-24T09:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "7.604746427249018669",
+            "fillDelta": -7,
+            "failureDelta": -38
+          }
+        },
+        "omitSale": {
+          "positive": 20,
+          "negative": 1,
+          "tied": 0,
+          "hours": 21,
+          "minimum": {
+            "hourUtc": "2026-07-25T22:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-0.819425504269816029",
+            "fillDelta": -3,
+            "failureDelta": -40
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 8,
+            "scheduled": 169,
+            "cashDeltaXor": "3.67123834856810346",
+            "fillDelta": -1,
+            "failureDelta": -39
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 22,
+          "negative": 2,
+          "tied": 0,
+          "hours": 24,
+          "minimum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 6,
+            "scheduled": 171,
+            "cashDeltaXor": "-1.171907751141057308",
+            "fillDelta": -3,
+            "failureDelta": -35
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "8.854298289838725995",
+            "fillDelta": -8,
+            "failureDelta": -38
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 12,
+          "worse": 6,
+          "cashDeltaXor": "-5.430420348224098289",
+          "closedCashDeltaXor": "-0.050477860634390963",
+          "unfinishedCashDeltaXor": "-5.379942487589707326",
+          "feeOnlyDelta": -9,
+          "fillDelta": 5,
+          "failureDelta": -3,
+          "idleDelta": 4,
+          "unsoldDelta": 5
+        },
+        "gained": {
+          "accounts": 6,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 5,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-6.273102218697312033",
+          "quoteHours": 3,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "lost": {
+          "accounts": 10,
+          "profitable": 0,
+          "feeOnly": 10,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-1.00020612589707326",
+          "quoteHours": 2,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 1,
+          "removed": {
+            "count": 10,
+            "feesXor": "1.00020612589707326",
+            "distinctHours": 2
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "paidSales": {
+          "common": 13,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 6,
+            "feesXor": "0.600123675538243956",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 19,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-08-03T16:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-6.330605861531464223",
+            "fillDelta": 5,
+            "failureDelta": 6
+          },
+          "maximum": {
+            "hourUtc": "2026-07-02T21:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-0.530255447506439681",
+            "fillDelta": 1,
+            "failureDelta": -7
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 10,
+          "tied": 0,
+          "hours": 10,
+          "minimum": {
+            "hourUtc": "2026-07-31T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 176,
+            "cashDeltaXor": "-5.447367224030010861",
+            "fillDelta": 5,
+            "failureDelta": -3
+          },
+          "maximum": {
+            "hourUtc": "2026-07-25T18:00:00.000Z",
+            "removed": 1,
+            "scheduled": 176,
+            "cashDeltaXor": "-5.255949216994326201",
+            "fillDelta": 7,
+            "failureDelta": -4
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 1,
+          "negative": 6,
+          "tied": 0,
+          "hours": 7,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-6.330605861531464223",
+            "fillDelta": 5,
+            "failureDelta": 6
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "0.849707652672974971",
+            "fillDelta": 0,
+            "failureDelta": -8
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 65,
+          "worse": 20,
+          "cashDeltaXor": "5.159708477541559257",
+          "closedCashDeltaXor": "2.748303510287070979",
+          "unfinishedCashDeltaXor": "2.411404967254488278",
+          "feeOnlyDelta": -54,
+          "fillDelta": 23,
+          "failureDelta": -59,
+          "idleDelta": 41,
+          "unsoldDelta": 3
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 41,
+          "profitable": 1,
+          "feeOnly": 38,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "-4.272394717927237465",
+          "quoteHours": 10,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 59,
+            "feesXor": "5.901216142792732234",
+            "distinctHours": 13
+          },
+          "introduced": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          }
+        },
+        "paidSales": {
+          "common": 11,
+          "removed": {
+            "count": 10,
+            "feesXor": "1.00020612589707326",
+            "distinctHours": 5
+          },
+          "introduced": {
+            "count": 8,
+            "feesXor": "0.800164900717658608",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 41,
+          "negative": 0,
+          "tied": 0,
+          "hours": 41,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "1.204440534478551702",
+            "fillDelta": 21,
+            "failureDelta": -51
+          },
+          "maximum": {
+            "hourUtc": "2026-06-24T09:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "9.659790927900388561",
+            "fillDelta": 19,
+            "failureDelta": -59
+          }
+        },
+        "omitSale": {
+          "positive": 21,
+          "negative": 0,
+          "tied": 0,
+          "hours": 21,
+          "minimum": {
+            "hourUtc": "2026-07-22T18:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "1.204440534478551702",
+            "fillDelta": 21,
+            "failureDelta": -51
+          },
+          "maximum": {
+            "hourUtc": "2026-07-21T10:00:00.000Z",
+            "removed": 3,
+            "scheduled": 174,
+            "cashDeltaXor": "5.355395656082983263",
+            "fillDelta": 23,
+            "failureDelta": -59
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 23,
+          "negative": 0,
+          "tied": 0,
+          "hours": 23,
+          "minimum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 6,
+            "scheduled": 171,
+            "cashDeltaXor": "1.008753355937127696",
+            "fillDelta": 21,
+            "failureDelta": -51
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "10.909342790490095887",
+            "fillDelta": 18,
+            "failureDelta": -59
+          }
+        }
+      },
+      {
+        "baseline": "hour",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 13,
+          "worse": 10,
+          "cashDeltaXor": "2.055044500651369892",
+          "closedCashDeltaXor": "0.954817762164589306",
+          "unfinishedCashDeltaXor": "1.100226738486780586",
+          "feeOnlyDelta": -11,
+          "fillDelta": 26,
+          "failureDelta": -21,
+          "idleDelta": -2,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 2,
+          "profitable": 2,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0.084705590417284861",
+          "quoteHours": 2,
+          "profitableQuoteHours": 2,
+          "profitableExitHours": 2
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 1,
+          "removed": {
+            "count": 22,
+            "feesXor": "2.200453476973561172",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "paidSales": {
+          "common": 19,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 19,
+          "negative": 0,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-06-04T05:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.356490607991145956",
+            "fillDelta": 6,
+            "failureDelta": -11
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T21:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "2.349833854755422892",
+            "fillDelta": 26,
+            "failureDelta": -11
+          }
+        },
+        "omitSale": {
+          "positive": 10,
+          "negative": 0,
+          "tied": 0,
+          "hours": 10,
+          "minimum": {
+            "hourUtc": "2026-06-03T08:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.525583789423269228",
+            "fillDelta": 6,
+            "failureDelta": -12
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T18:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "2.328055784130211504",
+            "fillDelta": 24,
+            "failureDelta": -11
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 8,
+          "negative": 0,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-06-04T06:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.356490607991145956",
+            "fillDelta": 6,
+            "failureDelta": -11
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T22:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "2.349833854755422892",
+            "fillDelta": 26,
+            "failureDelta": -11
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "scheduled": 14,
+    "refused": 4,
+    "summary": {
+      "wait": {
+        "cashXor": "-0.688032928543728632",
+        "closedXor": "0.637028909225393346",
+        "openXor": "-1.225041225179414652",
+        "feeOnlyXor": "-0.100020612589707326",
+        "trailingFeesXor": "0",
+        "fills": 9,
+        "failures": 6,
+        "idle": 4,
+        "firstFailures": 1,
+        "firstQuoteHours": 6,
+        "feeOnly": 1,
+        "unsold": 1,
+        "profitable": 3,
+        "worstDrawdownBps": 666
+      },
+      "now": {
+        "cashXor": "-1.358347320849363959",
+        "closedXor": "0.249276354688879997",
+        "openXor": "-1.207541225179414652",
+        "feeOnlyXor": "-0.400082450358829304",
+        "trailingFeesXor": "0",
+        "fills": 9,
+        "failures": 6,
+        "idle": 2,
+        "firstFailures": 3,
+        "firstQuoteHours": 8,
+        "feeOnly": 3,
+        "unsold": 1,
+        "profitable": 3,
+        "worstDrawdownBps": 688
+      },
+      "hour": {
+        "cashXor": "-1.341414879722408974",
+        "closedXor": "0.08366757063642033",
+        "openXor": "-1.225041225179414652",
+        "feeOnlyXor": "-0.200041225179414652",
+        "trailingFeesXor": "0",
+        "fills": 3,
+        "failures": 3,
+        "idle": 6,
+        "firstFailures": 2,
+        "firstQuoteHours": 4,
+        "feeOnly": 2,
+        "unsold": 1,
+        "profitable": 1,
+        "worstDrawdownBps": 585
+      },
+      "recheck": {
+        "cashXor": "-0.588012315954021306",
+        "closedXor": "0.637028909225393346",
+        "openXor": "-1.225041225179414652",
+        "feeOnlyXor": "0",
+        "trailingFeesXor": "0",
+        "fills": 9,
+        "failures": 5,
+        "idle": 5,
+        "firstFailures": 0,
+        "firstQuoteHours": 5,
+        "feeOnly": 0,
+        "unsold": 1,
+        "profitable": 3,
+        "worstDrawdownBps": 666
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "wait",
+        "candidate": "now",
+        "delta": {
+          "accounts": 10,
+          "better": 2,
+          "worse": 5,
+          "cashDeltaXor": "-0.670314392305635327",
+          "closedCashDeltaXor": "-0.387752554536513349",
+          "unfinishedCashDeltaXor": "-0.282561837769121978",
+          "feeOnlyDelta": 2,
+          "fillDelta": 0,
+          "failureDelta": 0,
+          "idleDelta": -2,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 2,
+          "profitable": 0,
+          "feeOnly": 2,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.200041225179414652",
+          "quoteHours": 2,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          }
+        },
+        "paidSales": {
+          "common": 1,
+          "removed": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 13,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-08-03T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.776823989824071339",
+            "fillDelta": -2,
+            "failureDelta": 1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-02T23:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.155839131817865148",
+            "fillDelta": 2,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 6,
+          "tied": 0,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-08-05T05:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.776823989824071339",
+            "fillDelta": -2,
+            "failureDelta": 1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.155839131817865148",
+            "fillDelta": 2,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 11,
+          "tied": 0,
+          "hours": 11,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.776823989824071339",
+            "fillDelta": -2,
+            "failureDelta": 1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T00:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.155839131817865148",
+            "fillDelta": 2,
+            "failureDelta": 0
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 10,
+          "better": 2,
+          "worse": 2,
+          "cashDeltaXor": "-0.653381951178680342",
+          "closedCashDeltaXor": "-0.553361338588973016",
+          "unfinishedCashDeltaXor": "-0.100020612589707326",
+          "feeOnlyDelta": 1,
+          "fillDelta": -6,
+          "failureDelta": -3,
+          "idleDelta": 2,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 2,
+          "profitable": 0,
+          "feeOnly": 1,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 1,
+          "cashXor": "-0.303254518880677738",
+          "quoteHours": 2,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          }
+        },
+        "paidSales": {
+          "common": 1,
+          "removed": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 8,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-07-22T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.856615857469650754",
+            "fillDelta": -4,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.111200129017385115",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 4,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-07-25T21:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.856615857469650754",
+            "fillDelta": -4,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.111200129017385115",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 8,
+          "tied": 0,
+          "hours": 8,
+          "minimum": {
+            "hourUtc": "2026-07-23T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.856615857469650754",
+            "fillDelta": -4,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T09:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.111200129017385115",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 10,
+          "better": 5,
+          "worse": 3,
+          "cashDeltaXor": "0.016932441126954985",
+          "closedCashDeltaXor": "-0.165608784052459667",
+          "unfinishedCashDeltaXor": "0.182541225179414652",
+          "feeOnlyDelta": -1,
+          "fillDelta": -6,
+          "failureDelta": -3,
+          "idleDelta": 4,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 4,
+          "profitable": 1,
+          "feeOnly": 2,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 1,
+          "cashXor": "-0.473040834138129607",
+          "quoteHours": 4,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 1,
+          "removed": {
+            "count": 3,
+            "feesXor": "0.300061837769121978",
+            "distinctHours": 3
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "paidSales": {
+          "common": 1,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 7,
+          "negative": 5,
+          "tied": 0,
+          "hours": 12,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.262556152760488656",
+            "fillDelta": -4,
+            "failureDelta": -2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.559114263288250212",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        },
+        "omitSale": {
+          "positive": 3,
+          "negative": 1,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-07-25T23:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.262556152760488656",
+            "fillDelta": -4,
+            "failureDelta": -2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.559114263288250212",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 2,
+          "negative": 5,
+          "tied": 0,
+          "hours": 7,
+          "minimum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "-0.262556152760488656",
+            "fillDelta": -4,
+            "failureDelta": -2
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T09:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.559114263288250212",
+            "fillDelta": -4,
+            "failureDelta": -4
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 1,
+          "worse": 0,
+          "cashDeltaXor": "0.100020612589707326",
+          "closedCashDeltaXor": "0",
+          "unfinishedCashDeltaXor": "0.100020612589707326",
+          "feeOnlyDelta": -1,
+          "fillDelta": 0,
+          "failureDelta": -1,
+          "idleDelta": 1,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 1,
+          "profitable": 0,
+          "feeOnly": 1,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.100020612589707326",
+          "quoteHours": 1,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 5,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 5,
+          "negative": 0,
+          "tied": 1,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-08-03T16:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0",
+            "fillDelta": 0,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T02:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        },
+        "omitSale": {
+          "positive": 4,
+          "negative": 0,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 5,
+          "negative": 0,
+          "tied": 1,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0",
+            "fillDelta": 0,
+            "failureDelta": 0
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T11:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.100020612589707326",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 5,
+          "worse": 2,
+          "cashDeltaXor": "0.770335004895342653",
+          "closedCashDeltaXor": "0.387752554536513349",
+          "unfinishedCashDeltaXor": "0.382582450358829304",
+          "feeOnlyDelta": -3,
+          "fillDelta": 0,
+          "failureDelta": -1,
+          "idleDelta": 3,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 3,
+          "profitable": 1,
+          "feeOnly": 2,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-0.193552240250685966",
+          "quoteHours": 3,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 1,
+          "removed": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          },
+          "introduced": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 12,
+          "negative": 0,
+          "tied": 0,
+          "hours": 12,
+          "minimum": {
+            "hourUtc": "2026-06-02T23:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.255859744407572474",
+            "fillDelta": -2,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-06-30T22:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.787835004895342653",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        },
+        "omitSale": {
+          "positive": 6,
+          "negative": 0,
+          "tied": 0,
+          "hours": 6,
+          "minimum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.255859744407572474",
+            "fillDelta": -2,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-08-05T05:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.776823989824071339",
+            "fillDelta": 2,
+            "failureDelta": -1
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 10,
+          "negative": 0,
+          "tied": 0,
+          "hours": 10,
+          "minimum": {
+            "hourUtc": "2026-06-03T00:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.255859744407572474",
+            "fillDelta": -2,
+            "failureDelta": -1
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.787835004895342653",
+            "fillDelta": 0,
+            "failureDelta": -1
+          }
+        }
+      },
+      {
+        "baseline": "hour",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 10,
+          "better": 2,
+          "worse": 1,
+          "cashDeltaXor": "0.753402563768387668",
+          "closedCashDeltaXor": "0.553361338588973016",
+          "unfinishedCashDeltaXor": "0.200041225179414652",
+          "feeOnlyDelta": -2,
+          "fillDelta": 6,
+          "failureDelta": 2,
+          "idleDelta": -1,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 1,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 1,
+          "cashXor": "-0.203233906290970412",
+          "quoteHours": 1,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          },
+          "introduced": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          }
+        },
+        "paidSales": {
+          "common": 1,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 4,
+            "feesXor": "0.400082450358829304",
+            "distinctHours": 4
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 7,
+          "negative": 0,
+          "tied": 0,
+          "hours": 7,
+          "minimum": {
+            "hourUtc": "2026-12-02T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.211220741607092441",
+            "fillDelta": 4,
+            "failureDelta": 3
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T07:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.95663647005935808",
+            "fillDelta": 4,
+            "failureDelta": 0
+          }
+        },
+        "omitSale": {
+          "positive": 4,
+          "negative": 0,
+          "tied": 0,
+          "hours": 4,
+          "minimum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.211220741607092441",
+            "fillDelta": 4,
+            "failureDelta": 3
+          },
+          "maximum": {
+            "hourUtc": "2026-07-25T21:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.95663647005935808",
+            "fillDelta": 4,
+            "failureDelta": 0
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 7,
+          "negative": 0,
+          "tied": 0,
+          "hours": 7,
+          "minimum": {
+            "hourUtc": "2026-12-02T09:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.211220741607092441",
+            "fillDelta": 4,
+            "failureDelta": 3
+          },
+          "maximum": {
+            "hourUtc": "2026-07-23T13:00:00.000Z",
+            "removed": 1,
+            "scheduled": 13,
+            "cashDeltaXor": "0.95663647005935808",
+            "fillDelta": 4,
+            "failureDelta": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "scheduled": 177,
+    "refused": 60,
+    "summary": {
+      "wait": {
+        "cashXor": "-14.833891141228241699",
+        "closedXor": "5.931802050308587971",
+        "openXor": "-19.665466453050049084",
+        "feeOnlyXor": "-1.100226738486780586",
+        "trailingFeesXor": "0",
+        "fills": 87,
+        "failures": 68,
+        "idle": 55,
+        "firstFailures": 11,
+        "firstQuoteHours": 14,
+        "feeOnly": 11,
+        "unsold": 15,
+        "profitable": 30,
+        "worstDrawdownBps": 666
+      },
+      "now": {
+        "cashXor": "-22.338837612566204246",
+        "closedXor": "2.59785694514862579",
+        "openXor": "-19.035478414922097802",
+        "feeOnlyXor": "-5.901216142792732234",
+        "trailingFeesXor": "0",
+        "fills": 71,
+        "failures": 83,
+        "idle": 18,
+        "firstFailures": 56,
+        "firstQuoteHours": 32,
+        "feeOnly": 56,
+        "unsold": 15,
+        "profitable": 21,
+        "worstDrawdownBps": 688
+      },
+      "hour": {
+        "cashXor": "-18.906940198509402101",
+        "closedXor": "3.538654255437720243",
+        "openXor": "-21.145326490280927106",
+        "feeOnlyXor": "-1.300267963666195238",
+        "trailingFeesXor": "0",
+        "fills": 69,
+        "failures": 38,
+        "idle": 61,
+        "firstFailures": 23,
+        "firstQuoteHours": 12,
+        "feeOnly": 13,
+        "unsold": 17,
+        "profitable": 24,
+        "worstDrawdownBps": 655
+      },
+      "recheck": {
+        "cashXor": "-20.140352649823225195",
+        "closedXor": "6.005283029303311801",
+        "openXor": "-25.945594453947122344",
+        "feeOnlyXor": "-0.200041225179414652",
+        "trailingFeesXor": "0",
+        "fills": 92,
+        "failures": 63,
+        "idle": 59,
+        "firstFailures": 2,
+        "firstQuoteHours": 14,
+        "feeOnly": 2,
+        "unsold": 20,
+        "profitable": 30,
+        "worstDrawdownBps": 666
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "wait",
+        "candidate": "now",
+        "delta": {
+          "accounts": 117,
+          "better": 17,
+          "worse": 57,
+          "cashDeltaXor": "-7.504946471337962547",
+          "closedCashDeltaXor": "-3.333945105159962181",
+          "unfinishedCashDeltaXor": "-4.171001366178000366",
+          "feeOnlyDelta": 45,
+          "fillDelta": -16,
+          "failureDelta": 15,
+          "idleDelta": -37,
+          "unsoldDelta": 0
+        },
+        "gained": {
+          "accounts": 37,
+          "profitable": 0,
+          "feeOnly": 32,
+          "unsold": 3,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "-7.524039311598336442",
+          "quoteHours": 11,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 8,
+          "removed": {
+            "count": 3,
+            "feesXor": "0.300061837769121978",
+            "distinctHours": 3
+          },
+          "introduced": {
+            "count": 51,
+            "feesXor": "5.101051242075073626",
+            "distinctHours": 12
+          }
+        },
+        "paidSales": {
+          "common": 14,
+          "removed": {
+            "count": 43,
+            "feesXor": "4.300886341357415018",
+            "distinctHours": 9
+          },
+          "introduced": {
+            "count": 10,
+            "feesXor": "1.00020612589707326",
+            "distinctHours": 3
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 38,
+          "tied": 0,
+          "hours": 38,
+          "minimum": {
+            "hourUtc": "2026-06-30T23:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-10.985008309107084525",
+            "fillDelta": -13,
+            "failureDelta": 15
+          },
+          "maximum": {
+            "hourUtc": "2026-07-02T20:00:00.000Z",
+            "removed": 2,
+            "scheduled": 175,
+            "cashDeltaXor": "-5.068770270979133243",
+            "fillDelta": -18,
+            "failureDelta": 13
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 19,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-07-31T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 176,
+            "cashDeltaXor": "-7.657514624142147646",
+            "fillDelta": -18,
+            "failureDelta": 15
+          },
+          "maximum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-3.889247450384337745",
+            "fillDelta": 0,
+            "failureDelta": 20
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 0,
+          "negative": 27,
+          "tied": 0,
+          "hours": 27,
+          "minimum": {
+            "hourUtc": "2026-06-24T10:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-9.554946471337962547",
+            "fillDelta": -14,
+            "failureDelta": 13
+          },
+          "maximum": {
+            "hourUtc": "2026-06-03T11:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-5.439329900743167049",
+            "fillDelta": 1,
+            "failureDelta": 23
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 117,
+          "better": 24,
+          "worse": 17,
+          "cashDeltaXor": "-4.073049057281160402",
+          "closedCashDeltaXor": "-2.393147794870867728",
+          "unfinishedCashDeltaXor": "-1.679901262410292674",
+          "feeOnlyDelta": 2,
+          "fillDelta": -18,
+          "failureDelta": -30,
+          "idleDelta": 6,
+          "unsoldDelta": 2
+        },
+        "gained": {
+          "accounts": 6,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 5,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-6.19646043026065293",
+          "quoteHours": 3,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "lost": {
+          "accounts": 12,
+          "profitable": 0,
+          "feeOnly": 10,
+          "unsold": 1,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 1,
+          "cashXor": "-2.853543095136580302",
+          "quoteHours": 4,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 11,
+            "feesXor": "1.100226738486780586",
+            "distinctHours": 3
+          },
+          "introduced": {
+            "count": 23,
+            "feesXor": "2.300474089563268498",
+            "distinctHours": 4
+          }
+        },
+        "paidSales": {
+          "common": 9,
+          "removed": {
+            "count": 48,
+            "feesXor": "4.800989404305951648",
+            "distinctHours": 9
+          },
+          "introduced": {
+            "count": 6,
+            "feesXor": "0.600123675538243956",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 1,
+          "negative": 23,
+          "tied": 0,
+          "hours": 24,
+          "minimum": {
+            "hourUtc": "2026-07-22T07:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-8.136504613867748142",
+            "fillDelta": -18,
+            "failureDelta": -16
+          },
+          "maximum": {
+            "hourUtc": "2026-07-02T21:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "0.827115843436498206",
+            "fillDelta": -22,
+            "failureDelta": -34
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 13,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-07-25T23:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "-7.806731602075928791",
+            "fillDelta": -18,
+            "failureDelta": -18
+          },
+          "maximum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-0.342957226198594725",
+            "fillDelta": 0,
+            "failureDelta": -21
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 1,
+          "negative": 17,
+          "tied": 0,
+          "hours": 18,
+          "minimum": {
+            "hourUtc": "2026-07-23T21:00:00.000Z",
+            "removed": 12,
+            "scheduled": 165,
+            "cashDeltaXor": "-8.152836515137193255",
+            "fillDelta": -18,
+            "failureDelta": -16
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "2.207078943615912858",
+            "fillDelta": -23,
+            "failureDelta": -35
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "hour",
+        "delta": {
+          "accounts": 117,
+          "better": 61,
+          "worse": 22,
+          "cashDeltaXor": "3.431897414056802145",
+          "closedCashDeltaXor": "0.940797310289094453",
+          "unfinishedCashDeltaXor": "2.491100103767707692",
+          "feeOnlyDelta": -43,
+          "fillDelta": -2,
+          "failureDelta": -45,
+          "idleDelta": 43,
+          "unsoldDelta": 2
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 43,
+          "profitable": 1,
+          "feeOnly": 39,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 3,
+          "cashXor": "-4.686668908146758723",
+          "quoteHours": 11,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 3,
+          "removed": {
+            "count": 56,
+            "feesXor": "5.601154305023610256",
+            "distinctHours": 12
+          },
+          "introduced": {
+            "count": 20,
+            "feesXor": "2.00041225179414652",
+            "distinctHours": 4
+          }
+        },
+        "paidSales": {
+          "common": 9,
+          "removed": {
+            "count": 15,
+            "feesXor": "1.50030918884560989",
+            "distinctHours": 7
+          },
+          "introduced": {
+            "count": 6,
+            "feesXor": "0.600123675538243956",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 42,
+          "negative": 2,
+          "tied": 0,
+          "hours": 44,
+          "minimum": {
+            "hourUtc": "2026-07-20T15:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-1.568102400344745405",
+            "fillDelta": -3,
+            "failureDelta": -47
+          },
+          "maximum": {
+            "hourUtc": "2026-06-24T09:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "7.931979864415631449",
+            "fillDelta": -6,
+            "failureDelta": -45
+          }
+        },
+        "omitSale": {
+          "positive": 15,
+          "negative": 1,
+          "tied": 0,
+          "hours": 16,
+          "minimum": {
+            "hourUtc": "2026-07-25T23:00:00.000Z",
+            "removed": 12,
+            "scheduled": 165,
+            "cashDeltaXor": "-1.45197073669614174",
+            "fillDelta": -1,
+            "failureDelta": -45
+          },
+          "maximum": {
+            "hourUtc": "2026-12-02T10:00:00.000Z",
+            "removed": 8,
+            "scheduled": 169,
+            "cashDeltaXor": "3.974079236218097372",
+            "fillDelta": 0,
+            "failureDelta": -46
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 23,
+          "negative": 2,
+          "tied": 0,
+          "hours": 25,
+          "minimum": {
+            "hourUtc": "2026-07-21T12:00:00.000Z",
+            "removed": 6,
+            "scheduled": 171,
+            "cashDeltaXor": "-1.672700367378674373",
+            "fillDelta": -3,
+            "failureDelta": -44
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "9.181531727005338775",
+            "fillDelta": -7,
+            "failureDelta": -45
+          }
+        }
+      },
+      {
+        "baseline": "wait",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 12,
+          "worse": 6,
+          "cashDeltaXor": "-5.306461508594983496",
+          "closedCashDeltaXor": "0.07348097899472383",
+          "unfinishedCashDeltaXor": "-5.379942487589707326",
+          "feeOnlyDelta": -9,
+          "fillDelta": 5,
+          "failureDelta": -5,
+          "idleDelta": 4,
+          "unsoldDelta": 5
+        },
+        "gained": {
+          "accounts": 6,
+          "profitable": 1,
+          "feeOnly": 0,
+          "unsold": 5,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-6.19646043026065293",
+          "quoteHours": 3,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "lost": {
+          "accounts": 10,
+          "profitable": 0,
+          "feeOnly": 10,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "-1.00020612589707326",
+          "quoteHours": 2,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 1,
+          "removed": {
+            "count": 10,
+            "feesXor": "1.00020612589707326",
+            "distinctHours": 2
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "paidSales": {
+          "common": 55,
+          "removed": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          },
+          "introduced": {
+            "count": 6,
+            "feesXor": "0.600123675538243956",
+            "distinctHours": 2
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 0,
+          "negative": 19,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-08-03T16:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-6.20664702190234943",
+            "fillDelta": 5,
+            "failureDelta": 4
+          },
+          "maximum": {
+            "hourUtc": "2026-07-02T21:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-0.406296607877324888",
+            "fillDelta": 1,
+            "failureDelta": -9
+          }
+        },
+        "omitSale": {
+          "positive": 0,
+          "negative": 13,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-09-14T14:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "-5.390129079231403826",
+            "fillDelta": 3,
+            "failureDelta": -5
+          },
+          "maximum": {
+            "hourUtc": "2026-07-25T23:00:00.000Z",
+            "removed": 1,
+            "scheduled": 176,
+            "cashDeltaXor": "-5.179922403094134557",
+            "fillDelta": 7,
+            "failureDelta": -5
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 1,
+          "negative": 14,
+          "tied": 0,
+          "hours": 15,
+          "minimum": {
+            "hourUtc": "2026-08-03T17:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-6.20664702190234943",
+            "fillDelta": 5,
+            "failureDelta": 4
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "0.973666492302089764",
+            "fillDelta": 0,
+            "failureDelta": -10
+          }
+        }
+      },
+      {
+        "baseline": "now",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 62,
+          "worse": 23,
+          "cashDeltaXor": "2.198484962742979051",
+          "closedCashDeltaXor": "3.407426084154686011",
+          "unfinishedCashDeltaXor": "-1.20894112141170696",
+          "feeOnlyDelta": -54,
+          "fillDelta": 21,
+          "failureDelta": -20,
+          "idleDelta": 41,
+          "unsoldDelta": 5
+        },
+        "gained": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 41,
+          "profitable": 1,
+          "feeOnly": 38,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 2,
+          "cashXor": "-4.307159701669607756",
+          "quoteHours": 10,
+          "profitableQuoteHours": 1,
+          "profitableExitHours": 1
+        },
+        "paidBuys": {
+          "common": 0,
+          "removed": {
+            "count": 59,
+            "feesXor": "5.901216142792732234",
+            "distinctHours": 13
+          },
+          "introduced": {
+            "count": 2,
+            "feesXor": "0.200041225179414652",
+            "distinctHours": 2
+          }
+        },
+        "paidSales": {
+          "common": 15,
+          "removed": {
+            "count": 9,
+            "feesXor": "0.900185513307365934",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 46,
+            "feesXor": "4.600948179126536996",
+            "distinctHours": 10
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 41,
+          "negative": 0,
+          "tied": 0,
+          "hours": 41,
+          "minimum": {
+            "hourUtc": "2026-06-03T02:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.132868392148183553",
+            "fillDelta": 4,
+            "failureDelta": -28
+          },
+          "maximum": {
+            "hourUtc": "2026-06-24T09:00:00.000Z",
+            "removed": 4,
+            "scheduled": 173,
+            "cashDeltaXor": "6.698567413101808355",
+            "fillDelta": 17,
+            "failureDelta": -20
+          }
+        },
+        "omitSale": {
+          "positive": 18,
+          "negative": 1,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-1.417214058210645751",
+            "fillDelta": 5,
+            "failureDelta": -25
+          },
+          "maximum": {
+            "hourUtc": "2026-07-31T14:00:00.000Z",
+            "removed": 1,
+            "scheduled": 176,
+            "cashDeltaXor": "2.35105311554716415",
+            "fillDelta": 23,
+            "failureDelta": -20
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 28,
+          "negative": 0,
+          "tied": 0,
+          "hours": 28,
+          "minimum": {
+            "hourUtc": "2026-06-03T11:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "0.132868392148183553",
+            "fillDelta": 4,
+            "failureDelta": -28
+          },
+          "maximum": {
+            "hourUtc": "2026-07-03T11:00:00.000Z",
+            "removed": 14,
+            "scheduled": 163,
+            "cashDeltaXor": "7.948119275691515681",
+            "fillDelta": 16,
+            "failureDelta": -20
+          }
+        }
+      },
+      {
+        "baseline": "hour",
+        "candidate": "recheck",
+        "delta": {
+          "accounts": 117,
+          "better": 11,
+          "worse": 12,
+          "cashDeltaXor": "-1.233412451313823094",
+          "closedCashDeltaXor": "2.466628773865591558",
+          "unfinishedCashDeltaXor": "-3.700041225179414652",
+          "feeOnlyDelta": -11,
+          "fillDelta": 23,
+          "failureDelta": 25,
+          "idleDelta": -2,
+          "unsoldDelta": 3
+        },
+        "gained": {
+          "accounts": 2,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 1,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 1,
+          "cashXor": "-1.853336969239507042",
+          "quoteHours": 2,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "lost": {
+          "accounts": 0,
+          "profitable": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "pendingOnly": 0,
+          "flat": 0,
+          "loss": 0,
+          "cashXor": "0",
+          "quoteHours": 0,
+          "profitableQuoteHours": 0,
+          "profitableExitHours": 0
+        },
+        "paidBuys": {
+          "common": 1,
+          "removed": {
+            "count": 22,
+            "feesXor": "2.200453476973561172",
+            "distinctHours": 4
+          },
+          "introduced": {
+            "count": 1,
+            "feesXor": "0.100020612589707326",
+            "distinctHours": 1
+          }
+        },
+        "paidSales": {
+          "common": 15,
+          "removed": {
+            "count": 0,
+            "feesXor": "0",
+            "distinctHours": 0
+          },
+          "introduced": {
+            "count": 46,
+            "feesXor": "4.600948179126536996",
+            "distinctHours": 8
+          }
+        },
+        "omitFirstQuote": {
+          "positive": 2,
+          "negative": 17,
+          "tied": 0,
+          "hours": 19,
+          "minimum": {
+            "hourUtc": "2026-06-04T05:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-5.171376797373829143",
+            "fillDelta": 3,
+            "failureDelta": 17
+          },
+          "maximum": {
+            "hourUtc": "2026-07-22T07:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "2.830043105272764646",
+            "fillDelta": 23,
+            "failureDelta": 11
+          }
+        },
+        "omitSale": {
+          "positive": 1,
+          "negative": 12,
+          "tied": 0,
+          "hours": 13,
+          "minimum": {
+            "hourUtc": "2026-06-08T13:00:00.000Z",
+            "removed": 9,
+            "scheduled": 168,
+            "cashDeltaXor": "-4.963504282396388771",
+            "fillDelta": 5,
+            "failureDelta": 16
+          },
+          "maximum": {
+            "hourUtc": "2026-07-25T23:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "2.626809198981794234",
+            "fillDelta": 25,
+            "failureDelta": 13
+          }
+        },
+        "omitFailedReceipt": {
+          "positive": 7,
+          "negative": 8,
+          "tied": 0,
+          "hours": 15,
+          "minimum": {
+            "hourUtc": "2026-06-04T06:00:00.000Z",
+            "removed": 10,
+            "scheduled": 167,
+            "cashDeltaXor": "-5.171376797373829143",
+            "fillDelta": 3,
+            "failureDelta": 17
+          },
+          "maximum": {
+            "hourUtc": "2026-07-23T13:00:00.000Z",
+            "removed": 11,
+            "scheduled": 166,
+            "cashDeltaXor": "2.830043105272764646",
+            "fillDelta": 23,
+            "failureDelta": 11
+          }
+        }
+      }
+    ]
+  }
+]

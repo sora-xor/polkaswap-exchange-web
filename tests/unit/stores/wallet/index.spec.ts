@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { computed } from 'vue';
 
 import { RouteNames } from '@/consts';
@@ -8,45 +8,16 @@ import { Theme } from '@/consts/theme';
 import { NFTStorage } from 'nft.storage';
 import { AppWallet, SoraNetwork } from '@/lib/soraneo-wallet/src/consts';
 import { NFT_BLACK_LIST_URL, WHITE_LIST_URL } from '@/lib/soraneo-wallet/src/util';
-import { Operation, TransactionStatus } from '@sora-substrate/sdk';
-import { FPNumber } from '@sora-substrate/math';
-import type { WALLET_TYPES } from '@tests/stubs/walletRuntime';
+import { fetchWhitelistText } from '@/utils/whitelistText';
+import { StatsCoreNotReadyError } from '@/lib/soraneo-wallet/src/services/indexer/coreRefresh';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { FPNumber } from '@/lib/substrate/math';
+import type { loginApi } from '@/lib/soraneo-wallet/src/util/account';
+import { setRootStoreOverride } from '@tests/stubs/rootStore';
 
-const loginAccountMock = vi.hoisted(() => vi.fn());
-const afterLoginMock = vi.hoisted(() => vi.fn());
-const resetNetworkSubscriptionsMock = vi.hoisted(() => vi.fn());
-const resetInternalSubscriptionsMock = vi.hoisted(() => vi.fn());
-const activateNetworkSubscriptionsMock = vi.hoisted(() => vi.fn());
-const setSoraNetworkMock = vi.hoisted(() => vi.fn());
-const setIndexerEndpointMock = vi.hoisted(() => vi.fn());
-const addPriceAlertMock = vi.hoisted(() => vi.fn());
-const editPriceAlertMock = vi.hoisted(() => vi.fn());
-const removePriceAlertMock = vi.hoisted(() => vi.fn());
-const setDepositNotificationsMock = vi.hoisted(() => vi.fn());
-const setFiatCurrencyMock = vi.hoisted(() => vi.fn());
-const updateFiatExchangeRatesMock = vi.hoisted(() => vi.fn());
-const setAssetsFilterMock = vi.hoisted(() => vi.fn());
-const setFilterOptionsMock = vi.hoisted(() => vi.fn());
-const setAllowFeePopupMock = vi.hoisted(() => vi.fn());
-const setIsDesktopMock = vi.hoisted(() => vi.fn());
-const selectIndexerMock = vi.hoisted(() => vi.fn());
-const addActiveTxMock = vi.hoisted(() => vi.fn());
-const removeActiveTxsMock = vi.hoisted(() => vi.fn());
-const setIsMSTMock = vi.hoisted(() => vi.fn());
-const setIsMstAddressExistMock = vi.hoisted(() => vi.fn());
-const syncWithStorageMock = vi.hoisted(() => vi.fn());
-const setSignTxDialogDisabledMock = vi.hoisted(() => vi.fn());
-const setConfirmTxDialogDisabledMock = vi.hoisted(() => vi.fn());
-const setPasswordTimeoutMock = vi.hoisted(() => vi.fn());
-const trackPendingMstTxsMock = vi.hoisted(() => vi.fn());
-const toggleHideBalanceMock = vi.hoisted(() => vi.fn());
-const setSignTxDialogVisibilityMock = vi.hoisted(() => vi.fn());
-const setPinnedAssetMock = vi.hoisted(() => vi.fn());
-const removePinnedAssetMock = vi.hoisted(() => vi.fn());
-const logoutMock = vi.hoisted(() => vi.fn());
-const runtimeBridgeAvailable = vi.hoisted(() => ({ value: true }));
+const readLegacyCommit = vi.fn();
 const pushNotificationMock = vi.hoisted(() => vi.fn(async () => undefined));
-const createPriceAlertSubscriptionMock = vi.hoisted(() => vi.fn(() => ({ unsubscribe: vi.fn() })));
+const createPriceAlertSubscriptionMock = vi.hoisted(() => vi.fn(() => ({ unsubscribe: vi.fn(), next: vi.fn() })));
 const createExchangeRatesSubscriptionMock = vi.hoisted(() => vi.fn());
 const setGoogleDriveOptionsMock = vi.hoisted(() => vi.fn());
 const changeAccountNameMock = vi.hoisted(() => vi.fn());
@@ -55,30 +26,41 @@ const simpleTransferMock = vi.hoisted(() => vi.fn(async () => undefined));
 const getVestedTransferFeeMock = vi.hoisted(() => vi.fn(async () => null));
 const vestedTransferMock = vi.hoisted(() => vi.fn(async () => undefined));
 const removeHistoryMock = vi.hoisted(() => vi.fn());
-const loginApiMock = vi.hoisted(() => vi.fn(async () => undefined));
+const loginApiMock = vi.hoisted(() => vi.fn<typeof loginApi>());
 const logoutApiMock = vi.hoisted(() => vi.fn());
 const isAppStorageSourceMock = vi.hoisted(() => vi.fn((source?: string) => source === 'sora'));
 const accountAssetsUnsubscribeMock = vi.hoisted(() => vi.fn());
 const balanceUpdatedSubscribeMock = vi.hoisted(() =>
-  vi.fn(() => ({
+  vi.fn((_notify: VoidFunction) => ({
     unsubscribe: accountAssetsUnsubscribeMock,
   }))
 );
-const updateAccountAssetsMock = vi.hoisted(() => vi.fn(async () => undefined));
+const updateAccountAssetsMock = vi.hoisted(() => vi.fn<typeof walletApi.assets.updateAccountAssets>());
 const clearAccountAssetsMock = vi.hoisted(() => vi.fn());
 const isNftBlacklistedMock = vi.hoisted(() => vi.fn(() => false));
 const externalHistoryUnsubscribeMock = vi.hoisted(() => vi.fn());
-const createHistorySubscriptionMock = vi.hoisted(() => vi.fn(() => externalHistoryUnsubscribeMock));
-const getExplorerHistoryMock = vi.hoisted(() => vi.fn(async () => ({ nodes: [], totalCount: 0 })));
+type HistoryNode = { id: string };
+type HistoryUpdate = (node: HistoryNode) => Promise<void>;
+const createHistorySubscriptionMock = vi.hoisted(() =>
+  vi.fn((_address: string, _notify: HistoryUpdate) => externalHistoryUnsubscribeMock)
+);
+const getExplorerHistoryMock = vi.hoisted(() => vi.fn<() => Promise<{ nodes: HistoryNode[]; totalCount: number }>>());
 const parseTransactionAsHistoryItemMock = vi.hoisted(() => vi.fn());
 const historyElementsFilterMock = vi.hoisted(() => vi.fn((value) => value));
 const getCurrentIndexerMock = vi.hoisted(() => vi.fn());
-const createNewAssetsSubscriptionMock = vi.hoisted(() => vi.fn(() => vi.fn()));
-const getAssetsMock = vi.hoisted(() => vi.fn(async () => []));
-const getFiatPriceObjectMock = vi.hoisted(() => vi.fn(async () => ({ xor: '1' })));
-const getFiatPriceUpdatesMock = vi.hoisted(() => vi.fn(async () => ({ xor: '2' })));
+type TestAsset = { address: string; symbol: string };
+const createNewAssetsSubscriptionMock = vi.hoisted(() => vi.fn((_notify: (assets: TestAsset[]) => void) => vi.fn()));
+const getAssetsMock = vi.hoisted(() =>
+  vi.fn<(...args: Parameters<typeof walletApi.assets.getAssets>) => Promise<TestAsset[]>>()
+);
+type PriceMap = Record<string, string> | null;
+type PriceNotification = (prices: PriceMap, complete?: boolean) => void;
+const getFiatPriceObjectMock = vi.hoisted(() => vi.fn<() => Promise<PriceMap>>());
+const getFiatPriceUpdatesMock = vi.hoisted(() =>
+  vi.fn<(retry: boolean, complete: PriceNotification) => Promise<PriceMap>>()
+);
 const fiatPriceUnsubscribeMock = vi.hoisted(() => vi.fn());
-const createFiatPriceSubscriptionMock = vi.hoisted(() => vi.fn(() => fiatPriceUnsubscribeMock));
+const createFiatPriceSubscriptionMock = vi.hoisted(() => vi.fn<(notify: PriceNotification) => VoidFunction>());
 const blockNumberSubscriptionUnsubscribeMock = vi.hoisted(() => vi.fn());
 const blockNumberObservableSubscribeMock = vi.hoisted(() =>
   vi.fn((callback: (value: number) => void) => {
@@ -89,14 +71,14 @@ const blockNumberObservableSubscribeMock = vi.hoisted(() =>
 const feeRuntimeSubscriptionUnsubscribeMock = vi.hoisted(() => vi.fn());
 const runtimeVersionObservableSubscribeMock = vi.hoisted(() => vi.fn());
 const networkFeeMultiplierObservableSubscribeMock = vi.hoisted(() => vi.fn());
-const calcStaticNetworkFeesMock = vi.hoisted(() => vi.fn(async () => undefined));
+const calcStaticNetworkFeesMock = vi.hoisted(() => vi.fn<(_isCurrent?: () => boolean) => Promise<void>>());
 const pendingMstTxsUnsubscribeMock = vi.hoisted(() => vi.fn());
 const pendingTxsUpdatedSubscribeMock = vi.hoisted(() =>
   vi.fn(() => ({
     unsubscribe: pendingMstTxsUnsubscribeMock,
   }))
 );
-const startPendingTxsSubscriptionMock = vi.hoisted(() => vi.fn(async () => undefined));
+const startPendingTxsSubscriptionMock = vi.hoisted(() => vi.fn<typeof walletApi.mst.startPendingTxsSubscription>());
 const stopPendingTxsSubscriptionMock = vi.hoisted(() => vi.fn());
 const isMstAddressExistApiMock = vi.hoisted(() => vi.fn(() => true));
 const getMstAddressMock = vi.hoisted(() => vi.fn(() => 'mst-address'));
@@ -111,151 +93,6 @@ const waitForAccountPairMock = vi.hoisted(() =>
   vi.fn(async (handler?: () => unknown | Promise<unknown>) => await handler?.())
 );
 const cancelAccountBoundTasksMock = vi.hoisted(() => vi.fn(async () => undefined));
-
-const walletRuntimeBridge = vi.hoisted(() => {
-  const subscribers = new Set<(mutation: { type?: unknown }, state?: unknown) => void>();
-
-  const buildState = () => ({
-    wallet: {
-      account: {
-        address: '',
-        name: '',
-        source: '',
-        isExternal: false,
-        assets: [],
-        assetsSubscription: null,
-        accountAssets: [],
-        accountAssetsLoading: false,
-        accountAssetsLoaded: false,
-        alertSubject: null,
-        accountAssetsSubscription: null,
-        book: {},
-        whitelistArray: [],
-        blacklistArray: [],
-        fiatPriceObject: {},
-        fiatPriceSubscription: null,
-        availableWallets: [],
-        addressKeyMapping: {},
-        addressPassphraseMapping: {},
-        assetsToNotifyQueue: [],
-        isDesktop: false,
-        accountPasswordTimer: {},
-        accountPasswordTimestamp: {},
-        accountPasswordTimeout: 900_000,
-        pinnedAssets: [],
-        isMstAddressExist: false,
-        isMST: false,
-      },
-      settings: {
-        apiKeys: {
-          moonpay: '',
-        },
-        alerts: [],
-        allowTopUpAlert: false,
-        indexerType: 'polkaswap',
-        indexers: {
-          polkaswap: { endpoint: '', status: 'available' },
-        },
-        sorametricsApiEndpoint: '',
-        isWalletLoaded: false,
-        permissions: {
-          addAssets: true,
-          addLiquidity: true,
-          bridgeAssets: true,
-          createAssets: true,
-          sendAssets: true,
-          swapAssets: true,
-          showAssetDetails: true,
-        },
-        filters: {
-          option: 'All',
-          verifiedOnly: false,
-          zeroBalance: false,
-        },
-        allowFeePopup: true,
-        soraNetwork: null,
-        networkFees: {},
-        shouldBalanceBeHidden: false,
-        feeMultiplier: 0,
-        runtimeVersion: 0,
-        blockNumber: 0,
-        blockNumberSubscription: null,
-        feeMultiplierAndRuntimeSubscriptions: null,
-        nftStorage: null,
-        currency: 'usd',
-        currencies: [],
-        fiatExchangeRateObject: {
-          dai: 1,
-          usd: 1,
-        },
-        exchangeRateUnsubFn: null,
-        assetsFilter: 'All',
-        isMSTAvailable: false,
-        theme: 'light',
-      },
-      transactions: {
-        history: {},
-        externalHistory: {},
-        externalHistoryUpdates: {},
-        saveExternalHistoryUpdates: false,
-        externalHistoryTotal: 0,
-        externalHistorySubscription: null,
-        activeTxsIds: [],
-        updateActiveTxsId: null,
-        selectedTxId: null,
-        isConfirmTxDialogDisabled: false,
-        isSignTxDialogDisabled: false,
-        isSignTxDialogVisible: false,
-        pendingMstTxsSubscription: null,
-        pendingMstTransactions: [],
-      },
-    },
-    settings: {
-      appConnection: null,
-      screenBreakpointClass: '',
-      browserNotifPopupVisibility: false,
-      browserNotifPopupBlockedVisibility: false,
-      isThemePreference: false,
-      isTMA: false,
-      disclaimerVisibility: false,
-      userDisclaimerApprove: false,
-      isWalletLoaded: true,
-    },
-    router: {
-      loading: false,
-    },
-  });
-
-  const store = {
-    state: buildState(),
-    getters: {} as Record<string, unknown>,
-    commit: vi.fn(),
-    dispatch: vi.fn(),
-    subscribe: vi.fn(),
-  };
-
-  const emit = (type = 'wallet/mock'): void => {
-    subscribers.forEach((handler) => handler({ type }, store.state));
-  };
-
-  const reset = (): void => {
-    subscribers.clear();
-    store.state = buildState();
-    store.getters = {};
-    store.subscribe.mockImplementation((handler: (mutation: { type?: unknown }, state?: unknown) => void) => {
-      subscribers.add(handler);
-      return () => {
-        subscribers.delete(handler);
-      };
-    });
-  };
-
-  return {
-    store,
-    emit,
-    reset,
-  };
-});
 
 vi.stubGlobal('fetch', fetchMock);
 
@@ -368,13 +205,13 @@ vi.mock('nft.storage', async () => {
 import { useRouterStore } from '@/stores/router';
 import { useWalletStore } from '@/stores/wallet';
 import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
-import { storage } from '@/lib/soraneo-wallet/src/util/storage';
+import { runtimeStorage, storage } from '@/lib/soraneo-wallet/src/util/storage';
 
-Object.assign(walletApi as Record<string, unknown>, {
+Object.assign(walletApi, {
   changeAccountName: changeAccountNameMock,
   formatAddress: (address: string) => address,
 });
-Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+Object.assign(walletApi.assets, {
   addAccountAsset: addAccountAssetMock,
   simpleTransfer: simpleTransferMock,
   getVestedTransferFee: getVestedTransferFeeMock,
@@ -388,11 +225,11 @@ Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<s
   isNftBlacklisted: isNftBlacklistedMock,
   accountAssets: [],
 });
-Object.assign(walletApi as Record<string, unknown>, {
+Object.assign(walletApi, {
   history: {},
   removeHistory: removeHistoryMock,
 });
-Object.assign(((walletApi as Record<string, unknown>).system ??= {}) as Record<string, unknown>, {
+Object.assign(walletApi.system, {
   getBlockNumberObservable: () => ({
     subscribe: blockNumberObservableSubscribeMock,
   }),
@@ -409,7 +246,7 @@ Object.assign(((walletApi as Record<string, unknown>).system ??= {}) as Record<s
       return () => feeRuntimeSubscriptionUnsubscribeMock();
     }),
 });
-Object.assign(((walletApi as Record<string, unknown>).mst ??= {}) as Record<string, unknown>, {
+Object.assign(walletApi.mst, {
   isMstAddressExist: isMstAddressExistApiMock,
   getMstAddress: getMstAddressMock,
   startPendingTxsSubscription: startPendingTxsSubscriptionMock,
@@ -420,415 +257,39 @@ Object.assign(((walletApi as Record<string, unknown>).mst ??= {}) as Record<stri
   isMST: isMstApiMock,
   getPrevoiusAccount: getPreviousAccountMock,
 });
-(walletApi as Record<string, unknown>).calcStaticNetworkFees = calcStaticNetworkFeesMock;
-(walletApi as Record<string, unknown>).NetworkFee = { Swap: '100' };
+Object.assign(walletApi, {
+  calcStaticNetworkFees: calcStaticNetworkFeesMock,
+  NetworkFee: { Swap: '100' },
+});
+
+/** Provide the local history fields used when reconciling indexer responses. */
+function setSdkHistory(history: Record<string, { id: string; type: Operation }>) {
+  Object.assign(walletApi, { history });
+}
 
 describe('wallet store actions', () => {
+  afterEach(() => setRootStoreOverride(null));
+
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
-    walletRuntimeBridge.reset();
-    runtimeBridgeAvailable.value = true;
+    // Observe actual fallback access through the wallet stub's legacy root store.
+    setRootStoreOverride({
+      get commit() {
+        readLegacyCommit();
+        return {};
+      },
+    });
     globalThis.localStorage?.clear();
     fetchMock.mockReset();
     createPriceAlertSubscriptionMock.mockClear();
     setGoogleDriveOptionsMock.mockClear();
 
-    walletRuntimeBridge.store.commit.mockImplementation((type: string, payload?: unknown) => {
-      const { account, settings, transactions } = walletRuntimeBridge.store.state.wallet;
-
-      switch (type) {
-        case 'wallet/account/setIsMST':
-          account.isMST = Boolean(payload);
-          setIsMSTMock(payload);
-          break;
-        case 'wallet/account/setIsMstAddressExist':
-          account.isMstAddressExist = Boolean(payload);
-          setIsMstAddressExistMock(payload);
-          break;
-        case 'wallet/account/syncWithStorage':
-          account.address = storage.get('address') || '';
-          account.name = storage.get('name') || '';
-          account.source = storage.get('source') || '';
-          account.isExternal = JSON.parse(storage.get('isExternal') || 'false');
-          syncWithStorageMock();
-          break;
-        case 'wallet/account/setAssets':
-          account.assets = payload as never;
-          break;
-        case 'wallet/account/setAssetsSubscription':
-          account.assetsSubscription = payload as never;
-          break;
-        case 'wallet/account/resetAssetsSubscription':
-          account.assetsSubscription = null;
-          break;
-        case 'wallet/account/setAccountAssets':
-          account.accountAssets = payload as never;
-          break;
-        case 'wallet/account/setAvailableWallets':
-          account.availableWallets = payload as never;
-          break;
-        case 'wallet/account/setFiatPriceObject':
-          account.fiatPriceObject = payload as never;
-          break;
-        case 'wallet/account/updateFiatPriceObject':
-          account.fiatPriceObject = { ...account.fiatPriceObject, ...(payload as Record<string, string>) };
-          break;
-        case 'wallet/account/clearFiatPriceObject':
-          account.fiatPriceObject = {};
-          break;
-        case 'wallet/account/setFiatPriceSubscription':
-          account.fiatPriceSubscription = payload as never;
-          break;
-        case 'wallet/account/resetFiatPriceSubscription':
-          account.fiatPriceSubscription = null;
-          break;
-        case 'wallet/account/setAlertSubject':
-          account.alertSubject = payload as never;
-          break;
-        case 'wallet/account/resetAlertSubscription':
-          account.alertSubject = null;
-          break;
-        case 'wallet/account/setPasswordTimeout':
-          account.accountPasswordTimeout = Number(payload);
-          setPasswordTimeoutMock(payload);
-          break;
-        case 'wallet/account/setAccountPassphrase':
-          account.addressPassphraseMapping[(payload as { address: string }).address] = 'encrypted';
-          account.addressKeyMapping[(payload as { address: string }).address] = 'key';
-          break;
-        case 'wallet/account/setAccountPassphraseTimer':
-          account.accountPasswordTimer[(payload as { address: string }).address] = (payload as { timer: unknown })
-            .timer as never;
-          account.accountPasswordTimestamp[(payload as { address: string }).address] = 123_456;
-          break;
-        case 'wallet/account/resetAccountPassphraseTimer':
-          account.accountPasswordTimer[payload as string] = null;
-          account.accountPasswordTimestamp[payload as string] = null;
-          break;
-        case 'wallet/account/resetAccountPassphrase':
-          account.addressKeyMapping[payload as string] = null;
-          account.addressPassphraseMapping[payload as string] = null;
-          break;
-        case 'wallet/account/resetAccountAssetsSubscription':
-          account.accountAssetsSubscription = null;
-          break;
-        case 'wallet/account/setAccountAssetsSubscription':
-          account.accountAssetsSubscription = payload as never;
-          break;
-        case 'wallet/account/resetAccount':
-          account.address = '';
-          account.name = '';
-          account.source = '';
-          account.isExternal = false;
-          account.accountAssets = [];
-          account.assetsToNotifyQueue = [];
-          account.accountAssetsSubscription = null;
-          account.addressKeyMapping = {};
-          account.addressPassphraseMapping = {};
-          account.accountPasswordTimer = {};
-          account.accountPasswordTimestamp = {};
-          account.isMstAddressExist = false;
-          account.isMST = false;
-          break;
-        case 'wallet/account/clearWhitelist':
-          account.whitelistArray = [];
-          break;
-        case 'wallet/account/setWhitelist':
-          account.whitelistArray = payload as never;
-          break;
-        case 'wallet/account/clearBlacklist':
-          account.blacklistArray = [];
-          break;
-        case 'wallet/account/setNftBlacklist':
-          account.blacklistArray = payload as never;
-          break;
-        case 'wallet/account/setIsDesktop':
-          account.isDesktop = Boolean(payload);
-          setIsDesktopMock(payload);
-          break;
-        case 'wallet/account/setAssetToNotify':
-          account.assetsToNotifyQueue.push(payload as never);
-          break;
-        case 'wallet/account/popAssetFromNotificationQueue':
-          account.assetsToNotifyQueue.shift();
-          break;
-        case 'wallet/account/setPinnedAsset':
-          account.pinnedAssets.push((payload as { address: string }).address);
-          setPinnedAssetMock(payload);
-          break;
-        case 'wallet/account/setMultiplePinnedAssets':
-          account.pinnedAssets = payload as never;
-          break;
-        case 'wallet/account/removePinnedAsset':
-          account.pinnedAssets = account.pinnedAssets.filter(
-            (address: string) => address !== (payload as { address: string }).address
-          );
-          removePinnedAssetMock(payload);
-          break;
-        case 'wallet/account/setAddressToBook':
-          account.book = {
-            ...account.book,
-            [(payload as { address: string }).address]: (payload as { name: string }).name,
-          };
-          break;
-        case 'wallet/account/removeAddressFromBook':
-          delete account.book[payload as string];
-          break;
-        case 'wallet/settings/toggleHideBalance':
-          settings.shouldBalanceBeHidden = !settings.shouldBalanceBeHidden;
-          toggleHideBalanceMock();
-          break;
-        case 'wallet/settings/setSoraNetwork':
-          settings.soraNetwork = payload as string | null;
-          setSoraNetworkMock(payload);
-          break;
-        case 'wallet/settings/setApiKeys':
-          settings.apiKeys = {
-            ...settings.apiKeys,
-            ...(payload as Record<string, string>),
-          };
-          break;
-        case 'wallet/settings/setNftStorage': {
-          const { marketplaceDid, ucan } = (payload as { marketplaceDid?: string; ucan?: string }) ?? {};
-          settings.nftStorage =
-            marketplaceDid && ucan
-              ? new NFTStorage({ token: ucan, did: marketplaceDid })
-              : new NFTStorage({ token: settings.apiKeys.nftStorage });
-          break;
-        }
-        case 'wallet/settings/setIndexerEndpoint':
-          settings.indexers[(payload as { indexer: string }).indexer] = {
-            ...settings.indexers[(payload as { indexer: string }).indexer],
-            endpoint: (payload as { endpoint: string }).endpoint,
-            status: (payload as { endpoint: string }).endpoint
-              ? (settings.indexers[(payload as { indexer: string }).indexer]?.status ?? 'available')
-              : 'unavailable',
-          };
-          setIndexerEndpointMock(payload);
-          break;
-        case 'wallet/settings/addPriceAlert':
-          settings.alerts = [payload as any, ...settings.alerts].slice(0, 10);
-          addPriceAlertMock(payload);
-          break;
-        case 'wallet/settings/editPriceAlert':
-          settings.alerts[(payload as { position: number }).position] = (payload as { alert: unknown }).alert as any;
-          editPriceAlertMock(payload);
-          break;
-        case 'wallet/settings/removePriceAlert':
-          settings.alerts.splice(Number(payload), 1);
-          removePriceAlertMock(payload);
-          break;
-        case 'wallet/settings/setDepositNotifications':
-          settings.allowTopUpAlert = Boolean(payload);
-          setDepositNotificationsMock(payload);
-          break;
-        case 'wallet/settings/setFiatCurrency':
-          settings.currency = (payload as string | undefined) ?? 'dai';
-          setFiatCurrencyMock(payload);
-          break;
-        case 'wallet/settings/updateFiatExchangeRates':
-          settings.fiatExchangeRateObject = {
-            dai: 1,
-            ...((payload as Record<string, number> | undefined) ?? {}),
-          };
-          updateFiatExchangeRatesMock(payload);
-          break;
-        case 'wallet/settings/setAssetsFilter':
-          settings.assetsFilter = payload as string;
-          setAssetsFilterMock(payload);
-          break;
-        case 'wallet/settings/setFilterOptions':
-          settings.filters = payload as typeof settings.filters;
-          setFilterOptionsMock(payload);
-          break;
-        case 'wallet/settings/setAllowFeePopup':
-          settings.allowFeePopup = Boolean(payload);
-          setAllowFeePopupMock(payload);
-          break;
-        case 'wallet/settings/setPermissions':
-          settings.permissions = {
-            ...settings.permissions,
-            ...(payload as Record<string, boolean>),
-          };
-          break;
-        case 'wallet/settings/setExchangeRateUnsubFn':
-          settings.exchangeRateUnsubFn = payload as never;
-          break;
-        case 'wallet/settings/setPriceAlertAsNotified':
-          settings.alerts[(payload as { position: number }).position] = {
-            ...(settings.alerts[(payload as { position: number }).position] ?? {}),
-            wasNotified: (payload as { value: boolean }).value,
-          } as never;
-          break;
-        case 'wallet/settings/setIndexerType':
-          settings.indexerType = payload as never;
-          break;
-        case 'wallet/settings/setIndexerStatus':
-          settings.indexers[(payload as { indexer: string }).indexer].status = (payload as { status: string })
-            .status as never;
-          break;
-        case 'wallet/settings/setTheme':
-          settings.theme = payload as never;
-          break;
-        case 'wallet/settings/setIsMstAvailable':
-          settings.isMSTAvailable = Boolean(payload);
-          break;
-        case 'wallet/settings/setWalletLoaded':
-          settings.isWalletLoaded = Boolean(payload);
-          break;
-        case 'wallet/settings/setBlockNumber':
-          settings.blockNumber = Number(payload);
-          break;
-        case 'wallet/settings/setBlockNumberSubscription':
-          settings.blockNumberSubscription = payload as never;
-          break;
-        case 'wallet/settings/resetBlockNumberSubscription':
-          settings.blockNumberSubscription = null;
-          break;
-        case 'wallet/settings/setFeeMultiplier':
-          settings.feeMultiplier = Number(payload);
-          break;
-        case 'wallet/settings/setRuntimeVersion':
-          settings.runtimeVersion = Number(payload);
-          break;
-        case 'wallet/settings/setNetworkFees':
-        case 'wallet/settings/updateNetworkFees':
-          settings.networkFees = payload as never;
-          break;
-        case 'wallet/settings/setFeeMultiplierAndRuntimeSubscriptions':
-          settings.feeMultiplierAndRuntimeSubscriptions = payload as never;
-          break;
-        case 'wallet/settings/resetFeeMultiplierAndRuntimeSubscriptions':
-          settings.feeMultiplierAndRuntimeSubscriptions = null;
-          break;
-        case 'wallet/transactions/setSignTxDialogVisibility':
-          transactions.isSignTxDialogVisible = Boolean(payload);
-          setSignTxDialogVisibilityMock(payload);
-          break;
-        case 'wallet/transactions/setSignTxDialogDisabled':
-          transactions.isSignTxDialogDisabled = Boolean(payload);
-          setSignTxDialogDisabledMock(payload);
-          break;
-        case 'wallet/transactions/setConfirmTxDialogDisabled':
-          transactions.isConfirmTxDialogDisabled = Boolean(payload);
-          setConfirmTxDialogDisabledMock(payload);
-          break;
-        case 'wallet/transactions/getHistory':
-          transactions.history = Object.freeze({ ...(walletApi.history as Record<string, unknown>) }) as never;
-          break;
-        case 'wallet/transactions/setExternalHistory':
-          transactions.externalHistory = Object.freeze({ ...((payload as Record<string, unknown>) ?? {}) }) as never;
-          break;
-        case 'wallet/transactions/setExternalHistoryUpdates':
-          transactions.externalHistoryUpdates = Object.freeze({
-            ...((payload as Record<string, unknown>) ?? {}),
-          }) as never;
-          break;
-        case 'wallet/transactions/setExternalHistoryTotal':
-          transactions.externalHistoryTotal = Number(payload);
-          break;
-        case 'wallet/transactions/setTxDetailsId':
-          transactions.selectedTxId = payload as never;
-          break;
-        case 'wallet/transactions/resetTxDetailsId':
-          transactions.selectedTxId = null;
-          break;
-        case 'wallet/transactions/removeHistoryByIds':
-          transactions.activeTxsIds = transactions.activeTxsIds.filter(
-            (id: string) => !(payload as string[]).includes(id)
-          );
-          removeHistoryMock(...((payload as string[]) ?? []));
-          break;
-        case 'wallet/transactions/saveExternalHistoryUpdates':
-          transactions.saveExternalHistoryUpdates = Boolean(payload);
-          break;
-        case 'wallet/transactions/resetExternalHistory':
-          transactions.externalHistory = {};
-          transactions.externalHistoryUpdates = {};
-          transactions.externalHistoryTotal = 0;
-          break;
-        case 'wallet/transactions/addActiveTx':
-          transactions.activeTxsIds = [...new Set([...transactions.activeTxsIds, payload as string])];
-          addActiveTxMock(payload);
-          break;
-        case 'wallet/transactions/setExternalHistorySubscription':
-          transactions.externalHistorySubscription = payload as never;
-          break;
-        case 'wallet/transactions/resetExternalHistorySubscription':
-          transactions.externalHistorySubscription = null;
-          break;
-        case 'wallet/transactions/setActiveTxsSubscription':
-          transactions.updateActiveTxsId = payload as never;
-          break;
-        case 'wallet/transactions/resetActiveTxs':
-          transactions.updateActiveTxsId = null;
-          transactions.activeTxsIds = [];
-          break;
-        case 'wallet/transactions/resetPendingMstTxsSubscription':
-          transactions.pendingMstTxsSubscription = null;
-          break;
-        case 'wallet/transactions/setPendingMstTransactions':
-          transactions.pendingMstTransactions = payload as never;
-          break;
-        case 'wallet/transactions/setPendingMstTxsSubscription':
-          transactions.pendingMstTxsSubscription = payload as never;
-          break;
-        case 'wallet/transactions/removeActiveTxs':
-          transactions.activeTxsIds = transactions.activeTxsIds.filter(
-            (id: string) => !(payload as string[]).includes(id)
-          );
-          removeActiveTxsMock(payload);
-          break;
-        default:
-          break;
-      }
-
-      walletRuntimeBridge.emit(type);
-      return undefined;
-    });
-
-    walletRuntimeBridge.store.dispatch.mockImplementation(async (type: string, payload?: unknown) => {
-      const { settings } = walletRuntimeBridge.store.state.wallet;
-
-      switch (type) {
-        case 'wallet/account/loginAccount':
-          await loginAccountMock(payload);
-          break;
-        case 'wallet/account/afterLogin':
-          await afterLoginMock();
-          break;
-        case 'wallet/account/logout':
-          await logoutMock();
-          break;
-        case 'wallet/settings/selectIndexer':
-          await selectIndexerMock(payload);
-          break;
-        case 'wallet/subscriptions/resetNetworkSubscriptions':
-          await resetNetworkSubscriptionsMock();
-          break;
-        case 'wallet/subscriptions/resetInternalSubscriptions':
-          await resetInternalSubscriptionsMock();
-          break;
-        case 'wallet/subscriptions/activateNetwokSubscriptions':
-          await activateNetworkSubscriptionsMock();
-          break;
-        case 'wallet/transactions/trackPendingMstTxs':
-          await trackPendingMstTxsMock();
-          break;
-        default:
-          break;
-      }
-
-      walletRuntimeBridge.emit(type);
-      return undefined;
-    });
-
     changeAccountNameMock.mockReset();
     addAccountAssetMock.mockReset();
     addAccountAssetMock.mockImplementation(async () => undefined);
     loginApiMock.mockReset();
-    loginApiMock.mockImplementation(async (_api, account: WALLET_TYPES.PolkadotJsAccount) => {
+    loginApiMock.mockImplementation(async (_api, account) => {
       storage.set('address', account.address);
       storage.set('name', account.name);
       storage.set('source', account.source);
@@ -858,6 +319,7 @@ describe('wallet store actions', () => {
     getFiatPriceObjectMock.mockResolvedValue({ xor: '1' });
     getFiatPriceUpdatesMock.mockReset();
     getFiatPriceUpdatesMock.mockResolvedValue({ xor: '2' });
+    fiatPriceUnsubscribeMock.mockClear();
     createFiatPriceSubscriptionMock.mockReset();
     createFiatPriceSubscriptionMock.mockReturnValue(fiatPriceUnsubscribeMock);
     blockNumberObservableSubscribeMock.mockClear();
@@ -924,8 +386,8 @@ describe('wallet store actions', () => {
     historyElementsFilterMock.mockImplementation((value) => value);
     getUcanTokensMock.mockReset();
     getUcanTokensMock.mockResolvedValue({ marketplaceDid: 'did:market', ucan: 'ucan-token' });
-    (walletApi as Record<string, unknown>).history = {};
-    Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+    setSdkHistory({});
+    Object.assign(walletApi.assets, {
       accountAssets: [],
       accountAssetsAddresses: [],
     });
@@ -949,7 +411,7 @@ describe('wallet store actions', () => {
     expect(walletStore.account).toEqual({
       address: 'addr',
       name: 'Alice',
-      source: 'polkadot-js',
+      source: AppWallet.PolkadotJS,
     });
     expect(walletStore.isLoggedIn).toBe(true);
     expect(walletStore.assetsDataTable).toEqual({
@@ -988,7 +450,7 @@ describe('wallet store actions', () => {
     expect(walletStore.account).toEqual({
       address: 'sync-address',
       name: 'Sync User',
-      source: 'polkadot-js',
+      source: AppWallet.PolkadotJS,
     });
   });
 
@@ -1105,8 +567,8 @@ describe('wallet store actions', () => {
     } as never;
     walletStore.settingsState.indexerType = 'polkaswap' as never;
     walletStore.settingsState.isWalletLoaded = true;
+    walletStore.settingsState.soraNetwork = SoraNetwork.Prod;
     walletStore.settingsState.networkFees = { swap: '1000000000' } as never;
-    walletStore.settingsState.soraNetwork = 'prod' as never;
 
     expect(walletStore.apiKeys).toEqual({ moonpay: 'moonpay-key' });
     expect(walletStore.moonpayApiKey).toBe('moonpay-key');
@@ -1134,12 +596,12 @@ describe('wallet store actions', () => {
     expect(walletStore.indexerType).toBe('polkaswap');
     expect(walletStore.currency).toBe('eur');
     expect(walletStore.networkFees).toEqual({ swap: '1000000000' });
-    expect(walletStore.soraNetwork).toBe('prod');
+    expect(walletStore.soraNetwork).toBe(SoraNetwork.Prod);
   });
 
   it('wraps account connection helpers', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(account);
     expect(loginApiMock).toHaveBeenCalledWith(walletApi, account, false);
@@ -1201,9 +663,9 @@ describe('wallet store actions', () => {
     const currentAccount = {
       address: 'addr-one',
       name: 'One',
-      source: 'polkadot-js',
-    } as WALLET_TYPES.PolkadotJsAccount;
-    const nextAccount = { address: 'addr-two', name: 'Two', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+      source: AppWallet.PolkadotJS,
+    };
+    const nextAccount = { address: 'addr-two', name: 'Two', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(currentAccount);
     cancelAccountBoundTasksMock.mockClear();
@@ -1219,7 +681,7 @@ describe('wallet store actions', () => {
 
   it('hydrates account assets immediately after login', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
     const assets = [
       {
         address: 'xor-address',
@@ -1231,7 +693,7 @@ describe('wallet store actions', () => {
       },
     ];
 
-    Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+    Object.assign(walletApi.assets, {
       accountAssets: assets,
     });
 
@@ -1245,7 +707,7 @@ describe('wallet store actions', () => {
 
   it('tracks account asset hydration loading while balances are updating', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
     let resolveUpdateAccountAssets!: () => void;
 
     updateAccountAssetsMock.mockImplementationOnce(
@@ -1279,7 +741,6 @@ describe('wallet store actions', () => {
     'updates derived XOR balances from $from to $to after an SDK $mutation',
     async ({ from, to, mutation, feeBefore, feeAfter }) => {
       const walletStore = useWalletStore();
-      let balanceUpdateHandler: (() => void) | null = null;
       const sdkAsset = {
         address: 'xor-address',
         symbol: 'XOR',
@@ -1297,12 +758,8 @@ describe('wallet store actions', () => {
 
       walletStore.accountState.address = 'addr';
       walletStore.accountState.source = AppWallet.PolkadotJS;
-      Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+      Object.assign(walletApi.assets, {
         accountAssets: [sdkAsset],
-      });
-      balanceUpdatedSubscribeMock.mockImplementationOnce((handler: () => void) => {
-        balanceUpdateHandler = handler;
-        return { unsubscribe: accountAssetsUnsubscribeMock };
       });
 
       await walletStore.subscribeOnAccountAssets();
@@ -1323,7 +780,7 @@ describe('wallet store actions', () => {
       } else {
         Object.assign(sdkAsset.balance, nextBalance);
       }
-      balanceUpdateHandler?.();
+      balanceUpdatedSubscribeMock.mock.calls[0][0]();
 
       expect(transferable.value).toBe(to);
       expect(hasNetworkFee.value).toBe(feeAfter);
@@ -1335,7 +792,6 @@ describe('wallet store actions', () => {
   it('keeps previous account balances visible while account asset hydration rebuilds the SDK list', async () => {
     const walletStore = useWalletStore();
     let resolveUpdateAccountAssets!: () => void;
-    let balanceUpdateHandler: (() => void) | null = null;
     const previousAssets = [
       {
         address: 'xor-address',
@@ -1395,19 +851,15 @@ describe('wallet store actions', () => {
     walletStore.accountState.source = AppWallet.PolkadotJS;
     walletStore.setAccountAssets(previousAssets as never);
 
-    balanceUpdatedSubscribeMock.mockImplementationOnce((handler: () => void) => {
-      balanceUpdateHandler = handler;
-      return { unsubscribe: accountAssetsUnsubscribeMock };
-    });
     updateAccountAssetsMock.mockImplementationOnce(
       () =>
         new Promise<void>((resolve) => {
-          Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+          Object.assign(walletApi.assets, {
             accountAssets: partialAssets,
           });
-          balanceUpdateHandler?.();
+          balanceUpdatedSubscribeMock.mock.calls[0]?.[0]();
           resolveUpdateAccountAssets = () => {
-            Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+            Object.assign(walletApi.assets, {
               accountAssets: finalAssets,
             });
             resolve();
@@ -1430,10 +882,10 @@ describe('wallet store actions', () => {
     expect(balanceUpdatedSubscribeMock).toHaveBeenCalledTimes(1);
     expect(walletStore.accountAssets).toEqual(finalAssets);
 
-    Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+    Object.assign(walletApi.assets, {
       accountAssets: liveAssets,
     });
-    balanceUpdateHandler?.();
+    balanceUpdatedSubscribeMock.mock.calls[0][0]();
 
     expect(walletStore.accountAssets).toEqual(liveAssets);
   });
@@ -1455,7 +907,7 @@ describe('wallet store actions', () => {
 
     walletStore.accountState.address = 'addr';
     walletStore.accountState.source = AppWallet.PolkadotJS;
-    Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+    Object.assign(walletApi.assets, {
       accountAssets: assets,
     });
 
@@ -1483,7 +935,7 @@ describe('wallet store actions', () => {
       () =>
         new Promise<void>((resolve) => {
           finishHydration = () => {
-            Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+            Object.assign(walletApi.assets, {
               accountAssets: assets,
             });
             resolve();
@@ -1505,7 +957,6 @@ describe('wallet store actions', () => {
     'clears prior account balances while a new account hydrates after network reset: %s',
     async (resetNetwork) => {
       const walletStore = useWalletStore();
-      let oldBalanceUpdateHandler: (() => void) | null = null;
       let finishHydration!: () => void;
       const previousAsset = {
         address: 'xor-address',
@@ -1520,16 +971,13 @@ describe('wallet store actions', () => {
 
       walletStore.accountState.address = 'previous-account';
       walletStore.accountState.source = AppWallet.PolkadotJS;
-      Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+      Object.assign(walletApi.assets, {
         accountAssets: [previousAsset],
-      });
-      balanceUpdatedSubscribeMock.mockImplementationOnce((handler: () => void) => {
-        oldBalanceUpdateHandler = handler;
-        return { unsubscribe: accountAssetsUnsubscribeMock };
       });
 
       await walletStore.subscribeOnAccountAssets();
       expect(walletStore.accountAssets).toEqual([previousAsset]);
+      const oldBalanceUpdateHandler = balanceUpdatedSubscribeMock.mock.calls[0][0];
 
       if (resetNetwork) {
         await walletStore.resetNetworkSubscriptions();
@@ -1539,7 +987,7 @@ describe('wallet store actions', () => {
         () =>
           new Promise<void>((resolve) => {
             finishHydration = () => {
-              Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+              Object.assign(walletApi.assets, {
                 accountAssets: [nextAsset],
               });
               resolve();
@@ -1553,7 +1001,7 @@ describe('wallet store actions', () => {
       expect(walletStore.accountAssets).toEqual([]);
       expect(walletStore.accountAssetsLoading).toBe(true);
       expect(walletStore.accountAssetsLoaded).toBe(false);
-      oldBalanceUpdateHandler?.();
+      oldBalanceUpdateHandler();
       expect(walletStore.accountAssets).toEqual([]);
 
       finishHydration();
@@ -1561,10 +1009,10 @@ describe('wallet store actions', () => {
 
       expect(walletStore.accountAssets).toEqual([nextAsset]);
       expect(walletStore.accountAssetsLoaded).toBe(true);
-      Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+      Object.assign(walletApi.assets, {
         accountAssets: [previousAsset],
       });
-      oldBalanceUpdateHandler?.();
+      oldBalanceUpdateHandler();
       expect(walletStore.accountAssets).toEqual([nextAsset]);
     }
   );
@@ -1587,7 +1035,7 @@ describe('wallet store actions', () => {
 
       expect(walletStore.accountAssetsLoading).toBe(true);
       await walletStore[resetAction]();
-      Object.assign(((walletApi as Record<string, unknown>).assets ??= {}) as Record<string, unknown>, {
+      Object.assign(walletApi.assets, {
         accountAssets: [
           {
             address: 'xor-address',
@@ -1636,7 +1084,7 @@ describe('wallet store actions', () => {
 
   it('marks account asset hydration settled after an empty asset update', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(account);
 
@@ -1841,6 +1289,23 @@ describe('wallet store actions', () => {
     expect(logoutApiMock).toHaveBeenCalledTimes(1);
   });
 
+  it('cancels an already queued cross-tab login when storage tracking stops', async () => {
+    const walletStore = useWalletStore();
+    vi.useFakeTimers();
+    try {
+      walletStore.subscribeToStorageUpdates();
+      storage.set('address', 'stale-tab');
+      storage.set('source', AppWallet.PolkadotJS);
+      window.dispatchEvent(new Event('storage'));
+      walletStore.resetStorageUpdatesSubscription();
+      await vi.advanceTimersByTimeAsync(150);
+      expect(loginApiMock).not.toHaveBeenCalled();
+    } finally {
+      walletStore.resetStorageUpdatesSubscription();
+      vi.useRealTimers();
+    }
+  });
+
   it('reconnects the SDK and hydrates balances after an account switch in another tab', async () => {
     const walletStore = useWalletStore();
     walletStore.accountState.address = 'first';
@@ -1870,6 +1335,74 @@ describe('wallet store actions', () => {
     }
   });
 
+  it('keeps global price alerts across logout and only evaluates newly reported prices', async () => {
+    const walletStore = useWalletStore();
+    await walletStore.subscribeOnAlerts();
+    await walletStore.subscribeOnFiatPrice();
+    const subject = createPriceAlertSubscriptionMock.mock.results[0].value;
+    const notify = createFiatPriceSubscriptionMock.mock.calls[0][0];
+    await walletStore.logout();
+    notify({ val: '2' });
+    expect(subject.next).toHaveBeenCalledWith({ val: '2' });
+    expect(walletStore.fiatPriceObject).toEqual({ xor: '1', val: '2' });
+    walletStore.resetAlertsSubscription();
+    expect(subject.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('detaches the previous alert stream and skips initialization after teardown', async () => {
+    const walletStore = useWalletStore();
+    await walletStore.subscribeOnAlerts();
+    const first = createPriceAlertSubscriptionMock.mock.results[0].value;
+    const pending = walletStore.subscribeOnAlerts();
+    walletStore.resetAlertsSubscription();
+    await pending;
+    expect(first.unsubscribe).toHaveBeenCalledOnce();
+    expect(createPriceAlertSubscriptionMock).toHaveBeenCalledOnce();
+    expect(walletStore.accountState.alertSubject).toBeNull();
+  });
+
+  it('ignores an earlier asset inventory that finishes after a replacement request', async () => {
+    const walletStore = useWalletStore();
+    const stale = Promise.withResolvers<TestAsset[]>();
+    const latest = { address: 'new', symbol: 'NEW' };
+    getAssetsMock.mockReturnValueOnce(stale.promise).mockResolvedValueOnce([latest]);
+    const pending = walletStore.subscribeOnAssets();
+    await walletStore.subscribeOnAssets();
+    stale.resolve([{ address: 'old', symbol: 'OLD' }]);
+    await pending;
+    expect(walletStore.assets).toEqual([latest]);
+    expect(createNewAssetsSubscriptionMock).toHaveBeenCalledOnce();
+  });
+
+  it('ignores asset notifications after reset and clears the completed request timer', async () => {
+    const walletStore = useWalletStore();
+    vi.useFakeTimers();
+    try {
+      const timerCount = vi.getTimerCount();
+      await walletStore.subscribeOnAssets();
+      const notify = createNewAssetsSubscriptionMock.mock.calls[0][0];
+      const latest = { address: 'new', symbol: 'NEW' };
+      notify([latest]);
+      walletStore.resetAssetsSubscription();
+      notify([{ address: 'late', symbol: 'LATE' }]);
+      expect(walletStore.assets).toEqual([latest]);
+      expect(vi.getTimerCount()).toBe(timerCount);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps a single rate poller when two callers start the lazy service together', async () => {
+    const walletStore = useWalletStore();
+    const stopFirst = vi.fn();
+    const stopLast = vi.fn();
+    createExchangeRatesSubscriptionMock.mockReturnValueOnce(stopFirst).mockReturnValueOnce(stopLast);
+    await Promise.all([walletStore.subscribeOnExchangeRatesApi(), walletStore.subscribeOnExchangeRatesApi()]);
+    expect(stopFirst).toHaveBeenCalledOnce();
+    expect(stopLast).not.toHaveBeenCalled();
+    expect(walletStore.settingsState.exchangeRateUnsubFn).toBe(stopLast);
+  });
+
   it('forwards wallet settings actions', async () => {
     const walletStore = useWalletStore();
     const apiKeys = { foo: 'bar', googleApi: 'google-api', googleClientId: 'google-client' };
@@ -1893,6 +1426,22 @@ describe('wallet store actions', () => {
 
     await walletStore.setTheme(Theme.DARK);
     expect(walletStore.theme).toBe(Theme.DARK);
+    expect(walletStore.libraryTheme).toBe(walletStore.theme);
+    await walletStore.toggleTheme();
+    expect(walletStore.theme).toBe(Theme.LIGHT);
+    expect(walletStore.libraryTheme).toBe(walletStore.theme);
+    await walletStore.toggleTheme();
+    expect(walletStore.theme).toBe(Theme.DARK);
+    expect(walletStore.libraryTheme).toBe(walletStore.theme);
+  });
+
+  it('clears a previously selected network when configuration contains an unsupported network', () => {
+    const walletStore = useWalletStore();
+    walletStore.setSoraNetwork(SoraNetwork.Prod);
+    expect(walletStore.soraNetwork).toBe(SoraNetwork.Prod);
+
+    walletStore.setSoraNetwork('unsupported-network');
+    expect(walletStore.soraNetwork).toBeNull();
   });
 
   it('exposes wallet permissions locally and keeps them in sync with updates', () => {
@@ -1908,20 +1457,20 @@ describe('wallet store actions', () => {
     expect(walletStore.settingsState.permissions.bridgeAssets).toBe(false);
     expect(walletStore.settingsState.permissions.swapAssets).toBe(true);
     expect(walletStore.permissions).toEqual(walletStore.settingsState.permissions);
-    expect(walletRuntimeBridge.store.commit).not.toHaveBeenCalled();
+    expect(readLegacyCommit).not.toHaveBeenCalled();
   });
 
-  it('owns the wallet loaded flag locally while mirroring the compat mutation', () => {
+  it('owns the wallet loaded flag locally without a legacy commit', () => {
     const walletStore = useWalletStore();
 
     walletStore.setWalletLoaded(true);
 
     expect(walletStore.isWalletLoaded).toBe(true);
     expect(walletStore.settingsState.isWalletLoaded).toBe(true);
-    expect(walletRuntimeBridge.store.commit).not.toHaveBeenCalled();
+    expect(readLegacyCommit).not.toHaveBeenCalled();
   });
 
-  it('owns address-book, pinning, and tx-detail mutations locally while mirroring compat commits', () => {
+  it('owns address-book, pinning, and tx-detail mutations locally without legacy commits', () => {
     const walletStore = useWalletStore();
 
     walletStore.setAddressToBook({ address: 'cnV5Cyx', name: 'Alice' } as never);
@@ -1942,12 +1491,33 @@ describe('wallet store actions', () => {
     expect(walletStore.transactionsState.externalHistory).toEqual({});
     expect(walletStore.transactionsState.externalHistoryUpdates).toEqual({});
     expect(walletStore.transactionsState.externalHistoryTotal).toBe(0);
-    expect(walletRuntimeBridge.store.commit).not.toHaveBeenCalled();
+    expect(readLegacyCommit).not.toHaveBeenCalled();
+  });
+
+  it('rejects a missing or replaced transfer asset instead of reporting success or sending a different token', async () => {
+    const walletStore = useWalletStore();
+    const routerStore = useRouterStore();
+    walletStore.accountState.address = 'addr';
+    walletStore.accountState.source = AppWallet.PolkadotJS;
+    Object.assign(walletApi, { address: 'addr' });
+    const asset = { address: 'a', symbol: 'A', decimals: 6 } as never;
+    const reviewed = { asset, to: 'cnRecipient', amount: '1' };
+    for (const current of [undefined, { address: 'b', decimals: 6 }, { address: 'a', decimals: 18 }]) {
+      routerStore.setCurrentParams({ asset: current });
+      await expect(walletStore.transfer(reviewed)).rejects.toThrow();
+    }
+    routerStore.setCurrentParams({ asset });
+    Object.assign(walletApi, { address: 'other' });
+    await expect(walletStore.transfer(reviewed)).rejects.toThrow();
+    expect(simpleTransferMock).not.toHaveBeenCalled();
   });
 
   it('owns transfer and vested transfer account actions locally', async () => {
     const walletStore = useWalletStore();
     const routerStore = useRouterStore();
+    walletStore.accountState.address = 'addr';
+    walletStore.accountState.source = AppWallet.PolkadotJS;
+    Object.assign(walletApi, { address: 'addr' });
     const asset = { address: 'xor', symbol: 'XOR', decimals: 18 } as never;
     const fee = { formatted: '0.01' } as never;
 
@@ -1955,8 +1525,10 @@ describe('wallet store actions', () => {
     walletStore.settingsState.blockNumber = 120;
     getVestedTransferFeeMock.mockResolvedValueOnce(fee);
 
-    await walletStore.transfer({ to: 'cnRecipient', amount: '12' });
+    await walletStore.transfer({ asset, to: 'cnRecipient', amount: '12' });
     const result = await walletStore.getVestedTransferFee({
+      to: 'cnRecipient',
+      startBlock: 136,
       asset,
       amount: '12',
       vestingPercent: 40,
@@ -1968,12 +1540,11 @@ describe('wallet store actions', () => {
       amount: '12',
       vestingPercent: 40,
       unlockPeriodInDays: 30,
-      start: 96_000,
-      current: 0,
+      startBlock: 136,
     });
 
     expect(simpleTransferMock).toHaveBeenCalledWith(asset, 'cnRecipient', '12');
-    expect(getVestedTransferFeeMock).toHaveBeenCalledWith(asset, '12', 120, 40, 30);
+    expect(getVestedTransferFeeMock).toHaveBeenCalledWith(asset, '12', 136, 40, 30, 'cnRecipient');
     expect(result).toBe(fee);
     expect(vestedTransferMock).toHaveBeenCalledWith(asset, 'cnRecipient', '12', 136, 40, 30);
   });
@@ -2013,9 +1584,10 @@ describe('wallet store actions', () => {
     expect(navigateSpy).toHaveBeenCalledWith({ name: RouteNames.Wallet });
   });
 
-  it('owns external history and NFT storage actions locally while mirroring compat commits', async () => {
+  it('owns external history and NFT storage actions locally without legacy commits', async () => {
     const walletStore = useWalletStore();
 
+    walletStore.setSoraNetwork(SoraNetwork.Prod);
     walletStore.transactionsState.externalHistory = {
       'tx-existing': { id: 'tx-existing', type: Operation.Swap },
     } as never;
@@ -2023,10 +1595,9 @@ describe('wallet store actions', () => {
       'tx-external': { id: 'tx-external', type: Operation.Swap },
     } as never;
     walletStore.transactionsState.activeTxsIds = ['tx-internal', 'tx-keep'];
-    walletStore.settingsState.soraNetwork = SoraNetwork.Prod;
-    (walletApi as Record<string, unknown>).history = {
+    setSdkHistory({
       'tx-internal': { id: 'tx-internal', type: Operation.Swap },
-    };
+    });
 
     getExplorerHistoryMock.mockResolvedValueOnce({
       nodes: [{ id: 'tx-internal' }, { id: 'tx-external' }],
@@ -2073,7 +1644,7 @@ describe('wallet store actions', () => {
     expect(getUcanTokensMock).toHaveBeenCalledTimes(1);
     expect(walletStore.settingsState.nftStorage?.constructor.name).toBe('NFTStorage');
     expect(walletStore.settingsState.nftStorage?.store).toEqual(expect.any(Function));
-    expect(walletRuntimeBridge.store.commit).not.toHaveBeenCalled();
+    expect(readLegacyCommit).not.toHaveBeenCalled();
   });
 
   it('rejects missing NFT upload credentials instead of creating an unauthenticated client', async () => {
@@ -2169,11 +1740,12 @@ describe('wallet store actions', () => {
       };
     });
 
-    await walletStore.getExternalHistory({
+    const ids = await walletStore.getExternalHistory({
       address: 'cnUser',
       pageAmount: 9,
       page: 1,
     });
+    expect(ids).toEqual(['tx-existing', 'tx-good']);
 
     expect(parseTransactionAsHistoryItemMock).toHaveBeenCalledTimes(2);
     expect(parseTransactionAsHistoryItemMock).toHaveBeenNthCalledWith(1, { id: 'tx-null' });
@@ -2211,9 +1783,9 @@ describe('wallet store actions', () => {
   it('does not clear internal or pending history when a parsed row id mismatches the indexer row id', async () => {
     const walletStore = useWalletStore();
 
-    (walletApi as Record<string, unknown>).history = {
+    setSdkHistory({
       'tx-row': { id: 'tx-row', type: Operation.Swap },
-    };
+    });
     walletStore.transactionsState.activeTxsIds = ['tx-row'];
     walletStore.transactionsState.externalHistoryUpdates = {
       'tx-row': { id: 'tx-row', type: Operation.Swap },
@@ -2317,7 +1889,7 @@ describe('wallet store actions', () => {
     const walletStore = useWalletStore();
     const parseError = new Error('bad realtime row');
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(account);
     walletStore.saveExternalHistoryUpdates(true);
@@ -2337,7 +1909,7 @@ describe('wallet store actions', () => {
 
   it('normalizes realtime external history update ids and drops blank parsed ids', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(account);
     walletStore.saveExternalHistoryUpdates(true);
@@ -2373,7 +1945,7 @@ describe('wallet store actions', () => {
 
   it('drops realtime external history updates with non-string parsed ids', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(account);
     walletStore.saveExternalHistoryUpdates(true);
@@ -2391,7 +1963,7 @@ describe('wallet store actions', () => {
 
   it('does not overwrite existing external history with realtime updates for the same id', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
     await walletStore.loginAccount(account);
     walletStore.transactionsState.externalHistory = {
@@ -2524,11 +2096,11 @@ describe('wallet store actions', () => {
 
   it('ignores legacy bridge realtime history updates before mutating activity state', async () => {
     const walletStore = useWalletStore();
-    const account = { address: 'addr', name: 'User', source: 'polkadot-js' } as WALLET_TYPES.PolkadotJsAccount;
+    const account = { address: 'addr', name: 'User', source: AppWallet.PolkadotJS };
 
-    (walletApi as Record<string, unknown>).history = {
+    setSdkHistory({
       'tx-bridge': { id: 'tx-bridge', type: Operation.EthBridgeOutgoing },
-    };
+    });
 
     await walletStore.loginAccount(account);
     walletStore.saveExternalHistoryUpdates(true);
@@ -2558,9 +2130,14 @@ describe('wallet store actions', () => {
       ),
     });
 
-    await walletStore.getWhitelist();
+    const [text] = await Promise.all([fetchWhitelistText(WHITE_LIST_URL), walletStore.getWhitelist()]);
 
-    expect(fetchMock).toHaveBeenCalledWith(`https://app.test/${WHITE_LIST_URL}`, { cache: 'no-cache' });
+    expect(JSON.parse(text)).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(`https://app.test/${WHITE_LIST_URL}`, {
+      cache: 'no-cache',
+      signal: expect.any(AbortSignal),
+    });
     expect(walletStore.accountState.whitelistArray).toEqual([
       {
         address: 'xor',
@@ -2570,6 +2147,24 @@ describe('wallet store actions', () => {
         decimals: 18,
       },
     ]);
+  });
+
+  it('shares one SDK copy of the readonly NFT blacklist until it is replaced', async () => {
+    const walletStore = useWalletStore();
+    const original = Object.freeze(['nft-1']);
+    walletStore.accountState.blacklistArray = original;
+    await walletStore.subscribeOnAssets();
+    await walletStore.subscribeOnAssets();
+    walletStore.accountState.blacklistArray = Object.freeze(['nft-2']);
+    await walletStore.subscribeOnAssets();
+    walletStore.resetAssetsSubscription();
+
+    const [first, repeated, changed] = getAssetsMock.mock.calls.map((args) => args[2]);
+    expect(first).toEqual(original);
+    expect(first).not.toBe(original);
+    expect(repeated).toBe(first);
+    expect(changed).toEqual(['nft-2']);
+    expect(walletStore.blacklist).toEqual(changed);
   });
 
   it('loads the NFT blacklist through the Pinia store', async () => {
@@ -2584,6 +2179,183 @@ describe('wallet store actions', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(`https://app.test/${NFT_BLACK_LIST_URL}`, { cache: 'no-cache' });
     expect(walletStore.accountState.blacklistArray).toEqual(['nft-1', 'nft-2']);
+  });
+
+  describe('static network fee subscriptions', () => {
+    const genesis = '0x' + 'ab'.repeat(32);
+    const otherGenesis = '0x' + 'cd'.repeat(32);
+    const originalConnection = walletApi.connection;
+    const originalFees = walletApi.NetworkFee;
+    const originalSystem = walletApi.system;
+    let runtime: BehaviorSubject<number | null>;
+    let multiplier: BehaviorSubject<number>;
+    let schedule: ReturnType<typeof Promise.withResolvers<string>>[];
+    let chain: { genesisHash: string };
+
+    beforeEach(() => {
+      runtime = new BehaviorSubject<number | null>(1);
+      multiplier = new BehaviorSubject(2);
+      chain = { genesisHash: genesis };
+      schedule = [];
+      Object.assign(walletApi, {
+        connection: { api: chain },
+        NetworkFee: { Swap: '0' },
+        staticNetworkFeeDefaults: { Swap: '0' },
+        system: {
+          ...originalSystem,
+          getRuntimeVersionObservable: () => runtime,
+          getNetworkFeeMultiplierObservable: () => multiplier,
+        },
+      });
+      calcStaticNetworkFeesMock.mockImplementation(async (isCurrent = () => true) => {
+        const quote = Promise.withResolvers<string>();
+        schedule.push(quote);
+        const fee = await quote.promise;
+        if (isCurrent()) Object.assign(walletApi, { NetworkFee: { Swap: fee } });
+      });
+    });
+
+    afterEach(() => {
+      useWalletStore().resetFeeMultiplierAndRuntimeSubscriptions();
+      Object.assign(walletApi, { connection: originalConnection, NetworkFee: originalFees, system: originalSystem });
+      Reflect.deleteProperty(walletApi, 'staticNetworkFeeDefaults');
+    });
+
+    /** Settle the mocked payment query and the store continuation. */
+    const resolveQuote = async (index: number, fee: string): Promise<void> => {
+      schedule[index].resolve(fee);
+      await calcStaticNetworkFeesMock.mock.results[index].value;
+    };
+
+    it('ignores out-of-order updates in the SDK, wallet and persisted fees', async () => {
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      multiplier.next(3);
+      await resolveQuote(1, '300');
+      expect(store.networkFees.Swap).toBe('300');
+      const saved = runtimeStorage.get('networkFees');
+      await resolveQuote(0, '200');
+      expect(walletApi.NetworkFee.Swap).toBe('300');
+      expect(store.networkFees.Swap).toBe('300');
+      expect(runtimeStorage.get('networkFees')).toBe(saved);
+    });
+
+    it('does not relabel old fees when a reconnect interrupts a new multiplier calculation', async () => {
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      await resolveQuote(0, '200');
+      multiplier.next(3);
+      expect(store.networkFees.Swap).toBeUndefined();
+      expect(String(runtimeStorage.get('feeMultiplier'))).toBe('2');
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      expect(schedule).toHaveLength(3);
+      await resolveQuote(2, '300');
+      await resolveQuote(1, '250');
+      expect(store.networkFees.Swap).toBe('300');
+      expect(String(runtimeStorage.get('feeMultiplier'))).toBe('3');
+    });
+
+    it('reuses complete matching fees but never imports the same runtime from a different genesis', async () => {
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      await resolveQuote(0, '200');
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      expect(schedule).toHaveLength(1);
+      expect(store.networkFees.Swap).toBe('200');
+      chain.genesisHash = otherGenesis;
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      expect(schedule).toHaveLength(2);
+      expect(store.networkFees.Swap).toBeUndefined();
+      expect(walletApi.NetworkFee.Swap).not.toBe('200');
+      await resolveQuote(1, '400');
+      expect(store.networkFees.Swap).toBe('400');
+    });
+
+    it.each([
+      { quoteVersion: undefined, operation: 'Mint' },
+      { quoteVersion: 2, operation: 'StakingWithdrawUnbonded' },
+    ] as const)('requotes legacy placeholder zeros for $operation', async ({ quoteVersion, operation }) => {
+      const stale = JSON.stringify({
+        quoteVersion,
+        network: useWalletStore().soraNetwork,
+        genesisHash: genesis,
+        runtime: 1,
+        multiplier: 2,
+        fees: { Swap: '750', [operation]: '0' },
+      });
+      runtimeStorage.set('networkFees', stale);
+      Object.assign(walletApi, { staticNetworkFeeDefaults: { Swap: '0', [operation]: '0' } });
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      expect(schedule).toHaveLength(1);
+      expect(store.networkFees[operation]).toBeUndefined();
+      await resolveQuote(0, '200');
+      expect(store.networkFees.Swap).toBe('200');
+    });
+
+    it('ignores unbound legacy cache entries and does not persist results for an unknown genesis', async () => {
+      runtimeStorage.set('version', 1);
+      runtimeStorage.set('feeMultiplier', 2);
+      const legacy = JSON.stringify({ Swap: '750' });
+      runtimeStorage.set('networkFees', legacy);
+      chain.genesisHash = '';
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      expect(schedule).toHaveLength(1);
+      await resolveQuote(0, '200');
+      expect(store.networkFees.Swap).toBe('200');
+      expect(runtimeStorage.get('networkFees')).toBe(legacy);
+    });
+
+    it('retires previous reads when a cached runtime becomes current again', async () => {
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      await resolveQuote(0, '200');
+      runtime.next(2);
+      runtime.next(1);
+      expect(schedule).toHaveLength(2);
+      await resolveQuote(1, '300');
+      expect(store.networkFees.Swap).toBe('200');
+      expect(walletApi.NetworkFee.Swap).toBe('200');
+    });
+
+    it('publishes available quotes but retries an incomplete schedule on reconnect', async () => {
+      const store = useWalletStore();
+      Object.assign(walletApi, { staticNetworkFeeDefaults: { Swap: '0', StakingUnbond: '0' } });
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      await resolveQuote(0, '200');
+      expect(store.networkFees).toEqual({ Swap: '200' });
+      expect(runtimeStorage.get('networkFees')).toBeFalsy();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      expect(schedule).toHaveLength(2);
+      await resolveQuote(1, '300');
+      expect(store.networkFees).toEqual({ Swap: '300' });
+    });
+
+    it.each(['reset', 'network', 'api'] as const)('discards in-flight fees after %s changes', async (transition) => {
+      const store = useWalletStore();
+      await store.subscribeOnFeeMultiplierAndRuntime();
+      if (transition === 'reset') store.resetFeeMultiplierAndRuntimeSubscriptions();
+      if (transition === 'network') store.setSoraNetwork(SoraNetwork.Test);
+      if (transition === 'api') Object.assign(walletApi, { connection: { api: { ...chain } } });
+      await resolveQuote(0, '200');
+      expect(store.networkFees.Swap).toBeUndefined();
+      expect(walletApi.NetworkFee.Swap).not.toBe('200');
+      expect(runtimeStorage.get('networkFees')).toBeFalsy();
+    });
+
+    it('keeps at most one observer when starts overlap and none if reset during loading', async () => {
+      const store = useWalletStore();
+      await Promise.all([store.subscribeOnFeeMultiplierAndRuntime(), store.subscribeOnFeeMultiplierAndRuntime()]);
+      expect(runtime.observers).toHaveLength(1);
+      store.resetFeeMultiplierAndRuntimeSubscriptions();
+      expect(runtime.observers).toHaveLength(0);
+      const starting = store.subscribeOnFeeMultiplierAndRuntime();
+      store.resetFeeMultiplierAndRuntimeSubscriptions();
+      await starting;
+      expect(runtime.observers).toHaveLength(0);
+      expect(multiplier.observers).toHaveLength(0);
+    });
   });
 
   it('controls wallet subscriptions via Pinia store', async () => {
@@ -2608,7 +2380,10 @@ describe('wallet store actions', () => {
 
   it('keeps local mutation-backed wallet state in sync', async () => {
     const walletStore = useWalletStore();
-    const unlockPair = vi.fn();
+    const accountPair = { isLocked: true };
+    const unlockPair = vi.fn(() => {
+      accountPair.isLocked = false;
+    });
 
     walletStore.addPriceAlert({ token: 'XOR' } as any);
     walletStore.editPriceAlert({ alert: { token: 'VAL' }, position: 1 } as any);
@@ -2619,13 +2394,13 @@ describe('wallet store actions', () => {
     walletStore.setAssetsFilter('Verified' as any);
     walletStore.setFilterOptions({ option: 'Verified', verifiedOnly: true, zeroBalance: false } as any);
     walletStore.setAllowFeePopup(false);
-    walletStore.setSoraNetwork('prod');
+    walletStore.setSoraNetwork(SoraNetwork.Prod);
     walletStore.setIndexerEndpoint({ indexer: 'polkaswap', endpoint: 'https://indexer.example' });
     walletStore.setIsDesktop(true);
     await walletStore.selectIndexer('polkaswap');
     walletStore.setSignTxDialogDisabled(true);
     walletStore.setAccountPassphrase({ address: 'alice', password: 'secret' });
-    await walletStore.beforeTransactionSign({ address: 'alice', unlockPair } as any);
+    await walletStore.beforeTransactionSign({ address: 'alice', accountPair, unlockPair });
 
     expect(walletStore.alerts).toEqual([{ token: 'XOR' }]);
     expect(walletStore.allowTopUpAlert).toBe(true);
@@ -2638,7 +2413,7 @@ describe('wallet store actions', () => {
       zeroBalance: false,
     });
     expect(walletStore.allowFeePopup).toBe(false);
-    expect(walletStore.soraNetwork).toBe('prod');
+    expect(walletStore.soraNetwork).toBe(SoraNetwork.Prod);
     expect(walletStore.indexers.polkaswap).toEqual({
       endpoint: 'https://indexer.example',
       status: 'loading',
@@ -2648,6 +2423,108 @@ describe('wallet store actions', () => {
     expect(createFiatPriceSubscriptionMock).toHaveBeenCalledTimes(1);
     expect(walletStore.indexerType).toBe('polkaswap');
     expect(unlockPair).toHaveBeenCalledWith('secret');
+    expect(accountPair.isLocked).toBe(false);
+  });
+
+  it('replaces the full exact price map, preserving zero and deleting a mark that lost its pricing route', async () => {
+    const walletStore = useWalletStore();
+    getFiatPriceObjectMock.mockResolvedValueOnce({ old: '7000', live: '10' });
+    await walletStore.subscribeOnFiatPrice();
+    expect(walletStore.fiatPriceObject).toEqual({ old: '7000', live: '10' });
+    const [notify] = createFiatPriceSubscriptionMock.mock.calls[0];
+    notify({ live: '340941693', zero: '0' }, true);
+    expect(walletStore.fiatPriceObject).toEqual({ live: '340941693', zero: '0' });
+    notify({ legacy: '3' });
+    expect(walletStore.fiatPriceObject).toEqual({ live: '340941693', zero: '0', legacy: '3' });
+    notify(null, true);
+    expect(walletStore.fiatPriceObject).toEqual({});
+  });
+
+  it.each(['success', 'pending core'])('ignores a late %s from a superseded initial price read', async (result) => {
+    const walletStore = useWalletStore();
+    const initial = Promise.withResolvers<PriceMap>();
+    getFiatPriceObjectMock.mockReturnValueOnce(initial.promise);
+    const first = walletStore.subscribeOnFiatPrice();
+    await vi.waitFor(() => expect(getFiatPriceObjectMock).toHaveBeenCalledOnce());
+
+    await walletStore.subscribeOnFiatPrice();
+    const [notify] = createFiatPriceSubscriptionMock.mock.calls[0];
+    notify({ live: '0' }, true);
+    if (result === 'success') initial.resolve({ stale: '50' });
+    else initial.reject(new StatsCoreNotReadyError());
+    await first;
+
+    expect(walletStore.fiatPriceObject).toEqual({ live: '0' });
+    expect(fiatPriceUnsubscribeMock).not.toHaveBeenCalled();
+    expect(createFiatPriceSubscriptionMock).toHaveBeenCalledOnce();
+  });
+
+  it('does not recreate a price subscription after reset during initialization', async () => {
+    const walletStore = useWalletStore();
+    const initial = Promise.withResolvers<PriceMap>();
+    getFiatPriceObjectMock.mockReturnValueOnce(initial.promise);
+    const first = walletStore.subscribeOnFiatPrice();
+    await vi.waitFor(() => expect(getFiatPriceObjectMock).toHaveBeenCalledOnce());
+    walletStore.resetFiatPriceSubscription();
+    initial.resolve({ stale: '50' });
+    await first;
+    expect(walletStore.fiatPriceObject).toEqual({});
+    expect(createFiatPriceSubscriptionMock).not.toHaveBeenCalled();
+  });
+
+  it('withdraws prices and history on an endpoint change and ignores the old stream', async () => {
+    const walletStore = useWalletStore();
+    const source = { indexer: 'polkaswap', endpoint: 'https://first.example/graphql' };
+    walletStore.setIndexerEndpoint(source);
+    await walletStore.subscribeOnFiatPrice();
+    walletStore.transactionsState.externalHistoryTotal = 8;
+    const [oldNotify] = createFiatPriceSubscriptionMock.mock.calls[0];
+    walletStore.setIndexerEndpoint(source);
+    expect(walletStore.fiatPriceObject).toEqual({ xor: '1' });
+    expect(walletStore.externalHistoryTotal).toBe(8);
+    walletStore.setIndexerEndpoint({ ...source, endpoint: 'https://second.example/graphql' });
+    expect(walletStore.fiatPriceObject).toEqual({});
+    expect(walletStore.externalHistoryTotal).toBe(0);
+    expect(fiatPriceUnsubscribeMock).toHaveBeenCalledOnce();
+    await walletStore.subscribeOnFiatPrice();
+    oldNotify({ stale: '50' }, true);
+    oldNotify({ stale: '50' });
+    expect(walletStore.fiatPriceObject).toEqual({ xor: '1' });
+    walletStore.setSoraNetwork(SoraNetwork.Prod);
+    expect(walletStore.fiatPriceObject).toEqual({});
+  });
+
+  it.each(['exact', 'partial'])('keeps removed quotes absent after a late %s refresh', async (mode) => {
+    const walletStore = useWalletStore();
+    await walletStore.subscribeOnFiatPrice();
+    const [notify] = createFiatPriceSubscriptionMock.mock.calls[0];
+    const pending = Promise.withResolvers<PriceMap>();
+    getFiatPriceUpdatesMock.mockReturnValueOnce(pending.promise);
+    notify(null);
+    await vi.waitFor(() => expect(getFiatPriceUpdatesMock).toHaveBeenCalledOnce());
+    notify({ live: '0' }, true);
+    if (mode === 'exact') getFiatPriceUpdatesMock.mock.calls[0][1]({ xor: '2' });
+    pending.resolve({ xor: '2' });
+    await pending.promise;
+    expect(walletStore.fiatPriceObject).toEqual({ live: '0' });
+  });
+
+  it('handles current partial, complete and pending-core reads after empty stream notifications', async () => {
+    const walletStore = useWalletStore();
+    await walletStore.subscribeOnFiatPrice();
+    const [notify] = createFiatPriceSubscriptionMock.mock.calls[0];
+    getFiatPriceUpdatesMock.mockResolvedValueOnce({ other: '10' });
+    notify(null);
+    await vi.waitFor(() => expect(walletStore.fiatPriceObject).toEqual({ xor: '1', other: '10' }));
+    getFiatPriceUpdatesMock.mockImplementationOnce(async (_, complete) => {
+      complete({ other: '0' });
+      return { other: '0' };
+    });
+    notify(null);
+    await vi.waitFor(() => expect(walletStore.fiatPriceObject).toEqual({ other: '0' }));
+    getFiatPriceUpdatesMock.mockRejectedValueOnce(new StatsCoreNotReadyError());
+    notify(null);
+    await vi.waitFor(() => expect(walletStore.fiatPriceObject).toEqual({}));
   });
 
   it('clears fiat prices when the configured indexer price refresh fails', async () => {
@@ -2662,14 +2539,37 @@ describe('wallet store actions', () => {
     expect(createFiatPriceSubscriptionMock).toHaveBeenCalledTimes(1);
   });
 
+  it('shares the pin index until the wallet changes its pins', () => {
+    const walletStore = useWalletStore();
+    walletStore.setMultiplePinnedAssets(['xor', 'val', 'xor']);
+    const pins = walletStore.pinnedAssetAddresses;
+    expect([...pins]).toEqual(['xor', 'val']);
+    expect(walletStore.isAssetPinned({ address: 'xor' })).toBe(true);
+    expect(walletStore.isAssetPinned({ address: 'XOR' })).toBe(false);
+    expect(walletStore.pinnedAssetAddresses).toBe(pins);
+
+    walletStore.accountState.pinnedAssets.push('pswap');
+    expect(walletStore.isAssetPinned({ address: 'pswap' })).toBe(true);
+    walletStore.setMultiplePinnedAssets(['val']);
+    expect(walletStore.isAssetPinned({ address: 'xor' })).toBe(false);
+    expect([...walletStore.pinnedAssetAddresses]).toEqual(['val']);
+  });
+
+  it('disables a malformed Sorametrics base before the wallet attempts a fallback', async () => {
+    const walletStore = useWalletStore();
+    walletStore.setSorametricsApiEndpoint('https://example.org/api?path=other');
+    expect(walletStore.sorametricsApiEndpoint).toBe('');
+    getFiatPriceObjectMock.mockResolvedValueOnce(null);
+    await walletStore.subscribeOnFiatPrice();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(createFiatPriceSubscriptionMock).toHaveBeenCalledOnce();
+  });
+
   it('uses configured Sorametrics prices when the Polkaswap indexer price refresh fails', async () => {
     const walletStore = useWalletStore();
 
     getFiatPriceObjectMock.mockRejectedValueOnce(new Error('502'));
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ data: [{ assetId: 'xor', price: 4.5 }] }),
-    });
+    fetchMock.mockResolvedValueOnce(Response.json({ data: [{ assetId: 'xor', price: 4.5 }] }));
 
     await walletStore.setSorametricsApiEndpoint(' https://sorametrics.test/// ');
     await walletStore.subscribeOnFiatPrice();
@@ -2678,7 +2578,44 @@ describe('wallet store actions', () => {
     expect(walletStore.fiatPriceObject).toEqual({ xor: new FPNumber('4.5').toCodecString() });
     expect(fetchMock).toHaveBeenCalledWith('https://sorametrics.test/tokens', {
       headers: { Accept: 'application/json' },
+      signal: expect.any(Object),
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
     });
+    expect(createFiatPriceSubscriptionMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the live price stream after a stalled fallback expires without publishing a price', async () => {
+    const walletStore = useWalletStore();
+    walletStore.setSorametricsApiEndpoint('https://sorametrics.test');
+    getFiatPriceObjectMock.mockResolvedValueOnce(null);
+    fetchMock.mockReturnValueOnce(new Promise(() => undefined));
+    vi.useFakeTimers();
+    try {
+      const subscription = walletStore.subscribeOnFiatPrice();
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+      expect(createFiatPriceSubscriptionMock).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(10_000);
+      await subscription;
+      expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+      expect(walletStore.fiatPriceObject).toEqual({});
+      expect(createFiatPriceSubscriptionMock).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps fiat unavailable and subscribes to Pi when its price generation is still pending', async () => {
+    const walletStore = useWalletStore();
+    await walletStore.setSorametricsApiEndpoint('https://sorametrics.test');
+    walletStore.accountState.fiatPriceObject = Object.freeze({ xor: 'old-price' });
+    getFiatPriceObjectMock.mockRejectedValueOnce(new StatsCoreNotReadyError());
+
+    await walletStore.subscribeOnFiatPrice();
+
+    expect(walletStore.fiatPriceObject).toEqual({});
+    expect(fetchMock).not.toHaveBeenCalledWith('https://sorametrics.test/tokens', expect.anything());
     expect(createFiatPriceSubscriptionMock).toHaveBeenCalledTimes(1);
   });
 
@@ -2701,6 +2638,6 @@ describe('wallet store actions', () => {
     expect(walletStore.transactionsState.activeTxsIds).toEqual(['tx-1']);
     expect(walletStore.accountState.pinnedAssets).toEqual(['xor']);
     expect(walletStore.accountState.accountPasswordTimeout).toBe(600_000);
-    expect(walletRuntimeBridge.store.commit).not.toHaveBeenCalled();
+    expect(readLegacyCommit).not.toHaveBeenCalled();
   });
 });

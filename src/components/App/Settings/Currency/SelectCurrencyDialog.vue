@@ -1,5 +1,10 @@
 <template>
-  <dialog-base v-model:visible="isVisible" :title="t('currencyDialog.currency')" class="select-currency-dialog">
+  <dialog-base
+    :visible="isVisible"
+    :title="t('currencyDialog.currency')"
+    class="select-currency-dialog"
+    @update:visible="updateVisibility"
+  >
     <search-input
       ref="search"
       v-model="query"
@@ -8,7 +13,11 @@
       @clear="handleClearSearch"
     ></search-input>
     <s-scrollbar class="select-currency-scrollbar">
-      <s-radio-group v-model="selectedCurrency" class="select-currency-list s-flex">
+      <s-radio-group
+        :model-value="settingsStore.currency"
+        class="select-currency-list s-flex"
+        @update:model-value="settingsStore.setFiatCurrency"
+      >
         <s-radio
           v-for="currency in filteredCurrencies"
           :key="currency.key"
@@ -18,7 +27,10 @@
           size="medium"
           class="select-currency-list__item s-flex"
         >
-          <div :ref="(el) => setSelectedEl(el, currency.key === selectedCurrency)" class="select-currency-item s-flex">
+          <div
+            :ref="(el) => setSelectedEl(el, currency.key === settingsStore.currency)"
+            class="select-currency-item s-flex"
+          >
             <div class="select-currency-item__value">
               {{ currency.name }}
             </div>
@@ -33,81 +45,29 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed } from 'vue';
 
-import { useSearchInput } from '@/composables/useSearchInput';
+import { useSettingsSearch } from '@/components/App/Settings/useSettingsSearch';
 import { useTranslation } from '@/composables/useTranslation';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import SearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
 import { useSettingsStore } from '@/stores/settings';
-
-import type { CurrencyFields, Currency } from '@/lib/soraneo-wallet/src/types/currency';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentSearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
-
-defineOptions({
-  name: 'SelectCurrencyDialog',
-  components: {
-    DialogBase: WalletComponentDialogBase,
-    SearchInput: WalletComponentSearchInput,
-  },
-});
 
 const { t } = useTranslation();
 const settingsStore = useSettingsStore();
 
-const { search, query, handleClearSearch, focusSearchInput } = useSearchInput();
-const selectedEl = ref<HTMLDivElement | null>(null);
+const { isVisible, search, query, handleClearSearch, matchesSearch, setSelectedEl, scrollToSelection } =
+  useSettingsSearch(() => settingsStore.selectCurrencyDialogVisibility);
 
-const isVisible = computed({
-  get: () => settingsStore.selectCurrencyDialogVisibility,
-  set: (flag: boolean) => {
-    settingsStore.setSelectCurrencyDialogVisibility(flag);
-    if (flag) {
-      nextTick(() => selectedEl.value?.scrollIntoView({ behavior: 'smooth' }));
-    }
-  },
-});
-
-const selectedCurrency = computed<Currency>({
-  get: () => settingsStore.currency as Currency,
-  set: (value) => {
-    settingsStore.setFiatCurrency(value);
-  },
-});
-
-const currencies = computed(() => settingsStore.currencies as CurrencyFields[]);
-
-const filteredCurrencies = computed(() => {
-  const rawQuery = query.value.toLowerCase().trim();
-  if (!rawQuery) return currencies.value;
-
-  return currencies.value.filter((item) => {
-    const name = String(item?.name ?? '').toLowerCase();
-    const symbol = String(item?.symbol ?? '').toLowerCase();
-    const key = String(item?.key ?? '').toLowerCase();
-
-    return name.includes(rawQuery) || symbol.includes(rawQuery) || key.includes(rawQuery);
-  });
-});
-
-function setSelectedEl(element: HTMLDivElement | null, isSelected: boolean): void {
-  if (isSelected) {
-    selectedEl.value = element;
-  } else if (selectedEl.value === element) {
-    selectedEl.value = null;
-  }
-}
-
-watch(
-  isVisible,
-  (visible) => {
-    if (visible) {
-      void focusSearchInput();
-    } else {
-      handleClearSearch();
-    }
-  },
-  { immediate: false }
+const filteredCurrencies = computed(() =>
+  settingsStore.currencies.filter((item) => matchesSearch(item?.name, item?.symbol, item?.key))
 );
+
+/** Only a visibility update from the dialog requests scrolling to the saved currency. */
+function updateVisibility(visible: boolean): void {
+  settingsStore.setSelectCurrencyDialogVisibility(visible);
+  if (visible) scrollToSelection();
+}
 </script>
 
 <style lang="scss" scoped>
@@ -143,10 +103,18 @@ watch(
 }
 
 .select-currency-list__item {
+  // Keep both focus indicators inside the scrollport and clear of the overlay scrollbar.
+  --tw-ring-inset: inset;
   align-items: center;
   border-radius: var(--s-border-radius-mini);
-  height: 66px;
-  padding: 12px 24px;
+  flex-shrink: 0;
+  min-height: 66px;
+  margin-right: 10px;
+  padding: 12px 14px 12px 24px;
+
+  &:focus-visible {
+    outline-offset: -4px !important;
+  }
 }
 
 .select-currency-list .select-currency-item {

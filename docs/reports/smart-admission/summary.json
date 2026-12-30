@@ -1,0 +1,3360 @@
+{
+  "passed": false,
+  "ordinary": {
+    "advances": 0,
+    "watchRecommendations": 0,
+    "scarce": 400,
+    "robust": 0,
+    "blockedRate": 0.24210448382397579,
+    "nextHourRate": 0.044645687117953345,
+    "actualNextHourRate": 0,
+    "outcomes": {
+      "unsigned": 1014,
+      "positive": 244,
+      "failed": 4
+    },
+    "replacements": {
+      "all": {
+        "watches": 1262,
+        "starts": 8,
+        "predictedRate": 0.6428530837009419,
+        "projectedImmediateGains": {
+          "full": 180,
+          "half": 180,
+          "fullWithoutBest": 180,
+          "halfWithoutBest": 0
+        },
+        "noEligibleQuote": 956,
+        "deniedWithoutRetrySignature": 58,
+        "signedAfterDenial": 74,
+        "signed": 248,
+        "filled": 244,
+        "profitable": 244,
+        "meanFirstAttemptXor": "0.01533986945870276"
+      },
+      "scarce": {
+        "watches": 400,
+        "starts": 3,
+        "predictedRate": 0.1827727272727273,
+        "projectedImmediateGains": {
+          "full": 0,
+          "half": 0,
+          "fullWithoutBest": 0,
+          "halfWithoutBest": 0
+        },
+        "noEligibleQuote": 308,
+        "deniedWithoutRetrySignature": 24,
+        "signedAfterDenial": 32,
+        "signed": 68,
+        "filled": 64,
+        "profitable": 64,
+        "meanFirstAttemptXor": "0.017207049371252078"
+      },
+      "other": {
+        "watches": 862,
+        "starts": 7,
+        "predictedRate": 0.8563474486328304,
+        "projectedImmediateGains": {
+          "full": 180,
+          "half": 180,
+          "fullWithoutBest": 180,
+          "halfWithoutBest": 0
+        },
+        "noEligibleQuote": 648,
+        "deniedWithoutRetrySignature": 34,
+        "signedAfterDenial": 42,
+        "signed": 180,
+        "filled": 180,
+        "profitable": 180,
+        "meanFirstAttemptXor": "0.014473428664016301"
+      },
+      "byStart": [
+        {
+          "startMs": 1780189200000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.9777777777777774,
+          "projectedImmediateGains": {
+            "full": 180,
+            "half": 180,
+            "fullWithoutBest": 180,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 70,
+          "deniedWithoutRetrySignature": 30,
+          "signedAfterDenial": 14,
+          "signed": 80,
+          "filled": 80,
+          "profitable": 80,
+          "meanFirstAttemptXor": "0.027694975037800251"
+        },
+        {
+          "startMs": 1782608400000,
+          "watches": 138,
+          "starts": 1,
+          "predictedRate": 0.7481884057971014,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 138,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1783818000000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 180,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1785027600000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.4060606060606064,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 180,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1787446800000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.8711111111111112,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 180,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1788656400000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.9523809523809527,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 132,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 48,
+          "filled": 48,
+          "profitable": 48,
+          "meanFirstAttemptXor": "0.015048884166680969"
+        },
+        {
+          "startMs": 1796194800000,
+          "watches": 156,
+          "starts": 1,
+          "predictedRate": 0.44999999999999973,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 8,
+          "deniedWithoutRetrySignature": 28,
+          "signedAfterDenial": 60,
+          "signed": 120,
+          "filled": 116,
+          "profitable": 116,
+          "meanFirstAttemptXor": "0.074775773077411944"
+        },
+        {
+          "startMs": 1781398800000,
+          "watches": 68,
+          "starts": 1,
+          "predictedRate": 0.8898692810457509,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 68,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        }
+      ]
+    },
+    "scores": {
+      "checks": 1262,
+      "starts": 8,
+      "signed": {
+        "events": 248,
+        "rate": 0.196513470681458,
+        "admission": {
+          "mean": 0.6428530837009419,
+          "brier": 0.441667752488682
+        },
+        "requote": {
+          "mean": 0.9863312202852615,
+          "brier": 0.7778575673534073
+        },
+        "none": {
+          "mean": 0,
+          "brier": 0.196513470681458
+        },
+        "history": {
+          "mean": 0.3391781752320571,
+          "brier": 0.15412457707594365
+        },
+        "byStart": {
+          "improved": 7,
+          "tied": 0,
+          "worse": 1,
+          "worstLeaveOneOutGain": 0.22575928499009487
+        }
+      },
+      "filled": {
+        "events": 244,
+        "rate": 0.19334389857369255,
+        "admission": {
+          "mean": 0.6399356366472039,
+          "brier": 0.4376878602803285
+        },
+        "requote": {
+          "mean": 0.8482580031695752,
+          "brier": 0.5659480186687722
+        },
+        "none": {
+          "mean": 0,
+          "brier": 0.19334389857369255
+        },
+        "history": {
+          "mean": 0.3391781752320571,
+          "brier": 0.15412457707594365
+        },
+        "byStart": {
+          "improved": 4,
+          "tied": 0,
+          "worse": 4,
+          "worstLeaveOneOutGain": 0.03822837031998774
+        }
+      }
+    },
+    "economics": {
+      "scenarios": 24,
+      "passed": 0,
+      "criteria": {
+        "positiveCash": 24,
+        "moreCash": 0,
+        "moreFills": 0,
+        "fewerIdle": 0,
+        "fewerFailures": 0,
+        "lowerDrawdown": 0,
+        "noMoreOpen": 24,
+        "nonWorseMarked": 24,
+        "positiveWithoutAnyStart": 0
+      },
+      "before": {
+        "paths": 2520,
+        "accepted": 1800,
+        "idle": 1436,
+        "fills": 1011,
+        "cycles": 492,
+        "failures": 9,
+        "failedBuys": 4,
+        "failedSales": 5,
+        "open": 27,
+        "pending": 8,
+        "worstDrawdownBps": 791,
+        "totalCashXor": "51.75482266801230249",
+        "meanCashXor": "0.020537628042862024",
+        "meanApprovedCashXor": "0.028752679260006834",
+        "meanMarkedXor": "0.031448706911979699",
+        "meanFeesXor": "0.043734934285632075",
+        "withoutBestStartXor": "0.007412781715629323",
+        "starts": [
+          {
+            "startMs": 1774141200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1775350800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1776560400000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1777770000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1778979600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1780189200000,
+            "totalCashXor": "6.516148517310974224",
+            "paths": 180
+          },
+          {
+            "startMs": 1781398800000,
+            "totalCashXor": "34.408913453439685435",
+            "paths": 180
+          },
+          {
+            "startMs": 1782608400000,
+            "totalCashXor": "-20.742968921653252761",
+            "paths": 180
+          },
+          {
+            "startMs": 1783818000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1785027600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1786237200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1787446800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1788656400000,
+            "totalCashXor": "2.708799150002574567",
+            "paths": 180
+          },
+          {
+            "startMs": 1796194800000,
+            "totalCashXor": "28.863930468912321025",
+            "paths": 180
+          }
+        ]
+      },
+      "after": {
+        "paths": 2520,
+        "accepted": 1800,
+        "idle": 1436,
+        "fills": 1011,
+        "cycles": 492,
+        "failures": 9,
+        "failedBuys": 4,
+        "failedSales": 5,
+        "open": 27,
+        "pending": 8,
+        "worstDrawdownBps": 791,
+        "totalCashXor": "51.75482266801230249",
+        "meanCashXor": "0.020537628042862024",
+        "meanApprovedCashXor": "0.028752679260006834",
+        "meanMarkedXor": "0.031448706911979699",
+        "meanFeesXor": "0.043734934285632075",
+        "withoutBestStartXor": "0.007412781715629323",
+        "starts": [
+          {
+            "startMs": 1774141200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1775350800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1776560400000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1777770000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1778979600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1780189200000,
+            "totalCashXor": "6.516148517310974224",
+            "paths": 180
+          },
+          {
+            "startMs": 1781398800000,
+            "totalCashXor": "34.408913453439685435",
+            "paths": 180
+          },
+          {
+            "startMs": 1782608400000,
+            "totalCashXor": "-20.742968921653252761",
+            "paths": 180
+          },
+          {
+            "startMs": 1783818000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1785027600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1786237200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1787446800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1788656400000,
+            "totalCashXor": "2.708799150002574567",
+            "paths": 180
+          },
+          {
+            "startMs": 1796194800000,
+            "totalCashXor": "28.863930468912321025",
+            "paths": 180
+          }
+        ]
+      },
+      "details": [
+        {
+          "name": "primary-10-mixed-100-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        }
+      ]
+    }
+  },
+  "persistent": {
+    "advances": 0,
+    "watchRecommendations": 0,
+    "scarce": 406,
+    "robust": 0,
+    "blockedRate": 0.23647849333269236,
+    "nextHourRate": 0.044645687117953345,
+    "actualNextHourRate": 0,
+    "outcomes": {
+      "unsigned": 1082,
+      "positive": 180
+    },
+    "replacements": {
+      "all": {
+        "watches": 1262,
+        "starts": 8,
+        "predictedRate": 0.6373855718150468,
+        "projectedImmediateGains": {
+          "full": 180,
+          "half": 180,
+          "fullWithoutBest": 180,
+          "halfWithoutBest": 0
+        },
+        "noEligibleQuote": 1014,
+        "deniedWithoutRetrySignature": 68,
+        "signedAfterDenial": 16,
+        "signed": 180,
+        "filled": 180,
+        "profitable": 180,
+        "meanFirstAttemptXor": "0.009477717472515087"
+      },
+      "scarce": {
+        "watches": 406,
+        "starts": 4,
+        "predictedRate": 0.18450515002239146,
+        "projectedImmediateGains": {
+          "full": 0,
+          "half": 0,
+          "fullWithoutBest": 0,
+          "halfWithoutBest": 0
+        },
+        "noEligibleQuote": 366,
+        "deniedWithoutRetrySignature": 12,
+        "signedAfterDenial": 0,
+        "signed": 28,
+        "filled": 28,
+        "profitable": 28,
+        "meanFirstAttemptXor": "0.009984329919890511"
+      },
+      "other": {
+        "watches": 856,
+        "starts": 7,
+        "predictedRate": 0.852186332618575,
+        "projectedImmediateGains": {
+          "full": 180,
+          "half": 180,
+          "fullWithoutBest": 180,
+          "halfWithoutBest": 0
+        },
+        "noEligibleQuote": 648,
+        "deniedWithoutRetrySignature": 56,
+        "signedAfterDenial": 16,
+        "signed": 152,
+        "filled": 152,
+        "profitable": 152,
+        "meanFirstAttemptXor": "0.009237431662194501"
+      },
+      "byStart": [
+        {
+          "startMs": 1780189200000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.9777777777777774,
+          "projectedImmediateGains": {
+            "full": 180,
+            "half": 180,
+            "fullWithoutBest": 180,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 56,
+          "deniedWithoutRetrySignature": 28,
+          "signedAfterDenial": 16,
+          "signed": 96,
+          "filled": 96,
+          "profitable": 96,
+          "meanFirstAttemptXor": "0.029248742898671989"
+        },
+        {
+          "startMs": 1782608400000,
+          "watches": 148,
+          "starts": 1,
+          "predictedRate": 0.7091216216216214,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 148,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1783818000000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 180,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1785027600000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.4060606060606064,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 180,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1787446800000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.8711111111111112,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 180,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        },
+        {
+          "startMs": 1788656400000,
+          "watches": 180,
+          "starts": 1,
+          "predictedRate": 0.9523809523809527,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 132,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 48,
+          "filled": 48,
+          "profitable": 48,
+          "meanFirstAttemptXor": "0.010541205727663139"
+        },
+        {
+          "startMs": 1796194800000,
+          "watches": 156,
+          "starts": 1,
+          "predictedRate": 0.44999999999999973,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 80,
+          "deniedWithoutRetrySignature": 40,
+          "signedAfterDenial": 0,
+          "signed": 36,
+          "filled": 36,
+          "profitable": 36,
+          "meanFirstAttemptXor": "0.030760824984446907"
+        },
+        {
+          "startMs": 1781398800000,
+          "watches": 58,
+          "starts": 1,
+          "predictedRate": 0.8950191570881221,
+          "projectedImmediateGains": {
+            "full": 0,
+            "half": 0,
+            "fullWithoutBest": 0,
+            "halfWithoutBest": 0
+          },
+          "noEligibleQuote": 58,
+          "deniedWithoutRetrySignature": 0,
+          "signedAfterDenial": 0,
+          "signed": 0,
+          "filled": 0,
+          "profitable": 0,
+          "meanFirstAttemptXor": "0"
+        }
+      ]
+    },
+    "scores": {
+      "checks": 1262,
+      "starts": 8,
+      "signed": {
+        "events": 180,
+        "rate": 0.14263074484944532,
+        "admission": {
+          "mean": 0.6373855718150468,
+          "brier": 0.42105364789280264
+        },
+        "requote": {
+          "mean": 0.9856973058637086,
+          "brier": 0.8305160459587949
+        },
+        "none": {
+          "mean": 0,
+          "brier": 0.14263074484944532
+        },
+        "history": {
+          "mean": 0.3529544940004542,
+          "brier": 0.16189809394439347
+        },
+        "byStart": {
+          "improved": 8,
+          "tied": 0,
+          "worse": 0,
+          "worstLeaveOneOutGain": 0.31122139219896755
+        }
+      },
+      "filled": {
+        "events": 180,
+        "rate": 0.14263074484944532,
+        "admission": {
+          "mean": 0.6344681247613089,
+          "brier": 0.4177076701060023
+        },
+        "requote": {
+          "mean": 0.8517445324881165,
+          "brier": 0.625556734992066
+        },
+        "none": {
+          "mean": 0,
+          "brier": 0.14263074484944532
+        },
+        "history": {
+          "mean": 0.3529544940004542,
+          "brier": 0.16189809394439347
+        },
+        "byStart": {
+          "improved": 5,
+          "tied": 0,
+          "worse": 3,
+          "worstLeaveOneOutGain": 0.13105757549558816
+        }
+      }
+    },
+    "economics": {
+      "scenarios": 24,
+      "passed": 0,
+      "criteria": {
+        "positiveCash": 24,
+        "moreCash": 0,
+        "moreFills": 0,
+        "fewerIdle": 0,
+        "fewerFailures": 0,
+        "lowerDrawdown": 0,
+        "noMoreOpen": 24,
+        "nonWorseMarked": 24,
+        "positiveWithoutAnyStart": 0
+      },
+      "before": {
+        "paths": 2520,
+        "accepted": 1800,
+        "idle": 1506,
+        "fills": 881,
+        "cycles": 431,
+        "failures": 5,
+        "failedBuys": 0,
+        "failedSales": 5,
+        "open": 19,
+        "pending": 0,
+        "worstDrawdownBps": 791,
+        "totalCashXor": "54.820738942282399753",
+        "meanCashXor": "0.021754261485032698",
+        "meanApprovedCashXor": "0.030455966079045777",
+        "meanMarkedXor": "0.029183968119797829",
+        "meanFeesXor": "0.037998983117262834",
+        "withoutBestStartXor": "0.008206495050098728",
+        "starts": [
+          {
+            "startMs": 1774141200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1775350800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1776560400000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1777770000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1778979600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1780189200000,
+            "totalCashXor": "6.795826732267887072",
+            "paths": 180
+          },
+          {
+            "startMs": 1781398800000,
+            "totalCashXor": "35.617540525051376225",
+            "paths": 180
+          },
+          {
+            "startMs": 1782608400000,
+            "totalCashXor": "-10.879411468805302492",
+            "paths": 180
+          },
+          {
+            "startMs": 1783818000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1785027600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1786237200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1787446800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1788656400000,
+            "totalCashXor": "1.897417030979365212",
+            "paths": 180
+          },
+          {
+            "startMs": 1796194800000,
+            "totalCashXor": "21.389366122789073736",
+            "paths": 180
+          }
+        ]
+      },
+      "after": {
+        "paths": 2520,
+        "accepted": 1800,
+        "idle": 1506,
+        "fills": 881,
+        "cycles": 431,
+        "failures": 5,
+        "failedBuys": 0,
+        "failedSales": 5,
+        "open": 19,
+        "pending": 0,
+        "worstDrawdownBps": 791,
+        "totalCashXor": "54.820738942282399753",
+        "meanCashXor": "0.021754261485032698",
+        "meanApprovedCashXor": "0.030455966079045777",
+        "meanMarkedXor": "0.029183968119797829",
+        "meanFeesXor": "0.037998983117262834",
+        "withoutBestStartXor": "0.008206495050098728",
+        "starts": [
+          {
+            "startMs": 1774141200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1775350800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1776560400000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1777770000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1778979600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1780189200000,
+            "totalCashXor": "6.795826732267887072",
+            "paths": 180
+          },
+          {
+            "startMs": 1781398800000,
+            "totalCashXor": "35.617540525051376225",
+            "paths": 180
+          },
+          {
+            "startMs": 1782608400000,
+            "totalCashXor": "-10.879411468805302492",
+            "paths": 180
+          },
+          {
+            "startMs": 1783818000000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1785027600000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1786237200000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1787446800000,
+            "totalCashXor": "0",
+            "paths": 180
+          },
+          {
+            "startMs": 1788656400000,
+            "totalCashXor": "1.897417030979365212",
+            "paths": 180
+          },
+          {
+            "startMs": 1796194800000,
+            "totalCashXor": "21.389366122789073736",
+            "paths": 180
+          }
+        ]
+      },
+      "details": [
+        {
+          "name": "primary-10-mixed-100-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-100-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-10-mixed-50-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 140,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-100-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-50-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-50-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-50-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-25-17-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-25-29-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        },
+        {
+          "name": "primary-5-mixed-50-25-43-shared",
+          "passed": false,
+          "criteria": {
+            "positiveCash": true,
+            "moreCash": false,
+            "moreFills": false,
+            "fewerIdle": false,
+            "fewerFailures": false,
+            "lowerDrawdown": false,
+            "noMoreOpen": true,
+            "nonWorseMarked": true,
+            "positiveWithoutAnyStart": false
+          },
+          "cash": {
+            "grants": 14,
+            "wallets": 70,
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "wins": 0,
+            "ties": 14,
+            "losses": 0,
+            "leaveOneOutMinXor": "0",
+            "leaveOneOutMaxXor": "0",
+            "omittedBestStartMs": 1774141200000,
+            "positiveWithoutAnyStart": false
+          },
+          "delta": {
+            "active": 0,
+            "idle": 0,
+            "feeOnly": 0,
+            "filledWallets": 0,
+            "fills": 0,
+            "cycles": 0,
+            "failures": 0,
+            "failedBuys": 0,
+            "failedSales": 0,
+            "collisions": 0,
+            "collisionMisses": 0,
+            "open": 0,
+            "pending": 0,
+            "worstDrawdownBps": 0,
+            "totalCashXor": "0",
+            "totalMarkedXor": "0",
+            "totalFeesXor": "0",
+            "meanCashXor": "0",
+            "meanMarkedXor": "0",
+            "meanFeesXor": "0"
+          }
+        }
+      ]
+    }
+  }
+}

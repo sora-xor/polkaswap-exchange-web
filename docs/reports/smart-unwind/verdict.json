@@ -1,0 +1,310 @@
+{
+  "benchmarks": {
+    "wait": [
+      "moreFills",
+      "drawdown",
+      "fewerIdle",
+      "lowerDrawdown"
+    ],
+    "margin": [
+      "moreFills",
+      "drawdown",
+      "fewerIdle",
+      "lowerDrawdown"
+    ],
+    "recheck": [
+      "directFills",
+      "directIdle",
+      "moreFills",
+      "drawdown",
+      "fewerIdle",
+      "fewerFailedFirst",
+      "lowerDrawdown"
+    ]
+  },
+  "rounds": [
+    {
+      "scenario": "delay",
+      "daily": false,
+      "recheck": 4,
+      "unwind": 4,
+      "passed": false
+    },
+    {
+      "scenario": "delay",
+      "daily": true,
+      "recheck": 42,
+      "unwind": 38,
+      "passed": false
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": false,
+      "recheck": 4,
+      "unwind": 4,
+      "passed": false
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": true,
+      "recheck": 36,
+      "unwind": 33,
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "risk": [
+    {
+      "reference": "wait",
+      "scenario": "direct",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "passed": true
+    },
+    {
+      "reference": "wait",
+      "scenario": "direct",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "candidate": {
+        "soldAtLoss": 2,
+        "exposedMs": 0
+      },
+      "passed": false
+    },
+    {
+      "reference": "wait",
+      "scenario": "delay",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 846000000
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 104400000
+      },
+      "passed": true
+    },
+    {
+      "reference": "wait",
+      "scenario": "delay",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 6105600000
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 1558800000
+      },
+      "passed": true
+    },
+    {
+      "reference": "wait",
+      "scenario": "delayHalf",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 1,
+        "exposedMs": 1382400000
+      },
+      "candidate": {
+        "soldAtLoss": 1,
+        "exposedMs": 640800000
+      },
+      "passed": true
+    },
+    {
+      "reference": "wait",
+      "scenario": "delayHalf",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 6,
+        "exposedMs": 16203600000
+      },
+      "candidate": {
+        "soldAtLoss": 4,
+        "exposedMs": 11379600000
+      },
+      "passed": true
+    },
+    {
+      "reference": "margin",
+      "scenario": "direct",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "passed": true
+    },
+    {
+      "reference": "margin",
+      "scenario": "direct",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "candidate": {
+        "soldAtLoss": 2,
+        "exposedMs": 0
+      },
+      "passed": false
+    },
+    {
+      "reference": "margin",
+      "scenario": "delay",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 846000000
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 104400000
+      },
+      "passed": true
+    },
+    {
+      "reference": "margin",
+      "scenario": "delay",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 6105600000
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 1558800000
+      },
+      "passed": true
+    },
+    {
+      "reference": "margin",
+      "scenario": "delayHalf",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 1,
+        "exposedMs": 1382400000
+      },
+      "candidate": {
+        "soldAtLoss": 1,
+        "exposedMs": 640800000
+      },
+      "passed": true
+    },
+    {
+      "reference": "margin",
+      "scenario": "delayHalf",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 6,
+        "exposedMs": 16203600000
+      },
+      "candidate": {
+        "soldAtLoss": 4,
+        "exposedMs": 11379600000
+      },
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "direct",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 0
+      },
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "direct",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 4,
+        "exposedMs": 0
+      },
+      "candidate": {
+        "soldAtLoss": 2,
+        "exposedMs": 0
+      },
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delay",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 846000000
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 104400000
+      },
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delay",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 0,
+        "exposedMs": 9655200000
+      },
+      "candidate": {
+        "soldAtLoss": 0,
+        "exposedMs": 1558800000
+      },
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delayHalf",
+      "daily": false,
+      "baseline": {
+        "soldAtLoss": 1,
+        "exposedMs": 1382400000
+      },
+      "candidate": {
+        "soldAtLoss": 1,
+        "exposedMs": 640800000
+      },
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delayHalf",
+      "daily": true,
+      "baseline": {
+        "soldAtLoss": 6,
+        "exposedMs": 19371600000
+      },
+      "candidate": {
+        "soldAtLoss": 4,
+        "exposedMs": 11379600000
+      },
+      "passed": true
+    }
+  ]
+}

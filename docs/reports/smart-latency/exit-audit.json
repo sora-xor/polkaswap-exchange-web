@@ -1,0 +1,98 @@
+[
+  {
+    "scenario": "delay",
+    "startUtc": "2026-07-09T01:00:00.000Z",
+    "boughtUtc": "2026-07-13T02:00:00.000Z",
+    "soldUtc": "2026-07-14T15:00:00.000Z",
+    "baseline": {
+      "principal": "1.179921875",
+      "minimum": "1.381272794678643069",
+      "output": "1.381272794678643069",
+      "clearsMinimum": true,
+      "insideImpact": true,
+      "netIfSettled": "0.001309694499228417",
+      "hours": 237,
+      "withinImpact": 237,
+      "positiveQuotes": 2,
+      "settledPositiveQuotes": 1,
+      "profitableSettlements": 2
+    },
+    "candidate": {
+      "principal": "1.167578125",
+      "minimum": "1.367247850613068694",
+      "output": "1.367247850613068694",
+      "clearsMinimum": true,
+      "insideImpact": true,
+      "netIfSettled": "-0.000371499566345958",
+      "hours": 237,
+      "withinImpact": 237,
+      "positiveQuotes": 0,
+      "settledPositiveQuotes": 0,
+      "profitableSettlements": 0
+    }
+  },
+  {
+    "scenario": "delay",
+    "startUtc": "2026-07-10T01:00:00.000Z",
+    "boughtUtc": "2026-07-13T02:00:00.000Z",
+    "soldUtc": "2026-07-14T15:00:00.000Z",
+    "baseline": {
+      "principal": "1.179921875",
+      "minimum": "1.381272794678643069",
+      "output": "1.381272794678643069",
+      "clearsMinimum": true,
+      "insideImpact": true,
+      "netIfSettled": "0.001309694499228417",
+      "hours": 261,
+      "withinImpact": 261,
+      "positiveQuotes": 2,
+      "settledPositiveQuotes": 1,
+      "profitableSettlements": 2
+    },
+    "candidate": {
+      "principal": "1.167578125",
+      "minimum": "1.367247850613068694",
+      "output": "1.367247850613068694",
+      "clearsMinimum": true,
+      "insideImpact": true,
+      "netIfSettled": "-0.000371499566345958",
+      "hours": 261,
+      "withinImpact": 261,
+      "positiveQuotes": 0,
+      "settledPositiveQuotes": 0,
+      "profitableSettlements": 0
+    }
+  },
+  {
+    "scenario": "delay",
+    "startUtc": "2026-07-11T01:00:00.000Z",
+    "boughtUtc": "2026-07-13T02:00:00.000Z",
+    "soldUtc": "2026-07-14T15:00:00.000Z",
+    "baseline": {
+      "principal": "1.179921875",
+      "minimum": "1.381272794678643069",
+      "output": "1.381272794678643069",
+      "clearsMinimum": true,
+      "insideImpact": true,
+      "netIfSettled": "0.001309694499228417",
+      "hours": 285,
+      "withinImpact": 285,
+      "positiveQuotes": 2,
+      "settledPositiveQuotes": 1,
+      "profitableSettlements": 2
+    },
+    "candidate": {
+      "principal": "1.167578125",
+      "minimum": "1.367247850613068694",
+      "output": "1.367247850613068694",
+      "clearsMinimum": true,
+      "insideImpact": true,
+      "netIfSettled": "-0.000371499566345958",
+      "hours": 285,
+      "withinImpact": 285,
+      "positiveQuotes": 0,
+      "settledPositiveQuotes": 0,
+      "profitableSettlements": 0
+    }
+  }
+]

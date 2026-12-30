@@ -1,0 +1,25 @@
+# Smart opportunity cost study on SORA v2 XOR/DAI
+
+December 18, 2026. Freeze this single policy and scoring criteria before replay. This is a new development experiment following [the timing study](../smart-cadence/README.md). The historical failure patterns, including the missed December sale, are known. Do not select variants or tune parameters from these scores. Exclude the entire holdout, including metadata. No change to live orders, approvals or deployment.
+
+## Decision before signing
+
+Use v22 until the latest completed purchase shows over five minutes between simulated order creation and inclusion. Keep the previous timing study's elapsed fraction d capped at one hour, and reset it after a faster buy. No future book, inclusion delay, fill haircut, depth multiplier or failure flag is observable. Only current quotes, costs, portfolio state and completed closes enter the decision.
+
+Keep all v22 sale targets, realized failed fees, actual signed minima, impact checks, marking and protections. Only consider waiting on an already eligible, profitable, ordinary whole sale. Never defer a staged or stressed sale, a sale in the last six hours or more than once in a position. An order that waits is discarded. The next signal must meet all conditions afresh.
+
+Use the latest 168 hourly closes. Work back in two-hour steps from the latest observation to form 83 disjoint pairs of **changes**, retaining pairs with the same preceding move category as now. Categories are up, down or within the signed 50 bp band. Include flat periods and hours without trades. Map each pair's cumulative relative prices onto the current quoted constant-product book with integer square roots and rounded-down reserves. Keep the actual lot, sale fee, 5% impact ceiling and current all-in v22 target fixed in this local approximation.
+
+Compare submitting now and waiting one hour on each identical path over two hours. Give weight d to a one-hour inclusion lag on both decisions and the remaining weight to immediate execution. Pay the current network fee on each modeled attempt, including failures. If waiting, submit once only if the next quote is allowed and still meets the target. Enforce that quote's own signed minimum. Keep the full signed haircut at hypothetical inclusion. For either action mark remaining DAI at the end by the executable whole-sale minimum less the fee. Credit zero for a blocked or unfunded full exit. Cap that mark at purchase basis plus already paid failed sale fees so unrealized upside cannot replace a lost profitable sale. This conservative cap is only for decision risk. The actual ledger still marks through v22, including partial exits. Do not give either action a second attempt inside the model.
+
+Define shortfall as the positive difference between the present net sale minimum and the modeled value at the end, including fees. Compare weighted failed attempts, mean shortfall and mean squared shortfall. Permit a wait only if estimated failures and both shortfalls strictly decrease, and both shortfall improvements survive removing any one matched pair. With insufficient evidence, ties or exhausted retry room submit the eligible v22 sale. No search over horizons, tolerances or tail cutoffs.
+
+## Repeat size
+
+Retain v22's original proposal ceiling. After an observed delay use the [prior repeat sizing guard](../../../scripts/bots/smart-cadence-rule.ts) with the full DAI quote, half-depth one-sale liquidity bound, fee budget and estimated retry provisions. Additionally reserve q × d × v22's two-hour adverse tail fraction in cash against losing the next exit, rounded up. Use the largest feasible size on v22's grid that leaves 87.2% of peak cash after purchase, buy fee and both reserves. Keep the economic minimum and all original rechecks. Do not impose a blanket wait on a moving buy quote.
+
+## Acceptance
+
+Use the exact [previous schedule and eight checks](../smart-cadence/protocol.md) and require all 3,064 control outcomes to agree. Preserve the same 14 disjoint opportunities, four chronological outer dates, 177 overlapping starts, ten named scenarios, 91 depth settings, 20 recent timing combinations, 14 calendar alignments and 10,000 paired moving-block draws at each length one to four. Include refusals as cash. The archive ends December 16 at 06:00 UTC. Use the unmodified v22 engine for the baseline.
+
+Require no loss of primary or outer direct mean cash, no additional direct cash losses, marked losses, losing trips or open positions, and no higher worst depth-sweep drawdown. For one-hour delay and joint delay plus half depth separately require fewer paid failures, higher cash and marks, no more open positions and lower worst drawdown. For mixed latency and delay with 25 bp haircut require no more failures or decrease in cash or marks. Report pending orders, idle starts, timing reversals and reduced activity. Separately audit the realized costs of waiting against an otherwise identical submit-now branch. Never feed that audit back into policy decisions. These are repeatedly studied data. No result here alone qualifies for deployment.

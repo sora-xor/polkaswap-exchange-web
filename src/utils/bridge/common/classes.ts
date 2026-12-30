@@ -1,6 +1,7 @@
 import { BLOCK_PRODUCE_TIME_MS } from '@/utils/bridge/eth/constants';
 
 import { delay } from '@/utils';
+import { bridgeFailureReason, bridgeProviderCode } from '@/utils/bridge/common/failure';
 import type {
   BeforeTransactionSign,
   AddAsset,
@@ -20,15 +21,20 @@ import type {
   TransactionHandlerPayload,
 } from '@/utils/bridge/common/types';
 import { isUnsignedTx } from '@/utils/bridge/common/utils';
+import { SubBridgeReconciliationErrorCode } from '@/utils/bridge/sub/types';
 
-import type { IBridgeTransaction } from '@sora-substrate/sdk';
+import type { IBridgeTransaction } from '@/lib/substrate/sdk';
 
 /** Converts an unknown reducer failure into durable transaction-history text. */
 const getBridgeFailureMessage = (error: unknown): string => {
-  if (error instanceof Error) return error.message;
+  const code = bridgeProviderCode(error);
+  if (code) return code;
   if (typeof error === 'string') return error;
+  if (error instanceof Error && !('code' in error)) return error.message;
 
-  return 'Bridge transaction processing failed';
+  // Some wallets reject with a plain object containing request details. Save only its recognized reason.
+  const reason = bridgeFailureReason(error);
+  return reason === 'unknown' ? 'Bridge transaction processing failed' : `bridge:${reason}`;
 };
 
 const isBridgeTrackingAbort = (error: unknown): boolean => {
@@ -204,12 +210,14 @@ export class BridgeReducer<Transaction extends IBridgeTransaction> implements IB
         throw error;
       }
 
-      console.error(error);
-
       const transaction = this.getTransaction(id);
       const failedStates = this.boundaryStates[transaction.type].failed;
       const endTime = failedStates.includes(transaction.transactionState) ? transaction.endTime : Date.now();
       const errorMessage = getBridgeFailureMessage(error);
+      // Log only fixed recovery codes. Wallet errors can include the full signing request.
+      if (Object.values(SubBridgeReconciliationErrorCode).some((code) => code === errorMessage)) {
+        console.error(new Error(errorMessage));
+      }
 
       this.updateTransactionParams(id, {
         transactionState: rejectState,

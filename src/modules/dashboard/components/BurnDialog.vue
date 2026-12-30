@@ -24,7 +24,7 @@
         @click="handleBurn"
       >
         <template v-if="isInsufficientXorForFee">
-          {{ t('insufficientBalanceText', { tokenSymbol: xorSymbol }) }}
+          {{ t('insufficientBalanceText', { tokenSymbol: XOR.symbol }) }}
         </template>
         <template v-else-if="emptyValue">
           {{ t('buttons.enterAmount') }}
@@ -34,130 +34,112 @@
         </template>
         <template v-else>{{ title }}</template>
       </s-button>
-      <InfoLine
-        :label="t('networkFeeText')"
-        :label-tooltip="t('networkFeeTooltipText')"
-        :value="networkFeeFormatted"
-        :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
-        is-formatted
-      ></InfoLine>
+      <NetworkFeeLine :fee="networkFee" />
     </div>
   </DialogBase>
 </template>
 
 <script lang="ts" setup>
-import { Operation } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { useAssetSubmission } from '@/lib/soraneo-wallet/src/composables/useAssetSubmission';
+import { isBalanceCodec, parseAssetAmount } from '@/lib/soraneo-wallet/src/util/assetAmount';
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
-import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
-import { HundredNumber, ObjectInit, ZeroStringValue } from '@/consts';
-import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { HundredNumber, ZeroStringValue } from '@/consts';
+import NetworkFeeLine from '@/components/shared/NetworkFeeLine.vue';
+import { useDialogError } from '@/composables/useDialogError';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import type { OwnedAsset } from '@/modules/dashboard/types';
 import { useAssetsStore } from '@/stores/assets';
-import { useSettingsStore } from '@/stores/settings';
-import { isMaxButtonAvailable } from '@/utils';
 
-import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
-import type { CodecString, NetworkFeesObject } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import { FPNumber } from '@/lib/substrate/math';
+import { getMaxBalance, isMaxButtonAvailable } from '@/utils';
 
-const DialogBase = WalletComponentDialogBase;
-const InfoLine = WalletComponentInfoLine;
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 
 const props = withDefaults(
   defineProps<{
     balance?: CodecString;
     editableFiat?: boolean;
-    asset?: OwnedAsset;
+    asset?: Nullable<OwnedAsset>;
   }>(),
   {
     balance: ZeroStringValue,
     editableFiat: false,
-    asset: () => ObjectInit as OwnedAsset,
+    asset: null,
   }
 );
 
 const { t } = useTranslation();
+const showAlert = useDialogError();
 const { loading, withNotifications } = useTransaction();
-const { Zero, getFPNumber, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
-const settingsStore = useSettingsStore();
+
 const assetsStore = useAssetsStore();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const value = ref('');
-const tokenInput = ref<InstanceType<typeof TokenInputComponent> | null>(null);
+const tokenInput = ref<InstanceType<typeof TokenInput> | null>(null);
 
-const xorSymbol = XOR.symbol;
 const asset = computed(() => props.asset);
 const editableFiat = computed(() => props.editableFiat);
 const balance = computed(() => props.balance);
 
-const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject | undefined);
-const accountXor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
+const { networkFee, isInsufficientXorForFee, unavailable, submitting, submitAsset } = useAssetSubmission(
+  Operation.Burn,
+  () => [isVisible.value, asset.value?.address, asset.value?.decimals, value.value]
+);
+const accountXor = computed(() => assetsStore.xor);
 
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.Burn] ?? ZeroStringValue);
-const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
-const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
-const tokenDecimals = computed(() => asset.value?.decimals);
 const tokenSymbol = computed(() => asset.value?.symbol ?? '');
 const title = computed(() => `Burn ${tokenSymbol.value}`);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-
-const fpBalance = computed(() => getFPNumberFromCodec(balance.value ?? ZeroStringValue, tokenDecimals.value));
 
 const assetWithBalance = computed<Nullable<AccountAsset>>(() => {
-  if (!asset.value) return null;
+  if (!asset.value?.address || !isBalanceCodec(balance.value)) return null;
   return { ...asset.value, balance: { transferable: balance.value } } as unknown as AccountAsset;
 });
 
-const emptyValue = computed(() => !Number(value.value));
-const isInsufficientXorForFee = computed(() => xorBalance.value.sub(fpNetworkFee.value).isLtZero());
-const isInsufficientBalance = computed(() => {
-  if (!value.value) return false;
-  const amount = getFPNumber(value.value, tokenDecimals.value);
-  return fpBalance.value.sub(amount).isLtZero();
+const amount = computed(() => (asset.value?.address ? parseAssetAmount(value.value, asset.value.decimals) : null));
+const emptyValue = computed(() => !amount.value);
+const maxBalance = computed(() => {
+  if (!assetWithBalance.value || networkFee.value === null) return FPNumber.ZERO;
+  return getMaxBalance(assetWithBalance.value, networkFee.value);
 });
+const isInsufficientBalance = computed(() => !!amount.value && FPNumber.gt(amount.value, maxBalance.value));
 
 const isMaxAvailable = computed(() => {
-  if (!assetWithBalance.value || !accountXor.value) return false;
+  if (!assetWithBalance.value || !accountXor.value || networkFee.value === null || !maxBalance.value.isGtZero())
+    return false;
   return isMaxButtonAvailable(assetWithBalance.value, value.value ?? '', networkFee.value, accountXor.value);
 });
 
 const valuePercent = computed(() => {
-  if (!value.value) return 0;
-  if (fpBalance.value.isZero()) return 0;
-  const percent = getFPNumber(value.value, tokenDecimals.value).div(fpBalance.value).mul(HundredNumber).toNumber(0);
-  return percent > HundredNumber ? HundredNumber : percent;
+  if (!amount.value || !maxBalance.value.isGtZero()) return 0;
+  if (FPNumber.gte(amount.value, maxBalance.value)) return HundredNumber;
+  return amount.value.value.times(HundredNumber).dividedToIntegerBy(maxBalance.value.value).toNumber();
 });
 
 const disabled = computed(
-  () => loading.value || isInsufficientXorForFee.value || emptyValue.value || isInsufficientBalance.value
+  () => loading.value || submitting.value || unavailable.value || emptyValue.value || isInsufficientBalance.value
 );
-
-const instance = getCurrentInstance();
-const showAlert = (message: string) => {
-  const proxy = instance?.proxy as { $alert?: (msg: string, options?: Record<string, unknown>) => void } | null;
-  proxy?.$alert?.(message, { title: t('errorText') });
-};
 
 const resetForm = () => {
   value.value = '';
 };
 
-const handlePercentChange = (percent: number) => {
-  const amount = fpBalance.value.mul(percent / HundredNumber);
-  value.value = amount.toString();
+/** Native range inputs emit strings. Multiply before division to preserve whole tokens. */
+const handlePercentChange = (percent: string | number) => {
+  if (!/^(?:100|[1-9]?\d)$/.test(String(percent))) return;
+  value.value = maxBalance.value.mul(percent).div(HundredNumber).toString();
 };
 
 const handleMaxValue = () => {
-  value.value = fpBalance.value.toString();
+  value.value = maxBalance.value.toString();
 };
 
 const handleBurn = async () => {
@@ -168,14 +150,18 @@ const handleBurn = async () => {
     return;
   }
 
-  if (!asset.value) return;
+  const selectedAsset = asset.value;
+  if (!selectedAsset) return;
 
   try {
-    const result = await withNotifications(async () => {
-      await api.assets.burn(asset.value, value.value);
-    });
-
-    if (result.submitted) {
+    const submitted = await submitAsset(
+      withNotifications,
+      () => isVisible.value && !!amount.value && !isInsufficientBalance.value,
+      async () => {
+        await api.assets.burn(selectedAsset, value.value);
+      }
+    );
+    if (submitted) {
       isVisible.value = false;
     }
   } catch (error) {

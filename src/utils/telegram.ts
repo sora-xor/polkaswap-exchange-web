@@ -4,7 +4,7 @@ import pinia from '@/plugins/pinia';
 import { useReferralsStore } from '@/stores/referrals';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
-import { loadTelegramWebAppScript } from './telegramLaunch';
+import { hasTelegramInitData, loadTelegramWebAppScript } from './telegramLaunch';
 
 enum HapticStatusValue {
   success = 'success',
@@ -50,13 +50,14 @@ class TmaSdk {
   private deviceOrientationHandler: ((event: DeviceOrientationEvent) => void) | null = null;
   private themeChangeListener: ((eventType: string, eventData: any) => void) | null = null;
 
+  /** Enable optional Mini App features independently of the wallet provider selected at startup. */
   public async init(botUrl?: string): Promise<void> {
     try {
       await loadTelegramWebAppScript();
       // Check if the current platform is Telegram Mini App
       const telegram = window.Telegram as any;
       const WebApp = telegram?.WebApp;
-      if (!WebApp?.initData) {
+      if (!hasTelegramInitData()) {
         console.info('[TMA]: Not a Telegram Mini App, skipping initialization');
         return;
       }
@@ -65,9 +66,7 @@ class TmaSdk {
       // Disable vertical swipe if possible
       WebApp?.disableVerticalSwipes?.();
       const settingsStore = resolveSettingsStore();
-      const walletStore = resolveWalletStore();
       settingsStore.enableTMA();
-      walletStore.setIsDesktop(true);
       console.info('[TMA]: Mini app was initialized');
       // Set theme
       this.updateTheme();
@@ -94,7 +93,6 @@ class TmaSdk {
     } catch (error) {
       console.warn('[TMA]: disabling TMA mode because of the error:', error);
       resolveSettingsStore().disableTMA();
-      resolveWalletStore().setIsDesktop(false);
     }
   }
 

@@ -68,7 +68,7 @@ export type GoalResearchSnapshot = BotResearchSnapshot & { goalEpisodes?: GoalRe
 
 const HOUR = 3_600_000;
 const fp = (value: string) => new FPNumber(value, 36);
-const invalid = (): never => {
+const invalid: () => never = () => {
   throw new Error('bots.errors.config');
 };
 const change = (initial: string, final: string): string =>

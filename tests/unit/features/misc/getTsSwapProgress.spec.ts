@@ -1,13 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, nextTick, reactive, ref } from 'vue';
-import { Operation, type HistoryItem } from '@sora-substrate/sdk';
-import { DAI, XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { flushPromises as flush } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive, ref } from 'vue';
+import { Operation, type HistoryItem } from '@/lib/substrate/sdk';
+import { DAI, ETH, XOR } from '@/lib/substrate/sdk/assets/consts';
 import {
   matchGetTsSwapHistory,
   readGetTsSwapProgress,
   type GetTsSwapReadClient,
 } from '@/features/misc/lib/getTsSwapProgress';
 import { useGetTsSwapProgress } from '@/features/misc/composables/useGetTsSwapProgress';
+import { observe } from './fixtures/getTsProgress';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
 vi.unmock('@polkadot/util-crypto');
 
@@ -98,11 +100,6 @@ vi.mock('@/lib/soraneo-wallet/src/api', () => ({
 }));
 vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
 vi.mock('@/stores/settings', () => ({ useSettingsStore: () => settings }));
-const scopes: ReturnType<typeof effectScope>[] = [];
-const flush = async () => {
-  for (let i = 0; i < 30; i++) await Promise.resolve();
-  await nextTick();
-};
 const read = (record = row, current = () => true) =>
   readGetTsSwapProgress(chain as GetTsSwapReadClient, record, hash, 'sora-one', current);
 describe('Get TS verified swap progress', () => {
@@ -128,15 +125,12 @@ describe('Get TS verified swap progress', () => {
     calls.at.mockResolvedValue({ query: { system: { events: calls.events } } });
     calls.events.mockResolvedValue(records());
   });
-  afterEach(() => scopes.splice(0).forEach((scope) => scope.stop()));
   it.each(['ts', 'xor'] as const)('keeps an idle %s purchase away from uninitialized SDK metadata', async (purpose) => {
     chainInitialized = false;
     chain.isReady = new Promise(() => {});
     expect(() => chain.genesisHash).toThrow("Api interfaces needs to be initialized before using, wait for 'isReady'");
     genesisReads = 0;
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress(purpose))!;
+    const { view } = observe(() => useGetTsSwapProgress(purpose));
     await flush();
     await expect(view.refresh()).resolves.toBeUndefined();
     expect(view.progress.value).toEqual({ state: 'idle' });
@@ -144,6 +138,7 @@ describe('Get TS verified swap progress', () => {
     expect(genesisReads).toBe(0);
     expect(calls.head).not.toHaveBeenCalled();
   });
+
   it('preserves a saved draft through deferred metadata initialization and resumes on readiness', async () => {
     const address = `0x${'4'.repeat(64)}`;
     const draftId = 'purchase-swap:xor:11111111-2222-3333-4444-555555555555';
@@ -156,13 +151,9 @@ describe('Get TS verified swap progress', () => {
     chainInitialized = false;
     settings.nodeIsConnected = false;
     genesisReads = 0;
-    let initialize!: () => void;
-    chain.isReady = new Promise<void>((resolve) => {
-      initialize = resolve;
-    });
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress('xor'))!;
+    const metadata = Promise.withResolvers<void>();
+    chain.isReady = metadata.promise;
+    const { view } = observe(() => useGetTsSwapProgress('xor'));
     await flush();
     expect(view.progress.value).toEqual({ state: 'unavailable', historyId: draftId });
     expect(purchase.plan.value.swapDraft).toEqual(savedDraft);
@@ -175,7 +166,7 @@ describe('Get TS verified swap progress', () => {
     expect(purchase.plan.value.swapDraft).toEqual(savedDraft);
     expect(genesisReads).toBe(0);
     chainInitialized = true;
-    initialize();
+    metadata.resolve();
     await flush();
     expect(view.refreshing.value).toBe(false);
     expect(view.progress.value).toEqual({ state: 'pending', historyId: draftId });
@@ -183,23 +174,20 @@ describe('Get TS verified swap progress', () => {
     expect(purchase.plan.value.references.swap).toBeUndefined();
     expect(calls.head).not.toHaveBeenCalled();
   });
+
   it('reads a tracked receipt only after metadata is ready and rejects a replaced connection', async () => {
     useGetTsPlan().trackTransaction('swap', hash);
     chainInitialized = false;
-    let initialize!: () => void;
-    chain.isReady = new Promise<void>((resolve) => {
-      initialize = resolve;
-    });
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress())!;
+    const metadata = Promise.withResolvers<void>();
+    chain.isReady = metadata.promise;
+    const { view } = observe(useGetTsSwapProgress);
     await flush();
     expect(view.progress.value).toEqual({ state: 'unavailable', reference: hash });
     expect(genesisReads).toBe(0);
     expect(calls.head).not.toHaveBeenCalled();
     selectedChain = Object.create(chain) as typeof chain;
     chainInitialized = true;
-    initialize();
+    metadata.resolve();
     await flush();
     expect(view.progress.value).toEqual({ state: 'unavailable', reference: hash });
     expect(genesisReads).toBe(0);
@@ -209,6 +197,21 @@ describe('Get TS verified swap progress', () => {
     expect(view.progress.value.state).toBe('received');
     expect(calls.head).toHaveBeenCalledTimes(1);
   });
+
+  it('recovers on the next read when the connected API cannot supply its genesis yet', async () => {
+    useGetTsPlan().trackTransaction('swap', hash);
+    chainInitialized = false;
+    const { view } = observe(useGetTsSwapProgress);
+    await flush();
+    expect(view.progress.value).toEqual({ state: 'unavailable', reference: hash });
+    expect(view.refreshing.value).toBe(false);
+    expect(calls.head).not.toHaveBeenCalled();
+
+    chainInitialized = true;
+    await view.refresh();
+    expect(view.progress.value.state).toBe('received');
+  });
+
   it('matches the explicit hash/account/pair and prefers an indexed block locator over an older local pending row', () => {
     const pending = { ...row, blockId: undefined };
     expect(matchGetTsSwapHistory([pending, row], hash, 'sora-one')).toEqual(row);
@@ -216,6 +219,36 @@ describe('Get TS verified swap progress', () => {
     expect(matchGetTsSwapHistory([row], block, 'sora-one')).toBeNull();
     expect(matchGetTsSwapHistory([{ ...row, asset2Address: DAI.address }], hash, 'sora-one')).toBeNull();
   });
+
+  it('reads an ETH → XOR purchase swap, whose exchange must sell the same ETH', async () => {
+    const ethRow = { ...row, assetAddress: ETH.address };
+    expect(matchGetTsSwapHistory([ethRow], hash, 'sora-one')).toEqual(ethRow);
+    const ethCall = {
+      ...extrinsic(),
+      method: { section: 'liquidityProxy', method: 'swap', args: [0, ETH.address, XOR.address] },
+    };
+    const exchange = (input: string) =>
+      event('liquidityProxy', 'Exchange', [
+        'sora-one',
+        '0',
+        input,
+        XOR.address,
+        '6200000000000000',
+        '1500000000000000000',
+      ]);
+    calls.block.mockResolvedValueOnce({ block: { header: header(10, block), extrinsics: [ethCall] } });
+    calls.events.mockResolvedValueOnce([
+      event('system', 'ExtrinsicSuccess'),
+      exchange(ETH.address),
+      event('xorFee', 'FeeWithdrawn', ['sora-one', '10000000000000000']),
+    ]);
+    expect(await read(ethRow)).toMatchObject({ state: 'received', xorReceived: '1.49' });
+    // An exchange of another asset inside the ETH swap is not this purchase's output.
+    calls.block.mockResolvedValueOnce({ block: { header: header(10, block), extrinsics: [ethCall] } });
+    calls.events.mockResolvedValueOnce([event('system', 'ExtrinsicSuccess'), exchange(DAI.address)]);
+    expect((await read(ethRow)).state).toBe('unavailable');
+  });
+
   it('requires actual finalized inclusion and exact swap events before reporting received', async () => {
     expect(await read()).toMatchObject({ state: 'received', reference: hash, blockId: block, xorReceived: '1.49' });
     expect(calls.at).toHaveBeenCalledWith(block);
@@ -224,6 +257,7 @@ describe('Get TS verified swap progress', () => {
     calls.header.mockImplementation(async (hash: string) => header(hash === head ? 5 : 10, hash));
     expect((await read()).state).toBe('pending');
   });
+
   it('rejects noncanonical blocks and a different signer, hash, or call', async () => {
     calls.blockHash.mockResolvedValueOnce(head);
     expect((await read()).state).toBe('unavailable');
@@ -236,6 +270,7 @@ describe('Get TS verified swap progress', () => {
       expect((await read()).state).toBe('unavailable');
     }
   });
+
   it('does not borrow another extrinsic success and preserves an authoritative failure', async () => {
     calls.events.mockResolvedValueOnce([event('system', 'ExtrinsicSuccess', [], 1)]);
     expect((await read()).state).toBe('unavailable');
@@ -247,6 +282,7 @@ describe('Get TS verified swap progress', () => {
     ]);
     expect((await read()).state).toBe('unavailable');
   });
+
   it('discards a response after wallet context changes and contains RPC failures', async () => {
     let current = true;
     calls.block.mockImplementationOnce(async () => {
@@ -257,6 +293,7 @@ describe('Get TS verified swap progress', () => {
     calls.events.mockRejectedValueOnce(new Error('offline'));
     expect((await read()).state).toBe('unavailable');
   });
+
   it('recovers exact archived events only for pruned block decoding or event state', async () => {
     const archived = vi.fn(async () => ({
       block: { header: header(10, block), extrinsics: [extrinsic()] },
@@ -281,11 +318,10 @@ describe('Get TS verified swap progress', () => {
     });
     expect((await readGetTsSwapProgress(chain, row, hash, 'sora-one', () => true, archived)).state).toBe('unavailable');
   });
+
   it('retains only an already verified terminal receipt in memory and invalidates it on account change', async () => {
     useGetTsPlan().trackTransaction('swap', hash);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress())!;
+    const { view } = observe(useGetTsSwapProgress);
     await flush();
     expect(view.progress.value.state).toBe('received');
     calls.events.mockRejectedValue(new Error('offline'));
@@ -299,10 +335,29 @@ describe('Get TS verified swap progress', () => {
     await flush();
     expect(view.progress.value.state).toBe('unavailable');
   });
+
+  it('keeps the next review open while refreshing an unchanged finalized swap', async () => {
+    useGetTsPlan().trackTransaction('swap', hash);
+    const { view } = observe(useGetTsSwapProgress);
+    await flush();
+    const receipt = view.progress.value;
+    expect(receipt.state).toBe('received');
+    const refreshing = view.refresh();
+    expect(view.progress.value).toBe(receipt);
+    await refreshing;
+    expect(view.progress.value).toBe(receipt);
+    expect(calls.events).toHaveBeenCalledTimes(1);
+    selectedChain = Object.create(chain) as typeof chain;
+    calls.events.mockRejectedValueOnce(new Error('offline'));
+    const reconnecting = view.refresh();
+    expect(view.progress.value.state).toBe('unavailable');
+    await reconnecting;
+    expect(view.progress.value.state).toBe('unavailable');
+    expect(calls.events).toHaveBeenCalledTimes(2);
+  });
+
   it('observes only tracked current-account mainnet swaps and revokes display on disconnect', async () => {
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress())!;
+    const { view } = observe(useGetTsSwapProgress);
     await flush();
     expect(view.progress.value.state).toBe('idle');
     expect(calls.head).not.toHaveBeenCalled();
@@ -319,18 +374,18 @@ describe('Get TS verified swap progress', () => {
     await flush();
     expect(view.progress.value.state).toBe('unavailable');
   });
+
   it('does not borrow the other purchase purpose’s tracked swap', async () => {
     useGetTsPlan('xor').trackTransaction('swap', hash);
     const purpose = ref<'xor' | 'ts'>('xor');
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress(purpose))!;
+    const { view } = observe(() => useGetTsSwapProgress(purpose));
     await flush();
     expect(view.progress.value.state).toBe('received');
     purpose.value = 'ts';
     await flush();
     expect(view.progress.value.state).toBe('idle');
   });
+
   it('restores a no-hash draft and observes only that exact row when its submitted hash appears later', async () => {
     const address = `0x${'4'.repeat(64)}`;
     const draftId = 'purchase-swap:xor:11111111-2222-3333-4444-555555555555';
@@ -339,9 +394,7 @@ describe('Get TS verified swap progress', () => {
     wallet.address = address;
     wallet.history = {};
     expect(purchase.rememberSwapDraft(unsigned, chain.genesisHash.toString())).toBe(true);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress('xor'))!;
+    const { view } = observe(() => useGetTsSwapProgress('xor'));
     await flush();
     expect(view.progress.value).toMatchObject({ state: 'pending', historyId: draftId });
     expect(purchase.plan.value.references.swap).toBeUndefined();
@@ -354,6 +407,7 @@ describe('Get TS verified swap progress', () => {
     expect(purchase.plan.value.swapDraft).toBeUndefined();
     expect(view.progress.value.state).toBe('pending');
   });
+
   it('reconciles SDK-only submission and finalized block writes before Pinia history catches up', async () => {
     const address = `0x${'4'.repeat(64)}`;
     const draftId = 'purchase-swap:xor:11111111-2222-3333-4444-555555555555';
@@ -362,9 +416,7 @@ describe('Get TS verified swap progress', () => {
     wallet.address = address;
     wallet.history = {};
     expect(purchase.rememberSwapDraft(unsigned, chain.genesisHash.toString())).toBe(true);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsSwapProgress('xor'))!;
+    const { view } = observe(() => useGetTsSwapProgress('xor'));
     await flush();
     sdkHistory[draftId] = { ...unsigned, txId: hash };
     await view.refresh();

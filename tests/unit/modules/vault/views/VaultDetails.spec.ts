@@ -1,9 +1,9 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { VaultTypes } from '@sora-substrate/sdk/build/kensetsu/consts';
+import { VaultTypes } from '@/lib/substrate/sdk/kensetsu/consts';
 
 const routerPushSpy = vi.fn();
 const routerBackSpy = vi.fn();
@@ -90,19 +90,9 @@ const storeStub = {
 
 const slotStub = createSlotPassthroughStub();
 
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      FormattedAmount: slotStub,
-    },
-    api: {
-      kensetsu: {
-        serializeKey: (locked: string, debt: string) => `${locked}-${debt}`,
-      },
-    },
-  });
-});
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({
+  api: { kensetsu: { serializeKey: (locked: string, debt: string) => `${locked}-${debt}` } },
+}));
 
 vi.mock('vue-router', () => ({
   __esModule: true,
@@ -285,37 +275,12 @@ describe('VaultDetails.vue', () => {
     wrapper.unmount();
   });
 
-  it('renders vault overview when account vault is available', async () => {
+  it('shows available credit after taxing only remaining capacity on the details page', async () => {
     isLoggedInRef.value = true;
-
-    const vaultId = 1;
-    const lockedAssetId = 'xor';
-    const debtAssetId = 'kusd';
-    const key = `${lockedAssetId}-${debtAssetId}`;
-
-    storeStub.state.vault.accountVaults = [
-      {
-        id: vaultId,
-        lockedAssetId,
-        debtAssetId,
-        lockedAmount: FPNumber.fromNatural(10),
-        debt: FPNumber.fromNatural(5),
-        vaultType: VaultTypes.V2,
-      },
-    ];
-    storeStub.state.vault.collaterals = {
-      [key]: {
-        debtSupply: FPNumber.fromNatural(100),
-        riskParams: {
-          liquidationRatioReversed: 150,
-          hardCap: FPNumber.fromNatural(1000),
-          stabilityFeeAnnual: FPNumber.fromNatural(12),
-        },
-      },
-    };
-    storeStub.state.vault.averageCollateralPrices = {
-      [key]: FPNumber.fromNatural(2),
-    };
+    storeStub.getters.vault.getBorrowTax = () => 0.1;
+    storeStub.state.vault.accountVaults = [createActiveVault()];
+    storeStub.state.vault.collaterals = { 'xor-kusd': createCollateral() };
+    storeStub.state.vault.averageCollateralPrices = { 'xor-kusd': FPNumber.fromNatural(2) };
     storeStub.state.vault.accountVaultsLoaded = true;
     storeStub.state.vault.closedAccountVaultsLoaded = true;
 
@@ -327,6 +292,7 @@ describe('VaultDetails.vue', () => {
     const title = wrapper.find('.vault-title__container h3');
     expect(title.exists()).toBe(true);
     expect(title.text()).toBe('KUSD / XOR');
+    expect(wrapper.get('.vault-debt__item:last-child [value]').attributes('value')).toBe('22.5');
 
     wrapper.unmount();
   });
@@ -418,6 +384,7 @@ describe('VaultDetails.vue', () => {
     expect(wrapper.text()).toContain('kensetsu.yourCollateral');
     expect(wrapper.text()).toContain('kensetsu.yourDebt');
     expect(wrapper.text()).toContain('kensetsu.availableToBorrow');
+    expect(wrapper.get('.vault-debt__item:last-child [value]').attributes('value')).toBe('0');
     expect(wrapper.text()).not.toContain('kensetsu.totalCollateralReturned');
 
     wrapper.unmount();

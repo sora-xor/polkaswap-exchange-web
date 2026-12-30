@@ -1,125 +1,64 @@
-import type { Ref, ShallowRef } from 'vue';
+import { get } from 'lodash-es';
+import { computed, shallowReactive, type Ref } from 'vue';
 import type { TableColumnApi } from './api';
 import type { TableColumnSortOrder, TableRow } from './types';
-import { get } from 'lodash-es';
 
+/** Derive the displayed order without mutating input rows or sorting remote results. */
 export function useColumnSort<T extends TableRow>(data: Ref<T[]>) {
-  const sortState: { column: TableColumnApi | null; order: TableColumnSortOrder } = shallowReactive({
+  const sortState = shallowReactive<{ column: TableColumnApi | null; order: TableColumnSortOrder }>({
     column: null,
     order: null,
   });
-  let sortedData: ShallowRef<T[]> = shallowRef(data.value);
 
-  function startSortWithNewColumn(column: TableColumnApi | null) {
-    sortState.column = column;
-    sortState.order = null;
-  }
+  const sortedData = computed(() => {
+    const { column, order } = sortState;
+    if (!column || !order || column.sortable === 'custom') return data.value;
 
+    const direction = order === 'ascending' ? 1 : -1;
+    const { sortMethod, sortBy, prop } = column;
+    if (sortMethod) return [...data.value].sort((a, b) => direction * sortMethod(a, b));
+
+    // Evaluate each key once, using its original row index.
+    const keys = Array.isArray(sortBy) ? sortBy : [sortBy || prop];
+    return data.value
+      .map((row, index) => ({
+        row,
+        values: keys.map((key) => (typeof key === 'function' ? key(row, index) : get(row, key))),
+      }))
+      .sort((a, b) => {
+        for (let i = 0; i < keys.length; i++) {
+          if (a.values[i] < b.values[i]) return -direction;
+          if (a.values[i] > b.values[i]) return direction;
+        }
+        return 0;
+      })
+      .map(({ row }) => row);
+  });
+
+  /** Cycle through the column's configured ordering choices. */
   function getNextOrder(column: TableColumnApi, order: TableColumnSortOrder) {
-    const index = column.sortOrders.indexOf(order);
-    return column.sortOrders[(index + 1) % column.sortOrders.length];
+    const { sortOrders } = column;
+    return sortOrders[(sortOrders.indexOf(order) + 1) % sortOrders.length];
   }
 
-  function getKey(column: TableColumnApi, { value, index }: { value: TableRow; index: number }) {
-    if (!column.sortBy) {
-      return [get(value, column.prop)];
-    }
-
-    let sortByArray = Array.isArray(column.sortBy) ? column.sortBy : [column.sortBy];
-
-    return sortByArray.map((by) => {
-      if (typeof by === 'string') {
-        return get(value, by);
-      }
-
-      return by(value, index);
-    });
-  }
-
-  function compareByKey<T extends { key: any[] }>(a: T, b: T) {
-    for (let i = 0; i < a.key.length; i++) {
-      if (a.key[i] < b.key[i]) {
-        return -1;
-      }
-
-      if (a.key[i] > b.key[i]) {
-        return 1;
-      }
-    }
-
-    return 0;
-  }
-
-  function sortData(order: TableColumnSortOrder, column: TableColumnApi) {
-    if (column.sortable === 'custom') {
-      return;
-    }
-
-    if (order === null) {
-      sortedData.value = data.value;
-
-      return;
-    }
-
-    const orderModifier = order === 'ascending' ? 1 : -1;
-    const sortMethod = column.sortMethod;
-
-    if (sortMethod) {
-      sortedData.value = [...data.value].sort((a, b) => orderModifier * sortMethod(a, b));
-
-      return;
-    }
-
-    sortedData.value = data.value
-      .map((value, index) => ({ value, key: getKey(column, { value, index }) }))
-      .sort((a, b) => orderModifier * compareByKey(a, b))
-      .map((x) => x.value);
+  /** Select a column and direction, or reset both to restore source order. */
+  function sortExplicitly(column: TableColumnApi | null, order: TableColumnSortOrder) {
+    sortState.column = column;
+    sortState.order = order;
   }
 
   function handleSortChange(column: TableColumnApi) {
-    if (!column.sortable) {
-      return;
-    }
-
-    if (sortState.column !== column) {
-      startSortWithNewColumn(column);
-    }
-
-    sortState.order = getNextOrder(column, sortState.order);
-    sortData(sortState.order, column);
-  }
-
-  function sortExplicitly(column: TableColumnApi, newOrder: TableColumnSortOrder) {
-    if (sortState.column !== column) {
-      startSortWithNewColumn(column);
-    }
-
-    sortState.order = newOrder;
-    sortData(newOrder, column);
-  }
-
-  function applyCurrentSort() {
-    if (!sortState.column || sortState.column.sortable === 'custom') {
-      sortedData.value = data.value;
-
-      return;
-    }
-
-    sortData(sortState.order, sortState.column);
-  }
-
-  function clearSort() {
-    startSortWithNewColumn(null);
-    sortedData.value = data.value;
+    if (!column.sortable) return;
+    const order = sortState.column === column ? sortState.order : null;
+    sortExplicitly(column, getNextOrder(column, order));
   }
 
   return {
     sortedData,
     sortState,
     sortExplicitly,
-    applyCurrentSort,
     handleSortChange,
-    clearSort,
+    clearSort: () => sortExplicitly(null, null),
     getNextOrder,
   };
 }

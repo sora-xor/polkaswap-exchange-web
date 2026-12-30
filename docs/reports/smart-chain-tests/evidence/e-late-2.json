@@ -1,0 +1,1919 @@
+{
+ "test": "e-late",
+ "run": 2,
+ "instance": 52,
+ "endpoint": "ws://127.0.0.1:25144",
+ "observer": "ws://127.0.0.1:25145",
+ "node": "SORA 4.8.15-20815e43b-aarch64-apple-darwin",
+ "chain": "SORA-local Testnet",
+ "genesis": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+ "runtime": {
+  "name": "sora-substrate",
+  "version": 142,
+  "transactionVersion": 134
+ },
+ "app": {
+  "source": "worktree",
+  "commit": "3ac6b9bd41c7e47e9c63a75366a0de129a1ef9ca",
+  "builtAt": "2026-12-23T08:01:52.164Z",
+  "bundleSha256": "194e6d059e266508f1196ab3fdb1efaf08981cd76bfe3b96e1caf81adc5f93f0",
+  "files": {
+   "src/features/agent-trading/assets.ts": "e182684962e31da77661765dec573185bb4bfd6f99ee2ae705e20c233f97b812",
+   "src/features/agent-trading/errors.ts": "f535c1041549f41fa0f4cb41db25f43cca45042cbd3f18addd00bb7d14c8d50c",
+   "src/features/agent-trading/goal-execution-session.ts": "247bb9fe7b60fca5f48ee296c47092521a08a4644f4ed0eacd009e2646d7e459",
+   "src/features/agent-trading/goal-preparation.ts": "15e0217d5459fb10ba046449c2c7a6abab474b69632d408d9dc45929e30f8069",
+   "src/features/agent-trading/goal-rpc.ts": "dc2e97e2a056083500b00f81db037195c2e84fbc546584a217745f0197c3d574",
+   "src/features/agent-trading/goal-swap.ts": "99eff61aed1b39eacda71ca0d463492ab5e1cc67ea3180631c807a9ee7c62578",
+   "src/features/agent-trading/index.ts": "a50bc82c5168d793b94653eb02bdbe91bd75b140e6382a0c1c0af9cfa3bdb4a6",
+   "src/features/agent-trading/install.ts": "2f03e8b3cb8142f88e96876b0833cc108e62db395242eef0d1757447ae8e8b65",
+   "src/features/agent-trading/intent.ts": "09dc56b0f0dd6b92adbccc3ce4f279d7a51038caba728f273e5c52ee76a1b534",
+   "src/features/agent-trading/service.ts": "11bf197d3f961b4b7f1f124b0f9a8c389e135003b92cb13cf74347009b4d1bb2",
+   "src/features/agent-trading/swap-call.ts": "2cd07a76e4cbd4ee4922e8e216c6e1dd13dffbb7d0888aa024b4e0c96619ff05",
+   "src/features/agent-trading/types.ts": "3ae71c92424bd949c1ddce9f89caf5baf183728fd6028e03fa9cdeff2b183259",
+   "src/features/agent-trading/validation.ts": "5c6b4ceaf0478ecfde122779e3ef555aef87bdfaca5192f4c7fca77a3042e32a",
+   "src/features/agent-trading/webmcp.ts": "c65cddc88332f2c9a47d3397bcf2b01d2d10c63b95e49edf92beaff9e106c9ae",
+   "src/features/bot-trading/account-identity.ts": "3f5d05ec5a4907a7b44ca9c8c68fe57d6240b2279cc36bfe32a412e160267b98",
+   "src/features/bot-trading/adaptive-entry.ts": "d35f32a24eb7a3d4cda51c9302db993a8c76715c4992a8f346c0cd1ccd8ce944",
+   "src/features/bot-trading/ai-models.ts": "1c7af853e4599c48ac26ca912ce4938b96b9e173a986330de827413d01990054",
+   "src/features/bot-trading/ai-provider-http.ts": "40ec779f75f43017f69f6e0db084b408615d29a95215a68e17d04520e5926aab",
+   "src/features/bot-trading/ai-research.ts": "cffd260e7509efd8823c218d2404f7cc3e74611b51f93fc41ccc1bb1e2c1151e",
+   "src/features/bot-trading/ai.ts": "1f7e8258d431ee0146ee0c6f0c5a96cbfb44a064810626a868402e420b99495b",
+   "src/features/bot-trading/allocation.ts": "5669711464e66f4fe253da20c102129fda75f3f2b8cab6532ec63440ccf57811",
+   "src/features/bot-trading/amounts.ts": "d00d87dc8a68340fedbb3fa1ba91ae73dbe5bd9b07697d762829cfe4fee8cf1a",
+   "src/features/bot-trading/archive-history.ts": "52aeae2eea828a90c249bb771d369a24da021a181f2690f80f479001d57a56eb",
+   "src/features/bot-trading/archive-rpc.ts": "17f1c0ff78481b7564a2cc0b2cf4a68a3fb93f9a7a2b875453ceeef6542514b8",
+   "src/features/bot-trading/campaign-mark.ts": "ad7badc0e0842134f759a81eecfb0eff100f97358860db4c8bf4780c0ae622fa",
+   "src/features/bot-trading/campaign.ts": "7c19df5ed8b53d91baacc82fe3f3803dd1b1335180e4b0782909853a4139696a",
+   "src/features/bot-trading/controller.ts": "8cb67a671af066be181ff5954aa087fb432b0cbf3e37f6bdc4f38ea212caf65e",
+   "src/features/bot-trading/crowd-risk.ts": "95b4a302ef93be07c77d75ba4de63bf4a6663e9b58cc00313a8b36628132c046",
+   "src/features/bot-trading/discovery-storage.ts": "cb3066d16e5880736935675509a806e2da7c4ee1ccf74a0bad2903ddbb55b12c",
+   "src/features/bot-trading/discovery.ts": "9c44f4382205cb62c7ce5c73458162cc6da114d1ec62ca571a8b704b0846d800",
+   "src/features/bot-trading/drawdown-budget.ts": "f4dec8a74dd06250e1f85510cfbc23f05b153dfb36fa42da1b68e32fec9a8c3e",
+   "src/features/bot-trading/eligible-assets.ts": "0fe7c1757ed9578ad8a3284a4ce2b01ecb6101c4d05b3c627940eeba6f4dbe3e",
+   "src/features/bot-trading/engine.ts": "9c8a96b2f16aa978bfe93fd654b27e8c92d4e83e2df6be6584b3e4940ef08973",
+   "src/features/bot-trading/execution-codecs/execution.ts": "b13868bc8a483127fc3783e4033a0450b2e88cd567a69e71435c683b105350e5",
+   "src/features/bot-trading/execution-codecs/fee.ts": "f683c89b580fa103822d47a26fefefc56613285c0c8987bd81ea772e23a45170",
+   "src/features/bot-trading/execution-codecs/pool.ts": "ebbb8886da8ed3cee6abea3696cd8ce153dc562b1309f71bbbfc3c2dbf694ade",
+   "src/features/bot-trading/execution-state.ts": "5ca888d9a1e4a39f886a946a72d0ff3603005c6fdbd98dc89e77101da3b3dce9",
+   "src/features/bot-trading/experiments.ts": "3a33cdb1b37489540083ba78be908baaa241069d4a8db6d360ecba8fb4e292aa",
+   "src/features/bot-trading/frontier-order.ts": "fa30be2be9d2b3a2a0f45b9f180b2d6af2dc8b2361b615420ce2065c49accee4",
+   "src/features/bot-trading/goal-application.ts": "945fe934cc58f81ef4ec977366999eafde875e16729dce74f6b5ed402fde08cb",
+   "src/features/bot-trading/goal-bundle-transport.ts": "e702a3ba9da35f5fb02f8979d99b1c1d60459a4414b92036ecd17d4e71ba390a",
+   "src/features/bot-trading/goal-config.ts": "ddea170486b15d1f62aef3c0c900289fb695a01d3f38dd97fccbe0f7f750dafd",
+   "src/features/bot-trading/goal-exact-ledger.ts": "3a86de8df7fd8193ad08c6cabab3407c094cc196d06ba06ff88edd94cd836894",
+   "src/features/bot-trading/goal-execution-types.ts": "c9f456628e7acb64415db5339be7f1bfeb739aa8f4cb8c6ac89d2d87ed14156d",
+   "src/features/bot-trading/goal-expiry.ts": "74b91089c292cc9d4be4961ed01d5b907f1c4823f792e6829d848e9b6c2ca86d",
+   "src/features/bot-trading/goal-funding.ts": "28a8af8cc5b0a7c62cefbc10b6bb7efc69b8179f5a66ddd43e88a8e1f1a0a2b1",
+   "src/features/bot-trading/goal-history.ts": "481084a118bcd8c078165b2ba800c2772d563919145f5c939d49a2c4daae5518",
+   "src/features/bot-trading/goal-live-clock.ts": "c99d185ca0352c862731faac39bf6398be8d8cc3a16367a0b52d94905a6cd15e",
+   "src/features/bot-trading/goal-live.ts": "0ccc3af335d9fbaa3918656104e380e64a9681adbd680a76d3e2e8309c7e1328",
+   "src/features/bot-trading/goal-mortality.ts": "158629cc384732907f211a2a5ad2ea72ce23982807a2910a4a930f00dccee444",
+   "src/features/bot-trading/goal-policy.ts": "222ddcb3a02fdc57ec923ce7d0230d4345c8ba11754d27ca45a492fd53e78766",
+   "src/features/bot-trading/goal-qualification-clock-v2.ts": "f9d13ae1a4d3cd7f67c67dc63389c111c4154eb3835e25046c2a774ce9e67ce1",
+   "src/features/bot-trading/goal-qualification-clock.ts": "c5731df7854f5640f074bc0f40f0a37088ea18dd91bc96d663a2cb7579fefd88",
+   "src/features/bot-trading/goal-qualification.ts": "28e60e5539399faa3a8bdbca63cf5072bf61a30372f1e5470b9f830322be3863",
+   "src/features/bot-trading/goal-raw-envelope.ts": "3878ce1bc3812ce31d794f014c38f0dd8353dfc94f610e304ba79f7e9c4677a8",
+   "src/features/bot-trading/goal-receipt.ts": "379b48ee550eb3c9d1dc462cefd08cb397e1fd7a4f65a39c686b3a9b64aae1a2",
+   "src/features/bot-trading/goal-recovery.ts": "3ce7653d7d684f5dcc4cd4fa774c790847e346df76ddf28c56cf7855d947aef6",
+   "src/features/bot-trading/goal-release.ts": "b94a9c8ce2feea485c3ea01fa64a1471e2a0c907fc08a5236a3da1a17d51cf9c",
+   "src/features/bot-trading/goal-research.ts": "bb67d27e84a8e002736a60d913d99098c6da80d732a7db01245bbc28a6afe20f",
+   "src/features/bot-trading/goal-runtime.ts": "0003d9570c1ffe561498d604f602f48650701e5861eb93fae2269cdf17656cab",
+   "src/features/bot-trading/goal-signals.ts": "a2fe2e12c55086b5c8a18cbb8ae10a80f7b93b52b047d77c951ac3db2a2de460",
+   "src/features/bot-trading/goal-signing-record.ts": "74cbacab9865aaf90dab8cc31dbf78cfd47a9a4a6c69de947a8b268a369dfa45",
+   "src/features/bot-trading/goal-signing.ts": "25497e1cb0f3768b16341782d3d67a059e21ed48b8d92684db188a98d6ab4949",
+   "src/features/bot-trading/goal-storage.ts": "aab9186fbf5f62bdd4c4182139d89ea2de63d0843d3cfd4db2c0cdeb707b1792",
+   "src/features/bot-trading/goal-target-model.ts": "d0fbb1b4c6acc6da6476c7c7a583cd7f722d6a8f496eb6c2ccfef922b9c72442",
+   "src/features/bot-trading/goal-terminal.ts": "805fbe557e3d809b0d310d504f5a2d8080063267e4b1c5c7528a692f55e2d3bf",
+   "src/features/bot-trading/goalAdmission.ts": "7239857a6eaea3d5984b18a18a63c6897b68118242680977914cae94dc541e25",
+   "src/features/bot-trading/goals.ts": "578a06bfd24ef6cd98da559da68888efcb39f5e80a98ca57b0eeb7aca568d12c",
+   "src/features/bot-trading/guarded-order.ts": "8f424702bfc1f243d2bb35ab544152d94ba665651ee7b9d414d54ec6c8a98e51",
+   "src/features/bot-trading/history.ts": "55a0f25c0a9fb4c71b35fcfc95dee76ee225d07bbd49e20676d8dd74721f0ed9",
+   "src/features/bot-trading/impact-budget.ts": "e774a88d1cfa158f7284a4e4fef73f2aa63631c6ceac17d8ca07af88c3cc8146",
+   "src/features/bot-trading/jev.ts": "8789f5a805dfe9f1be8193e8c60a4d618da861aededcd35e4130ba3cc36b8b78",
+   "src/features/bot-trading/liquidation.ts": "be1a1d780b0aec3f0e1fb7f0ffa5dd91854246f8e8049d1abf398d8f9e62a846",
+   "src/features/bot-trading/liquidity-budget.ts": "1d57d47702b72df02e95aaf80a4ceeb86c450f78d1ea8268f59010853f49ba16",
+   "src/features/bot-trading/live.ts": "f02c8c4615e0e0f3aa3af443b59da5bb41ff20e3d60fee1619e612948739ad80",
+   "src/features/bot-trading/market.ts": "c6c70f1915c6321b7f1513ef5f29dec3167c670ce2ebc12bc1a81d46b8def31c",
+   "src/features/bot-trading/order-expiry.ts": "0f05b0452c186b856339214904c816822ea0bc946193f98b8b22ff4b70195710",
+   "src/features/bot-trading/playground-history.ts": "24857b3875148b6f33ae55e5df3c821c3f6b94f96898fa87818db174b33dc327",
+   "src/features/bot-trading/playground.ts": "a0962b58f66459c67d891e328eb77532509f6dc5a73c52f192cfff1260866ac8",
+   "src/features/bot-trading/policy.ts": "2ce1bb0cf1a1d3865ce8a569200576aabacccee622a93ae1c1406f2491cf2b80",
+   "src/features/bot-trading/pool-history.ts": "c01fab3d39a010c3e34591f1571d2ab3e39c93e80d67a345c67fae8e952961eb",
+   "src/features/bot-trading/quote-impact.ts": "716f852725754c4778b17a9585472797c1adce23fef4667a44943facb302b122",
+   "src/features/bot-trading/quote-target.ts": "2c8ffd8eca482852b8a850f126610126267912e7a2b06dac6f66c2b29ed9d4eb",
+   "src/features/bot-trading/research-runner.ts": "60bd8aeca6da66f57f85e54ac470fd336024e9d6a058d2b06abbc6de8c15f4e7",
+   "src/features/bot-trading/research.ts": "760d6ff4bf55151cd4963509473c6fdca5e8350cc44c43d7862c436511f74330",
+   "src/features/bot-trading/resilient-order.ts": "35b8c760ce16c61ae406bd9939e57f2f50fa485ac630a0d2792845e8d45b3d13",
+   "src/features/bot-trading/run-continuity.ts": "b3f63c7818e5c4abdf3ebc78b624da295bd812a553c0fe84516ad2b467ca30f8",
+   "src/features/bot-trading/run-hint.ts": "a892fee22912114f2531a75687b4c6fd562f9b7f09741b25eb385687f2364c3b",
+   "src/features/bot-trading/run-lock.ts": "21d334134e83940b2e7e5f476fd9f30de67ad807c0ab517b4153663c3ed35044",
+   "src/features/bot-trading/runs.ts": "25d0f2f40a72614d8e15e8232f25517fce4da63dbcc702986ea351a40699e89a",
+   "src/features/bot-trading/storage.ts": "aadc362ccf2691328864b2f333fb7f7b6689795c380bdaa9cd69116a1fc04d02",
+   "src/features/bot-trading/strategy-rules.ts": "686ea8ce73df1b99dc7c0c4a1fa9877315f1063e602cf5b2f687edd25e8d373e",
+   "src/lib/substrate/connection/index.ts": "819f15b396a860d3c97bdbb86c127d19a9bf8113f594294ea0266b25d59fe7a0",
+   "src/lib/substrate/connection/metadata.ts": "2f93d335827e572245c134f9654d83bb18ccfc5df7520bdaaf60167a37df9db0"
+  }
+ },
+ "startedAt": "2026-12-23T08:16:32.576Z",
+ "finishedAt": "2026-12-23T08:25:50.179Z",
+ "completed": true,
+ "failure": null,
+ "summary": {
+  "as expected": 0,
+  "deviates": 1,
+  "not arranged": 0
+ },
+ "falsified": false,
+ "falsificationChecks": [],
+ "notes": [],
+ "steps": [
+  {
+   "wallet": "extension",
+   "timeline": [
+    {
+     "step": "chain ready",
+     "at": "2026-12-23T08:18:01.947Z",
+     "block": {
+      "height": 16,
+      "hash": "0xf1d2f12e82af4c434c3504ff392fd5fe695bae9158e5be753b01280f04c46dd2",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "pool": [
+      "128785148514143899489",
+      "579923833657260544978"
+     ],
+     "multiplier": "142856875128153322858"
+    },
+    {
+     "step": "app open",
+     "at": "2026-12-23T08:18:28.582Z",
+     "block": {
+      "height": 20,
+      "hash": "0x4e83ef9ce246a1b94c21c4f395ee044c36c07170b24275857a511672857bca35",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "pid": 73061,
+     "snapshot": {
+      "connected": true,
+      "block": 22,
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "assets": [
+       "XOR",
+       "DAI"
+      ],
+      "assetsError": "",
+      "error": "",
+      "activeIds": [],
+      "runs": []
+     }
+    },
+    {
+     "step": "second node cut off",
+     "at": "2026-12-23T08:18:28.705Z",
+     "block": {
+      "height": 20,
+      "hash": "0x4e83ef9ce246a1b94c21c4f395ee044c36c07170b24275857a511672857bca35",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     }
+    },
+    {
+     "step": "bots started",
+     "at": "2026-12-23T08:18:32.145Z",
+     "block": {
+      "height": 21,
+      "hash": "0xe2c5966a2c6a5b7806c25b1732e444b07f3e9e11c6f168eaf97509046476b651",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "orders": [],
+     "bots": [
+      "15017e07-e091-4dee-af2e-abd444e7ea62",
+      "07741f20-63d4-4a25-a122-55611a43d2f3"
+     ]
+    },
+    {
+     "step": "order sent",
+     "at": "2026-12-23T08:18:37.768Z",
+     "block": {
+      "height": 22,
+      "hash": "0x1cbf0358052db3c49a2839798e728801c13edd1c5ffc3c01e5136e65ce0da113",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "orders": [
+      {
+       "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+       "status": "submitted",
+       "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab"
+      }
+     ],
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      },
+      {
+       "name": "B",
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      }
+     ],
+     "hash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab",
+     "to": "cutoff",
+     "bytes": 209,
+     "nonce": 0,
+     "era": {
+      "birth": 22,
+      "period": 64,
+      "last": 85
+     },
+     "signedAtBlock": 24,
+     "expiresAtBlock": 86,
+     "call": {
+      "args": {
+       "dex_id": "0",
+       "input_asset_id": {
+        "code": "0x0200000000000000000000000000000000000000000000000000000000000000"
+       },
+       "output_asset_id": {
+        "code": "0x0200060000000000000000000000000000000000000000000000000000000000"
+       },
+       "swap_amount": {
+        "WithDesiredInput": {
+         "desiredAmountIn": "500,000,000,000,000,000",
+         "minAmountOut": "2,218,257,028,499,533,282"
+        }
+       },
+       "selected_source_types": [],
+       "filter_mode": "Disabled"
+      },
+      "method": "swap",
+      "section": "liquidityProxy"
+     }
+    },
+    {
+     "step": "before the late inclusion",
+     "at": "2026-12-23T08:23:31.330Z",
+     "block": {
+      "height": 71,
+      "hash": "0x0d949696ef57a18f6faaff77d431e2b14866b600fb79a62e0de80766d2ff29b5",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "orders": [
+      {
+       "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+       "status": "submitted",
+       "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab"
+      }
+     ],
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      }
+     ],
+     "status": "submitted"
+    },
+    {
+     "step": "cut-off node connected again",
+     "at": "2026-12-23T08:23:32.160Z",
+     "block": {
+      "height": 71,
+      "hash": "0x0d949696ef57a18f6faaff77d431e2b14866b600fb79a62e0de80766d2ff29b5",
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "orders": [
+      {
+       "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+       "status": "submitted",
+       "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab"
+      }
+     ],
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      }
+     ],
+     "connected": "instance 52: observer connected, best block 73"
+    },
+    {
+     "step": "order reaches the validator",
+     "at": "2026-12-23T08:23:50.163Z",
+     "block": {
+      "height": 74,
+      "hash": "0xa0de524a8be62c7009a45a889f55c98ae56434acf755775f12b3eb1bf40fd17a",
+      "nonce": 1,
+      "xor": "9399979287410292674",
+      "dai": "2229404048743249529"
+     },
+     "orders": [
+      {
+       "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+       "status": "submitted",
+       "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab"
+      }
+     ],
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      }
+     ],
+     "by": "gossip of the reconnected node"
+    },
+    {
+     "step": "order resolved",
+     "at": "2026-12-23T08:24:28.714Z",
+     "block": {
+      "height": 80,
+      "hash": "0x3e354f801f6abb9b8baa820530f2d07227e1aa6e705035db73f0c0476ab7feff",
+      "nonce": 1,
+      "xor": "9399979287410292674",
+      "dai": "2229404048743249529"
+     },
+     "orders": [
+      {
+       "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+       "status": "confirmed",
+       "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab"
+      }
+     ],
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2229404048743249529"
+       }
+      },
+      {
+       "name": "B",
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      }
+     ],
+     "order": {
+      "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+      "botId": "15017e07-e091-4dee-af2e-abd444e7ea62",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:914711f8466e306ec6e67534774354ef44b1a8b57bdce182e2515dae98a8aad2",
+      "status": "confirmed",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2218257028499533282",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798013917379,
+      "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab",
+      "signedAtBlock": 24,
+      "signedEnvelopeDigest": "6caea743b4d3ddfc395c0d4ac335cd5757e939f7d4f172d26753f03f2fc44104",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000e26d3abc03d5c81e00000000000000000000",
+      "expiresAtBlock": 86,
+      "outputCodec": "2229404048743249529",
+      "actualFeeCodec": "100020712589707326",
+      "finalized": {
+       "blockHash": "0xa0de524a8be62c7009a45a889f55c98ae56434acf755775f12b3eb1bf40fd17a",
+       "blockNumber": 74,
+       "extrinsicIndex": 1
+      }
+     },
+     "afterMs": 351049
+    },
+    {
+     "step": "continues by itself",
+     "at": "2026-12-23T08:24:28.720Z",
+     "block": {
+      "height": 80,
+      "hash": "0x3e354f801f6abb9b8baa820530f2d07227e1aa6e705035db73f0c0476ab7feff",
+      "nonce": 1,
+      "xor": "9399979287410292674",
+      "dai": "2229404048743249529"
+     },
+     "orders": [
+      {
+       "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+       "status": "confirmed",
+       "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab"
+      }
+     ],
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2229404048743249529"
+       }
+      },
+      {
+       "name": "B",
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       }
+      }
+     ],
+     "activeAfterMs": 131,
+     "state": "A: running; B: running"
+    }
+   ],
+   "samples": [
+    {
+     "afterMs": 1045,
+     "block": 22,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "lastEvent": "bots.events.scheduled"
+      },
+      {
+       "name": "B",
+       "status": "running"
+      }
+     ],
+     "page": {
+      "active": 2,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 30145,
+     "block": 26,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "lastEvent": "bots.events.scheduled"
+      },
+      {
+       "name": "B",
+       "status": "running"
+      }
+     ],
+     "page": {
+      "active": 2,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 58062,
+     "block": 31,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "lastEvent": "bots.events.scheduled"
+      },
+      {
+       "name": "B",
+       "status": "running"
+      }
+     ],
+     "page": {
+      "active": 2,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 63129,
+     "block": 32,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 88207,
+     "block": 36,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 93064,
+     "block": 37,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 120103,
+     "block": 41,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 150201,
+     "block": 47,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 180040,
+     "block": 51,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 210072,
+     "block": 57,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 240154,
+     "block": 62,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 270042,
+     "block": 66,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 300162,
+     "block": 71,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 330013,
+     "block": 77,
+     "order": "submitted",
+     "bots": [
+      {
+       "name": "A",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      },
+      {
+       "name": "B",
+       "status": "paused",
+       "lastEvent": "bots.events.sessionPaused"
+      }
+     ],
+     "page": {
+      "active": 0,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "continuing",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "continuing",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 360083,
+     "block": 82,
+     "order": "confirmed",
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "lastEvent": "bots.events.interval"
+      },
+      {
+       "name": "B",
+       "status": "running",
+       "lastEvent": "bots.events.scheduled"
+      }
+     ],
+     "page": {
+      "active": 2,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 390172,
+     "block": 86,
+     "order": "confirmed",
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "lastEvent": "bots.events.interval"
+      },
+      {
+       "name": "B",
+       "status": "running",
+       "lastEvent": "bots.events.confirmed"
+      }
+     ],
+     "page": {
+      "active": 2,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    },
+    {
+     "afterMs": 420041,
+     "block": 92,
+     "order": "confirmed",
+     "bots": [
+      {
+       "name": "A",
+       "status": "running",
+       "lastEvent": "bots.events.interval"
+      },
+      {
+       "name": "B",
+       "status": "running",
+       "lastEvent": "bots.events.interval"
+      }
+     ],
+     "page": {
+      "active": 2,
+      "error": "",
+      "runs": [
+       {
+        "name": "A",
+        "state": "running",
+        "needsPassword": false
+       },
+       {
+        "name": "B",
+        "state": "running",
+        "needsPassword": false
+       }
+      ]
+     }
+    }
+   ],
+   "orders": [
+    [
+     {
+      "at": 1798013917394,
+      "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+      "botId": "15017e07-e091-4dee-af2e-abd444e7ea62",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:914711f8466e306ec6e67534774354ef44b1a8b57bdce182e2515dae98a8aad2",
+      "status": "reserved",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2218257028499533282",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798013917379
+     },
+     {
+      "at": 1798013917479,
+      "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+      "botId": "15017e07-e091-4dee-af2e-abd444e7ea62",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:914711f8466e306ec6e67534774354ef44b1a8b57bdce182e2515dae98a8aad2",
+      "status": "signed",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2218257028499533282",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798013917379,
+      "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab",
+      "signedAtBlock": 24,
+      "signedEnvelopeDigest": "6caea743b4d3ddfc395c0d4ac335cd5757e939f7d4f172d26753f03f2fc44104",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000e26d3abc03d5c81e00000000000000000000",
+      "expiresAtBlock": 86
+     },
+     {
+      "at": 1798013917536,
+      "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+      "botId": "15017e07-e091-4dee-af2e-abd444e7ea62",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:914711f8466e306ec6e67534774354ef44b1a8b57bdce182e2515dae98a8aad2",
+      "status": "submitted",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2218257028499533282",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798013917379,
+      "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab",
+      "signedAtBlock": 24,
+      "signedEnvelopeDigest": "6caea743b4d3ddfc395c0d4ac335cd5757e939f7d4f172d26753f03f2fc44104",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000e26d3abc03d5c81e00000000000000000000",
+      "expiresAtBlock": 86
+     },
+     {
+      "at": 1798014268589,
+      "id": "cf44be07-0987-4f7f-8474-af1543b38443",
+      "botId": "15017e07-e091-4dee-af2e-abd444e7ea62",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:914711f8466e306ec6e67534774354ef44b1a8b57bdce182e2515dae98a8aad2",
+      "status": "confirmed",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2218257028499533282",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798013917379,
+      "txHash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab",
+      "signedAtBlock": 24,
+      "signedEnvelopeDigest": "6caea743b4d3ddfc395c0d4ac335cd5757e939f7d4f172d26753f03f2fc44104",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000e26d3abc03d5c81e00000000000000000000",
+      "expiresAtBlock": 86,
+      "outputCodec": "2229404048743249529",
+      "actualFeeCodec": "100020712589707326",
+      "finalized": {
+       "blockHash": "0xa0de524a8be62c7009a45a889f55c98ae56434acf755775f12b3eb1bf40fd17a",
+       "blockNumber": 74,
+       "extrinsicIndex": 1
+      }
+     }
+    ],
+    [
+     {
+      "at": 1798014274874,
+      "id": "66b6322d-e30a-4ae3-9feb-8a1e3239c8db",
+      "botId": "07741f20-63d4-4a25-a122-55611a43d2f3",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:29bcc543a30d4fab095674008cfc7a81decb841c9f047f5e7e8f0620f0e7c08b",
+      "status": "reserved",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2201267030402202328",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798014274829
+     },
+     {
+      "at": 1798014274947,
+      "id": "66b6322d-e30a-4ae3-9feb-8a1e3239c8db",
+      "botId": "07741f20-63d4-4a25-a122-55611a43d2f3",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:29bcc543a30d4fab095674008cfc7a81decb841c9f047f5e7e8f0620f0e7c08b",
+      "status": "signed",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2201267030402202328",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798014274829,
+      "txHash": "0x8c3cb9afe4a2989297abc9102528c481b27f66b576f5a899353ebcb165f39a3b",
+      "signedAtBlock": 83,
+      "signedEnvelopeDigest": "69f8021115fdc16f99086d255d74e324212b7ddbf616a4858bd7dff1c7eef03c",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000d8fae68ab3788c1e00000000000000000000",
+      "expiresAtBlock": 145
+     },
+     {
+      "at": 1798014275012,
+      "id": "66b6322d-e30a-4ae3-9feb-8a1e3239c8db",
+      "botId": "07741f20-63d4-4a25-a122-55611a43d2f3",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:29bcc543a30d4fab095674008cfc7a81decb841c9f047f5e7e8f0620f0e7c08b",
+      "status": "submitted",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2201267030402202328",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798014274829,
+      "txHash": "0x8c3cb9afe4a2989297abc9102528c481b27f66b576f5a899353ebcb165f39a3b",
+      "signedAtBlock": 83,
+      "signedEnvelopeDigest": "69f8021115fdc16f99086d255d74e324212b7ddbf616a4858bd7dff1c7eef03c",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000d8fae68ab3788c1e00000000000000000000",
+      "expiresAtBlock": 145
+     },
+     {
+      "at": 1798014289510,
+      "id": "66b6322d-e30a-4ae3-9feb-8a1e3239c8db",
+      "botId": "07741f20-63d4-4a25-a122-55611a43d2f3",
+      "account": "cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT",
+      "network": "0xea0fd5f14e999507bd69b9c1b055ee934b4610a5910f87c91993f21eef57a597",
+      "intentId": "polkaswap:swap:sha256:29bcc543a30d4fab095674008cfc7a81decb841c9f047f5e7e8f0620f0e7c08b",
+      "status": "confirmed",
+      "inputAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "inputCodec": "500000000000000000",
+      "outputAsset": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "minOutputCodec": "2201267030402202328",
+      "feeAsset": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "feeCodec": "100020712589707326",
+      "createdAt": 1798014274829,
+      "txHash": "0x8c3cb9afe4a2989297abc9102528c481b27f66b576f5a899353ebcb165f39a3b",
+      "signedAtBlock": 83,
+      "signedEnvelopeDigest": "69f8021115fdc16f99086d255d74e324212b7ddbf616a4858bd7dff1c7eef03c",
+      "signedCallHex": "0x1a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000d8fae68ab3788c1e00000000000000000000",
+      "expiresAtBlock": 145,
+      "outputCodec": "2212328673771057616",
+      "actualFeeCodec": "100020712589707326",
+      "finalized": {
+       "blockHash": "0xda156261744c58e3dca43346bd6dc92b298fe16c55d70437492fcccc515a1da1",
+       "blockNumber": 84,
+       "extrinsicIndex": 1
+      }
+     }
+    ]
+   ],
+   "bots": [
+    {
+     "id": "15017e07-e091-4dee-af2e-abd444e7ea62",
+     "name": "A",
+     "history": [
+      {
+       "at": 1798013908726,
+       "status": "idle",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798013911940,
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798013917347,
+       "status": "running",
+       "event": "bots.events.scheduled",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798013977759,
+       "status": "paused",
+       "event": "bots.events.sessionPaused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798014268589,
+       "status": "paused",
+       "event": "bots.events.confirmed",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2229404048743249529"
+       },
+       "feesPaidCodec": "100020712589707326",
+       "trades": 1
+      },
+      {
+       "at": 1798014268655,
+       "status": "running",
+       "event": "bots.events.confirmed",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2229404048743249529"
+       },
+       "feesPaidCodec": "100020712589707326",
+       "trades": 1
+      },
+      {
+       "at": 1798014274287,
+       "status": "running",
+       "event": "bots.events.interval",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2229404048743249529"
+       },
+       "feesPaidCodec": "100020712589707326",
+       "trades": 1
+      }
+     ]
+    },
+    {
+     "id": "07741f20-63d4-4a25-a122-55611a43d2f3",
+     "name": "B",
+     "history": [
+      {
+       "at": 1798013908934,
+       "status": "idle",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798013912061,
+       "status": "running",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798013977780,
+       "status": "paused",
+       "event": "bots.events.sessionPaused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798014268704,
+       "status": "running",
+       "event": "bots.events.sessionPaused",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798014274790,
+       "status": "running",
+       "event": "bots.events.scheduled",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "3000000000000000000",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "0"
+       },
+       "feesPaidCodec": "0",
+       "trades": 0
+      },
+      {
+       "at": 1798014289510,
+       "status": "running",
+       "event": "bots.events.confirmed",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2212328673771057616"
+       },
+       "feesPaidCodec": "100020712589707326",
+       "trades": 1
+      },
+      {
+       "at": 1798014331661,
+       "status": "running",
+       "event": "bots.events.interval",
+       "holdings": {
+        "0x0200000000000000000000000000000000000000000000000000000000000000": "2399979287410292674",
+        "0x0200060000000000000000000000000000000000000000000000000000000000": "2212328673771057616"
+       },
+       "feesPaidCodec": "100020712589707326",
+       "trades": 1
+      }
+     ]
+    }
+   ],
+   "submissions": [
+    {
+     "at": 1798013917540,
+     "hex": "0x3d038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f60013274748236a1d136b5fe1f32b54a435491feb82babbf5a43d3e960e1274970679d28859a5c71f4a54c74a2d9493e67e8280ea1c953c98776c67653ab628f068a650100001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000e26d3abc03d5c81e00000000000000000000",
+     "to": "cutoff"
+    },
+    {
+     "at": 1798014275029,
+     "hex": "0x3d038446fc809c17c2c39f7d0dbb1db3bec6bc41f3cd046c5298df73632ed089576f60017823e6bf8c960449ed542f8c409678f87a034864d76c70b7ebef16d327cc417aef7eb8047daf495aab6e18ba62629e53560a7083ac759d04124297d4a2980084150104001a000000000002000000000000000000000000000000000000000000000000000000000000000200060000000000000000000000000000000000000000000000000000000000000000b2d3595bf0060000000000000000d8fae68ab3788c1e00000000000000000000",
+     "to": "node"
+    }
+   ],
+   "accountChanges": [
+    {
+     "height": 16,
+     "hash": "0xf1d2f12e82af4c434c3504ff392fd5fe695bae9158e5be753b01280f04c46dd2",
+     "at": 1798013881942,
+     "account": {
+      "nonce": 0,
+      "xor": "10000000000000000000",
+      "dai": "0"
+     },
+     "orders": []
+    },
+    {
+     "height": 74,
+     "hash": "0xa0de524a8be62c7009a45a889f55c98ae56434acf755775f12b3eb1bf40fd17a",
+     "at": 1798014229955,
+     "account": {
+      "nonce": 1,
+      "xor": "9399979287410292674",
+      "dai": "2229404048743249529"
+     },
+     "orders": [
+      {
+       "hash": "0xac111076c32ced1d73352ff14601b8100654a1cb9c9a82e786cff5fdce1a3cab",
+       "index": 1,
+       "nonce": 0,
+       "success": true,
+       "bytes": 209,
+       "fee": [
+        "100020712589707326"
+       ],
+       "exchanges": [
+        {
+         "amountIn": "500000000000000000",
+         "amountOut": "2229404048743249529",
+         "sources": [
+          "XYKPool",
+          "MulticollateralBondingCurvePool"
+         ]
+        }
+       ],
+       "poolBefore": [
+        "128785148514143899489",
+        "579923833657260544978"
+       ],
+       "events": [
+        "balances.Withdraw[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000000163584ee417483e\"]",
+        "balances.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",\"0x000000000000000006e5b2dde55e8000\"]",
+        "assets.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",{\"code\":\"0x0200000000000000000000000000000000000000000000000000000000000000\"},\"0x000000000000000006e5b2dde55e8000\"]",
+        "balances.Endowed[\"cnTQ1kbv7PBNNQrEb1tZpmK7nJpSDiSmKYR9qrduv4yzKSkSF\",3000000000000000]",
+        "balances.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7nJpSDiSmKYR9qrduv4yzKSkSF\",3000000000000000]",
+        "assets.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7nJpSDiSmKYR9qrduv4yzKSkSF\",{\"code\":\"0x0200000000000000000000000000000000000000000000000000000000000000\"},3000000000000000]",
+        "tokens.Endowed[{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000001ef06f2ba228b679\"]",
+        "tokens.Transfer[{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000001ef06f2ba228b679\"]",
+        "assets.Transfer[\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"0x00000000000000001ef06f2ba228b679\"]",
+        "technical.SwapSuccess[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\"]",
+        "liquidityProxy.Exchange[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",0,{\"code\":\"0x0200000000000000000000000000000000000000000000000000000000000000\"},{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"0x000000000000000006f05b59d3b20000\",\"0x00000000000000001ef06f2ba228b679\",{\"{\\\"code\\\":\\\"0x0200000000000000000000000000000000000000000000000000000000000000\\\"}\":3000000000000000},[{\"dexId\":0,\"liquiditySourceIndex\":\"XYKPool\"},{\"dexId\":0,\"liquiditySourceIndex\":\"MulticollateralBondingCurvePool\"}]]",
+        "xorFee.FeeWithdrawn[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000000163584ee417483e\"]",
+        "balances.Rescinded[\"0x000000000000000000925189e572ffa2\"]",
+        "balances.Rescinded[\"0x000000000000000000a7389d98836d4a\"]",
+        "balances.Rescinded[\"0x00000000000000000029ce276620db52\"]",
+        "transactionPayment.TransactionFeePaid[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000000163584ee417483e\",0]",
+        "system.ExtrinsicSuccess[{\"weight\":{\"refTime\":3166051654,\"proofSize\":790477},\"class\":\"Normal\",\"paysFee\":\"Yes\"}]"
+       ]
+      }
+     ]
+    },
+    {
+     "height": 84,
+     "hash": "0xda156261744c58e3dca43346bd6dc92b298fe16c55d70437492fcccc515a1da1",
+     "at": 1798014289458,
+     "account": {
+      "nonce": 2,
+      "xor": "8799958574820585348",
+      "dai": "4441732722514307145"
+     },
+     "orders": [
+      {
+       "hash": "0x8c3cb9afe4a2989297abc9102528c481b27f66b576f5a899353ebcb165f39a3b",
+       "index": 1,
+       "nonce": 1,
+       "success": true,
+       "bytes": 209,
+       "fee": [
+        "100020712589707326"
+       ],
+       "exchanges": [
+        {
+         "amountIn": "500000000000000000",
+         "amountOut": "2212328673771057616",
+         "sources": [
+          "XYKPool",
+          "MulticollateralBondingCurvePool"
+         ]
+        }
+       ],
+       "poolBefore": [
+        "129282148514143899489",
+        "577694429608517295449"
+       ],
+       "events": [
+        "balances.Withdraw[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000000163584ee417483e\"]",
+        "balances.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",\"0x000000000000000006e5b2dde55e8000\"]",
+        "assets.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",{\"code\":\"0x0200000000000000000000000000000000000000000000000000000000000000\"},\"0x000000000000000006e5b2dde55e8000\"]",
+        "balances.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7nJpSDiSmKYR9qrduv4yzKSkSF\",3000000000000000]",
+        "assets.Transfer[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"cnTQ1kbv7PBNNQrEb1tZpmK7nJpSDiSmKYR9qrduv4yzKSkSF\",{\"code\":\"0x0200000000000000000000000000000000000000000000000000000000000000\"},3000000000000000]",
+        "tokens.Transfer[{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000001eb3c5351688f1d0\"]",
+        "assets.Transfer[\"cnTQ1kbv7PBNNQrEb1tZpmK7fuxWZxsAP6HA1UauiMxyJ4Wmp\",\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"0x00000000000000001eb3c5351688f1d0\"]",
+        "technical.SwapSuccess[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\"]",
+        "liquidityProxy.Exchange[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",0,{\"code\":\"0x0200000000000000000000000000000000000000000000000000000000000000\"},{\"code\":\"0x0200060000000000000000000000000000000000000000000000000000000000\"},\"0x000000000000000006f05b59d3b20000\",\"0x00000000000000001eb3c5351688f1d0\",{\"{\\\"code\\\":\\\"0x0200000000000000000000000000000000000000000000000000000000000000\\\"}\":3000000000000000},[{\"dexId\":0,\"liquiditySourceIndex\":\"XYKPool\"},{\"dexId\":0,\"liquiditySourceIndex\":\"MulticollateralBondingCurvePool\"}]]",
+        "xorFee.FeeWithdrawn[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000000163584ee417483e\"]",
+        "balances.Rescinded[\"0x000000000000000000925189e572ffa2\"]",
+        "balances.Rescinded[\"0x000000000000000000a7389d98836d4a\"]",
+        "balances.Rescinded[\"0x00000000000000000029ce276620db52\"]",
+        "transactionPayment.TransactionFeePaid[\"cnT6MqUaNSEUwiBA7aDDKacd5kpQgPkAJjL7h1eoecW99wkTT\",\"0x00000000000000000163584ee417483e\",0]",
+        "system.ExtrinsicSuccess[{\"weight\":{\"refTime\":3166051654,\"proofSize\":790477},\"class\":\"Normal\",\"paysFee\":\"Yes\"}]"
+       ]
+      }
+     ]
+    }
+   ],
+   "finalizedBlocks": {
+    "first": 16,
+    "last": 94,
+    "count": 79
+   },
+   "bodiesAskedByApp": [
+    {
+     "height": 23,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 20,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 22,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 21,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 25,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 16,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 24,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 26,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 30,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 19,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 18,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 29,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 31,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 27,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 17,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 28,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 35,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 40,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 34,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 36,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 38,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 32,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 39,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 37,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 33,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 45,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 41,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 43,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 42,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 44,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 47,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 46,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 50,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 48,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 49,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 55,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 51,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 60,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 53,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 52,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 57,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 58,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 54,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 56,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 59,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 62,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 63,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 61,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 70,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 66,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 68,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 69,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 64,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 65,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 67,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 71,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 76,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 73,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 74,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 75,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 79,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 78,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 72,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 77,
+     "served": 1,
+     "refused": 0
+    },
+    {
+     "height": 84,
+     "served": 1,
+     "refused": 0
+    }
+   ],
+   "id": "late",
+   "title": "App order: late",
+   "expected": "Settled as filled from its block. The session goes on.",
+   "observed": "bots stay running while the order is open: paused 60 s after sending (bots.events.sessionPaused); paused 60 s after sending (bots.events.sessionPaused)",
+   "checks": [
+    {
+     "what": "cut-off node holds the order",
+     "expected": "yes",
+     "observed": "yes",
+     "ok": true
+    },
+    {
+     "what": "stored end of the era",
+     "expected": "block 86, or later",
+     "observed": "86",
+     "ok": true
+    },
+    {
+     "what": "session goes on by itself after the order was resolved",
+     "expected": "active within 65 s",
+     "observed": "active after 0 s",
+     "ok": true
+    },
+    {
+     "what": "included late in its era",
+     "expected": "block 23 to 85, more than 90 s after sending",
+     "observed": "block 74, 312 s after sending",
+     "ok": true
+    },
+    {
+     "what": "settled as filled from that block",
+     "expected": "confirmed in block 74",
+     "observed": "confirmed in block 74",
+     "ok": true
+    },
+    {
+     "what": "session not ended",
+     "expected": "running and active",
+     "observed": "running, active",
+     "ok": true
+    },
+    {
+     "what": "no other order while the first was open",
+     "expected": "0",
+     "observed": "0",
+     "ok": true
+    },
+    {
+     "what": "bots stay running while the order is open",
+     "expected": "running until the order is resolved",
+     "observed": "paused 60 s after sending (bots.events.sessionPaused); paused 60 s after sending (bots.events.sessionPaused)",
+     "ok": false
+    },
+    {
+     "what": "later orders use the nonces from the free one on",
+     "expected": "from 1 without a gap",
+     "observed": "[1]",
+     "ok": true
+    },
+    {
+     "what": "order of the second bot is included and filled",
+     "expected": "success, confirmed",
+     "observed": "success, confirmed",
+     "ok": true
+    }
+   ],
+   "verdict": "deviates"
+  }
+ ]
+}

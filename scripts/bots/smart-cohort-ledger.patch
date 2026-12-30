@@ -1,0 +1,85 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -1,2 +1,3 @@
++import type { QueueEvent, TimedBook } from '@/../scripts/bots/smart-cohort-book';
+ /**
+  * Self-improving liquidity-shock research loop ("Quant Loop").
+@@ -234,4 +235,5 @@
+ /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+ export interface QuantExecutionScenario {
++  cohortOffset?: (close: number) => number;
+   opportunity?: boolean;
+   patience?: boolean;
+@@ -1742,4 +1744,20 @@
+   scenario?: QuantExecutionScenario
+ ): QuantReplay {
++  const first = cohortWallet(market, candidate, from, to, costs, prefix, preview, scenario).next();
++  if (!first.done) throw new Error('Cohort requires a shared clock');
++  return first.value;
++}
++
++/** Resume each account only at a fresh quote or an included signature. */
++export function* cohortWallet(
++  market: QuantMarket,
++  candidate: QuantCandidate,
++  from: number,
++  to: number,
++  costs: QuantReplayCosts,
++  prefix = prefixSums(market),
++  preview?: { screen: QuantScreenResult; trace?: QuantScreenTrace; chained?: QuantScreenChain },
++  scenario?: QuantExecutionScenario
++): Generator<QueueEvent, QuantReplay, TimedBook | undefined> {
+   const lag = scenario?.lagHours ?? 1;
+   const requestedLimit = scenario?.impactLimit ?? BigInt(MAX_IMPACT_CEILING);
+@@ -1971,5 +1989,5 @@
+    * can only change the receipt or cause a paid failure, never resize the order.
+    */
+-  function settleProduction(
++  function* settleProduction(
+     i: number,
+     timing: QuantProductionClock,
+@@ -1980,9 +1998,13 @@
+     minimum: bigint,
+     preInput: bigint
+-  ) {
++  ): Generator<QueueEvent, { timestamp: number; decisionAt: number; quotedAt: number; received: bigint;
++    denominator: bigint; gross: bigint; net: bigint } | undefined, TimedBook | undefined> {
+     const decisionAt = market.timestamps[i];
+-    const quotedAt = decisionAt + timing.quoteMinute * MINUTE_MS;
+-    const timestamp = quotedAt + (stress?.inclusionMinutes ?? timing.inclusionMinutes ?? 0) * MINUTE_MS;
+-    const pool = productionPool(timing, market, i, to, timestamp);
++    const quotedAt = decisionAt + (scenario?.cohortOffset?.(decisionAt) ?? timing.quoteMinute * MINUTE_MS);
++    const shared = scenario?.cohortOffset
++      ? yield { kind: 'order', at: quotedAt, side, input, fee, minimum, sold: split ? split.original - tokens : 0n }
++      : undefined;
++    const timestamp = shared?.at ?? quotedAt + (stress?.inclusionMinutes ?? timing.inclusionMinutes ?? 0) * MINUTE_MS;
++    const pool = scenario?.cohortOffset ? shared : productionPool(timing, market, i, to, timestamp);
+     if (!pool) {
+       pendingSwap = true;
+@@ -2278,6 +2300,10 @@
+     const stress = clock?.byClose?.get(close);
+     saleFee = stress?.sellFeeCodec ?? exact.sellFeeCodec;
+-    const quoteTime = clock ? close + clock.quoteMinute * MINUTE_MS : close;
+-    const fresh = clock ? productionPool(clock, market, i, to, quoteTime) : undefined;
++    const quoteTime = clock ? close + (scenario?.cohortOffset?.(close) ?? clock.quoteMinute * MINUTE_MS) : close;
++    const fresh = scenario?.cohortOffset
++      ? !pendingSwap && quoteTime > lastReceipt && quoteTime <= market.timestamps[to - 1]
++        ? yield { kind: 'quote', at: quoteTime }
++        : undefined
++      : clock ? productionPool(clock, market, i, to, quoteTime) : undefined;
+     if (clock) {
+       if (close > lastReceipt) markEquity(i, close, sellX, sellT, opportunities);
+@@ -2568,5 +2594,5 @@
+         else {
+           const { net, out, received, smart } = checked;
+-          const result = clock ? settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
++          const result = clock ? yield* settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
+           if (patience && !result && !pendingSwap && !trades) {
+             const failure = failedFills.at(-1)!;
+@@ -2800,5 +2826,5 @@
+           skippedQuotes++;
+         else if (lot > 0n) {
+-          const result = clock ? settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;
++          const result = clock ? yield* settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;
+           if (!clock || result) {
+             delayed = undefined;
